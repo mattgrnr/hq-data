@@ -2172,8 +2172,8 @@ const HQA_PRIVACY = hqaPage("Privacy · Total HQ", `
 <p>HQ keeps as little about you as it can. Here's all of it, in plain words.</p>
 <h2>What we keep</h2>
 <ul>
-<li><b>Your first and last name.</b> They stay private. Other members never see them; only HQ staff can.</li>
-<li><b>Your username.</b> It's your public handle, the name other members see, and a second way to sign in.</li>
+<li><b>Your first and last name.</b> They stay private. No other member ever sees them; only HQ staff can.</li>
+<li><b>Your username.</b> It's the name people in your groups see, and a second way to sign in. Nobody outside your groups sees it.</li>
 <li><b>A profile photo, if you add one.</b> People in your groups see the name you use there (your username unless you change it) and your photo. Anyone with the direct link to your photo can open it, so only add one you're happy to share.</li>
 <li><b>Your email address</b>, so you have an account. If you sign in with Apple and choose to hide your email, we only get Apple's relay address.</li>
 <li><b>How you signed in</b> (Apple, Google or email and password) and the account ID Apple or Google gives us, so you can sign in again.</li>
@@ -3239,7 +3239,7 @@ function hqpFields(v, me) {
   <input id="pfirst" type="text" name="first" maxlength="40" autocomplete="given-name" required value="${hqaEsc(v.first || "")}"></div>
   <div><label class="f" for="plast">Last name</label>
   <input id="plast" type="text" name="last" maxlength="40" autocomplete="family-name" required value="${hqaEsc(v.last || "")}"></div></div>
-  <label class="f" for="puser" style="margin-top:12px">Username <span style="color:var(--dim)">(what other members see, and you can sign in with it)</span></label>
+  <label class="f" for="puser" style="margin-top:12px">Username <span style="color:var(--dim)">(what people in your groups see, and you can sign in with it)</span></label>
   <input id="puser" type="text" name="username" maxlength="20" minlength="3" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" pattern="@?[A-Za-z0-9_.]{3,20}" required value="${hqaEsc(v.username || "")}">
   <label class="f" style="margin-top:14px">Profile photo <span style="color:var(--dim)">(optional)</span></label>
   <div class="phrow"><span class="phwrap"><span class="phav" id="phav">${pic ? `<img src="${pic}" alt="">` : init}</span>
@@ -3273,7 +3273,7 @@ ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
   ${hqpFields(v, me)}
   <button class="btn go" type="submit">Finish setup</button>
 </form>
-<p class="fine">Your name and email stay private. Other members only see your username and photo. <a href="/privacy">Privacy</a></p>`);
+<p class="fine">Your name and email stay private. Only people in your groups see your username and photo. <a href="/privacy">Privacy</a></p>`);
 }
 async function hqpSetup(request, env, url) {
   const me = await hqaSession(request, env);
@@ -3294,12 +3294,12 @@ async function hqpSetupMail(env, url) {
   const left = (await db.prepare("SELECT id, email FROM users WHERE (first_name IS NULL OR last_name IS NULL OR username IS NULL) AND setup_mailed IS NULL AND (pw_hash IS NOT NULL OR google_sub IS NOT NULL OR apple_sub IS NOT NULL) LIMIT 100").all()).results;
   if (!left.length) return { sent: 0, failed: 0 };
   const link = url.origin + "/setup";
-  const text = "We've added usernames to Total HQ, and you can add a profile photo too if you'd like.\n\nTake a minute to finish setting up your account: add your first and last name and pick a username. After that you can sign in with your username or your email.\n\nFinish setup: " + link + "\n\nYour name and email stay private. Other members only see your username and photo.\n\nQuestions? Just reply, or email support@total-hq.com.";
+  const text = "We've added usernames to Total HQ, and you can add a profile photo too if you'd like.\n\nTake a minute to finish setting up your account: add your first and last name and pick a username. After that you can sign in with your username or your email.\n\nFinish setup: " + link + "\n\nYour name and email stay private. Only people in your groups see your username and photo.\n\nQuestions? Just reply, or email support@total-hq.com.";
   const html = `<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.5;color:#111;max-width:520px">
 <p>We've added usernames to Total HQ, and you can add a profile photo too if you'd like.</p>
 <p>Take a minute to finish setting up your account: add your first and last name and pick a username. After that you can sign in with your username or your email.</p>
 <p><a href="${link}" style="display:inline-block;background:#FF4D3D;color:#fff;text-decoration:none;font-weight:600;padding:12px 18px;border-radius:10px">Finish setup</a></p>
-<p style="color:#555;font-size:14px">Your name and email stay private. Other members only see your username and photo.</p>
+<p style="color:#555;font-size:14px">Your name and email stay private. Only people in your groups see your username and photo.</p>
 <p style="color:#555;font-size:14px">Questions? Just reply, or email support@total-hq.com.</p></div>`;
   const r = await fetch("https://api.resend.com/emails/batch", {
     method: "POST", headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },

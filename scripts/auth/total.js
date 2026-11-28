@@ -435,8 +435,8 @@ const HQA_PRIVACY = hqaPage("Privacy · Total HQ", `
 <p>HQ keeps as little about you as it can. Here's all of it, in plain words.</p>
 <h2>What we keep</h2>
 <ul>
-<li><b>Your first and last name.</b> They stay private. Other members never see them; only HQ staff can.</li>
-<li><b>Your username.</b> It's your public handle, the name other members see, and a second way to sign in.</li>
+<li><b>Your first and last name.</b> They stay private. No other member ever sees them; only HQ staff can.</li>
+<li><b>Your username.</b> It's the name people in your groups see, and a second way to sign in. Nobody outside your groups sees it.</li>
 <li><b>A profile photo, if you add one.</b> People in your groups see the name you use there (your username unless you change it) and your photo. Anyone with the direct link to your photo can open it, so only add one you're happy to share.</li>
 <li><b>Your email address</b>, so you have an account. If you sign in with Apple and choose to hide your email, we only get Apple's relay address.</li>
 <li><b>How you signed in</b> (Apple, Google or email and password) and the account ID Apple or Google gives us, so you can sign in again.</li>
