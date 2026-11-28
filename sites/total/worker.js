@@ -3059,7 +3059,7 @@ async function hqnSend(env, url, n, people) {
   for (let i = 0; i < people.length; i += 100) {
     const batch = await Promise.all(people.slice(i, i + 100).map(async u => {
       const unsub = await hqnUnsubUrl(env, url, u.id), e = hqnEmail(n, unsub);
-      return { from: "Total HQ <noreply@total-hq.com>", reply_to: "support@total-hq.com", to: [u.email], subject: e.subject, text: e.text, html: e.html,
+      return { from: "YBT at Total HQ <ybt@total-hq.com>", reply_to: "support@total-hq.com", to: [u.email], subject: e.subject, text: e.text, html: e.html,
         headers: { "List-Unsubscribe": "<" + unsub + ">", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } };
     }));
     const r = await fetch("https://api.resend.com/emails/batch", {
