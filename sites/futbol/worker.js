@@ -712,7 +712,7 @@ body{padding-bottom:84px}
 .cal-tbl th:first-child,.cal-tbl td:first-child{text-align:left}
 .cal-key{font-size:11px;color:var(--faint);margin:8px 0 0;line-height:1.5}
 /* ===== end results dashboard ===== */
-@media (pointer:coarse){input[type=text],select{font-size:16px!important}}/* iPhones zoom the page into any box under 16px */</style>
+@media (pointer:coarse){input[type=text],select{font-size:16px!important}}/* iPhones zoom the page into any box under 16px *//* the logo's letters ship inside the page, so it never flashes a stand-in font and resizes on the way in */@font-face{font-family:'HQ Logo';font-weight:800;font-display:block;src:url(data:font/woff2;base64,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) format('woff2')}.brand,.hero h1{font-family:'HQ Logo','Big Shoulders Display',sans-serif!important}@font-face{font-family:'HQ UI';font-weight:500;font-display:block;src:url(data:font/woff2;base64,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) format('woff2')}.topbar .navbtn{font-family:'HQ UI','Space Grotesk',sans-serif!important}header.hero .topbar>div:first-child{container-type:inline-size}header.hero .brand{font-size:clamp(18px,calc(99cqw / 3.7616),48px)!important}</style>
 </head>
 <body>
 <div id="xfade"></div>
@@ -744,6 +744,8 @@ body{padding-bottom:84px}
   }, true);
 })();
 const app = document.getElementById("app");
+// unpack the built-in header fonts now, so they're ready by the first draw
+if(document.fonts){ document.fonts.load("800 20px 'HQ Logo'"); document.fonts.load("500 12px 'HQ UI'"); }
 const SPORTS = [
   { icon:"⚾", name:"Moonshot HQ", tag:"MLB", url:"https://moonshot-hq.com" },
   { icon:"🏈", name:"Touchdown HQ", tag:"NFL", url:"https://touchdown-hq.com" },
@@ -1954,33 +1956,13 @@ function wireResults(){
   const x = document.getElementById("drill-x"); if(x) x.onclick = ()=>{ HD = null; render(); };
 }
 function wireBrand(){
-  fitBrand();
   const b = document.querySelector(".brand");
   if(b){ b.style.cursor = "pointer"; b.onclick = ()=>{ if(F.view === "results") history.back(); }; }
 }
 function wireStars(){
   document.querySelectorAll(".star").forEach(el=> el.onclick = (e)=>{ e.stopPropagation(); toggleFav(el.dataset.fav); render(); });
-  fitBrand();
-  setTimeout(fitBrand, 250);
 }
 // size the site name to fill the room left of the buttons, so every site's header lines up the same way
-function fitBrand(){
-  const b = document.querySelector("header.hero .brand");
-  if(!b) return;
-  const bar = b.closest(".topbar"), btns = bar && bar.lastElementChild;
-  if(!btns || btns === b.parentNode) return;
-  const room = bar.clientWidth - btns.offsetWidth - 14;
-  b.style.setProperty("font-size", "40px", "important");
-  const r = document.createRange();
-  r.selectNodeContents(b);
-  const w = r.getBoundingClientRect().width;
-  if(room > 0 && w > 0) b.style.setProperty("font-size", Math.max(18, Math.min(48, 40 * room / w)).toFixed(1) + "px", "important");
-}
-window.addEventListener("resize", ()=> fitBrand());
-if(document.fonts){
-  document.fonts.ready.then(()=> fitBrand());
-  document.fonts.addEventListener("loadingdone", ()=> fitBrand());
-}
 /* ===== end results dashboard ===== */
 function pinnedHTML(rows){
   const fav = favSet(), pinned = [];
