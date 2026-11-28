@@ -345,7 +345,7 @@ ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
 ${me.free_until > Date.now() ? `<dt>Premium</dt><dd>${me.free_until >= HQA_FOREVER ? "Free for life" : "Free until " + new Date(me.free_until).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Chicago" })}</dd>` : ""}</dl>
 <h2>Profile</h2>
 <form method="post" action="/account/profile">
-  ${hqpFields({ first: me.first_name, last: me.last_name, nick: me.nick, username: me.username }, me)}
+  ${hqpFields({ first: me.first_name, last: me.last_name, username: me.username }, me)}
   <button class="btn go" type="submit">Save profile</button>
 </form>
 <h2>Preferences</h2>
@@ -437,7 +437,7 @@ const HQA_PRIVACY = hqaPage("Privacy · Total HQ", `
 <ul>
 <li><b>Your first and last name.</b> They stay private. Other members never see them; only HQ staff can.</li>
 <li><b>Your username.</b> It's your public handle, the name other members see, and a second way to sign in.</li>
-<li><b>A nickname and profile photo, if you add them.</b> People in your groups see the name you use there (your nickname or username unless you change it) and your photo. Anyone with the direct link to your photo can open it, so only add one you're happy to share.</li>
+<li><b>A profile photo, if you add one.</b> People in your groups see the name you use there (your username unless you change it) and your photo. Anyone with the direct link to your photo can open it, so only add one you're happy to share.</li>
 <li><b>Your email address</b>, so you have an account. If you sign in with Apple and choose to hide your email, we only get Apple's relay address.</li>
 <li><b>How you signed in</b> (Apple, Google or email and password) and the account ID Apple or Google gives us, so you can sign in again.</li>
 <li><b>Your password, scrambled.</b> We store a one-way hash made with a random salt, never the password itself. Nobody at HQ can read it.</li>

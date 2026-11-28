@@ -1495,7 +1495,7 @@ async function hqaSession(request, env) {
   const tok = hqaCookies(request).hq_s;
   if (!tok || !env.ACCOUNTS) return null;
   return await env.ACCOUNTS.prepare(
-    "SELECT u.id, u.email, u.method, u.opt_in, u.admin, u.free_until, u.prefs, u.pw_hash IS NOT NULL has_pw, u.created_at, u.name, u.first_name, u.last_name, u.nick, u.username, u.photo_v, s.token_hash, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?"
+    "SELECT u.id, u.email, u.method, u.opt_in, u.admin, u.free_until, u.prefs, u.pw_hash IS NOT NULL has_pw, u.created_at, u.name, u.first_name, u.last_name, u.username, u.photo_v, s.token_hash, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?"
   ).bind(await hqaHash(tok), Date.now()).first();
 }
 async function hqaStartSession(env, userId, site) {
@@ -1618,7 +1618,7 @@ async function hqaSavePrefs(request, env, url) {
 }
 async function hqaDecorate(res, me, url, site) {
   const p = hqaPrefs(me), acct = hqaTotal(url, site) + "/account";
-  const who = JSON.stringify({ n: (me.nick || me.username || me.email || "?").trim().charAt(0).toUpperCase(), p, a: acct,
+  const who = JSON.stringify({ n: (me.username || me.email || "?").trim().charAt(0).toUpperCase(), p, a: acct,
     ph: me.photo_v ? hqaTotal(url, site) + "/u/" + me.id + ".jpg?v=" + me.photo_v : "",
     live: HQA_LIVE_SPORT[site] || "", lf: HQA_LIVE_SPORT[site] ? hqaTotal(url, site) + "/live/" + HQA_LIVE_SPORT[site] : "" }).replace(/</g, "\\u003c");
   // before the page's own scripts: the account's My books go where the boards read them, and changes there flow back
@@ -2082,7 +2082,7 @@ ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
 ${me.free_until > Date.now() ? `<dt>Premium</dt><dd>${me.free_until >= HQA_FOREVER ? "Free for life" : "Free until " + new Date(me.free_until).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Chicago" })}</dd>` : ""}</dl>
 <h2>Profile</h2>
 <form method="post" action="/account/profile">
-  ${hqpFields({ first: me.first_name, last: me.last_name, nick: me.nick, username: me.username }, me)}
+  ${hqpFields({ first: me.first_name, last: me.last_name, username: me.username }, me)}
   <button class="btn go" type="submit">Save profile</button>
 </form>
 <h2>Preferences</h2>
@@ -2174,7 +2174,7 @@ const HQA_PRIVACY = hqaPage("Privacy · Total HQ", `
 <ul>
 <li><b>Your first and last name.</b> They stay private. Other members never see them; only HQ staff can.</li>
 <li><b>Your username.</b> It's your public handle, the name other members see, and a second way to sign in.</li>
-<li><b>A nickname and profile photo, if you add them.</b> People in your groups see the name you use there (your nickname or username unless you change it) and your photo. Anyone with the direct link to your photo can open it, so only add one you're happy to share.</li>
+<li><b>A profile photo, if you add one.</b> People in your groups see the name you use there (your username unless you change it) and your photo. Anyone with the direct link to your photo can open it, so only add one you're happy to share.</li>
 <li><b>Your email address</b>, so you have an account. If you sign in with Apple and choose to hide your email, we only get Apple's relay address.</li>
 <li><b>How you signed in</b> (Apple, Google or email and password) and the account ID Apple or Google gives us, so you can sign in again.</li>
 <li><b>Your password, scrambled.</b> We store a one-way hash made with a random salt, never the password itself. Nobody at HQ can read it.</li>
@@ -3158,7 +3158,7 @@ ${sent ? "" : `<h2>Send it</h2>
 // ==== /HQ NEWS ====
 
 // ==== HQ PROFILES (scripts/auth/profile.js, Total HQ only, injected by scripts/auth/inject.py) ====
-// Name, username (a second way to sign in), optional nickname and photo. Photos are 256px JPEGs made in the browser,
+// Name, username (the public handle, and a second way to sign in) and an optional photo. Photos are 256px JPEGs made in the browser,
 // stored in D1 and served from /u/<user id>.jpg.
 const HQP_RESERVED = /^(admin|administrator|root|support|help|total|totalhq|total_hq|hq|staff|mod|moderator|system|null|undefined|me|you|login|signup|account|groups)$/;
 
@@ -3172,7 +3172,7 @@ function hqpUserProblem(u) {
   return "";
 }
 // what a person is called around HQ when they haven't picked something else
-function hqpShort(me) { return me.nick || me.username || ""; }   // the public handle: never the real name
+function hqpShort(me) { return me.username || ""; }   // the public handle: never the real name
 
 // a photo from the browser: a JPEG data URL, kept under about 200 KB
 function hqpPhoto(v) {
@@ -3189,16 +3189,16 @@ async function hqpServePhoto(env, id) {
   return new Response(bytes, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=31536000, immutable" } });
 }
 
-// name, username, nickname and photo from a form; returns an error message, or "" once saved
+// name, username and photo from a form; returns an error message, or "" once saved
 async function hqpSave(env, me, f, photoToo) {
-  const first = hqpName(f.get("first"), 40), last = hqpName(f.get("last"), 40), nick = hqpName(f.get("nick"), 24), username = hqpUser(f.get("username"));
+  const first = hqpName(f.get("first"), 40), last = hqpName(f.get("last"), 40), username = hqpUser(f.get("username"));
   if (!first || !last) return "Add your first and last name.";
   const bad = hqpUserProblem(username);
   if (bad) return bad;
   const db = env.ACCOUNTS;
   const taken = await db.prepare("SELECT id FROM users WHERE username = ? AND id != ?").bind(username, me.id).first();
   if (taken) return "That username is taken. Try another.";
-  const st = [db.prepare("UPDATE users SET name = ?, first_name = ?, last_name = ?, nick = ?, username = ? WHERE id = ?").bind(first + " " + last, first, last, nick || null, username, me.id)];
+  const st = [db.prepare("UPDATE users SET name = ?, first_name = ?, last_name = ?, username = ? WHERE id = ?").bind(first + " " + last, first, last, username, me.id)];
   if (photoToo) {
     const ph = hqpPhoto(f.get("photo")), now = Date.now();
     if (ph) st.push(db.prepare("INSERT OR REPLACE INTO photos (user_id, data, updated_at) VALUES (?, ?, ?)").bind(me.id, ph, now),
@@ -3213,15 +3213,13 @@ async function hqpSave(env, me, f, photoToo) {
 // the fields, shared by the setup step and the account page
 function hqpFields(v, me) {
   const pic = me.photo_v ? `/u/${me.id}.jpg?v=${me.photo_v}` : "";
-  const init = hqaEsc((v.nick || v.username || me.email || "?").trim().charAt(0).toUpperCase());
+  const init = hqaEsc((v.username || me.email || "?").trim().charAt(0).toUpperCase());
   return `<div class="nm2"><div><label class="f" for="pfirst">First name</label>
   <input id="pfirst" type="text" name="first" maxlength="40" autocomplete="given-name" required value="${hqaEsc(v.first || "")}"></div>
   <div><label class="f" for="plast">Last name</label>
   <input id="plast" type="text" name="last" maxlength="40" autocomplete="family-name" required value="${hqaEsc(v.last || "")}"></div></div>
   <label class="f" for="puser" style="margin-top:12px">Username <span style="color:var(--dim)">(what other members see, and you can sign in with it)</span></label>
   <input id="puser" type="text" name="username" maxlength="20" minlength="3" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" pattern="@?[A-Za-z0-9_.]{3,20}" required value="${hqaEsc(v.username || "")}">
-  <label class="f" for="pnick" style="margin-top:12px">Nickname <span style="color:var(--dim)">(optional, shown instead of your username)</span></label>
-  <input id="pnick" type="text" name="nick" maxlength="24" value="${hqaEsc(v.nick || "")}" placeholder="Leave blank to go by your username">
   <label class="f" style="margin-top:14px">Profile photo <span style="color:var(--dim)">(optional)</span></label>
   <div class="phrow"><span class="phav" id="phav">${pic ? `<img src="${pic}" alt="">` : init}</span>
   <label class="btn phbtn"><input type="file" accept="image/*" id="phfile" hidden>${pic ? "Change photo" : "Add a photo"}</label>
@@ -3250,7 +3248,7 @@ ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
   ${hqpFields(v, me)}
   <button class="btn go" type="submit">Finish setup</button>
 </form>
-<p class="fine">Your name and email stay private. Other members only see your username (or nickname) and photo. <a href="/privacy">Privacy</a></p>`);
+<p class="fine">Your name and email stay private. Other members only see your username and photo. <a href="/privacy">Privacy</a></p>`);
 }
 async function hqpSetup(request, env, url) {
   const me = await hqaSession(request, env);
@@ -3258,11 +3256,11 @@ async function hqpSetup(request, env, url) {
   if (!me) return hqaRedirect("/login?next=" + encodeURIComponent("/setup?next=" + encodeURIComponent(next || "/")));
   if (request.method !== "POST") {
     if (me.first_name && me.last_name && me.username) return hqaRedirect(hqaSafeNext(next, url));
-    return hqaHtml(hqpSetupPage(me, next, { first: me.first_name, last: me.last_name, nick: me.nick, username: me.username }));
+    return hqaHtml(hqpSetupPage(me, next, { first: me.first_name, last: me.last_name, username: me.username }));
   }
   const f = await hqaForm(request), to = String(f.get("next") || "/");
   const err = await hqpSave(env, me, f, true);
-  if (err) return hqaHtml(hqpSetupPage(me, to, { first: f.get("first"), last: f.get("last"), nick: f.get("nick"), username: f.get("username") }, err), 400);
+  if (err) return hqaHtml(hqpSetupPage(me, to, { first: f.get("first"), last: f.get("last"), username: f.get("username") }, err), 400);
   return hqaRedirect(hqaSafeNext(to, url));
 }
 // ---------- the one email asking existing members to finish setting up ----------
@@ -3271,12 +3269,12 @@ async function hqpSetupMail(env, url) {
   const left = (await db.prepare("SELECT id, email FROM users WHERE (first_name IS NULL OR last_name IS NULL OR username IS NULL) AND setup_mailed IS NULL AND (pw_hash IS NOT NULL OR google_sub IS NOT NULL OR apple_sub IS NOT NULL) LIMIT 100").all()).results;
   if (!left.length) return { sent: 0, failed: 0 };
   const link = url.origin + "/setup";
-  const text = "We've added usernames, nicknames and profile photos to Total HQ.\n\nTake a minute to finish setting up your account: add your first and last name and pick a username. After that you can sign in with your username or your email.\n\nFinish setup: " + link + "\n\nYour name and email stay private. Other members only see your username (or nickname) and photo.\n\nQuestions? Just reply, or email support@total-hq.com.";
+  const text = "We've added usernames and profile photos to Total HQ.\n\nTake a minute to finish setting up your account: add your first and last name and pick a username. After that you can sign in with your username or your email.\n\nFinish setup: " + link + "\n\nYour name and email stay private. Other members only see your username and photo.\n\nQuestions? Just reply, or email support@total-hq.com.";
   const html = `<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.5;color:#111;max-width:520px">
-<p>We've added usernames, nicknames and profile photos to Total HQ.</p>
+<p>We've added usernames and profile photos to Total HQ.</p>
 <p>Take a minute to finish setting up your account: add your first and last name and pick a username. After that you can sign in with your username or your email.</p>
 <p><a href="${link}" style="display:inline-block;background:#FF4D3D;color:#fff;text-decoration:none;font-weight:600;padding:12px 18px;border-radius:10px">Finish setup</a></p>
-<p style="color:#555;font-size:14px">Your name and email stay private. Other members only see your username (or nickname) and photo.</p>
+<p style="color:#555;font-size:14px">Your name and email stay private. Other members only see your username and photo.</p>
 <p style="color:#555;font-size:14px">Questions? Just reply, or email support@total-hq.com.</p></div>`;
   const r = await fetch("https://api.resend.com/emails/batch", {
     method: "POST", headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
