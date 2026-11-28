@@ -333,7 +333,7 @@ function hqaAccountPage(me, note, error) {
   const p = hqaPrefs(me);
   const how = { apple: "Apple", google: "Google", email: "Email", password: "Email and password", invite: "Invite" }[me.method] || me.method;
   return hqaPage("Your account · Total HQ", `
-<div class="top"><a href="/">← Total HQ</a><span>${me.admin ? `<a href="/admin">Admin</a> · ` : ""}<a href="/privacy">Privacy</a></span></div>
+<div class="top"><a href="/">← Total HQ</a><span><a href="/groups">Groups</a> · ${me.admin ? `<a href="/admin">Admin</a> · ` : ""}<a href="/privacy">Privacy</a></span></div>
 <h1>YOUR <span>ACCOUNT</span></h1>
 ${note ? `<p class="note ok">${hqaEsc(note)}</p>` : ""}
 ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
@@ -394,6 +394,7 @@ async function hqaAccount(request, env, url, path) {
   }
   if (path === "/account/delete" && request.method === "POST") {
     if ((await hqaForm(request)).get("sure") !== "yes") return hqaHtml(hqaAccountPage(me));
+    await hqgForget(env, me.id);
     await db.batch([
       db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(me.id),
       db.prepare("DELETE FROM visits WHERE user_id = ?").bind(me.id),
@@ -733,7 +734,7 @@ async function hqaAuth(request, env, ctx, url) {
   const path = url.pathname, post = request.method === "POST";
   // forms only count when they come from this site (Apple's callback is the one cross-site post)
   if (post && path !== "/auth/apple/callback" && request.headers.get("Origin") !== url.origin) {
-    if (/^\/(auth|account|logout|signup|forgot|admin)/.test(path)) return new Response("Forbidden", { status: 403 });
+    if (/^\/(auth|account|logout|signup|forgot|admin|groups|join)/.test(path)) return new Response("Forbidden", { status: 403 });
   }
   if (path === "/login") {
     const next = url.searchParams.get("next") || "/";
@@ -754,6 +755,7 @@ async function hqaAuth(request, env, ctx, url) {
   if (path === "/forgot") return hqaForgot(request, env, url);
   if (path === "/account" || path.startsWith("/account/")) return hqaAccount(request, env, url, path);
   if (path === "/admin" || path.startsWith("/admin/")) return hqaAdmin(request, env, url);
+  if (path === "/groups" || path.startsWith("/groups/") || path.startsWith("/join/")) return hqgRoute(request, env, url);
   if (path === "/logout") {
     const me = await hqaSession(request, env);
     if (me && post) await env.ACCOUNTS.prepare("DELETE FROM sessions WHERE user_id = ?").bind(me.id).run();
