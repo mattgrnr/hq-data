@@ -4,15 +4,23 @@ jobs:
   p:
     runs-on: ubuntu-latest
     env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
     steps:
-      - uses: actions/setup-node@v5
-        with: { node-version: "22" }
-      - name: Copy the PropLine key into the total-hq Worker
-        run: |
-          [ -n "$PROPLINE_KEY" ] || { echo "no key in GitHub"; exit 1; }
-          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || unset CLOUDFLARE_ACCOUNT_ID
-          printf '%s' "$PROPLINE_KEY" | npx --yes wrangler@4 secret put PROPLINE_KEY --name total-hq 2>&1 | grep -v -i "key"
-          npx --yes wrangler@4 secret list --name total-hq 2>&1 | grep -o '"name": *"[A-Z_]*"'
+      - run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.parse, collections
+          for sk, mk in [("basketball_nba", "h2h,player_points"), ("hockey_nhl", "h2h,player_shots_on_goal"), ("football_nfl", "h2h,player_rush_yds"), ("soccer_epl", "h2h,anytime_goal_scorer")]:
+              u = "https://api.prop-line.com/v1/sports/%s/odds?" % sk + urllib.parse.urlencode({"apiKey": os.environ["PROPLINE_KEY"], "markets": mk, "includeLinks": "true", "includeBookIds": "true"})
+              d = json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "hq"}), timeout=60).read())
+              evs = d if isinstance(d, list) else d.get("events") or d.get("data") or []
+              c = collections.Counter(); props = collections.Counter(); sample = None
+              for e in evs:
+                  for b in e.get("bookmakers") or []:
+                      c[b["key"]] += 1
+                      for m in b.get("markets") or []:
+                          if m["key"] != "h2h": props[b["key"]] += len(m.get("outcomes") or [])
+                      if "365" in b["key"] and not sample:
+                          o = ((b.get("markets") or [{}])[0].get("outcomes") or [{}])[0]
+                          sample = {"link": b.get("link"), "app_link": b.get("app_link"), "pregame_only": b.get("pregame_only"), "outcome_keys": sorted(o.keys()), "boid": o.get("book_outcome_id"), "oid": o.get("outcome_id")}
+              print("==", sk, "events", len(evs)); print("  books", dict(c)); print("  prop outcomes", dict(props)); print("  bet365 sample", sample)
+          PY
