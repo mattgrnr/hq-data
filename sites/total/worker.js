@@ -3221,20 +3221,24 @@ function hqpFields(v, me) {
   <label class="f" for="puser" style="margin-top:12px">Username <span style="color:var(--dim)">(what other members see, and you can sign in with it)</span></label>
   <input id="puser" type="text" name="username" maxlength="20" minlength="3" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" pattern="@?[A-Za-z0-9_.]{3,20}" required value="${hqaEsc(v.username || "")}">
   <label class="f" style="margin-top:14px">Profile photo <span style="color:var(--dim)">(optional)</span></label>
-  <div class="phrow"><span class="phav" id="phav">${pic ? `<img src="${pic}" alt="">` : init}</span>
-  <label class="btn phbtn"><input type="file" accept="image/*" id="phfile" hidden>${pic ? "Change photo" : "Add a photo"}</label>
-  ${pic ? `<label class="check phrm"><input type="checkbox" name="nophoto" value="yes"><span>Remove photo</span></label>` : ""}</div>
-  <input type="hidden" name="photo" id="phdata">
+  <div class="phrow"><span class="phwrap"><span class="phav" id="phav">${pic ? `<img src="${pic}" alt="">` : init}</span>
+  <button type="button" class="phx" id="phx" aria-label="Remove photo"${pic ? "" : " hidden"}>✕</button></span>
+  <label class="btn phbtn"><input type="file" accept="image/*" id="phfile" hidden><span id="phlbl">${pic ? "Change photo" : "Add a photo"}</span></label></div>
+  <input type="hidden" name="photo" id="phdata"><input type="hidden" name="nophoto" id="phno">
   <p class="fine" id="phmsg" style="margin-top:8px" hidden></p>
-<style>.phrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.phav{width:56px;height:56px;border-radius:50%;background:var(--paper);color:#000;display:grid;place-items:center;
-font:700 22px 'Space Grotesk',system-ui,sans-serif;overflow:hidden;flex:none}.phav img{width:100%;height:100%;object-fit:cover}.phbtn{width:auto;padding:0 16px;margin:0;min-height:44px}
-.phrm{margin:0;padding:10px 12px}.nm2{display:grid;grid-template-columns:1fr 1fr;gap:10px}</style>
-<script>(function(){var f=document.getElementById("phfile"),d=document.getElementById("phdata"),av=document.getElementById("phav"),msg=document.getElementById("phmsg");
+<style>.phrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.phwrap{position:relative;flex:none}.phav{width:56px;height:56px;border-radius:50%;background:var(--paper);color:#000;display:grid;place-items:center;
+font:700 22px 'Space Grotesk',system-ui,sans-serif;overflow:hidden}.phav img{width:100%;height:100%;object-fit:cover}.phbtn{width:auto;padding:0 16px;margin:0;min-height:44px}
+.phx{position:absolute;top:-8px;right:-10px;width:30px;height:30px;border-radius:50%;border:2px solid var(--void);background:#2a2f37;color:var(--paper);font-size:13px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
+.phx[hidden]{display:none}.phx:focus-visible{outline:2px solid var(--paper);outline-offset:1px}.nm2{display:grid;grid-template-columns:1fr 1fr;gap:10px}</style>
+<script>(function(){var f=document.getElementById("phfile"),d=document.getElementById("phdata"),no=document.getElementById("phno"),av=document.getElementById("phav"),
+x=document.getElementById("phx"),lbl=document.getElementById("phlbl"),msg=document.getElementById("phmsg"),saved=${JSON.stringify(pic)},init=${JSON.stringify(init)};
+function show(src,note){av.innerHTML=src?'<img alt="" src="'+src+'">':init;x.hidden=!src;lbl.textContent=src?"Change photo":"Add a photo";msg.hidden=!note;msg.textContent=note||"";}
+x.onclick=function(){if(d.value){d.value="";show(no.value?"":saved,"");}else{no.value="yes";show("",saved?"Your photo comes off when you press the button below.":"");}};
 f.onchange=function(){var file=f.files&&f.files[0];if(!file)return;var img=new Image(),u=URL.createObjectURL(file);
 img.onload=function(){var s=Math.min(img.naturalWidth,img.naturalHeight),c=document.createElement("canvas");c.width=c.height=256;
-c.getContext("2d").drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,256,256);URL.revokeObjectURL(u);
-d.value=c.toDataURL("image/jpeg",.85);av.innerHTML='<img alt="" src="'+d.value+'">';msg.hidden=false;msg.textContent="Looks good. It saves when you press the button below.";};
-img.onerror=function(){msg.hidden=false;msg.textContent="That file isn't a photo we can read. Try a JPEG or PNG.";};img.src=u;};})();</script>`;
+c.getContext("2d").drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,256,256);URL.revokeObjectURL(u);f.value="";
+d.value=c.toDataURL("image/jpeg",.85);no.value="";show(d.value,"Looks good. It saves when you press the button below.");};
+img.onerror=function(){f.value="";msg.hidden=false;msg.textContent="That file isn't a photo we can read. Try a JPEG or PNG.";};img.src=u;};})();</script>`;
 }
 
 // ---------- the setup step everyone passes through once ----------
