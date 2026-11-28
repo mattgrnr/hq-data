@@ -2663,7 +2663,7 @@ async function hqgGradeOpen(env) {
 }
 function hqgCron(app) {
   const run = app.scheduled;
-  return { ...app, async scheduled(ev, env, ctx) { if (run) await run.call(app, ev, env, ctx); ctx.waitUntil(hqgGradeOpen(env).catch(() => {})); ctx.waitUntil(hqpSetupCron(env).catch(() => {})); } };
+  return { ...app, async scheduled(ev, env, ctx) { if (run) await run.call(app, ev, env, ctx); ctx.waitUntil(hqgGradeOpen(env).catch(() => {})); ctx.waitUntil(hqpSetupCron(env).catch(() => {})); ctx.waitUntil(hqnQueued(env).catch(() => {})); } };
 }
 
 // an account being deleted: out of every group, and the groups it owns go with it
@@ -3069,6 +3069,24 @@ async function hqnSend(env, url, n, people) {
     if (i + 100 < people.length) await new Promise(res => setTimeout(res, 600));
   }
   return sent;
+}
+
+// a draft MG has approved for sending (status 'queued') goes out on the next cron run, once
+async function hqnQueued(env) {
+  if (!env.ACCOUNTS || !env.RESEND_API_KEY) return;
+  await hqnSchema(env);
+  const DB = env.ACCOUNTS, n = await DB.prepare("SELECT * FROM news WHERE status = 'queued' LIMIT 1").first();
+  if (!n) return;
+  const claim = await DB.prepare("UPDATE news SET status = 'sending' WHERE id = ? AND status = 'queued'").bind(n.id).run();
+  if (!claim.meta || !claim.meta.changes) return;
+  let sent = 0;
+  try {
+    const people = (await DB.prepare("SELECT id, email FROM users WHERE opt_in = 1").all()).results || [];
+    sent = await hqnSend(env, new URL("https://total-hq.com/"), n, people);
+  } finally {
+    // nothing out: back to a draft for another look; anything out: sent, so nobody gets it twice
+    await DB.prepare("UPDATE news SET status = ?, sent_at = ?, sent_to = ? WHERE id = ?").bind(sent ? "sent" : "draft", sent ? Date.now() : null, sent || null, n.id).run();
+  }
 }
 
 // ---------- unsubscribe: no sign-in needed; mail apps' one-tap button posts here ----------
