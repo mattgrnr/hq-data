@@ -369,12 +369,13 @@ ${me.free_until > Date.now() ? `<dt>Premium</dt><dd>${me.free_until >= HQA_FOREV
   <input id="npw2" type="password" name="again" autocomplete="new-password" minlength="10" required>
   <button class="btn" type="submit">Save password</button>
 </form>
-<h2>Delete account</h2>
+${me.admin ? `<h2>Delete account</h2>
+<p class="lede" style="margin:0">This is the admin account, so it can't be deleted.</p>` : `<h2>Delete account</h2>
 <p class="lede" style="margin:0 0 6px">This removes your account and your visit history right away. It can't be undone.</p>
 <form method="post" action="/account/delete">
   <label class="check"><input type="checkbox" name="sure" value="yes" required><span>Yes, delete my account</span></label>
   <button class="btn quiet" type="submit" style="color:var(--hq)">Delete my account</button>
-</form>`);
+</form>`}`);
 }
 async function hqaAccount(request, env, url, path) {
   const me = await hqaSession(request, env);
@@ -396,6 +397,8 @@ async function hqaAccount(request, env, url, path) {
     return hqaHtml(hqaAccountPage({ ...me, prefs: JSON.stringify(p) }, "Preferences saved. They follow you to any device you sign in on."));
   }
   if (path === "/account/delete" && request.method === "POST") {
+    // the admin account runs the sites: it can't be deleted from the web, however the request is made
+    if (me.admin) return hqaHtml(hqaAccountPage(me, null, "The admin account can't be deleted."), 403);
     if ((await hqaForm(request)).get("sure") !== "yes") return hqaHtml(hqaAccountPage(me));
     await hqgForget(env, me.id);
     await db.batch([
