@@ -2028,6 +2028,24 @@ function dayLabel(d){
   return base.toLocaleDateString([], { weekday:"short", month:"short", day:"numeric" });
 }
 
+// Redraws the board but leaves the search box in place while it's being typed in.
+// Swapping it out on every letter makes phones drop the keyboard, jump the page and lose letters.
+function paint(h){
+  const live = document.getElementById("f-q");
+  if(!live || document.activeElement !== live){ app.innerHTML = h; return; }
+  const tmp = document.createElement("div"); tmp.innerHTML = h;
+  const lc = live.closest(".controls"), nc = tmp.querySelector(".controls");
+  let lt = lc, nt = nc;
+  while(lt && lt.parentNode !== app) lt = lt.parentNode;
+  while(nt && nt.parentNode !== tmp) nt = nt.parentNode;
+  if(!lt || !nt || lt !== lc || nt !== nc){ app.innerHTML = h; return; }
+  [...nc.children].forEach((c, j)=>{ const oc = lc.children[j]; if(oc && !oc.contains(live)) oc.replaceWith(c); });
+  [...app.children].forEach(o=>{ if(o !== lc) o.remove(); });
+  const kids = [...tmp.children], k = kids.indexOf(nc);
+  kids.slice(0, k).forEach(n=> app.insertBefore(n, lc));
+  kids.slice(k + 1).forEach(n=> app.appendChild(n));
+}
+
 function render(){
   const all = sortedRows(), rows = filtered(all), top = rows[0];
   const games = dayGames();
@@ -2076,7 +2094,7 @@ function render(){
     + '<p><b style="color:var(--ink)">Shots and SOT:</b> his shots per 90 over expected minutes, adjusted for the shots the opponent allows and his team’s attack.</p>'
     + '<p><b style="color:var(--ink)">Assists:</b> built on <b style="color:var(--ink)">expected assists (xA)</b> and actual assists per 90, with the same minutes and matchup adjustments.</p>'
     + '<p>Minutes come from the confirmed lineup once it drops (about an hour before kickoff), the predicted lineup before that, and recent usage otherwise. This season leans on last season until a player has enough minutes. Stats cover every competition he plays in.</p></details>';
-  app.innerHTML = h;
+  paint(h);
   wire();
 }
 
@@ -2093,8 +2111,8 @@ function wire(){
   document.querySelectorAll(".pos").forEach(el=> el.onclick = ()=>{ if(el.dataset.stat==="GAMES"){ GV = true; render(); return; } GV = false; F.stat = el.dataset.stat; SHOWN = PAGE; render(); });
   if(GV){ wireGames(); return; }
   const q = document.getElementById("f-q"), qx = document.getElementById("f-qx");
-  q.oninput = ()=>{ F.q = q.value; SHOWN = PAGE; render(); const n = document.getElementById("f-q"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
-  qx.onclick = ()=>{ F.q=""; render(); };
+  q.oninput = ()=>{ F.q = q.value; SHOWN = PAGE; render(); };
+  qx.onclick = ()=>{ F.q=""; q.value=""; render(); };
   qx.style.display = F.q ? "block" : "none";
   document.getElementById("f-day").onchange = e=>{ F.day=+e.target.value; F.lg="all"; F.game="all"; SHOWN = PAGE; render(); };
   document.getElementById("f-lg").onchange = e=>{ F.lg=e.target.value; F.game="all"; SHOWN = PAGE; render(); };

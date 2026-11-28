@@ -2322,6 +2322,24 @@ function filtered(){
   });
 }
 
+// Redraws the board but leaves the search box in place while it's being typed in.
+// Swapping it out on every letter makes phones drop the keyboard, jump the page and lose letters.
+function paint(h){
+  const live = document.getElementById("f-q");
+  if(!live || document.activeElement !== live){ app.innerHTML = h; return; }
+  const tmp = document.createElement("div"); tmp.innerHTML = h;
+  const lc = live.closest(".controls"), nc = tmp.querySelector(".controls");
+  let lt = lc, nt = nc;
+  while(lt && lt.parentNode !== app) lt = lt.parentNode;
+  while(nt && nt.parentNode !== tmp) nt = nt.parentNode;
+  if(!lt || !nt || lt !== lc || nt !== nc){ app.innerHTML = h; return; }
+  [...nc.children].forEach((c, j)=>{ const oc = lc.children[j]; if(oc && !oc.contains(live)) oc.replaceWith(c); });
+  [...app.children].forEach(o=>{ if(o !== lc) o.remove(); });
+  const kids = [...tmp.children], k = kids.indexOf(nc);
+  kids.slice(0, k).forEach(n=> app.insertBefore(n, lc));
+  kids.slice(k + 1).forEach(n=> app.appendChild(n));
+}
+
 function render(banner){
   const rows = filtered();
   const all = tabRows(), top = all[0];
@@ -2362,7 +2380,7 @@ function render(banner){
   h += '<details class="method"><summary>How the model works</summary>'
     + '<p>Six inputs, each an index where <b style="color:var(--ink)">1.00 = average for the position</b>: red-zone role (with inside-the-5 weighting), usage, scoring form, defense-vs-position matchup, the Vegas-implied team total, and a yardage engine. The <b style="color:var(--ink)">TD Score (0\\u2013100)</b> is these six, weighted and scaled, with a light weather adjustment outdoors. Projected yards blend per-game production with the matchup and game environment.</p></details>';
   h += '';
-  app.innerHTML = h;
+  paint(h);
   wire();
 }
 
@@ -2381,12 +2399,12 @@ function wire(){
   document.getElementById("f-pos").onchange = e=>{ F.pos=e.target.value; render(); };
   const q = document.getElementById("f-q"), qx = document.getElementById("f-qx");
   q.oninput = ()=>{ F.q = q.value; qx.style.display = F.q? "block":"none"; renderRowsOnly(); };
-  qx.onclick = ()=>{ F.q=""; render(); };
+  qx.onclick = ()=>{ F.q=""; q.value=""; render(); };
   qx.style.display = F.q? "block":"none";
   document.getElementById("f-game").onchange = e=>{ F.game=e.target.value; render(); };
   document.getElementById("f-tier").onchange = e=>{ F.tier=e.target.value; render(); };
 }
-function renderRowsOnly(){ render(); const q=document.getElementById("f-q"); q.focus(); const v=q.value; q.value=""; q.value=v; }
+function renderRowsOnly(){ render(); }
 
 /* live touchdowns: in-game stats while a game is on, until the next build has the official ones */
 const LIVE_DIRECT = "https://api.sleeper.app/v1/stats/nfl/regular/";

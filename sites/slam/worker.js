@@ -2122,6 +2122,24 @@ function filtered(list){
   });
 }
 
+// Redraws the board but leaves the search box in place while it's being typed in.
+// Swapping it out on every letter makes phones drop the keyboard, jump the page and lose letters.
+function paint(h){
+  const live = document.getElementById("f-q");
+  if(!live || document.activeElement !== live){ app.innerHTML = h; return; }
+  const tmp = document.createElement("div"); tmp.innerHTML = h;
+  const lc = live.closest(".controls"), nc = tmp.querySelector(".controls");
+  let lt = lc, nt = nc;
+  while(lt && lt.parentNode !== app) lt = lt.parentNode;
+  while(nt && nt.parentNode !== tmp) nt = nt.parentNode;
+  if(!lt || !nt || lt !== lc || nt !== nc){ app.innerHTML = h; return; }
+  [...nc.children].forEach((c, j)=>{ const oc = lc.children[j]; if(oc && !oc.contains(live)) oc.replaceWith(c); });
+  [...app.children].forEach(o=>{ if(o !== lc) o.remove(); });
+  const kids = [...tmp.children], k = kids.indexOf(nc);
+  kids.slice(0, k).forEach(n=> app.insertBefore(n, lc));
+  kids.slice(k + 1).forEach(n=> app.appendChild(n));
+}
+
 function render(banner){
   const all = sorted(), rows = filtered(all), top = all[0], k = KEY[F.stat];
   let h = '<header class="hero"><div class="topbar"><div>'
@@ -2160,7 +2178,7 @@ function render(banner){
      : '<div class="status"><div class="big">🏀</div><h2>No players match</h2><p>Loosen the filters to see the board.</p></div>';
   h += '<details class="method"><summary>How the model works</summary>'
     + '<p>Each player gets a projection for points, rebounds and assists: his <b style="color:var(--ink)">minutes</b> times his <b style="color:var(--ink)">per-minute rate</b>, adjusted for the <b style="color:var(--ink)">opponent’s defense against his position</b>, the <b style="color:var(--ink)">pace</b> of the game, home court, and <b style="color:var(--ink)">teammates ruled out tonight</b>. The <b style="color:var(--ink)">Score (0–100)</b> weighs that projection against a typical 30-minute starter, plus minutes, recent form, matchup and pace. This season is blended with last so early-season streaks can’t swing it: last season counts as 20 games of rates and 10 games of minutes, fading as this season builds. Players ruled out are taken off the board.</p></details>';
-  app.innerHTML = h;
+  paint(h);
   wire();
 }
 
@@ -2183,14 +2201,14 @@ function wire(){
   if(GV){ wireGames(); return; }
   const q = document.getElementById("f-q"), qx = document.getElementById("f-qx");
   q.oninput = ()=>{ F.q = q.value; qx.style.display = F.q? "block":"none"; renderRowsOnly(); };
-  qx.onclick = ()=>{ F.q=""; render(); };
+  qx.onclick = ()=>{ F.q=""; q.value=""; render(); };
   qx.style.display = F.q? "block":"none";
   document.getElementById("f-game").onchange = e=>{ F.game=e.target.value; render(); };
   document.getElementById("f-day").onchange = e=>{ DAYSEL = +e.target.value; F.game = "all"; boot(true); };
   document.getElementById("f-pos").onchange = e=>{ F.pos=e.target.value; render(); };
   document.getElementById("f-tier").onchange = e=>{ F.tier=e.target.value; render(); };
 }
-function renderRowsOnly(){ render(); const q=document.getElementById("f-q"); q.focus(); const v=q.value; q.value=""; q.value=v; }
+function renderRowsOnly(){ render(); }
 
 /* live game status from ESPN's scoreboard while games are on */
 const LIVE_PRE = 300, LIVE_SPAN = 4*3600;
