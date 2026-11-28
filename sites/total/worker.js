@@ -1711,13 +1711,16 @@ document.querySelectorAll('input[type=password]').forEach(function(i){
 });})();</script>`;
 const HQA_FINE = `<p class="fine">21+ only. By continuing you agree to our <a href="/privacy">privacy policy</a>. Gambling problem? Call <a href="tel:18004264537">1-800-GAMBLER</a>.</p>`;
 
+// the Apple button only shows once its keys are set up, so nobody taps a dead end
+let HQA_APPLE = false;
+
 function hqaLogin(url, next, error, email) {
   const n = encodeURIComponent(next || "/");
   return hqaHtml(hqaPage("Sign in · Total HQ", `
 <h1>TOTAL <span>HQ</span></h1>
 <p class="lede">Sign in to use the boards. New here? <b>Creating an account is free.</b></p>
 ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
-<a class="btn apple" href="/auth/apple?next=${n}">Continue with Apple</a>
+${HQA_APPLE ? `<a class="btn apple" href="/auth/apple?next=${n}">Continue with Apple</a>` : ""}
 <a class="btn" href="/auth/google?next=${n}">Continue with Google</a>
 <div class="or">or</div>
 <form method="post" action="/auth/password">
@@ -2290,6 +2293,7 @@ async function hqaWelcome1(env, url, u) {
 // ---------- routes ----------
 async function hqaAuth(request, env, ctx, url) {
   const path = url.pathname, post = request.method === "POST";
+  HQA_APPLE = !!(env.APPLE_SERVICES_ID && env.APPLE_TEAM_ID && env.APPLE_KEY_ID && env.APPLE_PRIVATE_KEY);
   // forms only count when they come from this site (Apple's callback is the one cross-site post)
   if (post && path !== "/auth/apple/callback" && request.headers.get("Origin") !== url.origin) {
     if (/^\/(auth|account|logout|signup|forgot|admin)/.test(path)) return new Response("Forbidden", { status: 403 });
