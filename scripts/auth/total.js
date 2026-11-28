@@ -166,8 +166,8 @@ ${HQA_APPLE ? `<a class="btn apple" href="/auth/apple?next=${n}">Continue with A
 <div class="or">or</div>
 <form method="post" action="/auth/password">
   <input type="hidden" name="next" value="${hqaEsc(next || "/")}">
-  <label class="f" for="email">Email</label>
-  <input id="email" type="email" name="email" autocomplete="username" inputmode="email" required value="${hqaEsc(email || "")}">
+  <label class="f" for="email">Email or username</label>
+  <input id="email" type="text" name="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required value="${hqaEsc(email || "")}">
   <label class="f" for="pw" style="margin-top:12px">Password</label>
   <input id="pw" type="password" name="password" autocomplete="current-password" required>
   <button class="btn go" type="submit">Sign in</button>
@@ -336,13 +336,18 @@ function hqaAccountPage(me, note, error) {
   const p = hqaPrefs(me);
   const how = { apple: "Apple", google: "Google", email: "Email", password: "Email and password", invite: "Invite" }[me.method] || me.method;
   return hqaPage("Your account · Total HQ", `
-<div class="top"><a href="/">← Total HQ</a><span><a href="/groups">Groups</a> · ${me.admin ? `<a href="/admin">Admin</a> · ` : ""}<a href="/privacy">Privacy</a></span></div>
+<div class="top"><a href="/">← Total HQ</a><span><a href="/groups">Groups</a>${me.admin ? ` · <a href="/admin">Admin</a>` : ""}</span></div>
 <h1>YOUR <span>ACCOUNT</span></h1>
 ${note ? `<p class="note ok">${hqaEsc(note)}</p>` : ""}
 ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
-<dl class="me"><dt>Email</dt><dd>${hqaEsc(me.email)}</dd><dt>Signed up with</dt><dd>${how}</dd>
+<dl class="me">${me.username ? `<dt>Username</dt><dd>@${hqaEsc(me.username)}</dd>` : ""}<dt>Email</dt><dd>${hqaEsc(me.email)}</dd><dt>Signed up with</dt><dd>${how}</dd>
 <dt>Member since</dt><dd>${new Date(me.created_at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Chicago" })}</dd>
 ${me.free_until > Date.now() ? `<dt>Premium</dt><dd>${me.free_until >= HQA_FOREVER ? "Free for life" : "Free until " + new Date(me.free_until).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Chicago" })}</dd>` : ""}</dl>
+<h2>Profile</h2>
+<form method="post" action="/account/profile">
+  ${hqpFields({ first: me.first_name, last: me.last_name, username: me.username }, me)}
+  <button class="btn go" type="submit">Save profile</button>
+</form>
 <h2>Preferences</h2>
 <form method="post" action="/account/prefs">
   <label class="f">My books <span style="color:var(--dim)">(betslips price only these; none ticked = every book)</span></label>
@@ -387,6 +392,11 @@ async function hqaAccount(request, env, url, path) {
     return hqaHtml(hqaAccountPage({ ...me, opt_in: on }, on ? "You'll get occasional updates." : "Update emails are off."));
   }
   if (path === "/account/password" && request.method === "POST") return hqaChangePassword(request, env, url, me);
+  if (path === "/account/profile" && request.method === "POST") {
+    const err = await hqpSave(env, me, await hqaForm(request), true);
+    if (err) return hqaHtml(hqaAccountPage(me, "", err), 400);
+    return hqaHtml(hqaAccountPage(await hqaSession(request, env), "Profile saved."));
+  }
   if (path === "/account/prefs" && request.method === "POST") {
     const f = await hqaForm(request), p = hqaPrefs(me);
     p.books = f.getAll("books").map(String).filter(b => HQA_BOOKS[b]);
@@ -408,6 +418,7 @@ async function hqaAccount(request, env, url, path) {
       db.prepare("DELETE FROM codes WHERE email = ?").bind(me.email),
       db.prepare("DELETE FROM setup WHERE user_id = ?").bind(me.id),
       db.prepare("DELETE FROM attempts WHERE email = ?").bind(me.email),
+      db.prepare("DELETE FROM photos WHERE user_id = ?").bind(me.id),
       db.prepare("DELETE FROM users WHERE id = ?").bind(me.id),
     ]);
     return hqaHtml(hqaPage("Account deleted · Total HQ", `<h1>ACCOUNT <span>DELETED</span></h1>
@@ -418,12 +429,15 @@ async function hqaAccount(request, env, url, path) {
 
 // ---------- privacy ----------
 const HQA_PRIVACY = hqaPage("Privacy · Total HQ", `
-<div class="top"><a href="/">← Total HQ</a><span>Updated November 27, 2026</span></div>
+<div class="top"><a href="/">← Total HQ</a><span>Updated November 28, 2026</span></div>
 <h1>PRIVACY</h1>
 <div class="prose">
 <p>HQ keeps as little about you as it can. Here's all of it, in plain words.</p>
 <h2>What we keep</h2>
 <ul>
+<li><b>Your first and last name.</b> They stay private. Other members never see them; only HQ staff can.</li>
+<li><b>Your username.</b> It's your public handle, the name other members see, and a second way to sign in.</li>
+<li><b>A profile photo, if you add one.</b> People in your groups see the name you use there (your username unless you change it) and your photo. Anyone with the direct link to your photo can open it, so only add one you're happy to share.</li>
 <li><b>Your email address</b>, so you have an account. If you sign in with Apple and choose to hide your email, we only get Apple's relay address.</li>
 <li><b>How you signed in</b> (Apple, Google or email and password) and the account ID Apple or Google gives us, so you can sign in again.</li>
 <li><b>Your password, scrambled.</b> We store a one-way hash made with a random salt, never the password itself. Nobody at HQ can read it.</li>
@@ -440,7 +454,7 @@ const HQA_PRIVACY = hqaPage("Privacy · Total HQ", `
 <h2>Emails</h2>
 <p>We email you when you ask to reset your password. We only send anything else if you asked for updates, and every update has a way to stop them.</p>
 <h2>Deleting your account</h2>
-<p>Go to <a href="/account">your account</a> and choose Delete. Your account and visit history are removed right away.</p>
+<p>Go to <a href="/account">your account</a> and choose Delete. Your account, photo and visit history are removed right away.</p>
 <h2>Age</h2>
 <p>HQ is for people 21 and older. Gambling problem? Call <a href="tel:18004264537">1-800-GAMBLER</a>.</p>
 <h2>Questions</h2>
@@ -489,7 +503,7 @@ async function hqaAdmin(request, env, url) {
   const unsent = members.filter(m => !m.has_pw && !m.has_sso && !m.welcomed).length;
   const fmt = t => t ? new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "2-digit", timeZone: "America/Chicago" }) : "";
   const since = d => hqaDay(now - d * 864e5);
-  const [tot, wk, act, opt, methods, signups, daily, sites] = await db.batch([
+  const [tot, wk, act, opt, methods, signups, daily, sites, nosetup, tomail] = await db.batch([
     db.prepare("SELECT COUNT(*) n FROM users"),
     db.prepare("SELECT COUNT(*) n FROM users WHERE created_at > ?").bind(now - 7 * 864e5),
     db.prepare("SELECT COUNT(DISTINCT user_id) n FROM visits WHERE day = ?").bind(today),
@@ -498,6 +512,8 @@ async function hqaAdmin(request, env, url) {
     db.prepare("SELECT date((created_at - 21600000) / 1000, 'unixepoch') day, COUNT(*) n FROM users WHERE created_at > ? GROUP BY day").bind(now - 14 * 864e5),
     db.prepare("SELECT day, COUNT(DISTINCT user_id) n FROM visits WHERE day >= ? GROUP BY day").bind(since(13)),
     db.prepare("SELECT site, SUM(day = ?) today, COUNT(DISTINCT CASE WHEN day >= ? THEN user_id END) week FROM visits WHERE day >= ? GROUP BY site").bind(today, since(6), since(29)),
+    db.prepare("SELECT COUNT(*) n FROM users WHERE first_name IS NULL OR last_name IS NULL OR username IS NULL"),
+    db.prepare("SELECT COUNT(*) n FROM users WHERE (first_name IS NULL OR last_name IS NULL OR username IS NULL) AND setup_mailed IS NULL AND (pw_hash IS NOT NULL OR google_sub IS NOT NULL OR apple_sub IS NOT NULL)"),
   ]);
   const n = r => (r.results[0] || {}).n || 0;
   const by = (r, k) => Object.fromEntries(r.results.map(x => [x[k], x]));
@@ -527,6 +543,9 @@ ${HQA_SITES.map(s => `<tr><td>${name[s]}</td><td>${(st[s] || {}).today || 0}</td
 <table><thead><tr><th>Day</th><th>New accounts</th><th>Active people</th></tr></thead><tbody>
 ${days.map(d => `<tr><td>${new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })}</td><td>${(su[d] || {}).n || 0}</td><td>${(da[d] || {}).n || 0}</td></tr>`).join("")}
 </tbody></table>
+<h2>Finish setup</h2>
+<p class="lede" style="margin:0 0 6px">${n(nosetup)} of ${n(tot)} members still need a first and last name and a username. They're asked for both the next time they open a board.</p>
+<p class="lede" style="margin:0">${n(tomail) ? "A reminder email goes out by itself a day and a half after this launch, once to each of the " + n(tomail) + " who still haven't finished." : "Everyone who needed the reminder email has had it."}</p>
 <h2>What's new emails</h2>
 <p class="lede" style="margin:0 0 6px">Tell members about new features. Drafts wait for you to read, edit and send.</p>
 <a class="btn" href="/admin/news">Open what's new emails</a>
@@ -573,15 +592,18 @@ function hqaPwProblem(pw, again) {
 }
 async function hqaPassword(request, env, url) {
   const f = await hqaForm(request), db = env.ACCOUNTS, now = Date.now();
-  const email = String(f.get("email") || "").trim().toLowerCase(), pw = String(f.get("password") || ""), next = String(f.get("next") || "/");
+  const typed = String(f.get("email") || "").trim().toLowerCase(), pw = String(f.get("password") || ""), next = String(f.get("next") || "/");
+  // a username signs in the same as the email it belongs to (and shares its lockout)
+  const byName = /.@/.test(typed) ? null : await db.prepare("SELECT email FROM users WHERE username = ?").bind(hqpUser(typed)).first();
+  const email = byName ? byName.email : typed;
   const lock = await db.prepare("SELECT fails, locked_until FROM attempts WHERE email = ?").bind(email).first();
-  if (lock && lock.locked_until > now) return hqaLogin(url, next, "Too many wrong passwords. Try again in 15 minutes, or reset your password.", email);
+  if (lock && lock.locked_until > now) return hqaLogin(url, next, "Too many wrong passwords. Try again in 15 minutes, or reset your password.", typed);
   const u = await db.prepare("SELECT id, pw_hash FROM users WHERE email = ?").bind(email).first();
-  if (u && !u.pw_hash) return hqaLogin(url, next, "This account doesn't have a password yet. Tap Create an account with this email to set one, or use Apple or Google.", email);
+  if (u && !u.pw_hash) return hqaLogin(url, next, "This account doesn't have a password yet. Tap Create an account with this email to set one, or use Apple or Google.", typed);
   if (!u || !(await hqaPwCheck(pw, u.pw_hash))) {
     const fails = (lock ? lock.fails : 0) + 1;
     await db.prepare("INSERT OR REPLACE INTO attempts (email, fails, locked_until) VALUES (?, ?, ?)").bind(email, fails >= 5 ? 0 : fails, fails >= 5 ? now + 15 * HQA_MIN : 0).run();
-    return hqaLogin(url, next, "That email and password don't match.", email);
+    return hqaLogin(url, next, /.@/.test(typed) ? "That email and password don't match." : "That username and password don't match.", typed);
   }
   await db.prepare("DELETE FROM attempts WHERE email = ?").bind(email).run();
   return hqaContinue(env, url, u.id, next, await hqaStartSession(env, u.id, "total-hq"));
@@ -742,9 +764,11 @@ async function hqaWelcome1(env, url, u) {
 async function hqaAuth(request, env, ctx, url) {
   const path = url.pathname, post = request.method === "POST";
   HQA_APPLE = !!(env.APPLE_SERVICES_ID && env.APPLE_TEAM_ID && env.APPLE_KEY_ID && env.APPLE_PRIVATE_KEY);
+  const live = /^\/live\/(nhl|nba|nfl|soccer)$/.exec(path);
+  if (live && request.method === "GET") return hqlFeed(env, ctx, live[1]);
   // forms only count when they come from this site (Apple's callback is the one cross-site post)
   if (post && path !== "/auth/apple/callback" && request.headers.get("Origin") !== url.origin) {
-    if (/^\/(auth|account|logout|signup|forgot|admin|groups|join)/.test(path)) return new Response("Forbidden", { status: 403 });
+    if (/^\/(auth|account|logout|signup|forgot|admin|groups|join|setup)/.test(path)) return new Response("Forbidden", { status: 403 });
   }
   if (path === "/login") {
     const next = url.searchParams.get("next") || "/";
@@ -752,6 +776,9 @@ async function hqaAuth(request, env, ctx, url) {
     return me ? hqaContinue(env, url, me.id, next) : hqaLogin(url, next);
   }
   if (path === "/privacy") return hqaHtml(HQA_PRIVACY);
+  if (path === "/setup") return hqpSetup(request, env, url);
+  const pic = /^\/u\/([0-9a-f]{16})\.jpg$/.exec(path);
+  if (pic) return hqpServePhoto(env, pic[1]);
   if (path === "/auth/email" && post) return hqaEmailStart(request, env, url);
   if (path === "/auth/email/verify" && post) return hqaEmailVerify(request, env, url);
   if (path === "/auth/google") return hqaGoogleStart(env, url);
@@ -767,7 +794,11 @@ async function hqaAuth(request, env, ctx, url) {
   if (path === "/admin/news" || path.startsWith("/admin/news/")) return hqnAdmin(request, env, url);
   if (path === "/unsubscribe") return hqnUnsub(request, env, url);
   if (path === "/admin" || path.startsWith("/admin/")) return hqaAdmin(request, env, url);
-  if (path === "/groups" || path.startsWith("/groups/") || path.startsWith("/join/")) return hqgRoute(request, env, url);
+  if (path === "/groups" || path.startsWith("/groups/") || path.startsWith("/join/")) {
+    const me = await hqaSession(request, env);
+    if (me && (!me.first_name || !me.last_name || !me.username) && !post) return hqaRedirect("/setup?next=" + encodeURIComponent(path + url.search));
+    return hqgRoute(request, env, url);
+  }
   if (path === "/logout") {
     const me = await hqaSession(request, env);
     if (me && post) await env.ACCOUNTS.prepare("DELETE FROM sessions WHERE user_id = ?").bind(me.id).run();

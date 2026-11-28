@@ -35,7 +35,9 @@ function hqgWeek(ms) {
 function hqgDec(a) { return a > 0 ? 1 + a / 100 : 1 + 100 / -a; }
 function hqgAm(dec) { return dec >= 2 ? Math.round((dec - 1) * 100) : Math.round(-100 / (dec - 1)); }
 function hqgPrice(a) { return a == null ? "" : a > 0 ? "+" + a : String(a); }
-function hqgUnits(u) { return (u > 0 ? "+" : u < 0 ? "−" : "") + Math.abs(u).toFixed(1) + "u"; }
+// a hit scores 10 points for every 1x it pays (+120 is 12, +600 is 60); a miss scores nothing, so nobody goes negative
+function hqgPts(p) { return p.status === "won" ? Math.max(1, Math.round(10 * (p.odds != null ? hqgDec(p.odds) - 1 : 1))) : 0; }
+const HQG_FIRE = 3;   // hits in a row for the 🔥
 function hqgAgo(ms) {
   const m = Math.round((Date.now() - ms) / 60000);
   return m < 1 ? "just now" : m < 60 ? m + "m ago" : m < 1440 ? Math.round(m / 60) + "h ago" : m < 2880 ? "yesterday"
@@ -114,7 +116,7 @@ async function hqgGradeOpen(env) {
 }
 function hqgCron(app) {
   const run = app.scheduled;
-  return { ...app, async scheduled(ev, env, ctx) { if (run) await run.call(app, ev, env, ctx); ctx.waitUntil(hqgGradeOpen(env).catch(() => {})); } };
+  return { ...app, async scheduled(ev, env, ctx) { if (run) await run.call(app, ev, env, ctx); ctx.waitUntil(hqgGradeOpen(env).catch(() => {})); ctx.waitUntil(hqpSetupCron(env).catch(() => {})); } };
 }
 
 // an account being deleted: out of every group, and the groups it owns go with it
@@ -139,7 +141,7 @@ async function hqgMine(env, uid) {
 async function hqgGroup(env, gid, uid) {
   const g = await env.ACCOUNTS.prepare("SELECT * FROM groups WHERE id = ?").bind(gid).first();
   if (!g) return null;
-  const { results } = await env.ACCOUNTS.prepare("SELECT m.user_id, m.name, m.joined_at FROM members m JOIN users u ON u.id = m.user_id WHERE m.group_id = ? ORDER BY m.joined_at").bind(gid).all();
+  const { results } = await env.ACCOUNTS.prepare("SELECT m.user_id, m.name, m.joined_at, u.photo_v FROM members m JOIN users u ON u.id = m.user_id WHERE m.group_id = ? ORDER BY m.joined_at").bind(gid).all();
   g.members = results || [];
   g.me = g.members.find(m => m.user_id === uid) || null;
   g.owner = g.owner_id === uid;
@@ -147,15 +149,20 @@ async function hqgGroup(env, gid, uid) {
 }
 function hqgBoard(g, posts, week) {
   const rows = {};
-  for (const m of g.members) rows[m.user_id] = { name: m.name, uid: m.user_id, w: 0, l: 0, u: 0, open: 0 };
+  for (const m of g.members) rows[m.user_id] = { name: m.name, uid: m.user_id, w: 0, pts: 0, open: 0, run: 0, fire: false };
   for (const p of posts) {
     const r = rows[p.user_id];
     if (!r || (week && p.week !== week)) continue;
-    if (p.status === "won") { r.w++; r.u += p.units || 0; }
-    else if (p.status === "lost") { r.l++; r.u += p.units || 0; }
+    if (p.status === "won") { r.w++; r.pts += hqgPts(p); }
     else if (p.status === "open") r.open++;
   }
-  return Object.values(rows).sort((a, b) => b.u - a.u || b.w - a.w || a.l - b.l || a.name.localeCompare(b.name));
+  // on fire: their latest settled slips in this group, newest first, are all hits
+  const settled = posts.filter(p => p.status === "won" || p.status === "lost").sort((a, b) => (b.settled_at || 0) - (a.settled_at || 0));
+  for (const r of Object.values(rows)) {
+    for (const p of settled) { if (p.user_id !== r.uid) continue; if (p.status !== "won") break; r.run++; }
+    r.fire = r.run >= HQG_FIRE;
+  }
+  return Object.values(rows).sort((a, b) => b.pts - a.pts || b.w - a.w || a.name.localeCompare(b.name));
 }
 
 // ---------- pages ----------
@@ -172,7 +179,8 @@ const HQG_CSS = `<style>
 .card{border:1px solid var(--rule);background:var(--lift);border-radius:16px;padding:14px;margin-top:12px}
 .card.won{border-color:rgba(74,222,128,.35)}.card.lost{border-color:rgba(255,77,61,.3)}
 .who{display:flex;align-items:center;gap:10px}
-.av{width:34px;height:34px;border-radius:50%;background:var(--paper);color:#000;font-weight:700;font-size:14px;display:grid;place-items:center;flex:none}
+.av img{width:100%;height:100%;object-fit:cover}
+.av{overflow:hidden;width:34px;height:34px;border-radius:50%;background:var(--paper);color:#000;font-weight:700;font-size:14px;display:grid;place-items:center;flex:none}
 .who .nm{flex:1;min-width:0;font-weight:600;font-size:15px}.who .nm span{color:var(--mute);font-weight:400;font-size:13px}
 .px{text-align:right}.px b{display:block;font-family:'Big Shoulders Display',sans-serif;font-size:28px;line-height:1}.px span{color:var(--mute);font-size:12px}
 .say{margin-top:10px;font-size:15px;line-height:1.45}
@@ -213,7 +221,10 @@ function hqgTop(back, label) {
   return `<div class="gtop"><a href="${back}">← ${hqaEsc(label)}</a><a href="/guide#groups">How groups work</a></div>`;
 }
 function hqgInit(name) { return hqaEsc((String(name || "?").trim()[0] || "?").toUpperCase()); }
+// a member's photo if they added one, else the first letter of their name
+function hqgAv(m, name) { return m && m.photo_v ? `<img src="/u/${hqaEsc(m.user_id)}.jpg?v=${m.photo_v}" alt="">` : hqgInit(name); }
 function hqgDefaultName(me) {
+  if (hqpShort(me)) return hqpShort(me).slice(0, 24);
   const s = String(me.email || "").split("@")[0].replace(/[._+-]+/g, " ").replace(/[0-9]+/g, "").trim();
   return s ? s.replace(/\b\w/g, c => c.toUpperCase()).slice(0, 24) : "";
 }
@@ -233,7 +244,7 @@ ${groups.length ? groups.map(g => `<a class="card row" href="/groups/${g.id}"><d
   <input id="yname" type="text" name="you" maxlength="24" value="${hqaEsc(hqgDefaultName(me))}" required>
   <button class="btn go" type="submit">Start group</button>
 </form>
-<p class="fine">You’ll own it: only you can invite people, remove members or reset the invite link. Members only ever see the names people choose, never emails.</p>`);
+<p class="fine">You’ll own it: only you can invite people, remove members or reset the invite link. Members only ever see the names people choose, never real names or emails.</p>`);
 }
 
 function hqgLegs(legs, res) {
@@ -244,14 +255,14 @@ function hqgLegs(legs, res) {
   }).join("")}</div>`;
 }
 function hqgCard(g, p, me) {
-  const legs = JSON.parse(p.legs), res = p.res ? JSON.parse(p.res) : null, who = (g.members.find(m => m.user_id === p.user_id) || {}).name || "Former member";
+  const legs = JSON.parse(p.legs), res = p.res ? JSON.parse(p.res) : null, wm = g.members.find(m => m.user_id === p.user_id), who = (wm || {}).name || "Former member";
   const canTail = p.status === "open" && legs.some(l => !l.t || l.t > Date.now());
   const n = p.tails || 0, mine = !!p.tailed, own = p.user_id === me.id;
-  const result = p.status === "won" ? `<span class="res won">WON ${p.units != null ? hqgUnits(p.units) : ""}</span>` : p.status === "lost" ? `<span class="res lost">LOST −1.0u</span>`
+  const result = p.status === "won" ? `<span class="res won">HIT · +${hqgPts(p)} PTS</span>` : p.status === "lost" ? `<span class="res void">MISSED</span>`
     : p.status === "void" ? `<span class="res void">NO RESULT</span>` : "";
   const ft = (n ? n + " tailed" : own ? "Your slip" : "Be the first to tail") + (mine ? " · you’re in" : "");
   const act = result || (canTail ? `<form method="post" action="/groups/${g.id}/tail/${p.id}"><button class="tail${mine ? " done" : ""}" type="submit">${mine ? "Tail again" : "Tail"}</button></form>` : `<span class="res void">STARTED</span>`);
-  return `<div class="card ${p.status}"><div class="who"><div class="av">${hqgInit(who)}</div><div class="nm">${hqaEsc(who)} <span>· ${hqgAgo(p.created_at)}</span><div class="gsub" style="margin:0;font-size:12.5px">${legs.length}-leg parlay${p.bk ? " · " + hqaEsc(HQG_BOOK[p.bk] || p.bk) : ""}</div></div>
+  return `<div class="card ${p.status}"><div class="who"><div class="av">${hqgAv(wm, who)}</div><div class="nm">${hqaEsc(who)} <span>· ${hqgAgo(p.created_at)}</span><div class="gsub" style="margin:0;font-size:12.5px">${legs.length}-leg parlay${p.bk ? " · " + hqaEsc(HQG_BOOK[p.bk] || p.bk) : ""}</div></div>
 <div class="px"><b>${p.odds != null ? hqgPrice(p.odds) : "—"}</b></div></div>
 ${p.note ? `<div class="say">“${hqaEsc(p.note)}”</div>` : ""}${hqgLegs(legs, res)}
 <div class="foot"><div class="ft">${ft}</div>${act}</div>
@@ -269,10 +280,10 @@ ${note ? `<p class="note ok">${hqaEsc(note)}</p>` : ""}${error ? `<p class="note
     const monday = new Date(week + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
     body = `<div class="span"><a href="/groups/${g.id}?tab=board" class="${span !== "all" ? "on" : ""}">This week</a><a href="/groups/${g.id}?tab=board&span=all" class="${span === "all" ? "on" : ""}">All time</a></div>
 <div class="gsub" style="margin-bottom:6px">${span === "all" ? "Every slip posted in this group" : "Week of " + monday + " · starts fresh every Monday"}</div>
-<table class="lb"><thead><tr><th>#</th><th>Member</th><th>W-L</th><th>Units</th></tr></thead><tbody>
-${rows.map((r, i) => `<tr class="${r.uid === me.id ? "me" : ""}"><td class="rk"${i === 0 && (r.w || r.l) ? ' style="color:#F5C451"' : ""}>${i + 1}</td><td>${hqaEsc(r.name)}${r.uid === g.owner_id ? ` <span class="tag" style="font-size:9.5px;padding:2px 6px">OWNER</span>` : ""}${r.open ? `<div class="gsub" style="margin:0;font-size:12px">${r.open} open</div>` : ""}</td><td>${r.w}-${r.l}</td><td class="${r.u > 0 ? "up" : r.u < 0 ? "down" : ""}">${hqgUnits(r.u)}</td></tr>`).join("")}
+<table class="lb"><thead><tr><th>#</th><th>Member</th><th>Hits</th><th>Points</th></tr></thead><tbody>
+${rows.map((r, i) => `<tr class="${r.uid === me.id ? "me" : ""}"><td class="rk"${i === 0 && r.pts ? ' style="color:#F5C451"' : ""}>${i + 1}</td><td>${hqaEsc(r.name)}${r.fire ? ` <span title="${r.run} hits in a row" aria-label="${r.run} hits in a row">🔥</span>` : ""}${r.uid === g.owner_id ? ` <span class="tag" style="font-size:9.5px;padding:2px 6px">OWNER</span>` : ""}${r.open ? `<div class="gsub" style="margin:0;font-size:12px">${r.open} open</div>` : ""}</td><td>${r.w}</td><td class="${r.pts ? "up" : ""}">${r.pts}</td></tr>`).join("")}
 </tbody></table>
-<p class="fine">Only slips posted in ${hqaEsc(g.name)} count, at 1 unit each. A win pays the parlay’s price when it was posted. Slips settle when every leg is final.</p>`;
+<p class="fine">Only slips posted in ${hqaEsc(g.name)} count. A hit scores 10 points for every 1x it pays at the price when it was posted, so a +120 hit is 12 points and a +600 hit is 60. Misses don’t cost anything. 🔥 means ${HQG_FIRE} or more hits in a row. Slips settle when every leg is final.</p>`;
   } else {
     body = posts.length ? posts.slice(0, HQG_FEED).map(p => hqgCard(g, p, me)).join("")
       : `<div class="empty">No slips yet. Build a parlay on any board, open your betslip and tap <b>Post to group</b>.</div>`;
@@ -281,7 +292,7 @@ ${rows.map((r, i) => `<tr class="${r.uid === me.id ? "me" : ""}"><td class="rk"$
 <p class="lede" style="margin:0">Anyone with this link can join after signing in. Reset it to stop an old link working.</p>
 <div class="link"><input type="text" id="inv" value="${hqaEsc("https://" + "__HOST__" + "/join/" + g.invite)}" readonly aria-label="Invite link"><button type="button" id="copy">Copy</button></div>
 <form method="post" action="/groups/${g.id}/reset"><button class="btn quiet" type="submit">Reset invite link</button></form>
-<h2>Members</h2>${g.members.map(m => `<div class="mem"><div class="av" style="width:28px;height:28px;font-size:12px">${hqgInit(m.name)}</div><div class="nm">${hqaEsc(m.name)}${m.user_id === me.id ? " (you)" : ""}</div>${m.user_id === me.id ? "" : `<form method="post" action="/groups/${g.id}/remove"><input type="hidden" name="uid" value="${hqaEsc(m.user_id)}"><button type="submit">Remove</button></form>`}</div>`).join("")}
+<h2>Members</h2>${g.members.map(m => `<div class="mem"><div class="av" style="width:28px;height:28px;font-size:12px">${hqgAv(m, m.name)}</div><div class="nm">${hqaEsc(m.name)}${m.user_id === me.id ? " (you)" : ""}</div>${m.user_id === me.id ? "" : `<form method="post" action="/groups/${g.id}/remove"><input type="hidden" name="uid" value="${hqaEsc(m.user_id)}"><button type="submit">Remove</button></form>`}</div>`).join("")}
 <h2>Delete group</h2><form method="post" action="/groups/${g.id}/delete"><label class="check"><input type="checkbox" name="sure" value="yes" required><span>Yes, delete ${hqaEsc(g.name)} and its leaderboard</span></label><button class="btn quiet" type="submit" style="color:var(--hq)">Delete group</button></form>
 <script>(function(){var b=document.getElementById("copy"),i=document.getElementById("inv");b.onclick=function(){var done=function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1600)};
 if(navigator.share){navigator.share({title:"Join ${hqaEsc(g.name).replace(/"/g, "")} on Total HQ",url:i.value}).catch(function(){});return;}
@@ -316,7 +327,7 @@ ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
   <input id="yname" type="text" name="you" maxlength="24" value="${hqaEsc(hqgDefaultName(me))}" required>
   <button class="btn go" type="submit">Join group</button>
 </form>
-<p class="fine">Members see the name you choose, never your email.</p>`);
+<p class="fine">Members see the name you choose, never your real name or email.</p>`);
 }
 
 // ---------- routes ----------

@@ -312,7 +312,7 @@ footer a:hover{color:var(--paper)}
   </div>
   <div class="item">
     <h3>The leaderboard</h3>
-    <p>Every group has its own leaderboard for the week and all time, graded from the real box scores. No disputing who called it. Each slip is one unit: a win pays the price it was posted at, a loss costs the unit, and the week starts fresh every Monday.</p>
+    <p>Every group has its own leaderboard for the week and all time, graded from the real box scores. No disputing who called it. A hit scores points by its odds, so long shots count for more: a +120 hit is 12 points and a +600 hit is 60. A miss costs nothing. Hit three in a row and you get a 🔥 next to your name. The week starts fresh every Monday.</p>
   </div>
 </section>
 
@@ -679,6 +679,8 @@ header{padding:30px 0 0}
 .toprow{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .howlink{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--mute);text-decoration:none;white-space:nowrap}
 .howlink:hover{color:var(--paper)}
+.toplinks{display:flex;gap:16px;align-items:center}
+.howlink .gi svg{width:13px;height:13px}
 .howlink .qm{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--paper);color:var(--void);font-size:11px;font-weight:700;line-height:1}
 .rule{height:1px;background:var(--rule);margin:12px 0 20px}
 h1{font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:clamp(52px,15vw,86px);
@@ -760,6 +762,11 @@ h1 .badge{background:none;color:var(--hq);font-size:1em;font-weight:800;
 .pl-bk b{font-weight:500;font-variant-numeric:tabular-nums}
 .pl-bk.part{color:var(--dim)}
 .pl-bk i{font-style:normal;font-size:11.5px}
+.pl-bk span{min-width:0}
+.pl-mx{display:block;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-pt{opacity:.75;white-space:nowrap;text-align:right}
+.pl-pt i{display:block;font-weight:400}
+.px .pl-pt{color:var(--mute);opacity:1}
 .pl-leg a{color:var(--open);text-decoration:none}
 .pl-leg .no{font-style:normal;font-size:11px;color:#fbbf24}
 .pl-place{display:flex;gap:10px;margin-top:14px}
@@ -905,7 +912,7 @@ footer{margin-top:32px;padding-top:18px;border-top:1px solid var(--rule);
 <div class="wrap">
 
   <header>
-    <div class="toprow"><div class="eyebrow">Every sport · Scored 0–100</div><a class="howlink" href="/guide"><span class="qm">?</span>How HQ works</a></div>
+    <div class="toprow"><div class="eyebrow">Every sport · Scored 0–100</div><div class="toplinks"><a class="howlink" href="/groups"><span class="qm gi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M3.5 19c.7-3 2.8-4.6 5.5-4.6s4.8 1.6 5.5 4.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16.5" cy="9.5" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M17 14.6c2 .4 3.2 1.8 3.6 4.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>Groups</a><a class="howlink" href="/guide"><span class="qm">?</span>How HQ works</a></div></div>
     <div class="rule"></div>
     <h1>TOTAL<span class="badge">HQ</span></h1>
   </header>
@@ -926,6 +933,7 @@ footer{margin-top:32px;padding-top:18px;border-top:1px solid var(--rule);
   <footer>
     <div class="ft-sites"><a href="https://touchdown-hq.com">Touchdown</a><a href="https://slapshot-hq.com">Slapshot</a><a href="https://slam-hq.com">Slam</a><a href="https://futbol-hq.com">Futbol</a><a href="https://moonshot-hq.com">Moonshot</a></div>
     <p>Each board reads the same way: one score, five tiers, every input shown. Projections are estimates, not guarantees, and book prices move.</p>
+    <p class="ft-legal"><a href="/privacy">Privacy</a></p>
     <p class="ft-rg">21+ only. Bet with what you can afford to lose. Gambling problem? Call <a href="tel:18004264537">1-800-GAMBLER</a>.</p>
   </footer>
 
@@ -1131,8 +1139,8 @@ function renderParlay(mode){
   var anyOn = L.some(function(l){ return l.t && Date.now() >= l.t; }), tl = anyOn ? trackTally(L) : null;
   var tsum = tl ? [tl.hit ? tl.hit + ' hit' : '', tl.miss ? tl.miss + ' missed' : '', tl.live ? tl.live + ' live' : '', tl.todo ? tl.todo + ' to start' : ''].filter(Boolean).join(' · ') : '';
   var h = '<div class="pl' + (tl && tl.miss ? ' lost' : tl && tl.hit === L.length ? ' won' : '') + '"><div class="pl-top"><div><div class="t">'+(share ? 'Shared parlay' : 'Your parlay')+'</div><div class="pl-sub">' + L.length + ' leg' + (L.length > 1 ? "s" : "")
-    + (tl ? ' · ' + tsum : (full ? ' · ours ' + pct(ours) + ' · book ' + pct(book) : '') + (pick ? ' · at ' + esc(nm(pick.bk)) : '')) + '</div></div>'
-    + '<div class="px">' + (tl ? (tl.miss ? 'Lost' : tl.hit === L.length ? 'Won' : tl.hit + '/' + L.length) : full ? amer(pick.d) : '—') + '</div></div>';
+    + (tl ? ' · ' + tsum : (full ? ' · ours ' + pct(ours) + ' · book ' + pct(book) : '') + (pick ? (full ? ' · at ' : ' · ' + pick.n + ' at ') + esc(nm(pick.bk)) : '')) + '</div></div>'
+    + '<div class="px">' + (tl ? (tl.miss ? 'Lost' : tl.hit === L.length ? 'Won' : tl.hit + '/' + L.length) : full ? amer(pick.d) : pick ? '<span class="pl-pt">' + amer(pick.d) + '</span>' : '—') + '</div></div>';
   sports.forEach(function(sp){
     h += '<div class="pl-sport">' + esc(sp) + ' HQ</div>';
     L.forEach(function(l, i){
@@ -1161,8 +1169,9 @@ function renderParlay(mode){
     return;
   }
   h += '<div class="pl-sport">Tap a sportsbook to price your parlay there</div>' + books.slice(0, 8).map(function(b){
-    return '<button class="pl-bk' + (pick && b.bk === pick.bk ? ' on' : '') + (b.n < L.length ? ' part' : '') + '" data-bk="' + b.bk + '"><span>' + esc(nm(b.bk)) + '</span>'
-      + (b.n === L.length ? '<b>' + amer(b.d) + '</b>' : '<i>' + b.n + ' of ' + L.length + ' legs</i>') + '</button>';
+    return '<button class="pl-bk' + (pick && b.bk === pick.bk ? ' on' : '') + (b.n < L.length ? ' part' : '') + '" data-bk="' + b.bk + '"><span>' + esc(nm(b.bk))
+      + (b.n < L.length ? '<i class="pl-mx">' + (b.missing.length === 1 ? 'missing ' + esc(b.missing[0].l) : 'missing ' + b.missing.length + ' legs') + '</i>' : '') + '</span>'
+      + (b.n === L.length ? '<b>' + amer(b.d) + '</b>' : '<b class="pl-pt">' + amer(b.d) + '<i>' + b.n + ' of ' + L.length + ' legs</i></b>') + '</button>';
   }).join("");
   h += '<div class="pl-sport">My books' + (PLMY.length ? ' · only these are priced' : ' · tap the ones you use') + '</div><div class="pl-chips">'
     + ["FD", "DK", "FAN", "HR", "MGM", "BR"].map(function(bk){ return '<button class="pl-chip' + (PLMY.indexOf(bk) >= 0 ? ' on' : '') + '" data-my="' + bk + '">' + esc(nm(bk)) + '</button>'; }).join("") + '</div>';
@@ -1486,7 +1495,7 @@ async function hqaSession(request, env) {
   const tok = hqaCookies(request).hq_s;
   if (!tok || !env.ACCOUNTS) return null;
   return await env.ACCOUNTS.prepare(
-    "SELECT u.id, u.email, u.method, u.opt_in, u.admin, u.free_until, u.prefs, u.pw_hash IS NOT NULL has_pw, u.created_at, s.token_hash, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?"
+    "SELECT u.id, u.email, u.method, u.opt_in, u.admin, u.free_until, u.prefs, u.pw_hash IS NOT NULL has_pw, u.created_at, u.name, u.first_name, u.last_name, u.username, u.photo_v, s.token_hash, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?"
   ).bind(await hqaHash(tok), Date.now()).first();
 }
 async function hqaStartSession(env, userId, site) {
@@ -1560,6 +1569,11 @@ function hqaGate(app, site, auth) {
         const back = site === "total-hq" ? url.pathname + url.search : url.href;
         return hqaRedirect(hqaTotal(url, site) + "/login?next=" + encodeURIComponent(back));
       }
+      // every account needs a name and a username: anyone missing one finishes setting up before the boards
+      if (!me.first_name || !me.last_name || !me.username) {
+        const back = site === "total-hq" ? url.pathname + url.search : url.href;
+        return hqaRedirect(hqaTotal(url, site) + "/setup?next=" + encodeURIComponent(back));
+      }
       let res = await app.fetch(request, env, ctx);
       if (res.status === 200 && (res.headers.get("Content-Type") || "").includes("text/html")) res = await hqaDecorate(res, me, url, site);
       const today = hqaDay(Date.now());
@@ -1604,7 +1618,9 @@ async function hqaSavePrefs(request, env, url) {
 }
 async function hqaDecorate(res, me, url, site) {
   const p = hqaPrefs(me), acct = hqaTotal(url, site) + "/account";
-  const who = JSON.stringify({ n: (me.email || "?").charAt(0).toUpperCase(), p, a: acct }).replace(/</g, "\\u003c");
+  const who = JSON.stringify({ n: (me.username || me.email || "?").trim().charAt(0).toUpperCase(), p, a: acct,
+    ph: me.photo_v ? hqaTotal(url, site) + "/u/" + me.id + ".jpg?v=" + me.photo_v : "",
+    live: HQA_LIVE_SPORT[site] || "", lf: HQA_LIVE_SPORT[site] ? hqaTotal(url, site) + "/live/" + HQA_LIVE_SPORT[site] : "" }).replace(/</g, "\\u003c");
   // before the page's own scripts: the account's My books go where the boards read them, and changes there flow back
   const head = `<script>window.HQ_ME=${who};(function(){try{var k="hq.parlay",b=HQ_ME.p.books,ls=window.localStorage,set=Storage.prototype.setItem;
 if(b){var s=JSON.parse(ls.getItem(k)||"{}");if(Array.isArray(s))s={u:0,legs:s};if(JSON.stringify(s.my||[])!==JSON.stringify(b)){s.my=b;set.call(ls,k,JSON.stringify(s));}}
@@ -1612,19 +1628,111 @@ var last=JSON.stringify(b||[]);Storage.prototype.setItem=function(key,v){set.app
 if(m!==last){last=m;fetch("/auth/prefs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({books:JSON.parse(m)})});}}catch(e){}};}catch(e){}})();</script>`;
   // the badge sits at the end of each site's top bar; boards redraw that bar, so it's put back whenever it goes missing
   const tail = `<style>.hq-me{display:inline-flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;border-radius:50%;background:#EDEAE3;color:#08090C;
-font:700 15px/1 system-ui,sans-serif;text-decoration:none;margin-left:8px;align-self:center}.hq-me:focus-visible{outline:2px solid #EDEAE3;outline-offset:2px}</style>
-<script>(function(){function put(){if(document.querySelector(".hq-me"))return;var a=document.createElement("a");a.className="hq-me";a.href=HQ_ME.a;a.textContent=HQ_ME.n;a.title="Your account";a.setAttribute("aria-label","Your account");
+font:700 15px/1 system-ui,sans-serif;text-decoration:none;margin-left:8px;align-self:center}.hq-me{overflow:hidden}.hq-me img{width:100%;height:100%;object-fit:cover;display:block}.hq-me:focus-visible{outline:2px solid #EDEAE3;outline-offset:2px}</style>
+<script>(function(){function put(){if(document.querySelector(".hq-me"))return;var a=document.createElement("a");a.className="hq-me";a.href=HQ_ME.a;if(HQ_ME.ph){var im=document.createElement("img");im.src=HQ_ME.ph;im.alt="";a.appendChild(im);}else a.textContent=HQ_ME.n;a.title="Your account";a.setAttribute("aria-label","Your account");
 var t=document.getElementById("btn-refresh");if(t){t.insertAdjacentElement("afterend",a);return;}
 var h=document.querySelector("header h1");if(!h)return;h.parentNode.style.position="relative";a.style.position="absolute";a.style.right="0";
 a.style.top=(h.offsetTop+h.offsetHeight/2-17)+"px";h.insertAdjacentElement("afterend",a);}
 put();new MutationObserver(put).observe(document.body,{childList:true,subtree:true});})();</script>`;
   let html = await res.text();
   html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + head) : head + html;
-  html = html.includes("</body>") ? html.replace("</body>", tail + "</body>") : html + tail;
+  const all = tail + (HQA_LIVE_SPORT[site] ? HQA_LIVE : "");
+  html = html.includes("</body>") ? html.replace("</body>", () => all + "</body>") : html + all;
   const out = new Response(html, res);
   out.headers.delete("Content-Length");
   return out;
 }
+// ---------- live lines on the sport boards: a strip of games under way, each opening its in-game prices ----------
+const HQA_LIVE_SPORT = { "slam-hq": "nba", "slapshot-hq": "nhl", "touchdown-hq": "nfl", "futbol-hq": "soccer" };
+const HQA_LIVE = `<style>
+#hq-live{margin:12px 0 4px;display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#hq-live::-webkit-scrollbar{display:none}
+#hq-live .hql-t{flex:none;font:700 11px/1 system-ui,sans-serif;letter-spacing:.12em;color:#FF4D3D;display:flex;align-items:center;gap:6px}
+#hq-live .hql-t i{width:7px;height:7px;border-radius:50%;background:#FF4D3D;animation:hqlp 1.6s ease-in-out infinite}
+@keyframes hqlp{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){#hq-live .hql-t i{animation:none}}
+#hq-live button{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#e6edf3;font:600 13px system-ui,sans-serif;cursor:pointer}
+#hql-sheet{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+#hql-sheet .hql-p{width:100%;max-width:560px;max-height:86vh;overflow:auto;background:#0f141b;border:1px solid rgba(255,255,255,.1);border-radius:18px 18px 0 0;padding:14px 16px 28px;color:#e6edf3;font:14px/1.4 system-ui,sans-serif}
+#hql-sheet .hql-h{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-14px;background:#0f141b;padding:6px 0 10px;margin-top:-6px}
+#hql-sheet .hql-h b{font-size:18px}#hql-sheet .hql-h b span{color:#FF4D3D;font-size:11px;letter-spacing:.12em;margin-left:8px;vertical-align:middle}
+#hql-sheet .hql-x{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:none;color:#e6edf3;font-size:18px;cursor:pointer}
+#hql-sheet .hql-n{color:#8b949e;font-size:12.5px;margin:0 0 6px}
+#hql-sheet h4{margin:16px 0 4px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8b949e}
+#hql-sheet .hql-r{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+#hql-sheet .hql-r>span{flex:1;min-width:0}
+#hql-sheet .hql-r em{font-style:normal;color:#8b949e;font-size:12px;margin-left:6px}
+#hql-sheet .hql-r b{font-variant-numeric:tabular-nums;white-space:nowrap}
+#hql-sheet .pl-add{flex:none}
+</style>
+<script>(function(){
+var SP=HQ_ME.live,FEED=HQ_ME.lf,EV=[],AT=0,OPEN=null,BN={DK:"DraftKings",FD:"FanDuel",MGM:"BetMGM",CZR:"Caesars",FAN:"Fanatics",ESPN:"ESPN Bet",BR:"BetRivers",HR:"Hard Rock"};
+var W={player_points:"points",player_rebounds:"rebounds",player_assists:"assists",player_threes:"threes",player_points_rebounds_assists:"pts+reb+ast",
+player_goals:"goals",player_shots_on_goal:"shots on goal",player_anytime_td:"anytime TD",player_pass_yds:"pass yds",player_rush_yds:"rush yds",
+player_reception_yds:"rec yds",player_receptions:"receptions",anytime_goal_scorer:"to score",player_shots_on_target:"shots on target"};
+if(SP==="nhl")W.player_points="points";
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function dec(p){return p>0?1+p/100:1+100/-p;}
+function px(p){try{if(typeof gPrice==="function")return gPrice(p);}catch(e){}return p>0?"+"+p:String(p);}
+function mine(){try{return typeof PLMY!=="undefined"&&PLMY.length?PLMY:null;}catch(e){return null;}}
+function best(r){var my=mine(),b=null;for(var k in r.p){if(my&&my.indexOf(k)<0)continue;if(!b||dec(r.p[k])>dec(r.p[b]))b=k;}return b;}
+function gname(e){return (e.ak||e.a)+" @ "+(e.hk||e.h);}
+function team(e,r){return r.s==="home"?(e.hk||e.h):r.s==="away"?(e.ak||e.a):r.s==="draw"?"Draw":r.n;}
+function pt(v){return v>0?"+"+v:String(v);}
+function label(e,r){
+  if(r.m==="h2h")return r.s==="draw"?"Draw":team(e,r)+" to win";
+  if(r.m==="spreads")return team(e,r)+" "+pt(r.pt);
+  if(r.m==="totals")return (r.s==="under"?"Under ":"Over ")+r.pt+" total";
+  if(r.m==="both_teams_to_score")return "Both teams to score: "+(r.s==="no"?"No":"Yes");
+  if(!W[r.m]||!r.d)return null;
+  if(r.pt==null||r.m==="player_anytime_td"||r.m==="anytime_goal_scorer")return r.s==="no"||r.s==="under"?null:r.d+" "+W[r.m];
+  return r.d+" "+(r.s==="under"?"u":"o")+r.pt+" "+W[r.m];
+}
+function leg(e,r,lb,bk){
+  var site=typeof PSITE!=="undefined"?PSITE:"HQ",g=gname(e),pr=r.p,imp=1/dec(pr[bk]);
+  var a={},my=mine();for(var k in pr){if(!my||my.indexOf(k)>=0)a[k]=pr[k];}
+  return {i:site+"|"+g+"|"+lb+"|live",s:site,g:g,l:lb+" (live)",p:pr[bk],b:bk,a:a,u:e.lk||{},x:r.x||{},o:Math.round(1000*imp)/1000,k:Math.round(1000*imp)/1000,lv:1};
+}
+function row(e,r){
+  var lb=label(e,r);if(!lb)return "";var bk=best(r);if(!bk)return "";
+  var l=leg(e,r,lb,bk),on=false;try{on=PL.some(function(x){return x.i===l.i;});}catch(x){}
+  return '<div class="hql-r"><span>'+esc(lb)+'</span><b>'+px(r.p[bk])+'<em>'+esc(BN[bk]||bk)+'</em></b><button class="pl-add'+(on?" on":"")+'" data-leg="'+encodeURIComponent(JSON.stringify(l))+'" aria-label="Add to parlay">'+(on?"✓":"+")+'</button></div>';
+}
+function sheet(){
+  var s=document.getElementById("hql-sheet");
+  if(OPEN==null){if(s)s.remove();document.body.style.overflow="";return;}
+  var e=EV.filter(function(x){return x.id===OPEN;})[0];
+  if(!e){OPEN=null;sheet();return;}
+  if(!s){s=document.createElement("div");s.id="hql-sheet";s.setAttribute("role","dialog");s.setAttribute("aria-modal","true");document.body.appendChild(s);
+    s.addEventListener("click",function(ev){if(ev.target===s||ev.target.closest(".hql-x")){OPEN=null;sheet();}});document.body.style.overflow="hidden";}
+  var groups=[["Game lines",["h2h","spreads","totals","both_teams_to_score"]]];
+  Object.keys(W).forEach(function(m){groups.push([W[m].charAt(0).toUpperCase()+W[m].slice(1),[m]]);});
+  var body=groups.map(function(gr){
+    var rs=e.rows.filter(function(r){return gr[1].indexOf(r.m)>=0;}).sort(function(a,b){return gr[1].indexOf(a.m)-gr[1].indexOf(b.m)||String(a.d).localeCompare(b.d)||(a.pt||0)-(b.pt||0)||String(a.s).localeCompare(b.s);});
+    var h=rs.map(function(r){return row(e,r);}).join("");return h?"<h4>"+esc(gr[0])+"</h4>"+h:"";}).join("");
+  var y=s.querySelector(".hql-p")?s.querySelector(".hql-p").scrollTop:0;
+  s.innerHTML='<div class="hql-p"><div class="hql-h"><b>'+esc(gname(e))+'<span>LIVE</span></b><button class="hql-x" aria-label="Close">✕</button></div>'
+    +'<p class="hql-n">In-game prices, updated every 30 seconds. Our 0–100 scores are for pregame, so live picks show the book’s price only.</p>'
+    +(body||'<p class="hql-n">No book is taking bets on this game right now. Check back in a minute.</p>')+'</div>';
+  s.querySelector(".hql-p").scrollTop=y;
+}
+function strip(){
+  var el=document.getElementById("hq-live");
+  if(!EV.length){if(el)el.remove();return;}
+  var hd=document.querySelector("header");if(!hd)return;
+  if(!el){el=document.createElement("div");el.id="hq-live";el.addEventListener("click",function(ev){var b=ev.target.closest("button[data-e]");if(b){OPEN=b.dataset.e;sheet();}});}
+  if(el.previousElementSibling!==hd)hd.insertAdjacentElement("afterend",el);
+  var h='<span class="hql-t"><i></i>LIVE</span>'+EV.map(function(e){return '<button data-e="'+esc(e.id)+'">'+esc(gname(e))+'</button>';}).join("");
+  if(el.innerHTML!==h)el.innerHTML=h;
+}
+function pull(){
+  if(document.hidden)return;
+  fetch(FEED,{credentials:"omit"}).then(function(r){return r.json();}).then(function(d){EV=(d&&d.events)||[];AT=d&&d.at;strip();if(OPEN!=null)sheet();}).catch(function(){});
+}
+document.addEventListener("click",function(ev){if(ev.target.closest&&ev.target.closest("#hql-sheet .pl-add"))setTimeout(sheet,0);});
+document.addEventListener("visibilitychange",function(){if(!document.hidden)pull();});
+pull();setInterval(pull,30000);
+new MutationObserver(function(){if(EV.length&&!document.getElementById("hq-live"))strip();}).observe(document.body,{childList:true,subtree:true});
+})();</script>`;
 // ==== /HQ ACCOUNTS ====
 
 // ==== HQ SIGN-IN (scripts/auth/total.js, Total HQ only, injected by scripts/auth/inject.py) ====
@@ -1795,8 +1903,8 @@ ${HQA_APPLE ? `<a class="btn apple" href="/auth/apple?next=${n}">Continue with A
 <div class="or">or</div>
 <form method="post" action="/auth/password">
   <input type="hidden" name="next" value="${hqaEsc(next || "/")}">
-  <label class="f" for="email">Email</label>
-  <input id="email" type="email" name="email" autocomplete="username" inputmode="email" required value="${hqaEsc(email || "")}">
+  <label class="f" for="email">Email or username</label>
+  <input id="email" type="text" name="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required value="${hqaEsc(email || "")}">
   <label class="f" for="pw" style="margin-top:12px">Password</label>
   <input id="pw" type="password" name="password" autocomplete="current-password" required>
   <button class="btn go" type="submit">Sign in</button>
@@ -1965,13 +2073,18 @@ function hqaAccountPage(me, note, error) {
   const p = hqaPrefs(me);
   const how = { apple: "Apple", google: "Google", email: "Email", password: "Email and password", invite: "Invite" }[me.method] || me.method;
   return hqaPage("Your account · Total HQ", `
-<div class="top"><a href="/">← Total HQ</a><span><a href="/groups">Groups</a> · ${me.admin ? `<a href="/admin">Admin</a> · ` : ""}<a href="/privacy">Privacy</a></span></div>
+<div class="top"><a href="/">← Total HQ</a><span><a href="/groups">Groups</a>${me.admin ? ` · <a href="/admin">Admin</a>` : ""}</span></div>
 <h1>YOUR <span>ACCOUNT</span></h1>
 ${note ? `<p class="note ok">${hqaEsc(note)}</p>` : ""}
 ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
-<dl class="me"><dt>Email</dt><dd>${hqaEsc(me.email)}</dd><dt>Signed up with</dt><dd>${how}</dd>
+<dl class="me">${me.username ? `<dt>Username</dt><dd>@${hqaEsc(me.username)}</dd>` : ""}<dt>Email</dt><dd>${hqaEsc(me.email)}</dd><dt>Signed up with</dt><dd>${how}</dd>
 <dt>Member since</dt><dd>${new Date(me.created_at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Chicago" })}</dd>
 ${me.free_until > Date.now() ? `<dt>Premium</dt><dd>${me.free_until >= HQA_FOREVER ? "Free for life" : "Free until " + new Date(me.free_until).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Chicago" })}</dd>` : ""}</dl>
+<h2>Profile</h2>
+<form method="post" action="/account/profile">
+  ${hqpFields({ first: me.first_name, last: me.last_name, username: me.username }, me)}
+  <button class="btn go" type="submit">Save profile</button>
+</form>
 <h2>Preferences</h2>
 <form method="post" action="/account/prefs">
   <label class="f">My books <span style="color:var(--dim)">(betslips price only these; none ticked = every book)</span></label>
@@ -2016,6 +2129,11 @@ async function hqaAccount(request, env, url, path) {
     return hqaHtml(hqaAccountPage({ ...me, opt_in: on }, on ? "You'll get occasional updates." : "Update emails are off."));
   }
   if (path === "/account/password" && request.method === "POST") return hqaChangePassword(request, env, url, me);
+  if (path === "/account/profile" && request.method === "POST") {
+    const err = await hqpSave(env, me, await hqaForm(request), true);
+    if (err) return hqaHtml(hqaAccountPage(me, "", err), 400);
+    return hqaHtml(hqaAccountPage(await hqaSession(request, env), "Profile saved."));
+  }
   if (path === "/account/prefs" && request.method === "POST") {
     const f = await hqaForm(request), p = hqaPrefs(me);
     p.books = f.getAll("books").map(String).filter(b => HQA_BOOKS[b]);
@@ -2037,6 +2155,7 @@ async function hqaAccount(request, env, url, path) {
       db.prepare("DELETE FROM codes WHERE email = ?").bind(me.email),
       db.prepare("DELETE FROM setup WHERE user_id = ?").bind(me.id),
       db.prepare("DELETE FROM attempts WHERE email = ?").bind(me.email),
+      db.prepare("DELETE FROM photos WHERE user_id = ?").bind(me.id),
       db.prepare("DELETE FROM users WHERE id = ?").bind(me.id),
     ]);
     return hqaHtml(hqaPage("Account deleted · Total HQ", `<h1>ACCOUNT <span>DELETED</span></h1>
@@ -2047,12 +2166,15 @@ async function hqaAccount(request, env, url, path) {
 
 // ---------- privacy ----------
 const HQA_PRIVACY = hqaPage("Privacy · Total HQ", `
-<div class="top"><a href="/">← Total HQ</a><span>Updated November 27, 2026</span></div>
+<div class="top"><a href="/">← Total HQ</a><span>Updated November 28, 2026</span></div>
 <h1>PRIVACY</h1>
 <div class="prose">
 <p>HQ keeps as little about you as it can. Here's all of it, in plain words.</p>
 <h2>What we keep</h2>
 <ul>
+<li><b>Your first and last name.</b> They stay private. Other members never see them; only HQ staff can.</li>
+<li><b>Your username.</b> It's your public handle, the name other members see, and a second way to sign in.</li>
+<li><b>A profile photo, if you add one.</b> People in your groups see the name you use there (your username unless you change it) and your photo. Anyone with the direct link to your photo can open it, so only add one you're happy to share.</li>
 <li><b>Your email address</b>, so you have an account. If you sign in with Apple and choose to hide your email, we only get Apple's relay address.</li>
 <li><b>How you signed in</b> (Apple, Google or email and password) and the account ID Apple or Google gives us, so you can sign in again.</li>
 <li><b>Your password, scrambled.</b> We store a one-way hash made with a random salt, never the password itself. Nobody at HQ can read it.</li>
@@ -2069,7 +2191,7 @@ const HQA_PRIVACY = hqaPage("Privacy · Total HQ", `
 <h2>Emails</h2>
 <p>We email you when you ask to reset your password. We only send anything else if you asked for updates, and every update has a way to stop them.</p>
 <h2>Deleting your account</h2>
-<p>Go to <a href="/account">your account</a> and choose Delete. Your account and visit history are removed right away.</p>
+<p>Go to <a href="/account">your account</a> and choose Delete. Your account, photo and visit history are removed right away.</p>
 <h2>Age</h2>
 <p>HQ is for people 21 and older. Gambling problem? Call <a href="tel:18004264537">1-800-GAMBLER</a>.</p>
 <h2>Questions</h2>
@@ -2118,7 +2240,7 @@ async function hqaAdmin(request, env, url) {
   const unsent = members.filter(m => !m.has_pw && !m.has_sso && !m.welcomed).length;
   const fmt = t => t ? new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "2-digit", timeZone: "America/Chicago" }) : "";
   const since = d => hqaDay(now - d * 864e5);
-  const [tot, wk, act, opt, methods, signups, daily, sites] = await db.batch([
+  const [tot, wk, act, opt, methods, signups, daily, sites, nosetup, tomail] = await db.batch([
     db.prepare("SELECT COUNT(*) n FROM users"),
     db.prepare("SELECT COUNT(*) n FROM users WHERE created_at > ?").bind(now - 7 * 864e5),
     db.prepare("SELECT COUNT(DISTINCT user_id) n FROM visits WHERE day = ?").bind(today),
@@ -2127,6 +2249,8 @@ async function hqaAdmin(request, env, url) {
     db.prepare("SELECT date((created_at - 21600000) / 1000, 'unixepoch') day, COUNT(*) n FROM users WHERE created_at > ? GROUP BY day").bind(now - 14 * 864e5),
     db.prepare("SELECT day, COUNT(DISTINCT user_id) n FROM visits WHERE day >= ? GROUP BY day").bind(since(13)),
     db.prepare("SELECT site, SUM(day = ?) today, COUNT(DISTINCT CASE WHEN day >= ? THEN user_id END) week FROM visits WHERE day >= ? GROUP BY site").bind(today, since(6), since(29)),
+    db.prepare("SELECT COUNT(*) n FROM users WHERE first_name IS NULL OR last_name IS NULL OR username IS NULL"),
+    db.prepare("SELECT COUNT(*) n FROM users WHERE (first_name IS NULL OR last_name IS NULL OR username IS NULL) AND setup_mailed IS NULL AND (pw_hash IS NOT NULL OR google_sub IS NOT NULL OR apple_sub IS NOT NULL)"),
   ]);
   const n = r => (r.results[0] || {}).n || 0;
   const by = (r, k) => Object.fromEntries(r.results.map(x => [x[k], x]));
@@ -2156,6 +2280,9 @@ ${HQA_SITES.map(s => `<tr><td>${name[s]}</td><td>${(st[s] || {}).today || 0}</td
 <table><thead><tr><th>Day</th><th>New accounts</th><th>Active people</th></tr></thead><tbody>
 ${days.map(d => `<tr><td>${new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })}</td><td>${(su[d] || {}).n || 0}</td><td>${(da[d] || {}).n || 0}</td></tr>`).join("")}
 </tbody></table>
+<h2>Finish setup</h2>
+<p class="lede" style="margin:0 0 6px">${n(nosetup)} of ${n(tot)} members still need a first and last name and a username. They're asked for both the next time they open a board.</p>
+<p class="lede" style="margin:0">${n(tomail) ? "A reminder email goes out by itself a day and a half after this launch, once to each of the " + n(tomail) + " who still haven't finished." : "Everyone who needed the reminder email has had it."}</p>
 <h2>What's new emails</h2>
 <p class="lede" style="margin:0 0 6px">Tell members about new features. Drafts wait for you to read, edit and send.</p>
 <a class="btn" href="/admin/news">Open what's new emails</a>
@@ -2202,15 +2329,18 @@ function hqaPwProblem(pw, again) {
 }
 async function hqaPassword(request, env, url) {
   const f = await hqaForm(request), db = env.ACCOUNTS, now = Date.now();
-  const email = String(f.get("email") || "").trim().toLowerCase(), pw = String(f.get("password") || ""), next = String(f.get("next") || "/");
+  const typed = String(f.get("email") || "").trim().toLowerCase(), pw = String(f.get("password") || ""), next = String(f.get("next") || "/");
+  // a username signs in the same as the email it belongs to (and shares its lockout)
+  const byName = /.@/.test(typed) ? null : await db.prepare("SELECT email FROM users WHERE username = ?").bind(hqpUser(typed)).first();
+  const email = byName ? byName.email : typed;
   const lock = await db.prepare("SELECT fails, locked_until FROM attempts WHERE email = ?").bind(email).first();
-  if (lock && lock.locked_until > now) return hqaLogin(url, next, "Too many wrong passwords. Try again in 15 minutes, or reset your password.", email);
+  if (lock && lock.locked_until > now) return hqaLogin(url, next, "Too many wrong passwords. Try again in 15 minutes, or reset your password.", typed);
   const u = await db.prepare("SELECT id, pw_hash FROM users WHERE email = ?").bind(email).first();
-  if (u && !u.pw_hash) return hqaLogin(url, next, "This account doesn't have a password yet. Tap Create an account with this email to set one, or use Apple or Google.", email);
+  if (u && !u.pw_hash) return hqaLogin(url, next, "This account doesn't have a password yet. Tap Create an account with this email to set one, or use Apple or Google.", typed);
   if (!u || !(await hqaPwCheck(pw, u.pw_hash))) {
     const fails = (lock ? lock.fails : 0) + 1;
     await db.prepare("INSERT OR REPLACE INTO attempts (email, fails, locked_until) VALUES (?, ?, ?)").bind(email, fails >= 5 ? 0 : fails, fails >= 5 ? now + 15 * HQA_MIN : 0).run();
-    return hqaLogin(url, next, "That email and password don't match.", email);
+    return hqaLogin(url, next, /.@/.test(typed) ? "That email and password don't match." : "That username and password don't match.", typed);
   }
   await db.prepare("DELETE FROM attempts WHERE email = ?").bind(email).run();
   return hqaContinue(env, url, u.id, next, await hqaStartSession(env, u.id, "total-hq"));
@@ -2371,9 +2501,11 @@ async function hqaWelcome1(env, url, u) {
 async function hqaAuth(request, env, ctx, url) {
   const path = url.pathname, post = request.method === "POST";
   HQA_APPLE = !!(env.APPLE_SERVICES_ID && env.APPLE_TEAM_ID && env.APPLE_KEY_ID && env.APPLE_PRIVATE_KEY);
+  const live = /^\/live\/(nhl|nba|nfl|soccer)$/.exec(path);
+  if (live && request.method === "GET") return hqlFeed(env, ctx, live[1]);
   // forms only count when they come from this site (Apple's callback is the one cross-site post)
   if (post && path !== "/auth/apple/callback" && request.headers.get("Origin") !== url.origin) {
-    if (/^\/(auth|account|logout|signup|forgot|admin|groups|join)/.test(path)) return new Response("Forbidden", { status: 403 });
+    if (/^\/(auth|account|logout|signup|forgot|admin|groups|join|setup)/.test(path)) return new Response("Forbidden", { status: 403 });
   }
   if (path === "/login") {
     const next = url.searchParams.get("next") || "/";
@@ -2381,6 +2513,9 @@ async function hqaAuth(request, env, ctx, url) {
     return me ? hqaContinue(env, url, me.id, next) : hqaLogin(url, next);
   }
   if (path === "/privacy") return hqaHtml(HQA_PRIVACY);
+  if (path === "/setup") return hqpSetup(request, env, url);
+  const pic = /^\/u\/([0-9a-f]{16})\.jpg$/.exec(path);
+  if (pic) return hqpServePhoto(env, pic[1]);
   if (path === "/auth/email" && post) return hqaEmailStart(request, env, url);
   if (path === "/auth/email/verify" && post) return hqaEmailVerify(request, env, url);
   if (path === "/auth/google") return hqaGoogleStart(env, url);
@@ -2396,7 +2531,11 @@ async function hqaAuth(request, env, ctx, url) {
   if (path === "/admin/news" || path.startsWith("/admin/news/")) return hqnAdmin(request, env, url);
   if (path === "/unsubscribe") return hqnUnsub(request, env, url);
   if (path === "/admin" || path.startsWith("/admin/")) return hqaAdmin(request, env, url);
-  if (path === "/groups" || path.startsWith("/groups/") || path.startsWith("/join/")) return hqgRoute(request, env, url);
+  if (path === "/groups" || path.startsWith("/groups/") || path.startsWith("/join/")) {
+    const me = await hqaSession(request, env);
+    if (me && (!me.first_name || !me.last_name || !me.username) && !post) return hqaRedirect("/setup?next=" + encodeURIComponent(path + url.search));
+    return hqgRoute(request, env, url);
+  }
   if (path === "/logout") {
     const me = await hqaSession(request, env);
     if (me && post) await env.ACCOUNTS.prepare("DELETE FROM sessions WHERE user_id = ?").bind(me.id).run();
@@ -2443,7 +2582,9 @@ function hqgWeek(ms) {
 function hqgDec(a) { return a > 0 ? 1 + a / 100 : 1 + 100 / -a; }
 function hqgAm(dec) { return dec >= 2 ? Math.round((dec - 1) * 100) : Math.round(-100 / (dec - 1)); }
 function hqgPrice(a) { return a == null ? "" : a > 0 ? "+" + a : String(a); }
-function hqgUnits(u) { return (u > 0 ? "+" : u < 0 ? "−" : "") + Math.abs(u).toFixed(1) + "u"; }
+// a hit scores 10 points for every 1x it pays (+120 is 12, +600 is 60); a miss scores nothing, so nobody goes negative
+function hqgPts(p) { return p.status === "won" ? Math.max(1, Math.round(10 * (p.odds != null ? hqgDec(p.odds) - 1 : 1))) : 0; }
+const HQG_FIRE = 3;   // hits in a row for the 🔥
 function hqgAgo(ms) {
   const m = Math.round((Date.now() - ms) / 60000);
   return m < 1 ? "just now" : m < 60 ? m + "m ago" : m < 1440 ? Math.round(m / 60) + "h ago" : m < 2880 ? "yesterday"
@@ -2522,7 +2663,7 @@ async function hqgGradeOpen(env) {
 }
 function hqgCron(app) {
   const run = app.scheduled;
-  return { ...app, async scheduled(ev, env, ctx) { if (run) await run.call(app, ev, env, ctx); ctx.waitUntil(hqgGradeOpen(env).catch(() => {})); } };
+  return { ...app, async scheduled(ev, env, ctx) { if (run) await run.call(app, ev, env, ctx); ctx.waitUntil(hqgGradeOpen(env).catch(() => {})); ctx.waitUntil(hqpSetupCron(env).catch(() => {})); } };
 }
 
 // an account being deleted: out of every group, and the groups it owns go with it
@@ -2547,7 +2688,7 @@ async function hqgMine(env, uid) {
 async function hqgGroup(env, gid, uid) {
   const g = await env.ACCOUNTS.prepare("SELECT * FROM groups WHERE id = ?").bind(gid).first();
   if (!g) return null;
-  const { results } = await env.ACCOUNTS.prepare("SELECT m.user_id, m.name, m.joined_at FROM members m JOIN users u ON u.id = m.user_id WHERE m.group_id = ? ORDER BY m.joined_at").bind(gid).all();
+  const { results } = await env.ACCOUNTS.prepare("SELECT m.user_id, m.name, m.joined_at, u.photo_v FROM members m JOIN users u ON u.id = m.user_id WHERE m.group_id = ? ORDER BY m.joined_at").bind(gid).all();
   g.members = results || [];
   g.me = g.members.find(m => m.user_id === uid) || null;
   g.owner = g.owner_id === uid;
@@ -2555,15 +2696,20 @@ async function hqgGroup(env, gid, uid) {
 }
 function hqgBoard(g, posts, week) {
   const rows = {};
-  for (const m of g.members) rows[m.user_id] = { name: m.name, uid: m.user_id, w: 0, l: 0, u: 0, open: 0 };
+  for (const m of g.members) rows[m.user_id] = { name: m.name, uid: m.user_id, w: 0, pts: 0, open: 0, run: 0, fire: false };
   for (const p of posts) {
     const r = rows[p.user_id];
     if (!r || (week && p.week !== week)) continue;
-    if (p.status === "won") { r.w++; r.u += p.units || 0; }
-    else if (p.status === "lost") { r.l++; r.u += p.units || 0; }
+    if (p.status === "won") { r.w++; r.pts += hqgPts(p); }
     else if (p.status === "open") r.open++;
   }
-  return Object.values(rows).sort((a, b) => b.u - a.u || b.w - a.w || a.l - b.l || a.name.localeCompare(b.name));
+  // on fire: their latest settled slips in this group, newest first, are all hits
+  const settled = posts.filter(p => p.status === "won" || p.status === "lost").sort((a, b) => (b.settled_at || 0) - (a.settled_at || 0));
+  for (const r of Object.values(rows)) {
+    for (const p of settled) { if (p.user_id !== r.uid) continue; if (p.status !== "won") break; r.run++; }
+    r.fire = r.run >= HQG_FIRE;
+  }
+  return Object.values(rows).sort((a, b) => b.pts - a.pts || b.w - a.w || a.name.localeCompare(b.name));
 }
 
 // ---------- pages ----------
@@ -2580,7 +2726,8 @@ const HQG_CSS = `<style>
 .card{border:1px solid var(--rule);background:var(--lift);border-radius:16px;padding:14px;margin-top:12px}
 .card.won{border-color:rgba(74,222,128,.35)}.card.lost{border-color:rgba(255,77,61,.3)}
 .who{display:flex;align-items:center;gap:10px}
-.av{width:34px;height:34px;border-radius:50%;background:var(--paper);color:#000;font-weight:700;font-size:14px;display:grid;place-items:center;flex:none}
+.av img{width:100%;height:100%;object-fit:cover}
+.av{overflow:hidden;width:34px;height:34px;border-radius:50%;background:var(--paper);color:#000;font-weight:700;font-size:14px;display:grid;place-items:center;flex:none}
 .who .nm{flex:1;min-width:0;font-weight:600;font-size:15px}.who .nm span{color:var(--mute);font-weight:400;font-size:13px}
 .px{text-align:right}.px b{display:block;font-family:'Big Shoulders Display',sans-serif;font-size:28px;line-height:1}.px span{color:var(--mute);font-size:12px}
 .say{margin-top:10px;font-size:15px;line-height:1.45}
@@ -2621,7 +2768,10 @@ function hqgTop(back, label) {
   return `<div class="gtop"><a href="${back}">← ${hqaEsc(label)}</a><a href="/guide#groups">How groups work</a></div>`;
 }
 function hqgInit(name) { return hqaEsc((String(name || "?").trim()[0] || "?").toUpperCase()); }
+// a member's photo if they added one, else the first letter of their name
+function hqgAv(m, name) { return m && m.photo_v ? `<img src="/u/${hqaEsc(m.user_id)}.jpg?v=${m.photo_v}" alt="">` : hqgInit(name); }
 function hqgDefaultName(me) {
+  if (hqpShort(me)) return hqpShort(me).slice(0, 24);
   const s = String(me.email || "").split("@")[0].replace(/[._+-]+/g, " ").replace(/[0-9]+/g, "").trim();
   return s ? s.replace(/\b\w/g, c => c.toUpperCase()).slice(0, 24) : "";
 }
@@ -2641,7 +2791,7 @@ ${groups.length ? groups.map(g => `<a class="card row" href="/groups/${g.id}"><d
   <input id="yname" type="text" name="you" maxlength="24" value="${hqaEsc(hqgDefaultName(me))}" required>
   <button class="btn go" type="submit">Start group</button>
 </form>
-<p class="fine">You’ll own it: only you can invite people, remove members or reset the invite link. Members only ever see the names people choose, never emails.</p>`);
+<p class="fine">You’ll own it: only you can invite people, remove members or reset the invite link. Members only ever see the names people choose, never real names or emails.</p>`);
 }
 
 function hqgLegs(legs, res) {
@@ -2652,14 +2802,14 @@ function hqgLegs(legs, res) {
   }).join("")}</div>`;
 }
 function hqgCard(g, p, me) {
-  const legs = JSON.parse(p.legs), res = p.res ? JSON.parse(p.res) : null, who = (g.members.find(m => m.user_id === p.user_id) || {}).name || "Former member";
+  const legs = JSON.parse(p.legs), res = p.res ? JSON.parse(p.res) : null, wm = g.members.find(m => m.user_id === p.user_id), who = (wm || {}).name || "Former member";
   const canTail = p.status === "open" && legs.some(l => !l.t || l.t > Date.now());
   const n = p.tails || 0, mine = !!p.tailed, own = p.user_id === me.id;
-  const result = p.status === "won" ? `<span class="res won">WON ${p.units != null ? hqgUnits(p.units) : ""}</span>` : p.status === "lost" ? `<span class="res lost">LOST −1.0u</span>`
+  const result = p.status === "won" ? `<span class="res won">HIT · +${hqgPts(p)} PTS</span>` : p.status === "lost" ? `<span class="res void">MISSED</span>`
     : p.status === "void" ? `<span class="res void">NO RESULT</span>` : "";
   const ft = (n ? n + " tailed" : own ? "Your slip" : "Be the first to tail") + (mine ? " · you’re in" : "");
   const act = result || (canTail ? `<form method="post" action="/groups/${g.id}/tail/${p.id}"><button class="tail${mine ? " done" : ""}" type="submit">${mine ? "Tail again" : "Tail"}</button></form>` : `<span class="res void">STARTED</span>`);
-  return `<div class="card ${p.status}"><div class="who"><div class="av">${hqgInit(who)}</div><div class="nm">${hqaEsc(who)} <span>· ${hqgAgo(p.created_at)}</span><div class="gsub" style="margin:0;font-size:12.5px">${legs.length}-leg parlay${p.bk ? " · " + hqaEsc(HQG_BOOK[p.bk] || p.bk) : ""}</div></div>
+  return `<div class="card ${p.status}"><div class="who"><div class="av">${hqgAv(wm, who)}</div><div class="nm">${hqaEsc(who)} <span>· ${hqgAgo(p.created_at)}</span><div class="gsub" style="margin:0;font-size:12.5px">${legs.length}-leg parlay${p.bk ? " · " + hqaEsc(HQG_BOOK[p.bk] || p.bk) : ""}</div></div>
 <div class="px"><b>${p.odds != null ? hqgPrice(p.odds) : "—"}</b></div></div>
 ${p.note ? `<div class="say">“${hqaEsc(p.note)}”</div>` : ""}${hqgLegs(legs, res)}
 <div class="foot"><div class="ft">${ft}</div>${act}</div>
@@ -2677,10 +2827,10 @@ ${note ? `<p class="note ok">${hqaEsc(note)}</p>` : ""}${error ? `<p class="note
     const monday = new Date(week + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
     body = `<div class="span"><a href="/groups/${g.id}?tab=board" class="${span !== "all" ? "on" : ""}">This week</a><a href="/groups/${g.id}?tab=board&span=all" class="${span === "all" ? "on" : ""}">All time</a></div>
 <div class="gsub" style="margin-bottom:6px">${span === "all" ? "Every slip posted in this group" : "Week of " + monday + " · starts fresh every Monday"}</div>
-<table class="lb"><thead><tr><th>#</th><th>Member</th><th>W-L</th><th>Units</th></tr></thead><tbody>
-${rows.map((r, i) => `<tr class="${r.uid === me.id ? "me" : ""}"><td class="rk"${i === 0 && (r.w || r.l) ? ' style="color:#F5C451"' : ""}>${i + 1}</td><td>${hqaEsc(r.name)}${r.uid === g.owner_id ? ` <span class="tag" style="font-size:9.5px;padding:2px 6px">OWNER</span>` : ""}${r.open ? `<div class="gsub" style="margin:0;font-size:12px">${r.open} open</div>` : ""}</td><td>${r.w}-${r.l}</td><td class="${r.u > 0 ? "up" : r.u < 0 ? "down" : ""}">${hqgUnits(r.u)}</td></tr>`).join("")}
+<table class="lb"><thead><tr><th>#</th><th>Member</th><th>Hits</th><th>Points</th></tr></thead><tbody>
+${rows.map((r, i) => `<tr class="${r.uid === me.id ? "me" : ""}"><td class="rk"${i === 0 && r.pts ? ' style="color:#F5C451"' : ""}>${i + 1}</td><td>${hqaEsc(r.name)}${r.fire ? ` <span title="${r.run} hits in a row" aria-label="${r.run} hits in a row">🔥</span>` : ""}${r.uid === g.owner_id ? ` <span class="tag" style="font-size:9.5px;padding:2px 6px">OWNER</span>` : ""}${r.open ? `<div class="gsub" style="margin:0;font-size:12px">${r.open} open</div>` : ""}</td><td>${r.w}</td><td class="${r.pts ? "up" : ""}">${r.pts}</td></tr>`).join("")}
 </tbody></table>
-<p class="fine">Only slips posted in ${hqaEsc(g.name)} count, at 1 unit each. A win pays the parlay’s price when it was posted. Slips settle when every leg is final.</p>`;
+<p class="fine">Only slips posted in ${hqaEsc(g.name)} count. A hit scores 10 points for every 1x it pays at the price when it was posted, so a +120 hit is 12 points and a +600 hit is 60. Misses don’t cost anything. 🔥 means ${HQG_FIRE} or more hits in a row. Slips settle when every leg is final.</p>`;
   } else {
     body = posts.length ? posts.slice(0, HQG_FEED).map(p => hqgCard(g, p, me)).join("")
       : `<div class="empty">No slips yet. Build a parlay on any board, open your betslip and tap <b>Post to group</b>.</div>`;
@@ -2689,7 +2839,7 @@ ${rows.map((r, i) => `<tr class="${r.uid === me.id ? "me" : ""}"><td class="rk"$
 <p class="lede" style="margin:0">Anyone with this link can join after signing in. Reset it to stop an old link working.</p>
 <div class="link"><input type="text" id="inv" value="${hqaEsc("https://" + "__HOST__" + "/join/" + g.invite)}" readonly aria-label="Invite link"><button type="button" id="copy">Copy</button></div>
 <form method="post" action="/groups/${g.id}/reset"><button class="btn quiet" type="submit">Reset invite link</button></form>
-<h2>Members</h2>${g.members.map(m => `<div class="mem"><div class="av" style="width:28px;height:28px;font-size:12px">${hqgInit(m.name)}</div><div class="nm">${hqaEsc(m.name)}${m.user_id === me.id ? " (you)" : ""}</div>${m.user_id === me.id ? "" : `<form method="post" action="/groups/${g.id}/remove"><input type="hidden" name="uid" value="${hqaEsc(m.user_id)}"><button type="submit">Remove</button></form>`}</div>`).join("")}
+<h2>Members</h2>${g.members.map(m => `<div class="mem"><div class="av" style="width:28px;height:28px;font-size:12px">${hqgAv(m, m.name)}</div><div class="nm">${hqaEsc(m.name)}${m.user_id === me.id ? " (you)" : ""}</div>${m.user_id === me.id ? "" : `<form method="post" action="/groups/${g.id}/remove"><input type="hidden" name="uid" value="${hqaEsc(m.user_id)}"><button type="submit">Remove</button></form>`}</div>`).join("")}
 <h2>Delete group</h2><form method="post" action="/groups/${g.id}/delete"><label class="check"><input type="checkbox" name="sure" value="yes" required><span>Yes, delete ${hqaEsc(g.name)} and its leaderboard</span></label><button class="btn quiet" type="submit" style="color:var(--hq)">Delete group</button></form>
 <script>(function(){var b=document.getElementById("copy"),i=document.getElementById("inv");b.onclick=function(){var done=function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1600)};
 if(navigator.share){navigator.share({title:"Join ${hqaEsc(g.name).replace(/"/g, "")} on Total HQ",url:i.value}).catch(function(){});return;}
@@ -2724,7 +2874,7 @@ ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
   <input id="yname" type="text" name="you" maxlength="24" value="${hqaEsc(hqgDefaultName(me))}" required>
   <button class="btn go" type="submit">Join group</button>
 </form>
-<p class="fine">Members see the name you choose, never your email.</p>`);
+<p class="fine">Members see the name you choose, never your real name or email.</p>`);
 }
 
 // ---------- routes ----------
@@ -3009,5 +3159,215 @@ ${sent ? "" : `<h2>Send it</h2>
 <form method="post" action="/admin/news/${n.id}/delete"><button class="btn quiet" type="submit">Delete draft</button></form>`}`, true);
 }
 // ==== /HQ NEWS ====
+
+// ==== HQ PROFILES (scripts/auth/profile.js, Total HQ only, injected by scripts/auth/inject.py) ====
+// Name, username (the public handle, and a second way to sign in) and an optional photo. Photos are 256px JPEGs made in the browser,
+// stored in D1 and served from /u/<user id>.jpg.
+const HQP_RESERVED = /^(admin|administrator|root|support|help|total|totalhq|total_hq|hq|staff|mod|moderator|system|null|undefined|me|you|login|signup|account|groups)$/;
+
+function hqpName(s, max) { return String(s || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, max); }
+function hqpUser(s) { return String(s || "").trim().replace(/^@/, "").toLowerCase(); }
+function hqpUserProblem(u) {
+  if (u.length < 3 || u.length > 20) return "Usernames are 3 to 20 characters.";
+  if (!/^[a-z0-9_.]+$/.test(u)) return "Usernames can use letters, numbers, underscores and periods.";
+  if (/^[._]|[._]$|\.\./.test(u)) return "A username can't start or end with a period or underscore.";
+  if (HQP_RESERVED.test(u)) return "That username isn't available.";
+  return "";
+}
+// what a person is called around HQ when they haven't picked something else
+function hqpShort(me) { return me.username || ""; }   // the public handle: never the real name
+
+// a photo from the browser: a JPEG data URL, kept under about 200 KB
+function hqpPhoto(v) {
+  const s = String(v || "");
+  const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(s);
+  if (!m || m[1].length > 270000) return null;
+  try { const b = atob(m[1].slice(0, 8)); if (b.charCodeAt(0) !== 0xff || b.charCodeAt(1) !== 0xd8) return null; } catch (e) { return null; }
+  return m[1];
+}
+async function hqpServePhoto(env, id) {
+  const row = await env.ACCOUNTS.prepare("SELECT data FROM photos WHERE user_id = ?").bind(id).first();
+  if (!row) return new Response("Not found", { status: 404 });
+  const bytes = Uint8Array.from(atob(row.data), c => c.charCodeAt(0));
+  return new Response(bytes, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=31536000, immutable" } });
+}
+
+// name, username and photo from a form; returns an error message, or "" once saved
+async function hqpSave(env, me, f, photoToo) {
+  const first = hqpName(f.get("first"), 40), last = hqpName(f.get("last"), 40), username = hqpUser(f.get("username"));
+  if (!first || !last) return "Add your first and last name.";
+  const bad = hqpUserProblem(username);
+  if (bad) return bad;
+  const db = env.ACCOUNTS;
+  const taken = await db.prepare("SELECT id FROM users WHERE username = ? AND id != ?").bind(username, me.id).first();
+  if (taken) return "That username is taken. Try another.";
+  const st = [db.prepare("UPDATE users SET name = ?, first_name = ?, last_name = ?, username = ? WHERE id = ?").bind(first + " " + last, first, last, username, me.id)];
+  if (photoToo) {
+    const ph = hqpPhoto(f.get("photo")), now = Date.now();
+    if (ph) st.push(db.prepare("INSERT OR REPLACE INTO photos (user_id, data, updated_at) VALUES (?, ?, ?)").bind(me.id, ph, now),
+      db.prepare("UPDATE users SET photo_v = ? WHERE id = ?").bind(now, me.id));
+    else if (f.get("nophoto") === "yes") st.push(db.prepare("DELETE FROM photos WHERE user_id = ?").bind(me.id),
+      db.prepare("UPDATE users SET photo_v = NULL WHERE id = ?").bind(me.id));
+  }
+  try { await db.batch(st); } catch (e) { return "That username is taken. Try another."; }
+  return "";
+}
+
+// the fields, shared by the setup step and the account page
+function hqpFields(v, me) {
+  const pic = me.photo_v ? `/u/${me.id}.jpg?v=${me.photo_v}` : "";
+  const init = hqaEsc((v.username || me.email || "?").trim().charAt(0).toUpperCase());
+  return `<div class="nm2"><div><label class="f" for="pfirst">First name</label>
+  <input id="pfirst" type="text" name="first" maxlength="40" autocomplete="given-name" required value="${hqaEsc(v.first || "")}"></div>
+  <div><label class="f" for="plast">Last name</label>
+  <input id="plast" type="text" name="last" maxlength="40" autocomplete="family-name" required value="${hqaEsc(v.last || "")}"></div></div>
+  <label class="f" for="puser" style="margin-top:12px">Username <span style="color:var(--dim)">(what other members see, and you can sign in with it)</span></label>
+  <input id="puser" type="text" name="username" maxlength="20" minlength="3" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" pattern="@?[A-Za-z0-9_.]{3,20}" required value="${hqaEsc(v.username || "")}">
+  <label class="f" style="margin-top:14px">Profile photo <span style="color:var(--dim)">(optional)</span></label>
+  <div class="phrow"><span class="phwrap"><span class="phav" id="phav">${pic ? `<img src="${pic}" alt="">` : init}</span>
+  <button type="button" class="phx" id="phx" aria-label="Remove photo"${pic ? "" : " hidden"}>✕</button></span>
+  <label class="btn phbtn"><input type="file" accept="image/*" id="phfile" hidden><span id="phlbl">${pic ? "Change photo" : "Add a photo"}</span></label></div>
+  <input type="hidden" name="photo" id="phdata"><input type="hidden" name="nophoto" id="phno">
+  <p class="fine" id="phmsg" style="margin-top:8px" hidden></p>
+<style>.phrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.phwrap{position:relative;flex:none}.phav{width:56px;height:56px;border-radius:50%;background:var(--paper);color:#000;display:grid;place-items:center;
+font:700 22px 'Space Grotesk',system-ui,sans-serif;overflow:hidden}.phav img{width:100%;height:100%;object-fit:cover}.phbtn{width:auto;padding:0 16px;margin:0;min-height:44px}
+.phx{position:absolute;top:-8px;right:-10px;width:30px;height:30px;border-radius:50%;border:2px solid var(--void);background:#2a2f37;color:var(--paper);font-size:13px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
+.phx[hidden]{display:none}.phx:focus-visible{outline:2px solid var(--paper);outline-offset:1px}.nm2{display:grid;grid-template-columns:1fr 1fr;gap:10px}</style>
+<script>(function(){var f=document.getElementById("phfile"),d=document.getElementById("phdata"),no=document.getElementById("phno"),av=document.getElementById("phav"),
+x=document.getElementById("phx"),lbl=document.getElementById("phlbl"),msg=document.getElementById("phmsg"),saved=${JSON.stringify(pic)},init=${JSON.stringify(init)};
+function show(src,note){av.innerHTML=src?'<img alt="" src="'+src+'">':init;x.hidden=!src;lbl.textContent=src?"Change photo":"Add a photo";msg.hidden=!note;msg.textContent=note||"";}
+x.onclick=function(){if(d.value){d.value="";show(no.value?"":saved,"");}else{no.value="yes";show("",saved?"Your photo comes off when you press the button below.":"");}};
+f.onchange=function(){var file=f.files&&f.files[0];if(!file)return;var img=new Image(),u=URL.createObjectURL(file);
+img.onload=function(){var s=Math.min(img.naturalWidth,img.naturalHeight),c=document.createElement("canvas");c.width=c.height=256;
+c.getContext("2d").drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,256,256);URL.revokeObjectURL(u);f.value="";
+d.value=c.toDataURL("image/jpeg",.85);no.value="";show(d.value,"Looks good. It saves when you press the button below.");};
+img.onerror=function(){f.value="";msg.hidden=false;msg.textContent="That file isn't a photo we can read. Try a JPEG or PNG.";};img.src=u;};})();</script>`;
+}
+
+// ---------- the setup step everyone passes through once ----------
+function hqpSetupPage(me, next, v, error) {
+  return hqaPage("Finish setting up · Total HQ", `
+<h1>FINISH <span>SETTING UP</span></h1>
+<p class="lede">Add your first and last name and pick a username. From now on you can sign in with your username or your email.</p>
+${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
+<form method="post" action="/setup">
+  <input type="hidden" name="next" value="${hqaEsc(next)}">
+  ${hqpFields(v, me)}
+  <button class="btn go" type="submit">Finish setup</button>
+</form>
+<p class="fine">Your name and email stay private. Other members only see your username and photo. <a href="/privacy">Privacy</a></p>`);
+}
+async function hqpSetup(request, env, url) {
+  const me = await hqaSession(request, env);
+  const next = request.method === "POST" ? null : url.searchParams.get("next") || "/";
+  if (!me) return hqaRedirect("/login?next=" + encodeURIComponent("/setup?next=" + encodeURIComponent(next || "/")));
+  if (request.method !== "POST") {
+    if (me.first_name && me.last_name && me.username) return hqaRedirect(hqaSafeNext(next, url));
+    return hqaHtml(hqpSetupPage(me, next, { first: me.first_name, last: me.last_name, username: me.username }));
+  }
+  const f = await hqaForm(request), to = String(f.get("next") || "/");
+  const err = await hqpSave(env, me, f, true);
+  if (err) return hqaHtml(hqpSetupPage(me, to, { first: f.get("first"), last: f.get("last"), username: f.get("username") }, err), 400);
+  return hqaRedirect(hqaSafeNext(to, url));
+}
+// ---------- the one email asking existing members to finish setting up ----------
+async function hqpSetupMail(env, url) {
+  const db = env.ACCOUNTS;
+  const left = (await db.prepare("SELECT id, email FROM users WHERE (first_name IS NULL OR last_name IS NULL OR username IS NULL) AND setup_mailed IS NULL AND (pw_hash IS NOT NULL OR google_sub IS NOT NULL OR apple_sub IS NOT NULL) LIMIT 100").all()).results;
+  if (!left.length) return { sent: 0, failed: 0 };
+  const link = url.origin + "/setup";
+  const text = "We've added usernames to Total HQ, and you can add a profile photo too if you'd like.\n\nTake a minute to finish setting up your account: add your first and last name and pick a username. After that you can sign in with your username or your email.\n\nFinish setup: " + link + "\n\nYour name and email stay private. Other members only see your username and photo.\n\nQuestions? Just reply, or email support@total-hq.com.";
+  const html = `<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.5;color:#111;max-width:520px">
+<p>We've added usernames to Total HQ, and you can add a profile photo too if you'd like.</p>
+<p>Take a minute to finish setting up your account: add your first and last name and pick a username. After that you can sign in with your username or your email.</p>
+<p><a href="${link}" style="display:inline-block;background:#FF4D3D;color:#fff;text-decoration:none;font-weight:600;padding:12px 18px;border-radius:10px">Finish setup</a></p>
+<p style="color:#555;font-size:14px">Your name and email stay private. Other members only see your username and photo.</p>
+<p style="color:#555;font-size:14px">Questions? Just reply, or email support@total-hq.com.</p></div>`;
+  const r = await fetch("https://api.resend.com/emails/batch", {
+    method: "POST", headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify(left.map(u => ({ from: "YBT at Total HQ <ybt@total-hq.com>", reply_to: "support@total-hq.com", to: [u.email],
+      subject: "Finish setting up your Total HQ account", text, html }))),
+  }).catch(() => null);
+  if (!r || !r.ok) return { sent: 0, failed: left.length };
+  const now = Date.now();
+  await db.batch(left.map(u => db.prepare("UPDATE users SET setup_mailed = ? WHERE id = ?").bind(now, u.id)));
+  return { sent: left.length, failed: 0 };
+}
+// the cron sends the reminder once, a day and a half after this code first runs live, so it never needs a button
+async function hqpSetupCron(env) {
+  if (!env.ACCOUNTS || !env.RESEND_API_KEY) return;
+  const db = env.ACCOUNTS, now = Date.now();
+  await db.prepare("CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT)").run();
+  await db.prepare("INSERT OR IGNORE INTO settings (k, v) VALUES ('profiles_live', ?)").bind(String(now)).run();
+  const live = +(await db.prepare("SELECT v FROM settings WHERE k = 'profiles_live'").first()).v;
+  if (now < live + 36 * 3600e3 || now > live + 7 * 864e5) return;
+  await hqpSetupMail(env, new URL("https://total-hq.com/"));
+}
+// ==== /HQ PROFILES ====
+
+// ==== HQ LIVE LINES (scripts/auth/live.js, Total HQ only, injected by scripts/auth/inject.py) ====
+// /live/<sport>: in-game prices for the games under way, straight from PropLine, shared by every board.
+// Each answer is cached for 25 seconds, so a full house of viewers costs one PropLine call per league per 25 seconds.
+// Needs the PROPLINE_KEY secret on the total-hq Worker.
+const HQL_SPORTS = {
+  nhl: ["hockey_nhl"], nba: ["basketball_nba"], nfl: ["football_nfl"],
+  soccer: ["soccer_epl", "soccer_la_liga", "soccer_serie_a", "soccer_bundesliga", "soccer_ligue_1", "soccer_uefa_champions_league",
+    "soccer_uefa_europa_league", "soccer_uefa_conference_league", "soccer_mls", "soccer_liga_mx", "soccer_saudi_pro"],
+};
+const HQL_MARKETS = {
+  nhl: "h2h,spreads,totals,player_goals,player_points,player_shots_on_goal",
+  nba: "h2h,spreads,totals,player_points,player_rebounds,player_assists,player_threes,player_points_rebounds_assists",
+  nfl: "h2h,spreads,totals,player_anytime_td,player_pass_yds,player_rush_yds,player_reception_yds,player_receptions",
+  soccer: "h2h,totals,both_teams_to_score,anytime_goal_scorer,player_shots_on_target",
+};
+const HQL_BOOKS = { draftkings: "DK", fanduel: "FD", betmgm: "MGM", williamhill_us: "CZR", caesars: "CZR", fanatics: "FAN",
+  espnbet: "ESPN", betrivers: "BR", hardrock: "HR" };
+const HQL_SLIP = { DK: 1, FD: 1, FAN: 1, MGM: 1, HR: 1 };
+
+// one live event: main lines only, from books still taking bets in-game, rows matched across books by side and player
+function hqlSlim(ev) {
+  const rows = {}, links = {};
+  for (const b of ev.bookmakers || []) {
+    const bk = HQL_BOOKS[b.key];
+    if (!bk || b.pregame_only) continue;
+    if (b.link) links[bk] = b.link;
+    for (const m of b.markets || []) {
+      if (m.suspended_at || m.line_type === "alternate" || m.team || !["", null, undefined, "full_game", "ft"].includes(m.period)) continue;
+      for (const o of m.outcomes || []) {
+        if (o.price == null) continue;
+        const side = ["home", "away", "draw", "over", "under", "yes", "no"].includes(o.side) ? o.side : String(o.name || "").toLowerCase();
+        const k = [m.key, side, String(o.description || "").toLowerCase(), o.point == null ? "" : o.point].join("|");
+        const r = rows[k] || (rows[k] = { m: m.key, s: side, n: o.name, d: o.description || "", pt: o.point, p: {}, x: {} });
+        r.p[bk] = o.price;
+        let id = bk === "MGM" || bk === "HR" ? o.book_outcome_id : o.outcome_id;
+        if (bk === "MGM" && id) { const fx = o.book_fixture_id || b.book_event_id; id = fx ? fx + "-" + String(id).replace(/:/g, "-") : null; }
+        if (HQL_SLIP[bk] && id) r.x[bk] = String(id);
+      }
+    }
+  }
+  const abbr = u => { const m = /\/([a-z]+)\.png/.exec(u || ""); return m ? m[1].toUpperCase() : null; };
+  return { id: ev.id, h: ev.home_team, a: ev.away_team, hk: abbr(ev.home_team_logo_url), ak: abbr(ev.away_team_logo_url),
+    t: ev.commence_time, lk: links, rows: Object.values(rows) };
+}
+async function hqlFeed(env, ctx, sp) {
+  const cors = { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=20" };
+  if (!HQL_SPORTS[sp]) return new Response('{"error":"unknown sport"}', { status: 404, headers: cors });
+  if (!env.PROPLINE_KEY) return new Response(JSON.stringify({ off: true, events: [] }), { headers: cors });
+  const key = new Request("https://live.total-hq.internal/" + sp), cache = caches.default;
+  const hit = await cache.match(key);
+  if (hit) return new Response(hit.body, { headers: cors });
+  const lists = await Promise.all(HQL_SPORTS[sp].map(async k => {
+    const q = new URLSearchParams({ apiKey: env.PROPLINE_KEY, markets: HQL_MARKETS[sp], includeLinks: "true", includeBookIds: "true" });
+    const r = await fetch("https://api.prop-line.com/v1/sports/" + k + "/odds?" + q, { headers: { "User-Agent": "hq-live" } }).catch(() => null);
+    if (!r || !r.ok) return [];
+    const d = await r.json().catch(() => null);
+    return Array.isArray(d) ? d : (d && (d.events || d.data)) || [];
+  }));
+  const events = lists.flat().filter(e => e && e.live).map(hqlSlim).filter(e => e.rows.length);
+  const body = JSON.stringify({ at: Date.now(), events });
+  ctx.waitUntil(cache.put(key, new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=25" } })));
+  return new Response(body, { headers: cors });
+}
+// ==== /HQ LIVE LINES ====
 
 export default hqaWrap(hqgCron(HQ_APP), "total-hq", hqaAuth);
