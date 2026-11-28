@@ -69,3 +69,12 @@ CREATE TABLE IF NOT EXISTS attempts (
   fails INTEGER NOT NULL DEFAULT 0,
   locked_until INTEGER NOT NULL DEFAULT 0
 );
+-- Groups (scripts/auth/groups.js creates these itself on first use)
+CREATE TABLE IF NOT EXISTS groups (id TEXT PRIMARY KEY, name TEXT NOT NULL, owner_id TEXT NOT NULL, invite TEXT NOT NULL UNIQUE, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS members (group_id TEXT NOT NULL, user_id TEXT NOT NULL, name TEXT NOT NULL, joined_at INTEGER NOT NULL, PRIMARY KEY (group_id, user_id));
+CREATE INDEX IF NOT EXISTS members_user ON members(user_id);
+-- a posted betslip: its legs, the price when posted, and its result once every leg settles (graded from the box scores)
+CREATE TABLE IF NOT EXISTS posts (id TEXT PRIMARY KEY, group_id TEXT NOT NULL, user_id TEXT NOT NULL, slip_id TEXT NOT NULL, legs TEXT NOT NULL, bk TEXT, odds INTEGER, note TEXT, created_at INTEGER NOT NULL, week TEXT NOT NULL, first_at INTEGER, last_at INTEGER, status TEXT NOT NULL DEFAULT 'open', res TEXT, units REAL, settled_at INTEGER, checked_at INTEGER NOT NULL DEFAULT 0, UNIQUE (group_id, slip_id));
+CREATE INDEX IF NOT EXISTS posts_group ON posts(group_id, created_at);
+CREATE INDEX IF NOT EXISTS posts_open ON posts(status, first_at);
+CREATE TABLE IF NOT EXISTS tails (post_id TEXT NOT NULL, user_id TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (post_id, user_id));

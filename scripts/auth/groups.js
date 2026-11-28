@@ -1,0 +1,451 @@
+// ==== HQ GROUPS (scripts/auth/groups.js, Total HQ only; injected by scripts/auth/inject.py) ====
+// Private groups: the owner invites friends by link, members post betslips, anyone can tail one in a tap,
+// and each group keeps its own leaderboard (this week and all time). Slips are graded here from the same
+// live stats My bets uses, so nobody can mark their own slip a winner.
+const HQG_MAX_GROUPS = 10, HQG_MAX_MEMBERS = 50, HQG_FEED = 40;
+const HQG_LBL = { PTS: "pts", REB: "reb", AST: "ast", PRA: "pts+reb+ast", PR: "pts+reb", PA: "pts+ast", RA: "reb+ast", "3PM": "threes", STL: "stl", BLK: "blk",
+  G: "goals", A: "assists", P: "points", S: "shots", GA: "goals+assists", T: "shots on target", TD: "TD", CYD: "rec yds", RYD: "rush yds", REC: "rec", PYD: "pass yds", PTD: "pass TD" };
+const HQG_BOOK = { FD: "FanDuel", DK: "DraftKings", FAN: "Fanatics", HR: "Hard Rock", MGM: "BetMGM", BR: "BetRivers" };
+
+let HQG_READY = false;
+async function hqgSchema(env) {
+  if (HQG_READY) return;
+  await env.ACCOUNTS.batch([
+    env.ACCOUNTS.prepare("CREATE TABLE IF NOT EXISTS groups (id TEXT PRIMARY KEY, name TEXT NOT NULL, owner_id TEXT NOT NULL, invite TEXT NOT NULL UNIQUE, created_at INTEGER NOT NULL)"),
+    env.ACCOUNTS.prepare("CREATE TABLE IF NOT EXISTS members (group_id TEXT NOT NULL, user_id TEXT NOT NULL, name TEXT NOT NULL, joined_at INTEGER NOT NULL, PRIMARY KEY (group_id, user_id))"),
+    env.ACCOUNTS.prepare("CREATE INDEX IF NOT EXISTS members_user ON members(user_id)"),
+    env.ACCOUNTS.prepare("CREATE TABLE IF NOT EXISTS posts (id TEXT PRIMARY KEY, group_id TEXT NOT NULL, user_id TEXT NOT NULL, slip_id TEXT NOT NULL, legs TEXT NOT NULL, bk TEXT, odds INTEGER, note TEXT, created_at INTEGER NOT NULL, week TEXT NOT NULL, first_at INTEGER, last_at INTEGER, status TEXT NOT NULL DEFAULT 'open', res TEXT, units REAL, settled_at INTEGER, checked_at INTEGER NOT NULL DEFAULT 0, UNIQUE (group_id, slip_id))"),
+    env.ACCOUNTS.prepare("CREATE INDEX IF NOT EXISTS posts_group ON posts(group_id, created_at)"),
+    env.ACCOUNTS.prepare("CREATE INDEX IF NOT EXISTS posts_open ON posts(status, first_at)"),
+    env.ACCOUNTS.prepare("CREATE TABLE IF NOT EXISTS tails (post_id TEXT NOT NULL, user_id TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (post_id, user_id))"),
+  ]);
+  HQG_READY = true;
+}
+
+function hqgId(n) {
+  const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r = crypto.getRandomValues(new Uint8Array(n));
+  return Array.from(r, x => abc[x % abc.length]).join("");
+}
+function hqgCtDate(ms) { return new Date(ms).toLocaleDateString("en-CA", { timeZone: "America/Chicago" }); }
+// the Monday (Central time) that starts the week a slip was posted in
+function hqgWeek(ms) {
+  const d = new Date(hqgCtDate(ms) + "T12:00:00Z"), back = (d.getUTCDay() + 6) % 7;
+  return new Date(d.getTime() - back * 864e5).toISOString().slice(0, 10);
+}
+function hqgDec(a) { return a > 0 ? 1 + a / 100 : 1 + 100 / -a; }
+function hqgAm(dec) { return dec >= 2 ? Math.round((dec - 1) * 100) : Math.round(-100 / (dec - 1)); }
+function hqgPrice(a) { return a == null ? "" : a > 0 ? "+" + a : String(a); }
+function hqgUnits(u) { return (u > 0 ? "+" : u < 0 ? "−" : "") + Math.abs(u).toFixed(1) + "u"; }
+function hqgAgo(ms) {
+  const m = Math.round((Date.now() - ms) / 60000);
+  return m < 1 ? "just now" : m < 60 ? m + "m ago" : m < 1440 ? Math.round(m / 60) + "h ago" : m < 2880 ? "yesterday"
+    : new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Chicago" });
+}
+function hqgWhen(ms) {
+  return new Date(ms).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" });
+}
+function hqgName(s, n) { return String(s || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, n); }
+function hqgEnc(o) {
+  const b = new TextEncoder().encode(JSON.stringify(o));
+  let s = ""; for (const x of b) s += String.fromCharCode(x);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+// the parlay's price at the book it was built for, else at the book that prices every leg best
+function hqgOdds(legs, bk) {
+  const at = k => legs.every(l => l.a && l.a[k] != null) ? legs.reduce((d, l) => d * hqgDec(l.a[k]), 1) : null;
+  if (bk && at(bk)) return { bk, odds: hqgAm(at(bk)) };
+  let best = null;
+  for (const k of Object.keys(HQG_BOOK)) { const d = at(k); if (d && (!best || d > best.d)) best = { bk: k, d }; }
+  return best ? { bk: best.bk, odds: hqgAm(best.d) } : { bk: bk || null, odds: null };
+}
+
+// ---------- grading: one leg against the live stats, the same rules as My bets ----------
+function hqgLeg(l, g) {
+  const q = l.q;
+  if (!q || !g) return null;
+  const fin = g.st === "final" || (q.sp === "nfl" && l.t && Date.now() > l.t + 4.5 * 3600e3);
+  if (q.st) {
+    const x = g.players ? g.players[q.pid] : null;
+    const v = !x ? null : COMBO[q.st] ? COMBO[q.st].reduce((a, k) => a + (x[k] || 0), 0) : x[q.st];
+    if (v == null) return fin ? { c: "miss", t: "Didn’t play" } : null;
+    const lbl = HQG_LBL[q.st] || q.st;
+    if (v >= q.k) return { c: "hit", t: v + " " + lbl };
+    return fin ? { c: "miss", t: v + " " + lbl } : { c: "live", t: v + " " + lbl + " · " + (q.k - v) + " to go" };
+  }
+  if (!g.sc || g.sc[0] == null) return null;
+  const h = +g.sc[0], a = +g.sc[1], lb = q.lbl || "", mine = t => t === q.h ? h - a : a - h;
+  let ok = null, m;
+  if ((m = /^(.+) to win$/.exec(lb))) ok = mine(m[1]) > 0;
+  else if (lb === "Draw") ok = h === a;
+  else if ((m = /^(Over|Under) ([0-9.]+)/.exec(lb))) ok = m[1] === "Over" ? h + a > +m[2] : h + a < +m[2];
+  else if ((m = /^(.+) ([+-][0-9.]+)$/.exec(lb))) ok = mine(m[1]) + (+m[2]) > 0;
+  else if ((m = /^Both teams to score: (Yes|No)$/.exec(lb))) ok = (h > 0 && a > 0) === (m[1] === "Yes");
+  if (ok === null) return null;
+  const score = q.a + " " + a + "–" + h + " " + q.h;
+  return fin ? { c: ok ? "hit" : "miss", t: score } : { c: "live", t: score + (ok ? " · on track" : " · behind") };
+}
+// settle the open slips that have started; each is looked at at most once a minute
+async function hqgGrade(env, rows, limit) {
+  const now = Date.now(), games = {}, todo = rows.filter(p => p.status === "open" && p.first_at && p.first_at <= now && p.checked_at < now - 60e3).slice(0, limit || 12);
+  for (const p of todo) {
+    const legs = JSON.parse(p.legs);
+    const res = await Promise.all(legs.map(async l => {
+      if (!l.t || l.t > now || !l.q || !l.q.sp) return null;
+      const k = l.q.sp + "|" + (l.q.sp === "nfl" ? l.q.wk : l.q.gid);
+      if (!(k in games)) games[k] = gameNow(l.q.sp, l.q.gid, l.q.wk).catch(() => null);
+      return hqgLeg(l, await games[k]);
+    }));
+    const lost = res.some(r => r && r.c === "miss"), won = res.length && res.every(r => r && r.c === "hit");
+    // a leg we can't follow, or a game that never reports, can't hold a slip open forever
+    const stale = !lost && !won && now > (p.last_at || p.first_at) + 36 * 3600e3;
+    const status = lost ? "lost" : won ? "won" : stale ? "void" : "open";
+    const units = status === "won" ? (p.odds != null ? hqgDec(p.odds) - 1 : 0) : status === "lost" ? -1 : null;
+    p.res = JSON.stringify(res); p.status = status; p.units = units; p.checked_at = now;
+    await env.ACCOUNTS.prepare("UPDATE posts SET res = ?, status = ?, units = ?, settled_at = ?, checked_at = ? WHERE id = ?")
+      .bind(p.res, status, units, status === "open" ? null : now, now, p.id).run();
+  }
+}
+// every ten minutes (Total HQ's cron): settle any open slip, so leaderboards move even when nobody's looking
+async function hqgGradeOpen(env) {
+  if (!env.ACCOUNTS) return;
+  await hqgSchema(env);
+  const { results } = await env.ACCOUNTS.prepare("SELECT * FROM posts WHERE status = 'open' AND first_at <= ? ORDER BY checked_at LIMIT 40").bind(Date.now()).all();
+  await hqgGrade(env, results || [], 40);
+}
+function hqgCron(app) {
+  const run = app.scheduled;
+  return { ...app, async scheduled(ev, env, ctx) { if (run) await run.call(app, ev, env, ctx); ctx.waitUntil(hqgGradeOpen(env).catch(() => {})); } };
+}
+
+// an account being deleted: out of every group, and the groups it owns go with it
+async function hqgForget(env, uid) {
+  await hqgSchema(env);
+  const DB = env.ACCOUNTS;
+  await DB.batch([
+    DB.prepare("DELETE FROM tails WHERE user_id = ? OR post_id IN (SELECT id FROM posts WHERE user_id = ? OR group_id IN (SELECT id FROM groups WHERE owner_id = ?))").bind(uid, uid, uid),
+    DB.prepare("DELETE FROM posts WHERE user_id = ? OR group_id IN (SELECT id FROM groups WHERE owner_id = ?)").bind(uid, uid),
+    DB.prepare("DELETE FROM members WHERE user_id = ? OR group_id IN (SELECT id FROM groups WHERE owner_id = ?)").bind(uid, uid),
+    DB.prepare("DELETE FROM groups WHERE owner_id = ?").bind(uid),
+  ]);
+}
+
+// ---------- data ----------
+async function hqgMine(env, uid) {
+  const { results } = await env.ACCOUNTS.prepare(
+    "SELECT g.id, g.name, g.owner_id, (SELECT COUNT(*) FROM members m2 JOIN users u ON u.id = m2.user_id WHERE m2.group_id = g.id) n FROM members m JOIN groups g ON g.id = m.group_id WHERE m.user_id = ? ORDER BY m.joined_at"
+  ).bind(uid).all();
+  return results || [];
+}
+async function hqgGroup(env, gid, uid) {
+  const g = await env.ACCOUNTS.prepare("SELECT * FROM groups WHERE id = ?").bind(gid).first();
+  if (!g) return null;
+  const { results } = await env.ACCOUNTS.prepare("SELECT m.user_id, m.name, m.joined_at FROM members m JOIN users u ON u.id = m.user_id WHERE m.group_id = ? ORDER BY m.joined_at").bind(gid).all();
+  g.members = results || [];
+  g.me = g.members.find(m => m.user_id === uid) || null;
+  g.owner = g.owner_id === uid;
+  return g;
+}
+function hqgBoard(g, posts, week) {
+  const rows = {};
+  for (const m of g.members) rows[m.user_id] = { name: m.name, uid: m.user_id, w: 0, l: 0, u: 0, open: 0 };
+  for (const p of posts) {
+    const r = rows[p.user_id];
+    if (!r || (week && p.week !== week)) continue;
+    if (p.status === "won") { r.w++; r.u += p.units || 0; }
+    else if (p.status === "lost") { r.l++; r.u += p.units || 0; }
+    else if (p.status === "open") r.open++;
+  }
+  return Object.values(rows).sort((a, b) => b.u - a.u || b.w - a.w || a.l - b.l || a.name.localeCompare(b.name));
+}
+
+// ---------- pages ----------
+const HQG_CSS = `<style>
+.gtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:13px;color:var(--mute)}
+.gtop a{text-decoration:none}.gtop a:hover{color:var(--paper)}
+.gh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.gh h1{font-size:clamp(44px,13vw,64px)}
+.gsub{color:var(--mute);font-size:14px;margin-top:6px}
+.tag{display:inline-block;font-size:11px;letter-spacing:.08em;color:#F5C451;border:1px solid rgba(245,196,81,.45);border-radius:99px;padding:3px 9px;vertical-align:middle}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--lift);border:1px solid var(--rule);border-radius:12px;padding:4px;margin:18px 0 14px}
+.tabs a{display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:9px;text-decoration:none;font-weight:600;font-size:13px;letter-spacing:.06em;color:var(--mute)}
+.tabs a.on{background:rgba(255,255,255,.08);color:var(--paper)}
+.card{border:1px solid var(--rule);background:var(--lift);border-radius:16px;padding:14px;margin-top:12px}
+.card.won{border-color:rgba(74,222,128,.35)}.card.lost{border-color:rgba(255,77,61,.3)}
+.who{display:flex;align-items:center;gap:10px}
+.av{width:34px;height:34px;border-radius:50%;background:var(--paper);color:#000;font-weight:700;font-size:14px;display:grid;place-items:center;flex:none}
+.who .nm{flex:1;min-width:0;font-weight:600;font-size:15px}.who .nm span{color:var(--mute);font-weight:400;font-size:13px}
+.px{text-align:right}.px b{display:block;font-family:'Big Shoulders Display',sans-serif;font-size:28px;line-height:1}.px span{color:var(--mute);font-size:12px}
+.say{margin-top:10px;font-size:15px;line-height:1.45}
+.legs{margin-top:10px;border-top:1px solid var(--rule)}
+.leg{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--rule)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dim);flex:none}
+.leg.hit .dot{background:var(--open)}.leg.miss .dot{background:var(--hq)}.leg.live .dot{background:#F5C451}
+.leg .lt{flex:1;min-width:0;font-size:14px}.leg .lt span{display:block;color:var(--mute);font-size:12px;margin-top:1px}
+.leg .ls{font-size:12px;font-weight:600;color:var(--mute);text-align:right;max-width:44%}
+.leg.hit .ls{color:var(--open)}.leg.miss .ls{color:var(--hq)}.leg.live .ls{color:#F5C451}
+.foot{display:flex;align-items:center;gap:10px;margin-top:12px}
+.foot .ft{flex:1;color:var(--mute);font-size:13px}
+.tail{min-height:44px;padding:0 22px;border-radius:12px;border:1px solid var(--hq);background:var(--hq);color:#fff;font:600 14px 'Space Grotesk',sans-serif;letter-spacing:.04em;cursor:pointer}
+.tail.done{background:rgba(74,222,128,.12);border-color:rgba(74,222,128,.45);color:var(--open)}
+.res{font-weight:700;font-size:13px;letter-spacing:.06em}.res.won{color:var(--open)}.res.lost{color:var(--hq)}.res.void{color:var(--mute)}
+.span{display:flex;gap:8px;margin-bottom:10px}
+.span a{padding:8px 14px;border-radius:99px;border:1px solid var(--rule);text-decoration:none;font-size:13px;font-weight:600;color:var(--mute)}
+.span a.on{border-color:#F5C451;color:#F5C451}
+.lb td,.lb th{padding:11px 6px}.lb td:nth-child(2){text-align:left}.lb th:nth-child(2){text-align:left}
+.lb .rk{font-family:'Big Shoulders Display',sans-serif;font-size:20px;width:28px}.lb tr.me td{background:rgba(255,255,255,.035)}
+.up{color:var(--open)}.down{color:var(--hq)}
+.empty{margin-top:16px;padding:18px;border:1px dashed var(--rule);border-radius:14px;color:var(--mute);font-size:14px;line-height:1.55}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;text-decoration:none}
+.row b{font-family:'Big Shoulders Display',sans-serif;font-size:26px;line-height:1.05;font-weight:800}
+.link{display:flex;gap:8px;margin-top:8px}.link input{flex:1;min-width:0}
+.link button{min-height:50px;padding:0 18px;border-radius:12px;border:0;background:var(--hq);color:#fff;font:600 15px 'Space Grotesk',sans-serif;cursor:pointer}
+.mem{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.mem .nm{flex:1}.mem form{margin:0}.mem button{background:none;border:0;color:var(--mute);font:500 13px 'Space Grotesk',sans-serif;cursor:pointer;min-height:36px}
+.mem button:hover{color:var(--hq)}
+.pick input{position:absolute;opacity:0}.pick span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--rule);background:var(--lift);font-size:15px;cursor:pointer}
+.pick input:checked+span{border-color:#F5C451;color:#F5C451;background:rgba(245,196,81,.08)}
+.pick input:focus-visible+span{outline:2px solid var(--paper);outline-offset:2px}
+</style>`;
+function hqgShell(title, body) {
+  return hqaHtml(hqaPage(title + " · Total HQ", HQG_CSS + body));
+}
+function hqgTop(back, label) {
+  return `<div class="gtop"><a href="${back}">← ${hqaEsc(label)}</a><a href="/guide#groups">How groups work</a></div>`;
+}
+function hqgInit(name) { return hqaEsc((String(name || "?").trim()[0] || "?").toUpperCase()); }
+function hqgDefaultName(me) {
+  const s = String(me.email || "").split("@")[0].replace(/[._+-]+/g, " ").replace(/[0-9]+/g, "").trim();
+  return s ? s.replace(/\b\w/g, c => c.toUpperCase()).slice(0, 24) : "";
+}
+
+function hqgListPage(me, groups, note, error) {
+  return hqgShell("Groups", `${hqgTop("/", "Total HQ")}
+<h1>YOUR <span>GROUPS</span></h1>
+<p class="lede">Post a betslip to your crew, tail theirs in one tap, and see who’s up this week. Each group keeps its own leaderboard.</p>
+${note ? `<p class="note ok">${hqaEsc(note)}</p>` : ""}${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
+${groups.length ? groups.map(g => `<a class="card row" href="/groups/${g.id}"><div><b>${hqaEsc(g.name.toUpperCase())}</b><div class="gsub">${g.n} member${g.n === 1 ? "" : "s"}</div></div>${g.owner_id === me.id ? `<span class="tag">OWNER</span>` : ""}</a>`).join("")
+  : `<div class="empty">You’re not in a group yet. Start one below and send your friends the invite link, or ask a friend for theirs.</div>`}
+<h2>Start a group</h2>
+<form method="post" action="/groups/new">
+  <label class="f" for="gname">Group name</label>
+  <input id="gname" type="text" name="name" maxlength="30" required>
+  <label class="f" for="yname" style="margin-top:12px">Your name in the group</label>
+  <input id="yname" type="text" name="you" maxlength="24" value="${hqaEsc(hqgDefaultName(me))}" required>
+  <button class="btn go" type="submit">Start group</button>
+</form>
+<p class="fine">You’ll own it: only you can invite people, remove members or reset the invite link. Members only ever see the names people choose, never emails.</p>`);
+}
+
+function hqgLegs(legs, res) {
+  return `<div class="legs">${legs.map((l, i) => {
+    const r = res && res[i], c = r ? r.c : "";
+    const right = r ? hqaEsc(r.t) : l.t && l.t <= Date.now() ? "Started" : l.t ? hqaEsc(hqgWhen(l.t)) : "";
+    return `<div class="leg ${c}"><div class="dot"></div><div class="lt">${hqaEsc(l.l)}<span>${hqaEsc([l.s, l.g].filter(Boolean).join(" · "))}</span></div><div class="ls">${right}</div></div>`;
+  }).join("")}</div>`;
+}
+function hqgCard(g, p, me) {
+  const legs = JSON.parse(p.legs), res = p.res ? JSON.parse(p.res) : null, who = (g.members.find(m => m.user_id === p.user_id) || {}).name || "Former member";
+  const canTail = p.status === "open" && legs.some(l => !l.t || l.t > Date.now());
+  const n = p.tails || 0, mine = !!p.tailed, own = p.user_id === me.id;
+  const result = p.status === "won" ? `<span class="res won">WON ${p.units != null ? hqgUnits(p.units) : ""}</span>` : p.status === "lost" ? `<span class="res lost">LOST −1.0u</span>`
+    : p.status === "void" ? `<span class="res void">NO RESULT</span>` : "";
+  const ft = (n ? n + " tailed" : own ? "Your slip" : "Be the first to tail") + (mine ? " · you’re in" : "");
+  const act = result || (canTail ? `<form method="post" action="/groups/${g.id}/tail/${p.id}"><button class="tail${mine ? " done" : ""}" type="submit">${mine ? "Tail again" : "Tail"}</button></form>` : `<span class="res void">STARTED</span>`);
+  return `<div class="card ${p.status}"><div class="who"><div class="av">${hqgInit(who)}</div><div class="nm">${hqaEsc(who)} <span>· ${hqgAgo(p.created_at)}</span><div class="gsub" style="margin:0;font-size:12.5px">${legs.length}-leg parlay${p.bk ? " · " + hqaEsc(HQG_BOOK[p.bk] || p.bk) : ""}</div></div>
+<div class="px"><b>${p.odds != null ? hqgPrice(p.odds) : "—"}</b></div></div>
+${p.note ? `<div class="say">“${hqaEsc(p.note)}”</div>` : ""}${hqgLegs(legs, res)}
+<div class="foot"><div class="ft">${ft}</div>${act}</div>
+${own && p.status === "open" && !legs.some(l => l.t && l.t <= Date.now()) ? `<form method="post" action="/groups/${g.id}/unpost/${p.id}" style="margin-top:6px"><button class="btn quiet" type="submit" style="margin:0;min-height:34px">Take it down</button></form>` : ""}</div>`;
+}
+function hqgGroupPage(g, posts, me, tab, span, note, error) {
+  const week = hqgWeek(Date.now());
+  const head = `${hqgTop("/groups", "Groups")}
+<div class="gh"><div><h1>${hqaEsc(g.name.toUpperCase())}</h1><div class="gsub">${g.members.length} member${g.members.length === 1 ? "" : "s"} · owned by ${hqaEsc((g.members.find(m => m.user_id === g.owner_id) || {}).name || "a former member")}</div></div>${g.owner ? `<span class="tag">OWNER</span>` : ""}</div>
+${note ? `<p class="note ok">${hqaEsc(note)}</p>` : ""}${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
+<nav class="tabs" aria-label="Group"><a href="/groups/${g.id}" class="${tab === "feed" ? "on" : ""}">FEED</a><a href="/groups/${g.id}?tab=board" class="${tab === "board" ? "on" : ""}">LEADERBOARD</a></nav>`;
+  let body;
+  if (tab === "board") {
+    const rows = hqgBoard(g, posts, span === "all" ? null : week);
+    const monday = new Date(week + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+    body = `<div class="span"><a href="/groups/${g.id}?tab=board" class="${span !== "all" ? "on" : ""}">This week</a><a href="/groups/${g.id}?tab=board&span=all" class="${span === "all" ? "on" : ""}">All time</a></div>
+<div class="gsub" style="margin-bottom:6px">${span === "all" ? "Every slip posted in this group" : "Week of " + monday + " · starts fresh every Monday"}</div>
+<table class="lb"><thead><tr><th>#</th><th>Member</th><th>W-L</th><th>Units</th></tr></thead><tbody>
+${rows.map((r, i) => `<tr class="${r.uid === me.id ? "me" : ""}"><td class="rk"${i === 0 && (r.w || r.l) ? ' style="color:#F5C451"' : ""}>${i + 1}</td><td>${hqaEsc(r.name)}${r.uid === g.owner_id ? ` <span class="tag" style="font-size:9.5px;padding:2px 6px">OWNER</span>` : ""}${r.open ? `<div class="gsub" style="margin:0;font-size:12px">${r.open} open</div>` : ""}</td><td>${r.w}-${r.l}</td><td class="${r.u > 0 ? "up" : r.u < 0 ? "down" : ""}">${hqgUnits(r.u)}</td></tr>`).join("")}
+</tbody></table>
+<p class="fine">Only slips posted in ${hqaEsc(g.name)} count, at 1 unit each. A win pays the parlay’s price when it was posted. Slips settle when every leg is final.</p>`;
+  } else {
+    body = posts.length ? posts.slice(0, HQG_FEED).map(p => hqgCard(g, p, me)).join("")
+      : `<div class="empty">No slips yet. Build a parlay on any board, open your betslip and tap <b>Post to group</b>.</div>`;
+  }
+  const admin = g.owner ? `<h2>Invite friends</h2>
+<p class="lede" style="margin:0">Anyone with this link can join after signing in. Reset it to stop an old link working.</p>
+<div class="link"><input type="text" id="inv" value="${hqaEsc("https://" + "__HOST__" + "/join/" + g.invite)}" readonly aria-label="Invite link"><button type="button" id="copy">Copy</button></div>
+<form method="post" action="/groups/${g.id}/reset"><button class="btn quiet" type="submit">Reset invite link</button></form>
+<h2>Members</h2>${g.members.map(m => `<div class="mem"><div class="av" style="width:28px;height:28px;font-size:12px">${hqgInit(m.name)}</div><div class="nm">${hqaEsc(m.name)}${m.user_id === me.id ? " (you)" : ""}</div>${m.user_id === me.id ? "" : `<form method="post" action="/groups/${g.id}/remove"><input type="hidden" name="uid" value="${hqaEsc(m.user_id)}"><button type="submit">Remove</button></form>`}</div>`).join("")}
+<h2>Delete group</h2><form method="post" action="/groups/${g.id}/delete"><label class="check"><input type="checkbox" name="sure" value="yes" required><span>Yes, delete ${hqaEsc(g.name)} and its leaderboard</span></label><button class="btn quiet" type="submit" style="color:var(--hq)">Delete group</button></form>
+<script>(function(){var b=document.getElementById("copy"),i=document.getElementById("inv");b.onclick=function(){var done=function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1600)};
+if(navigator.share){navigator.share({title:"Join ${hqaEsc(g.name).replace(/"/g, "")} on Total HQ",url:i.value}).catch(function(){});return;}
+try{navigator.clipboard.writeText(i.value).then(done,function(){i.select()})}catch(e){i.select()}}})();</script>`
+    : `<h2>Your name here</h2><form method="post" action="/groups/${g.id}/name"><input type="text" name="you" maxlength="24" value="${hqaEsc(g.me.name)}" aria-label="Your name in the group" required><button class="btn" type="submit">Save name</button></form>
+<form method="post" action="/groups/${g.id}/leave" style="margin-top:18px"><button class="btn quiet" type="submit" style="color:var(--hq)">Leave group</button></form>`;
+  return hqgShell(g.name, head + body + admin);
+}
+function hqgPostPage(me, groups, slip, sid, pick, error) {
+  const legs = slip.legs.filter(l => !l.t || l.t > Date.now()), o = hqgOdds(legs, slip.bk);
+  return hqgShell("Post to a group", `${hqgTop("/groups", "Groups")}
+<h1>POST <span>SLIP</span></h1>
+${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
+<div class="card"><div class="who"><div class="nm">${legs.length}-leg parlay${o.bk ? `<div class="gsub" style="margin:0;font-size:12.5px">${hqaEsc(HQG_BOOK[o.bk] || o.bk)}</div>` : ""}</div><div class="px"><b>${o.odds != null ? hqgPrice(o.odds) : "—"}</b></div></div>${hqgLegs(legs, null)}</div>
+${!legs.length ? `<p class="note">Every leg in this slip has started, so there’s nothing left to post.</p>` : !groups.length ? `<div class="empty">You’re not in a group yet. <a href="/groups">Start one</a>, then come back to this slip from your betslip.</div>` : `
+<form method="post" action="/groups/post"><input type="hidden" name="s" value="${hqaEsc(sid)}">
+  <label class="f" style="margin-top:18px">Post to</label>
+  <div class="chips">${groups.map((g, i) => `<label class="pick"><input type="radio" name="g" value="${g.id}"${(pick ? pick === g.id : i === 0) ? " checked" : ""} required><span>${hqaEsc(g.name)}</span></label>`).join("")}</div>
+  <label class="f" for="note" style="margin-top:14px">Add a note <span style="color:var(--dim)">(optional)</span></label>
+  <input id="note" type="text" name="note" maxlength="140">
+  <button class="btn go" type="submit">Post slip</button>
+</form>`}
+<p class="fine">Members see your legs and the price, and can tail it into their own betslip. It counts on the group’s leaderboard once every leg settles.</p>`);
+}
+function hqgJoinPage(me, g, n, error) {
+  return hqgShell("Join " + g.name, `${hqgTop("/groups", "Groups")}
+<h1>JOIN <span>${hqaEsc(g.name.toUpperCase())}</span></h1>
+<p class="lede">${n} member${n === 1 ? "" : "s"}. Post betslips, tail your friends’ and see who’s up this week.</p>
+${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
+<form method="post" action="/join/${hqaEsc(g.invite)}">
+  <label class="f" for="yname">Your name in the group</label>
+  <input id="yname" type="text" name="you" maxlength="24" value="${hqaEsc(hqgDefaultName(me))}" required>
+  <button class="btn go" type="submit">Join group</button>
+</form>
+<p class="fine">Members see the name you choose, never your email.</p>`);
+}
+
+// ---------- routes ----------
+async function hqgForm(request) { try { return await request.formData(); } catch (e) { return new FormData(); } }
+async function hqgPosts(env, gid, uid) {
+  const { results } = await env.ACCOUNTS.prepare(
+    "SELECT p.*, (SELECT COUNT(*) FROM tails t WHERE t.post_id = p.id) tails, (SELECT 1 FROM tails t WHERE t.post_id = p.id AND t.user_id = ?) tailed FROM posts p WHERE p.group_id = ? ORDER BY p.created_at DESC LIMIT 500"
+  ).bind(uid, gid).all();
+  return results || [];
+}
+async function hqgRoute(request, env, url) {
+  const path = url.pathname, post = request.method === "POST";
+  const me = await hqaSession(request, env);
+  if (!me) return hqaRedirect("/login?next=" + encodeURIComponent(path + url.search));
+  await hqgSchema(env);
+  const DB = env.ACCOUNTS, now = Date.now();
+  const back = (to, msg, bad) => hqaRedirect(to + (to.includes("?") ? "&" : "?") + (bad ? "e=" : "m=") + encodeURIComponent(msg));
+  const note = url.searchParams.get("m"), error = url.searchParams.get("e");
+
+  if (path === "/groups") return hqgListPage(me, await hqgMine(env, me.id), note, error);
+
+  if (path === "/groups/new" && post) {
+    const f = await hqgForm(request), name = hqgName(f.get("name"), 30), you = hqgName(f.get("you"), 24);
+    if (!name || !you) return back("/groups", "Give the group a name, and yourself one.", true);
+    const own = await DB.prepare("SELECT COUNT(*) n FROM groups WHERE owner_id = ?").bind(me.id).first();
+    if (own && own.n >= HQG_MAX_GROUPS) return back("/groups", "You can own up to " + HQG_MAX_GROUPS + " groups.", true);
+    const id = hqgId(8);
+    await DB.batch([
+      DB.prepare("INSERT INTO groups (id, name, owner_id, invite, created_at) VALUES (?, ?, ?, ?, ?)").bind(id, name, me.id, hqgId(10), now),
+      DB.prepare("INSERT INTO members (group_id, user_id, name, joined_at) VALUES (?, ?, ?, ?)").bind(id, me.id, you, now),
+    ]);
+    return back("/groups/" + id, "Group started. Copy the invite link below and send it to your friends.");
+  }
+
+  if (path === "/groups/post") {
+    const sid = post ? String((await request.clone().formData()).get("s") || "") : url.searchParams.get("s") || "";
+    const raw = /^[A-Za-z0-9]{7}$/.test(sid) && env.SLIPS ? await env.SLIPS.get(sid) : null;
+    if (!raw) return back("/groups", "That betslip has expired. Open your betslip and tap Post to group again.", true);
+    const slip = JSON.parse(raw), mine = await hqgMine(env, me.id);
+    if (!post) return hqgPostPage(me, mine, slip, sid, url.searchParams.get("g"));
+    const f = await hqgForm(request), gid = String(f.get("g") || "");
+    if (!mine.some(g => g.id === gid)) return hqgPostPage(me, mine, slip, sid, null, "Pick one of your groups.");
+    const legs = slip.legs.filter(l => !l.t || l.t > now);
+    if (!legs.length) return hqgPostPage(me, mine, slip, sid, gid, "Every leg has started, so there’s nothing left to post.");
+    const o = hqgOdds(legs, slip.bk), times = legs.map(l => l.t).filter(Boolean);
+    const dup = await DB.prepare("SELECT id FROM posts WHERE group_id = ? AND slip_id = ?").bind(gid, sid).first();
+    if (dup) return back("/groups/" + gid, "That slip is already posted here.");
+    await DB.prepare("INSERT INTO posts (id, group_id, user_id, slip_id, legs, bk, odds, note, created_at, week, first_at, last_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(hqgId(10), gid, me.id, sid, JSON.stringify(legs), o.bk, o.odds, hqgName(f.get("note"), 140) || null, now, hqgWeek(now),
+        times.length ? Math.min(...times) : now, times.length ? Math.max(...times) : now).run();
+    return back("/groups/" + gid, "Posted. Your crew can tail it now.");
+  }
+
+  const jm = /^\/join\/([A-Z0-9]{10})$/.exec(path);
+  if (jm) {
+    const g = await DB.prepare("SELECT * FROM groups WHERE invite = ?").bind(jm[1]).first();
+    if (!g) return back("/groups", "That invite link doesn’t work anymore. Ask the group’s owner for a new one.", true);
+    const isIn = await DB.prepare("SELECT 1 FROM members WHERE group_id = ? AND user_id = ?").bind(g.id, me.id).first();
+    if (isIn) return hqaRedirect("/groups/" + g.id);
+    const cnt = await DB.prepare("SELECT COUNT(*) n FROM members m JOIN users u ON u.id = m.user_id WHERE m.group_id = ?").bind(g.id).first();
+    if (!post) return hqgJoinPage(me, g, cnt.n);
+    if (cnt.n >= HQG_MAX_MEMBERS) return hqgJoinPage(me, g, cnt.n, "This group is full.");
+    const you = hqgName((await hqgForm(request)).get("you"), 24);
+    if (!you) return hqgJoinPage(me, g, cnt.n, "Pick a name for the group to see.");
+    await DB.prepare("INSERT OR IGNORE INTO members (group_id, user_id, name, joined_at) VALUES (?, ?, ?, ?)").bind(g.id, me.id, you, now).run();
+    return back("/groups/" + g.id, "You’re in. Post a slip from any board’s betslip.");
+  }
+
+  const gm = /^\/groups\/([A-Z0-9]{8})(?:\/([a-z]+)(?:\/([A-Z0-9]{10}))?)?$/.exec(path);
+  if (!gm) return null;
+  const g = await hqgGroup(env, gm[1], me.id);
+  if (!g || !g.me) return back("/groups", "That group isn’t one of yours.", true);
+  const act = gm[2], pid = gm[3], home = "/groups/" + g.id;
+
+  if (!act) {
+    const posts = await hqgPosts(env, g.id, me.id);
+    await hqgGrade(env, posts, 12);
+    const tab = url.searchParams.get("tab") === "board" ? "board" : "feed";
+    return new Response((await hqgGroupPage(g, posts, me, tab, url.searchParams.get("span"), note, error).text()).split("__HOST__").join(url.host),
+      { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+  }
+  if (!post) return hqaRedirect(home);
+
+  if (act === "tail" && pid) {
+    const p = await DB.prepare("SELECT * FROM posts WHERE id = ? AND group_id = ?").bind(pid, g.id).first();
+    if (!p) return back(home, "That slip is gone.", true);
+    const legs = JSON.parse(p.legs).filter(l => !l.t || l.t > now);
+    if (!legs.length) return back(home, "Every leg in that slip has started, so it can’t be tailed now.", true);
+    await DB.prepare("INSERT OR IGNORE INTO tails (post_id, user_id, at) VALUES (?, ?, ?)").bind(p.id, me.id, now).run();
+    // into the tailer's own betslip on Total HQ, priced at the poster's book, ready to place
+    return hqaRedirect("/#pl=" + hqgEnc({ u: now, legs, bk: p.bk || null }));
+  }
+  if (act === "unpost" && pid) {
+    await DB.batch([
+      DB.prepare("DELETE FROM tails WHERE post_id = (SELECT id FROM posts WHERE id = ? AND group_id = ? AND user_id = ? AND status = 'open' AND first_at > ?)").bind(pid, g.id, me.id, now),
+      DB.prepare("DELETE FROM posts WHERE id = ? AND group_id = ? AND user_id = ? AND status = 'open' AND first_at > ?").bind(pid, g.id, me.id, now),
+    ]);
+    return back(home, "Slip taken down.");
+  }
+  if (act === "name") {
+    const you = hqgName((await hqgForm(request)).get("you"), 24);
+    if (you) await DB.prepare("UPDATE members SET name = ? WHERE group_id = ? AND user_id = ?").bind(you, g.id, me.id).run();
+    return back(home, "Name saved.");
+  }
+  if (act === "leave") {
+    if (g.owner) return back(home, "You own this group. Delete it instead, at the bottom of this page.", true);
+    await DB.prepare("DELETE FROM members WHERE group_id = ? AND user_id = ?").bind(g.id, me.id).run();
+    return back("/groups", "You left " + g.name + ".");
+  }
+  if (!g.owner) return back(home, "Only the group’s owner can do that.", true);
+  if (act === "reset") {
+    await DB.prepare("UPDATE groups SET invite = ? WHERE id = ?").bind(hqgId(10), g.id).run();
+    return back(home, "New invite link made. The old one no longer works.");
+  }
+  if (act === "remove") {
+    const uid = String((await hqgForm(request)).get("uid") || "");
+    if (uid && uid !== me.id) await DB.prepare("DELETE FROM members WHERE group_id = ? AND user_id = ?").bind(g.id, uid).run();
+    return back(home, "Member removed.");
+  }
+  if (act === "delete") {
+    if ((await hqgForm(request)).get("sure") !== "yes") return back(home, "Tick the box to confirm.", true);
+    await DB.batch([
+      DB.prepare("DELETE FROM tails WHERE post_id IN (SELECT id FROM posts WHERE group_id = ?)").bind(g.id),
+      DB.prepare("DELETE FROM posts WHERE group_id = ?").bind(g.id),
+      DB.prepare("DELETE FROM members WHERE group_id = ?").bind(g.id),
+      DB.prepare("DELETE FROM groups WHERE id = ?").bind(g.id),
+    ]);
+    return back("/groups", g.name + " was deleted.");
+  }
+  return hqaRedirect(home);
+}
+// ==== /HQ GROUPS ====

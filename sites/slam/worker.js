@@ -1600,7 +1600,7 @@ function plBar(){
       + (m.full.length ? '' : '<p class="pl-note pl-warn">'+plMissing(pick, slip)+'</p>')
       + (m.sameGame ? '<p class="pl-note">Some legs share a game. Books price same-game parlays their own way, so the price there may differ.</p>' : '')
       + '<div class="pl-acts">'+(placeUrl ? '<a class="navbtn pl-go" id="pl-go" href="'+esc(SLIPLINK[placeUrl] || placeUrl)+'"'+(slip ? '' : ' target="_blank" rel="noopener"')+'>'+(slip ? (ready.length < PL.length ? 'Add '+ready.length+' of '+PL.length+' legs to ' : 'Add to ')+esc(BKNAME[pick.bk]||pick.bk)+' bet slip' : 'Open '+esc(BKNAME[pick.bk]||pick.bk))+'</a>' : '')
-      + '<button class="navbtn" id="pl-share">Share betslip</button></div>'
+      + '<button class="navbtn" id="pl-share">Share betslip</button><button class="navbtn" id="pl-group">Post to group</button></div>'
       + (pick && PLWENT ? '<p class="pl-note"><b>Placed it?</b> Track it to follow it live in My bets on Total HQ.</p>' : '')
       + (pick && !slip ? '<p class="pl-note">'+(oneGameUrl ? 'Opens this game at '+esc(BKNAME[pick.bk]||pick.bk)+'.' : 'Opens '+esc(BKNAME[pick.bk]||pick.bk)+'; add each leg there.')+'</p>' : '')
       + '<div class="pl-acts">'+(pick ? '<button class="navbtn" id="pl-placed">Track this bet</button>' : '')+'<button class="navbtn pl-quiet" id="pl-clear">Clear betslip</button></div></div>' : '')
@@ -1628,11 +1628,24 @@ function plBar(){
   const dr = document.getElementById("pl-drop");
   if(dr) dr.onclick = ()=>{ PL = PL.filter(l=>!(l.t && Date.now() >= l.t)); plSave(PL); plBar(); plSync(); };
   const sh = document.getElementById("pl-share");
-  if(sh){ sharePrep(PL, pick && pick.bk); sh.onclick = ()=> shareGo(PL, pick && pick.bk, sh, "Share betslip"); }   // the link is made while the slip is open, so a tap shares at once
+  if(sh){ sharePrep(PL, pick && pick.bk); sh.onclick = ()=> shareGo(PL, pick && pick.bk, sh, "Share betslip"); }
+  const pg = document.getElementById("pl-group"); if(pg) pg.onclick = ()=> postToGroup(PL, pick && pick.bk, pg);   // the link is made while the slip is open, so a tap shares at once
   document.getElementById("pl-toggle").onclick = ()=>{ PLOPEN = !PLOPEN; plBar(); };
   el.querySelectorAll(".pl-x").forEach(b=> b.onclick = ()=>{ PL.splice(+b.dataset.i, 1); plSave(PL); plBar(); plSync(); });
   const c = document.getElementById("pl-clear"); if(c) c.onclick = ()=>{ plNote({ k:"undo", legs:PL }, 5000); PL = []; plSave(PL); PLOPEN = false; plBar(); plSync(); };
   plLinks();
+}
+// ---------- post a betslip to one of your groups on Total HQ: the slip is saved like a share, then you pick the group there ----------
+function groupHost(){ return /workers[.]dev$/.test(location.hostname) ? location.origin.replace(/(total|moonshot|touchdown|slapshot|slam|futbol)-hq/, "total-hq") : "https://total-hq.com"; }
+function postToGroup(legs, bk, btn){
+  const live = legs.filter(l=>!(l.t && Date.now() >= l.t));
+  if(!live.length){ btn.textContent = "Every leg has started"; setTimeout(()=>{ btn.textContent = "Post to group"; }, 1800); return; }
+  btn.textContent = "Opening…";
+  sharePrep(live, bk, url=>{
+    const m = url && /[/]p[/]([A-Za-z0-9]{7})/.exec(url);
+    if(!m){ btn.textContent = "Couldn't open groups"; setTimeout(()=>{ btn.textContent = "Post to group"; }, 1800); return; }
+    location.href = groupHost() + "/groups/post?s=" + m[1];
+  });
 }
 // ---------- share a betslip: a short total-hq.com link that opens the slip, priced at every book, ready to place ----------
 var SHARE = { sig:"", url:null, busy:"" };

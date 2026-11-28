@@ -19,8 +19,9 @@ for site in sys.argv[1:] or list(SITES):
     assert "\nconst HQ_APP = {" in src, site
     block = (HERE / "gate.js").read_text()
     if site == "total":
-        block += "\n" + (HERE / "total.js").read_text()
+        block += "\n" + (HERE / "total.js").read_text() + "\n" + (HERE / "groups.js").read_text()
     auth = "hqaAuth" if site == "total" else "null"
-    src += "\n" + block + f'\nexport default hqaWrap(HQ_APP, "{SITES[site]}", {auth});\n'
+    app = "hqgCron(HQ_APP)" if site == "total" else "HQ_APP"
+    src += "\n" + block + f'\nexport default hqaWrap({app}, "{SITES[site]}", {auth});\n'
     path.write_text(src)
     print(site, "ok")
