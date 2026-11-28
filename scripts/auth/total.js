@@ -527,6 +527,9 @@ ${HQA_SITES.map(s => `<tr><td>${name[s]}</td><td>${(st[s] || {}).today || 0}</td
 <table><thead><tr><th>Day</th><th>New accounts</th><th>Active people</th></tr></thead><tbody>
 ${days.map(d => `<tr><td>${new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })}</td><td>${(su[d] || {}).n || 0}</td><td>${(da[d] || {}).n || 0}</td></tr>`).join("")}
 </tbody></table>
+<h2>What's new emails</h2>
+<p class="lede" style="margin:0 0 6px">Tell members about new features. Drafts wait for you to read, edit and send.</p>
+<a class="btn" href="/admin/news">Open what's new emails</a>
 ${unsent ? `<h2>Welcome emails</h2>
 <p class="lede" style="margin:0 0 6px">${unsent} member${unsent === 1 ? " hasn't" : "s haven't"} signed in and haven't had a welcome email. Each gets a link to set their password, with their free time already on the account.</p>
 <form method="post" action="/admin/welcome" onsubmit="return confirm('Send ${unsent} welcome email${unsent === 1 ? "" : "s"} now?')"><button class="btn go" type="submit">Send ${unsent} welcome email${unsent === 1 ? "" : "s"}</button></form>` : ""}
@@ -761,6 +764,8 @@ async function hqaAuth(request, env, ctx, url) {
   if (path === "/signup") return hqaSignup(request, env, url);
   if (path === "/forgot") return hqaForgot(request, env, url);
   if (path === "/account" || path.startsWith("/account/")) return hqaAccount(request, env, url, path);
+  if (path === "/admin/news" || path.startsWith("/admin/news/")) return hqnAdmin(request, env, url);
+  if (path === "/unsubscribe") return hqnUnsub(request, env, url);
   if (path === "/admin" || path.startsWith("/admin/")) return hqaAdmin(request, env, url);
   if (path === "/groups" || path.startsWith("/groups/") || path.startsWith("/join/")) return hqgRoute(request, env, url);
   if (path === "/logout") {
