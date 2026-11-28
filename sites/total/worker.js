@@ -312,7 +312,7 @@ footer a:hover{color:var(--paper)}
   </div>
   <div class="item">
     <h3>The leaderboard</h3>
-    <p>Every group has its own leaderboard for the week and all time, graded from the real box scores. No disputing who called it. Each slip is one unit: a win pays the price it was posted at, a loss costs the unit, and the week starts fresh every Monday.</p>
+    <p>Every group has its own leaderboard for the week and all time, graded from the real box scores. No disputing who called it. A hit scores points by its odds, so long shots count for more: a +120 hit is 12 points and a +600 hit is 60. A miss costs nothing. Hit three in a row and you get a 🔥 next to your name. The week starts fresh every Monday.</p>
   </div>
 </section>
 
@@ -2232,10 +2232,6 @@ async function hqaAdmin(request, env, url) {
       note = "Sent " + sent + " welcome email" + (sent === 1 ? "" : "s") + (sent < waiting.length ? " · " + (waiting.length - sent) + " failed, press again to retry them" : "") + ".";
     }
   }
-  if (request.method === "POST" && path === "/admin/setupmail") {
-    if (!env.RESEND_API_KEY) note = "Email isn't connected, so nothing was sent.";
-    else { const r = await hqpSetupMail(env, url); note = "Sent " + r.sent + " finish-setup email" + (r.sent === 1 ? "" : "s") + (r.failed ? " · " + r.failed + " failed, press again to retry" : "") + "."; }
-  }
   if (request.method === "POST" && path === "/admin/link") {
     const u = await db.prepare("SELECT id, email FROM users WHERE id = ?").bind(String((await hqaForm(request)).get("id") || "")).first();
     if (u) link = { email: u.email, url: await hqaMakeLink(env, url, u.id, 24 * 7) };
@@ -2286,7 +2282,7 @@ ${days.map(d => `<tr><td>${new Date(d + "T12:00:00Z").toLocaleDateString("en-US"
 </tbody></table>
 <h2>Finish setup</h2>
 <p class="lede" style="margin:0 0 6px">${n(nosetup)} of ${n(tot)} members still need a first and last name and a username. They're asked for both the next time they open a board.</p>
-${n(tomail) ? `<form method="post" action="/admin/setupmail" onsubmit="return confirm('Email ${n(tomail)} member${n(tomail) === 1 ? "" : "s"} asking them to finish setting up?')"><button class="btn" type="submit">Email ${n(tomail)} member${n(tomail) === 1 ? "" : "s"}: Finish setting up your Total HQ account</button></form>` : `<p class="lede" style="margin:0">Everyone who needs the finish-setup email has had it.</p>`}
+<p class="lede" style="margin:0">${n(tomail) ? "A reminder email goes out by itself a day and a half after this launch, once to each of the " + n(tomail) + " who still haven't finished." : "Everyone who needed the reminder email has had it."}</p>
 <h2>What's new emails</h2>
 <p class="lede" style="margin:0 0 6px">Tell members about new features. Drafts wait for you to read, edit and send.</p>
 <a class="btn" href="/admin/news">Open what's new emails</a>
@@ -2586,7 +2582,9 @@ function hqgWeek(ms) {
 function hqgDec(a) { return a > 0 ? 1 + a / 100 : 1 + 100 / -a; }
 function hqgAm(dec) { return dec >= 2 ? Math.round((dec - 1) * 100) : Math.round(-100 / (dec - 1)); }
 function hqgPrice(a) { return a == null ? "" : a > 0 ? "+" + a : String(a); }
-function hqgUnits(u) { return (u > 0 ? "+" : u < 0 ? "−" : "") + Math.abs(u).toFixed(1) + "u"; }
+// a hit scores 10 points for every 1x it pays (+120 is 12, +600 is 60); a miss scores nothing, so nobody goes negative
+function hqgPts(p) { return p.status === "won" ? Math.max(1, Math.round(10 * (p.odds != null ? hqgDec(p.odds) - 1 : 1))) : 0; }
+const HQG_FIRE = 3;   // hits in a row for the 🔥
 function hqgAgo(ms) {
   const m = Math.round((Date.now() - ms) / 60000);
   return m < 1 ? "just now" : m < 60 ? m + "m ago" : m < 1440 ? Math.round(m / 60) + "h ago" : m < 2880 ? "yesterday"
@@ -2665,7 +2663,7 @@ async function hqgGradeOpen(env) {
 }
 function hqgCron(app) {
   const run = app.scheduled;
-  return { ...app, async scheduled(ev, env, ctx) { if (run) await run.call(app, ev, env, ctx); ctx.waitUntil(hqgGradeOpen(env).catch(() => {})); } };
+  return { ...app, async scheduled(ev, env, ctx) { if (run) await run.call(app, ev, env, ctx); ctx.waitUntil(hqgGradeOpen(env).catch(() => {})); ctx.waitUntil(hqpSetupCron(env).catch(() => {})); } };
 }
 
 // an account being deleted: out of every group, and the groups it owns go with it
@@ -2698,15 +2696,20 @@ async function hqgGroup(env, gid, uid) {
 }
 function hqgBoard(g, posts, week) {
   const rows = {};
-  for (const m of g.members) rows[m.user_id] = { name: m.name, uid: m.user_id, w: 0, l: 0, u: 0, open: 0 };
+  for (const m of g.members) rows[m.user_id] = { name: m.name, uid: m.user_id, w: 0, pts: 0, open: 0, run: 0, fire: false };
   for (const p of posts) {
     const r = rows[p.user_id];
     if (!r || (week && p.week !== week)) continue;
-    if (p.status === "won") { r.w++; r.u += p.units || 0; }
-    else if (p.status === "lost") { r.l++; r.u += p.units || 0; }
+    if (p.status === "won") { r.w++; r.pts += hqgPts(p); }
     else if (p.status === "open") r.open++;
   }
-  return Object.values(rows).sort((a, b) => b.u - a.u || b.w - a.w || a.l - b.l || a.name.localeCompare(b.name));
+  // on fire: their latest settled slips in this group, newest first, are all hits
+  const settled = posts.filter(p => p.status === "won" || p.status === "lost").sort((a, b) => (b.settled_at || 0) - (a.settled_at || 0));
+  for (const r of Object.values(rows)) {
+    for (const p of settled) { if (p.user_id !== r.uid) continue; if (p.status !== "won") break; r.run++; }
+    r.fire = r.run >= HQG_FIRE;
+  }
+  return Object.values(rows).sort((a, b) => b.pts - a.pts || b.w - a.w || a.name.localeCompare(b.name));
 }
 
 // ---------- pages ----------
@@ -2802,7 +2805,7 @@ function hqgCard(g, p, me) {
   const legs = JSON.parse(p.legs), res = p.res ? JSON.parse(p.res) : null, wm = g.members.find(m => m.user_id === p.user_id), who = (wm || {}).name || "Former member";
   const canTail = p.status === "open" && legs.some(l => !l.t || l.t > Date.now());
   const n = p.tails || 0, mine = !!p.tailed, own = p.user_id === me.id;
-  const result = p.status === "won" ? `<span class="res won">WON ${p.units != null ? hqgUnits(p.units) : ""}</span>` : p.status === "lost" ? `<span class="res lost">LOST −1.0u</span>`
+  const result = p.status === "won" ? `<span class="res won">HIT · +${hqgPts(p)} PTS</span>` : p.status === "lost" ? `<span class="res void">MISSED</span>`
     : p.status === "void" ? `<span class="res void">NO RESULT</span>` : "";
   const ft = (n ? n + " tailed" : own ? "Your slip" : "Be the first to tail") + (mine ? " · you’re in" : "");
   const act = result || (canTail ? `<form method="post" action="/groups/${g.id}/tail/${p.id}"><button class="tail${mine ? " done" : ""}" type="submit">${mine ? "Tail again" : "Tail"}</button></form>` : `<span class="res void">STARTED</span>`);
@@ -2824,10 +2827,10 @@ ${note ? `<p class="note ok">${hqaEsc(note)}</p>` : ""}${error ? `<p class="note
     const monday = new Date(week + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
     body = `<div class="span"><a href="/groups/${g.id}?tab=board" class="${span !== "all" ? "on" : ""}">This week</a><a href="/groups/${g.id}?tab=board&span=all" class="${span === "all" ? "on" : ""}">All time</a></div>
 <div class="gsub" style="margin-bottom:6px">${span === "all" ? "Every slip posted in this group" : "Week of " + monday + " · starts fresh every Monday"}</div>
-<table class="lb"><thead><tr><th>#</th><th>Member</th><th>W-L</th><th>Units</th></tr></thead><tbody>
-${rows.map((r, i) => `<tr class="${r.uid === me.id ? "me" : ""}"><td class="rk"${i === 0 && (r.w || r.l) ? ' style="color:#F5C451"' : ""}>${i + 1}</td><td>${hqaEsc(r.name)}${r.uid === g.owner_id ? ` <span class="tag" style="font-size:9.5px;padding:2px 6px">OWNER</span>` : ""}${r.open ? `<div class="gsub" style="margin:0;font-size:12px">${r.open} open</div>` : ""}</td><td>${r.w}-${r.l}</td><td class="${r.u > 0 ? "up" : r.u < 0 ? "down" : ""}">${hqgUnits(r.u)}</td></tr>`).join("")}
+<table class="lb"><thead><tr><th>#</th><th>Member</th><th>Hits</th><th>Points</th></tr></thead><tbody>
+${rows.map((r, i) => `<tr class="${r.uid === me.id ? "me" : ""}"><td class="rk"${i === 0 && r.pts ? ' style="color:#F5C451"' : ""}>${i + 1}</td><td>${hqaEsc(r.name)}${r.fire ? ` <span title="${r.run} hits in a row" aria-label="${r.run} hits in a row">🔥</span>` : ""}${r.uid === g.owner_id ? ` <span class="tag" style="font-size:9.5px;padding:2px 6px">OWNER</span>` : ""}${r.open ? `<div class="gsub" style="margin:0;font-size:12px">${r.open} open</div>` : ""}</td><td>${r.w}</td><td class="${r.pts ? "up" : ""}">${r.pts}</td></tr>`).join("")}
 </tbody></table>
-<p class="fine">Only slips posted in ${hqaEsc(g.name)} count, at 1 unit each. A win pays the parlay’s price when it was posted. Slips settle when every leg is final.</p>`;
+<p class="fine">Only slips posted in ${hqaEsc(g.name)} count. A hit scores 10 points for every 1x it pays at the price when it was posted, so a +120 hit is 12 points and a +600 hit is 60. Misses don’t cost anything. 🔥 means ${HQG_FIRE} or more hits in a row. Slips settle when every leg is final.</p>`;
   } else {
     body = posts.length ? posts.slice(0, HQG_FEED).map(p => hqgCard(g, p, me)).join("")
       : `<div class="empty">No slips yet. Build a parlay on any board, open your betslip and tap <b>Post to group</b>.</div>`;
@@ -3289,6 +3292,16 @@ async function hqpSetupMail(env, url) {
   const now = Date.now();
   await db.batch(left.map(u => db.prepare("UPDATE users SET setup_mailed = ? WHERE id = ?").bind(now, u.id)));
   return { sent: left.length, failed: 0 };
+}
+// the cron sends the reminder once, a day and a half after this code first runs live, so it never needs a button
+async function hqpSetupCron(env) {
+  if (!env.ACCOUNTS || !env.RESEND_API_KEY) return;
+  const db = env.ACCOUNTS, now = Date.now();
+  await db.prepare("CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT)").run();
+  await db.prepare("INSERT OR IGNORE INTO settings (k, v) VALUES ('profiles_live', ?)").bind(String(now)).run();
+  const live = +(await db.prepare("SELECT v FROM settings WHERE k = 'profiles_live'").first()).v;
+  if (now < live + 36 * 3600e3 || now > live + 7 * 864e5) return;
+  await hqpSetupMail(env, new URL("https://total-hq.com/"));
 }
 // ==== /HQ PROFILES ====
 

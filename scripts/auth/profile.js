@@ -131,4 +131,14 @@ async function hqpSetupMail(env, url) {
   await db.batch(left.map(u => db.prepare("UPDATE users SET setup_mailed = ? WHERE id = ?").bind(now, u.id)));
   return { sent: left.length, failed: 0 };
 }
+// the cron sends the reminder once, a day and a half after this code first runs live, so it never needs a button
+async function hqpSetupCron(env) {
+  if (!env.ACCOUNTS || !env.RESEND_API_KEY) return;
+  const db = env.ACCOUNTS, now = Date.now();
+  await db.prepare("CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT)").run();
+  await db.prepare("INSERT OR IGNORE INTO settings (k, v) VALUES ('profiles_live', ?)").bind(String(now)).run();
+  const live = +(await db.prepare("SELECT v FROM settings WHERE k = 'profiles_live'").first()).v;
+  if (now < live + 36 * 3600e3 || now > live + 7 * 864e5) return;
+  await hqpSetupMail(env, new URL("https://total-hq.com/"));
+}
 // ==== /HQ PROFILES ====

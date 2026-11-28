@@ -495,10 +495,6 @@ async function hqaAdmin(request, env, url) {
       note = "Sent " + sent + " welcome email" + (sent === 1 ? "" : "s") + (sent < waiting.length ? " · " + (waiting.length - sent) + " failed, press again to retry them" : "") + ".";
     }
   }
-  if (request.method === "POST" && path === "/admin/setupmail") {
-    if (!env.RESEND_API_KEY) note = "Email isn't connected, so nothing was sent.";
-    else { const r = await hqpSetupMail(env, url); note = "Sent " + r.sent + " finish-setup email" + (r.sent === 1 ? "" : "s") + (r.failed ? " · " + r.failed + " failed, press again to retry" : "") + "."; }
-  }
   if (request.method === "POST" && path === "/admin/link") {
     const u = await db.prepare("SELECT id, email FROM users WHERE id = ?").bind(String((await hqaForm(request)).get("id") || "")).first();
     if (u) link = { email: u.email, url: await hqaMakeLink(env, url, u.id, 24 * 7) };
@@ -549,7 +545,7 @@ ${days.map(d => `<tr><td>${new Date(d + "T12:00:00Z").toLocaleDateString("en-US"
 </tbody></table>
 <h2>Finish setup</h2>
 <p class="lede" style="margin:0 0 6px">${n(nosetup)} of ${n(tot)} members still need a first and last name and a username. They're asked for both the next time they open a board.</p>
-${n(tomail) ? `<form method="post" action="/admin/setupmail" onsubmit="return confirm('Email ${n(tomail)} member${n(tomail) === 1 ? "" : "s"} asking them to finish setting up?')"><button class="btn" type="submit">Email ${n(tomail)} member${n(tomail) === 1 ? "" : "s"}: Finish setting up your Total HQ account</button></form>` : `<p class="lede" style="margin:0">Everyone who needs the finish-setup email has had it.</p>`}
+<p class="lede" style="margin:0">${n(tomail) ? "A reminder email goes out by itself a day and a half after this launch, once to each of the " + n(tomail) + " who still haven't finished." : "Everyone who needed the reminder email has had it."}</p>
 <h2>What's new emails</h2>
 <p class="lede" style="margin:0 0 6px">Tell members about new features. Drafts wait for you to read, edit and send.</p>
 <a class="btn" href="/admin/news">Open what's new emails</a>
