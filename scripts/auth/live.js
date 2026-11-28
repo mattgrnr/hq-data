@@ -32,7 +32,7 @@ function hqlSlim(ev) {
         if (o.price == null) continue;
         let side = ["home", "away", "draw", "over", "under", "yes", "no"].includes(o.side) ? o.side : String(o.name || "").toLowerCase(), desc = o.description || "";
         // a scorer market named by player ("Alex Newhook") at one book and "Yes / Alex Newhook" at another is the same bet
-        if (m.key.startsWith("player") && !desc && !["over", "under", "yes", "no"].includes(side)) { desc = o.name; side = "yes"; }
+        if (m.key.startsWith("player") && !["over", "under", "yes", "no"].includes(side)) { desc = desc || o.name; side = "yes"; }
         const k = [m.key, side, desc.toLowerCase(), o.point == null ? "" : o.point].join("|");
         const r = rows[k] || (rows[k] = { m: m.key, s: side, n: o.name, d: desc, pt: o.point, p: {}, x: {} });
         r.p[bk] = o.price;
