@@ -294,25 +294,25 @@ footer a:hover{color:var(--paper)}
 <section id="groups">
   <h2>Groups</h2>
   <div class="item">
-    <h3>Your crew, your leaderboard</h3>
-    <p>A group is a private room for you and your friends on Total HQ. Members post betslips, anyone can tail one in a tap, and the group keeps its own leaderboard. Find yours under <b>Groups</b> on your account page, or go to total-hq.com/groups.</p>
+    <h3>Bet with your crew</h3>
+    <p>Betting’s more fun with your crew. Start a group, send your friends the invite link, and you’re in business. You’ll find <b>Groups</b> on your account page, or head straight to total-hq.com/groups.</p>
   </div>
   <div class="item">
-    <h3>Start one and invite friends</h3>
-    <p>Name the group and pick the name your friends will see. You own it, so you get the invite link: copy it and text it to whoever you want in. They sign in, choose their name and they’re in. Only the owner can remove members, reset the invite link or delete the group. Nobody in a group ever sees anyone’s email.</p>
+    <h3>Start one</h3>
+    <p>Name the group and pick what your friends will call you. It’s yours, so you hold the invite link, and you’re the only one who can remove people, reset the link or shut the group down. Nobody ever sees anyone’s email.</p>
   </div>
   <div class="item">
     <h3>Post a slip</h3>
-    <p>Build a parlay on any board, open your betslip and tap <b>Post to group</b>. Pick the group, add a note if you like, and post it. Sharing works the same as always; posting is just another way to send it.</p>
+    <p>Found a parlay you like? Open your betslip and tap <b>Post to group</b>. Add a note if you want, and your friends see it right away. Share betslip still works like it always has.</p>
     <div class="demo d-grid"><span>Share betslip</span><span class="go">Post to group</span></div>
   </div>
   <div class="item">
     <h3>Tail it</h3>
-    <p>Every slip in the feed has a <b>Tail</b> button. Tap it and the same legs land in your own betslip, priced at the book it was posted from, ready to place. The card shows how many people tailed it. Once a game starts, its legs can’t be tailed.</p>
+    <p>Like what a friend posted? Tap <b>Tail</b> and the same picks drop straight into your betslip, at the same book, ready to place. Once a game kicks off, its legs can’t be tailed.</p>
   </div>
   <div class="item">
     <h3>The leaderboard</h3>
-    <p>Each posted slip counts as 1 unit. A win pays the parlay’s price when it was posted, a loss costs the unit. Slips are graded automatically from the real box scores as games finish, the same way My bets follows them live, so nobody can mark their own winner. <b>This week</b> starts fresh every Monday; <b>All time</b> keeps going. A slip only counts in the group it was posted to.</p>
+    <p>Every group has its own leaderboard for the week and all time, graded from the real box scores. No disputing who called it. Each slip is one unit: a win pays the price it was posted at, a loss costs the unit, and the week starts fresh every Monday.</p>
   </div>
 </section>
 
