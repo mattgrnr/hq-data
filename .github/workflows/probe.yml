@@ -7,20 +7,23 @@ jobs:
       PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
     steps:
       - run: |
+          for s in nba nhl nfl soccer; do echo "== $s"; curl -s https://total-hq.com/live/$s | python3 -c "
+          import json,sys; d=json.load(sys.stdin); ev=d.get('events',[]); print('keys',list(d), 'events', len(ev))
+          for e in ev[:6]:
+              ms={}
+              for r in e['rows']: ms[r['m']]=ms.get(r['m'],0)+1
+              print(' ', e.get('ak'), '@', e.get('hk'), e.get('a'), '@', e.get('h'), 'rows', len(e['rows']), ms)
+          "; done
           python3 - <<'PY'
-          import json, os, urllib.request, urllib.parse, collections
-          for sk, mk in [("basketball_nba", "h2h,player_points"), ("hockey_nhl", "h2h,player_shots_on_goal"), ("football_nfl", "h2h,player_rush_yds"), ("soccer_epl", "h2h,anytime_goal_scorer")]:
-              u = "https://api.prop-line.com/v1/sports/%s/odds?" % sk + urllib.parse.urlencode({"apiKey": os.environ["PROPLINE_KEY"], "markets": mk, "includeLinks": "true", "includeBookIds": "true"})
-              d = json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "hq"}), timeout=60).read())
-              evs = d if isinstance(d, list) else d.get("events") or d.get("data") or []
-              c = collections.Counter(); props = collections.Counter(); sample = None
-              for e in evs:
-                  for b in e.get("bookmakers") or []:
-                      c[b["key"]] += 1
-                      for m in b.get("markets") or []:
-                          if m["key"] != "h2h": props[b["key"]] += len(m.get("outcomes") or [])
-                      if "365" in b["key"] and not sample:
-                          o = ((b.get("markets") or [{}])[0].get("outcomes") or [{}])[0]
-                          sample = {"link": b.get("link"), "app_link": b.get("app_link"), "pregame_only": b.get("pregame_only"), "outcome_keys": sorted(o.keys()), "boid": o.get("book_outcome_id"), "oid": o.get("outcome_id")}
-              print("==", sk, "events", len(evs)); print("  books", dict(c)); print("  prop outcomes", dict(props)); print("  bet365 sample", sample)
+          import json, os, urllib.request, urllib.parse
+          u = "https://api.prop-line.com/v1/sports/basketball_nba/odds?" + urllib.parse.urlencode({"apiKey": os.environ["PROPLINE_KEY"], "markets": "h2h,spreads,totals,player_points,player_rebounds", "includeLinks": "true"})
+          d = json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "hq"}), timeout=60).read())
+          evs = d if isinstance(d, list) else d.get("events") or d.get("data") or []
+          live = [e for e in evs if e.get("live")]
+          print("NBA raw live", len(live), "of", len(evs))
+          for e in live[:3]:
+              print(" ", e["away_team"], "@", e["home_team"], e["commence_time"])
+              for b in e["bookmakers"]:
+                  if b["key"] in ("draftkings","fanduel","betmgm","fanatics","hardrock","betrivers","caesars","espnbet"):
+                      print("    ", b["key"], "pregame_only", b.get("pregame_only"), [(m["key"], m.get("line_type"), m.get("period"), bool(m.get("suspended_at")), len(m.get("outcomes") or [])) for m in b.get("markets") or []][:12])
           PY
