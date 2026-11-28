@@ -114,9 +114,9 @@ async function hqpSetupMail(env, url) {
   const left = (await db.prepare("SELECT id, email FROM users WHERE (first_name IS NULL OR last_name IS NULL OR username IS NULL) AND setup_mailed IS NULL AND (pw_hash IS NOT NULL OR google_sub IS NOT NULL OR apple_sub IS NOT NULL) LIMIT 100").all()).results;
   if (!left.length) return { sent: 0, failed: 0 };
   const link = url.origin + "/setup";
-  const text = "We've added usernames and profile photos to Total HQ.\n\nTake a minute to finish setting up your account: add your first and last name and pick a username. After that you can sign in with your username or your email.\n\nFinish setup: " + link + "\n\nYour name and email stay private. Other members only see your username and photo.\n\nQuestions? Just reply, or email support@total-hq.com.";
+  const text = "We've added usernames to Total HQ, and you can add a profile photo too if you'd like.\n\nTake a minute to finish setting up your account: add your first and last name and pick a username. After that you can sign in with your username or your email.\n\nFinish setup: " + link + "\n\nYour name and email stay private. Other members only see your username and photo.\n\nQuestions? Just reply, or email support@total-hq.com.";
   const html = `<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.5;color:#111;max-width:520px">
-<p>We've added usernames and profile photos to Total HQ.</p>
+<p>We've added usernames to Total HQ, and you can add a profile photo too if you'd like.</p>
 <p>Take a minute to finish setting up your account: add your first and last name and pick a username. After that you can sign in with your username or your email.</p>
 <p><a href="${link}" style="display:inline-block;background:#FF4D3D;color:#fff;text-decoration:none;font-weight:600;padding:12px 18px;border-radius:10px">Finish setup</a></p>
 <p style="color:#555;font-size:14px">Your name and email stay private. Other members only see your username and photo.</p>
