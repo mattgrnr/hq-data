@@ -406,8 +406,11 @@ async function hqgRoute(request, env, url) {
     const legs = JSON.parse(p.legs).filter(l => !l.t || l.t > now);
     if (!legs.length) return back(home, "Every leg in that slip has started, so it can’t be tailed now.", true);
     await DB.prepare("INSERT OR IGNORE INTO tails (post_id, user_id, at) VALUES (?, ?, ?)").bind(p.id, me.id, now).run();
-    // into the tailer's own betslip on Total HQ, priced at the poster's book, ready to place
-    return hqaRedirect("/#pl=" + hqgEnc({ u: now, f: 1, legs, bk: p.bk || null }));
+    // into the tailer's betslip on the board the legs came from (Total HQ when they mix sports), priced at the poster's book, ready to place
+    const site = { nhl: "slapshot-hq", nba: "slam-hq", nfl: "touchdown-hq", soc: "futbol-hq" };
+    const sports = [...new Set(legs.map(l => l.q && l.q.sp).filter(Boolean))];
+    const host = sports.length === 1 && site[sports[0]] && legs.every(l => l.q && l.q.sp === sports[0]) ? url.host.replace("total-hq", site[sports[0]]) : url.host;
+    return hqaRedirect("https://" + host + "/?tail=" + hqgEnc({ u: now, legs, bk: p.bk || null }));
   }
   if (act === "unpost" && pid) {
     await DB.batch([

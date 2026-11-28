@@ -1447,6 +1447,12 @@ function betLast(b){ return (b.legs || []).reduce((m, l)=>Math.max(m, l.t || 0),
 function betsFresh(v){ const now = Date.now(); return (v || []).filter(b=> b.end ? b.end > now - 2*86400e3 : !betLast(b) || betLast(b) > now - 2*86400e3).slice(0, 30); }
 let PL = (function(){
   let st = plRead();
+  // a slip tailed from a group arrives in the address (it survives sign-in on the way here): it always lands, keeping your tracked bets and books
+  const tq = /[?&]tail=([A-Za-z0-9_-]+)/.exec(location.search);
+  if(tq){
+    try { const inc = plDec(tq[1]); st = { u: Date.now(), legs: inc.legs || [], bk: inc.bk || st.bk || null, my: st.my || [], bets: st.bets || [] }; localStorage.setItem(PLKEY, JSON.stringify(st)); } catch(e) {}
+    try { history.replaceState(null, "", location.pathname); } catch(e) {}
+  }
   const m = /[#&]pl=([A-Za-z0-9_-]+)/.exec(location.hash);
   if(m){
     try { const inc = plDec(m[1]); if(inc && (inc.u||0) >= (st.u||0)) st = inc; } catch(e) {}

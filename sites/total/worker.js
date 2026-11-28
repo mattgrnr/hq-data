@@ -1013,6 +1013,12 @@ function betLast(b){ return (b.legs || []).reduce(function(m, l){ return Math.ma
 function betsFresh(v){ var now = Date.now(); return (v || []).filter(function(b){ return b.end ? b.end > now - 2*86400e3 : !betLast(b) || betLast(b) > now - 2*86400e3; }).slice(0, 30); }
 var PL = (function(){
   var st = plRead();
+  // a slip tailed from a group arrives in the address (it survives sign-in on the way here): it always lands, keeping your tracked bets and books
+  var tq = /[?&]tail=([A-Za-z0-9_-]+)/.exec(location.search);
+  if(tq){
+    try { var inc = plDec(tq[1]); st = { u: Date.now(), legs: inc.legs || [], bk: inc.bk || st.bk || null, my: st.my || [], bets: st.bets || [] }; localStorage.setItem(PLKEY, JSON.stringify(st)); } catch(e) {}
+    try { history.replaceState(null, "", location.pathname); } catch(e) {}
+  }
   var m = /[#&](?:pl|parlay)=([A-Za-z0-9_-]+)/.exec(location.hash);
   if(m){
     try {
@@ -2808,8 +2814,11 @@ async function hqgRoute(request, env, url) {
     const legs = JSON.parse(p.legs).filter(l => !l.t || l.t > now);
     if (!legs.length) return back(home, "Every leg in that slip has started, so it can’t be tailed now.", true);
     await DB.prepare("INSERT OR IGNORE INTO tails (post_id, user_id, at) VALUES (?, ?, ?)").bind(p.id, me.id, now).run();
-    // into the tailer's own betslip on Total HQ, priced at the poster's book, ready to place
-    return hqaRedirect("/#pl=" + hqgEnc({ u: now, f: 1, legs, bk: p.bk || null }));
+    // into the tailer's betslip on the board the legs came from (Total HQ when they mix sports), priced at the poster's book, ready to place
+    const site = { nhl: "slapshot-hq", nba: "slam-hq", nfl: "touchdown-hq", soc: "futbol-hq" };
+    const sports = [...new Set(legs.map(l => l.q && l.q.sp).filter(Boolean))];
+    const host = sports.length === 1 && site[sports[0]] && legs.every(l => l.q && l.q.sp === sports[0]) ? url.host.replace("total-hq", site[sports[0]]) : url.host;
+    return hqaRedirect("https://" + host + "/?tail=" + hqgEnc({ u: now, legs, bk: p.bk || null }));
   }
   if (act === "unpost" && pid) {
     await DB.batch([
