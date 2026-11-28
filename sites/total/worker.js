@@ -3257,19 +3257,13 @@ async function hqpSetup(request, env, url) {
   if (!me) return hqaRedirect("/login?next=" + encodeURIComponent("/setup?next=" + encodeURIComponent(next || "/")));
   if (request.method !== "POST") {
     if (me.first_name && me.last_name && me.username) return hqaRedirect(hqaSafeNext(next, url));
-    return hqaHtml(hqpSetupPage(me, next, { first: me.first_name, last: me.last_name, nick: me.nick, username: me.username || hqpGuess(me) }));
+    return hqaHtml(hqpSetupPage(me, next, { first: me.first_name, last: me.last_name, nick: me.nick, username: me.username }));
   }
   const f = await hqaForm(request), to = String(f.get("next") || "/");
   const err = await hqpSave(env, me, f, true);
   if (err) return hqaHtml(hqpSetupPage(me, to, { first: f.get("first"), last: f.get("last"), nick: f.get("nick"), username: f.get("username") }, err), 400);
   return hqaRedirect(hqaSafeNext(to, url));
 }
-// a starting suggestion from the email, which they can change
-function hqpGuess(me) {
-  const u = String(me.email || "").split("@")[0].toLowerCase().replace(/[^a-z0-9_.]/g, "").replace(/^[._]+|[._]+$/g, "").slice(0, 20);
-  return u.length >= 3 && !hqpUserProblem(u) ? u : "";
-}
-
 // ---------- the one email asking existing members to finish setting up ----------
 async function hqpSetupMail(env, url) {
   const db = env.ACCOUNTS;
