@@ -2087,18 +2087,21 @@ function filtered(list){
 // Swapping it out on every letter makes phones drop the keyboard, jump the page and lose letters.
 function paint(h){
   const live = document.getElementById("f-q");
-  if(!live || document.activeElement !== live){ app.innerHTML = h; return; }
+  if(!live || document.activeElement !== live){ app.style.minHeight = ""; app.innerHTML = h; return; }
   const tmp = document.createElement("div"); tmp.innerHTML = h;
   const lc = live.closest(".controls"), nc = tmp.querySelector(".controls");
   let lt = lc, nt = nc;
   while(lt && lt.parentNode !== app) lt = lt.parentNode;
   while(nt && nt.parentNode !== tmp) nt = nt.parentNode;
-  if(!lt || !nt || lt !== lc || nt !== nc){ app.innerHTML = h; return; }
+  if(!lt || !nt || lt !== lc || nt !== nc){ app.style.minHeight = ""; app.innerHTML = h; return; }
   [...nc.children].forEach((c, j)=>{ const oc = lc.children[j]; if(oc && !oc.contains(live)) oc.replaceWith(c); });
   [...app.children].forEach(o=>{ if(o !== lc) o.remove(); });
   const kids = [...tmp.children], k = kids.indexOf(nc);
   kids.slice(0, k).forEach(n=> app.insertBefore(n, lc));
   kids.slice(k + 1).forEach(n=> app.appendChild(n));
+  // fewer results mustn't shorten the page above the bottom of the screen, or the phone scrolls it out from under the box
+  const need = Math.ceil(innerHeight - app.getBoundingClientRect().top);
+  app.style.minHeight = app.offsetHeight < need ? need + "px" : "";
 }
 
 function render(banner){
