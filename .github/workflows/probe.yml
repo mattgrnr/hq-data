@@ -3,6 +3,27 @@ on: { push: { branches: [probe/sec] } }
 jobs:
   p:
     runs-on: ubuntu-latest
+    env:
+      PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
     steps:
       - run: |
-          for d in total-hq.com futbol-hq.com; do echo "== $d"; curl -s -D - -o /dev/null -A "Mozilla/5.0" -H "Accept: text/html" https://$d/login | tr -d "\r" | grep -viE "^(report-to|nel|cf-ray|alt-svc|date):"; done
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.parse
+          for sk in ["hockey_nhl", "basketball_nba", "football_ncaaf", "soccer_epl"]:
+              u = "https://api.prop-line.com/v1/sports/%s/odds?" % sk + urllib.parse.urlencode({"apiKey": os.environ["PROPLINE_KEY"], "markets": "h2h,spreads,totals,player_points,player_goals,player_shots_on_goal,player_rebounds", "includeLinks": "true", "includeBookIds": "true"})
+              try:
+                  d = json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "hq"}), timeout=60).read())
+              except Exception as e:
+                  print(sk, "ERR", type(e).__name__, getattr(e, "code", "")); continue
+              evs = d if isinstance(d, list) else d.get("events") or d.get("data") or []
+              live = [e for e in evs if isinstance(e, dict) and e.get("live")]
+              print("==", sk, "events", len(evs), "live", len(live))
+              if evs: print("event keys", sorted(evs[0].keys()))
+              for e in live[:2]:
+                  print("LIVE", e.get("away_team"), "@", e.get("home_team"), e.get("commence_time"), {k: e[k] for k in e if k in ("live", "status", "pregame_only", "clock", "period", "score", "scores", "last_update")})
+                  for b in (e.get("bookmakers") or [])[:8]:
+                      ms = b.get("markets") or []
+                      print("  book", b.get("key"), {k: b[k] for k in b if k not in ("markets",) and not isinstance(b[k], (dict, list))}, "markets", [(m.get("key"), m.get("period"), len(m.get("outcomes") or [])) for m in ms][:8])
+                      if ms:
+                          m = ms[0]; print("    sample", m.get("key"), {k: m[k] for k in m if k != "outcomes"}, (m.get("outcomes") or [])[:2])
+          PY
