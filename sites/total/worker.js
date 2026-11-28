@@ -1015,7 +1015,12 @@ var PL = (function(){
   var st = plRead();
   var m = /[#&](?:pl|parlay)=([A-Za-z0-9_-]+)/.exec(location.hash);
   if(m){
-    try { var inc = plDec(m[1]); if(Array.isArray(inc)) inc = { u: Date.now(), legs: inc }; if(inc && (inc.u||0) >= (st.u||0)) st = inc; } catch(e) {}
+    try {
+      var inc = plDec(m[1]); if(Array.isArray(inc)) inc = { u: Date.now(), legs: inc };
+      // a tail from a group always lands, timed by this phone's clock, and keeps your tracked bets and books
+      if(inc && inc.f) st = { u: Date.now(), legs: inc.legs || [], bk: inc.bk || st.bk || null, my: st.my || [], bets: st.bets || [] };
+      else if(inc && (inc.u||0) >= (st.u||0)) st = inc;
+    } catch(e) {}
     try { localStorage.setItem(PLKEY, JSON.stringify(st)); } catch(e) {}
     history.replaceState(null, "", location.pathname);
   }
@@ -2804,7 +2809,7 @@ async function hqgRoute(request, env, url) {
     if (!legs.length) return back(home, "Every leg in that slip has started, so it can’t be tailed now.", true);
     await DB.prepare("INSERT OR IGNORE INTO tails (post_id, user_id, at) VALUES (?, ?, ?)").bind(p.id, me.id, now).run();
     // into the tailer's own betslip on Total HQ, priced at the poster's book, ready to place
-    return hqaRedirect("/#pl=" + hqgEnc({ u: now, legs, bk: p.bk || null }));
+    return hqaRedirect("/#pl=" + hqgEnc({ u: now, f: 1, legs, bk: p.bk || null }));
   }
   if (act === "unpost" && pid) {
     await DB.batch([

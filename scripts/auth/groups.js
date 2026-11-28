@@ -407,7 +407,7 @@ async function hqgRoute(request, env, url) {
     if (!legs.length) return back(home, "Every leg in that slip has started, so it can’t be tailed now.", true);
     await DB.prepare("INSERT OR IGNORE INTO tails (post_id, user_id, at) VALUES (?, ?, ?)").bind(p.id, me.id, now).run();
     // into the tailer's own betslip on Total HQ, priced at the poster's book, ready to place
-    return hqaRedirect("/#pl=" + hqgEnc({ u: now, legs, bk: p.bk || null }));
+    return hqaRedirect("/#pl=" + hqgEnc({ u: now, f: 1, legs, bk: p.bk || null }));
   }
   if (act === "unpost" && pid) {
     await DB.batch([
