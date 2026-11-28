@@ -237,7 +237,7 @@ ${groups.length ? groups.map(g => `<a class="card row" href="/groups/${g.id}"><d
   <input id="yname" type="text" name="you" maxlength="24" value="${hqaEsc(hqgDefaultName(me))}" required>
   <button class="btn go" type="submit">Start group</button>
 </form>
-<p class="fine">You’ll own it: only you can invite people, remove members or reset the invite link. Members only ever see the names people choose, never emails.</p>`);
+<p class="fine">You’ll own it: only you can invite people, remove members or reset the invite link. Members only ever see the names people choose, never real names or emails.</p>`);
 }
 
 function hqgLegs(legs, res) {
@@ -320,7 +320,7 @@ ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
   <input id="yname" type="text" name="you" maxlength="24" value="${hqaEsc(hqgDefaultName(me))}" required>
   <button class="btn go" type="submit">Join group</button>
 </form>
-<p class="fine">Members see the name you choose, never your email.</p>`);
+<p class="fine">Members see the name you choose, never your real name or email.</p>`);
 }
 
 // ---------- routes ----------

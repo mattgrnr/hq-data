@@ -2366,7 +2366,7 @@ async function hqaSavePrefs(request, env, url) {
 }
 async function hqaDecorate(res, me, url, site) {
   const p = hqaPrefs(me), acct = hqaTotal(url, site) + "/account";
-  const who = JSON.stringify({ n: (me.nick || me.first_name || me.email || "?").trim().charAt(0).toUpperCase(), p, a: acct,
+  const who = JSON.stringify({ n: (me.nick || me.username || me.email || "?").trim().charAt(0).toUpperCase(), p, a: acct,
     ph: me.photo_v ? hqaTotal(url, site) + "/u/" + me.id + ".jpg?v=" + me.photo_v : "",
     live: HQA_LIVE_SPORT[site] || "", lf: HQA_LIVE_SPORT[site] ? hqaTotal(url, site) + "/live/" + HQA_LIVE_SPORT[site] : "" }).replace(/</g, "\\u003c");
   // before the page's own scripts: the account's My books go where the boards read them, and changes there flow back

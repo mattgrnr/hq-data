@@ -13,7 +13,7 @@ function hqpUserProblem(u) {
   return "";
 }
 // what a person is called around HQ when they haven't picked something else
-function hqpShort(me) { return me.nick || me.first_name || ""; }
+function hqpShort(me) { return me.nick || me.username || ""; }   // the public handle: never the real name
 
 // a photo from the browser: a JPEG data URL, kept under about 200 KB
 function hqpPhoto(v) {
@@ -54,15 +54,15 @@ async function hqpSave(env, me, f, photoToo) {
 // the fields, shared by the setup step and the account page
 function hqpFields(v, me) {
   const pic = me.photo_v ? `/u/${me.id}.jpg?v=${me.photo_v}` : "";
-  const init = hqaEsc((v.nick || v.first || me.email || "?").trim().charAt(0).toUpperCase());
+  const init = hqaEsc((v.nick || v.username || me.email || "?").trim().charAt(0).toUpperCase());
   return `<div class="nm2"><div><label class="f" for="pfirst">First name</label>
   <input id="pfirst" type="text" name="first" maxlength="40" autocomplete="given-name" required value="${hqaEsc(v.first || "")}"></div>
   <div><label class="f" for="plast">Last name</label>
   <input id="plast" type="text" name="last" maxlength="40" autocomplete="family-name" required value="${hqaEsc(v.last || "")}"></div></div>
-  <label class="f" for="puser" style="margin-top:12px">Username <span style="color:var(--dim)">(you can sign in with it)</span></label>
+  <label class="f" for="puser" style="margin-top:12px">Username <span style="color:var(--dim)">(what other members see, and you can sign in with it)</span></label>
   <input id="puser" type="text" name="username" maxlength="20" minlength="3" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" pattern="@?[A-Za-z0-9_.]{3,20}" required value="${hqaEsc(v.username || "")}">
-  <label class="f" for="pnick" style="margin-top:12px">Nickname <span style="color:var(--dim)">(optional, what your groups see)</span></label>
-  <input id="pnick" type="text" name="nick" maxlength="24" value="${hqaEsc(v.nick || "")}" placeholder="Your first name if you leave it blank">
+  <label class="f" for="pnick" style="margin-top:12px">Nickname <span style="color:var(--dim)">(optional, shown instead of your username)</span></label>
+  <input id="pnick" type="text" name="nick" maxlength="24" value="${hqaEsc(v.nick || "")}" placeholder="Leave blank to go by your username">
   <label class="f" style="margin-top:14px">Profile photo <span style="color:var(--dim)">(optional)</span></label>
   <div class="phrow"><span class="phav" id="phav">${pic ? `<img src="${pic}" alt="">` : init}</span>
   <label class="btn phbtn"><input type="file" accept="image/*" id="phfile" hidden>${pic ? "Change photo" : "Add a photo"}</label>
@@ -91,7 +91,7 @@ ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
   ${hqpFields(v, me)}
   <button class="btn go" type="submit">Finish setup</button>
 </form>
-<p class="fine">Your name stays private. People in your groups see your nickname (or first name) and photo, never your email. <a href="/privacy">Privacy</a></p>`);
+<p class="fine">Your name and email stay private. Other members only see your username (or nickname) and photo. <a href="/privacy">Privacy</a></p>`);
 }
 async function hqpSetup(request, env, url) {
   const me = await hqaSession(request, env);
@@ -112,12 +112,12 @@ async function hqpSetupMail(env, url) {
   const left = (await db.prepare("SELECT id, email FROM users WHERE (first_name IS NULL OR last_name IS NULL OR username IS NULL) AND setup_mailed IS NULL AND (pw_hash IS NOT NULL OR google_sub IS NOT NULL OR apple_sub IS NOT NULL) LIMIT 100").all()).results;
   if (!left.length) return { sent: 0, failed: 0 };
   const link = url.origin + "/setup";
-  const text = "We've added usernames, nicknames and profile photos to Total HQ.\n\nTake a minute to finish setting up your account: add your first and last name and pick a username. After that you can sign in with your username or your email.\n\nFinish setup: " + link + "\n\nYour name stays private. People in your groups only see your nickname (or first name) and photo.\n\nQuestions? Just reply, or email support@total-hq.com.";
+  const text = "We've added usernames, nicknames and profile photos to Total HQ.\n\nTake a minute to finish setting up your account: add your first and last name and pick a username. After that you can sign in with your username or your email.\n\nFinish setup: " + link + "\n\nYour name and email stay private. Other members only see your username (or nickname) and photo.\n\nQuestions? Just reply, or email support@total-hq.com.";
   const html = `<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.5;color:#111;max-width:520px">
 <p>We've added usernames, nicknames and profile photos to Total HQ.</p>
 <p>Take a minute to finish setting up your account: add your first and last name and pick a username. After that you can sign in with your username or your email.</p>
 <p><a href="${link}" style="display:inline-block;background:#FF4D3D;color:#fff;text-decoration:none;font-weight:600;padding:12px 18px;border-radius:10px">Finish setup</a></p>
-<p style="color:#555;font-size:14px">Your name stays private. People in your groups only see your nickname (or first name) and photo.</p>
+<p style="color:#555;font-size:14px">Your name and email stay private. Other members only see your username (or nickname) and photo.</p>
 <p style="color:#555;font-size:14px">Questions? Just reply, or email support@total-hq.com.</p></div>`;
   const r = await fetch("https://api.resend.com/emails/batch", {
     method: "POST", headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
