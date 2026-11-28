@@ -413,6 +413,10 @@ body{background:
 #plbar .pl-bk b{font-variant-numeric:tabular-nums}
 #plbar .pl-bk.part{color:var(--faint)}
 #plbar .pl-bk i{font-style:normal;font-size:11.5px}
+#plbar .pl-bk span{min-width:0}
+#plbar .pl-mx{display:block;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#plbar .pl-pt{opacity:.75;white-space:nowrap;text-align:right}
+#plbar .pl-pt i{display:block;font-weight:400}
 #plbar .pl-no{font-size:11px;font-weight:400;color:#fbbf24}
 #plbar .pl-leg a{color:#4ade80;text-decoration:none}
 #plbar .pl-go{text-align:center;text-decoration:none;background:#4ade80;color:#0c1a10;border-color:#4ade80;font-weight:700}
@@ -713,7 +717,7 @@ body{padding-bottom:84px}
   <div id="app">
     <div class="status"><div class="spinner"></div><h2>Loading SLAPSHOT HQ</h2><p>Fetching tonight\\'s slate…</p></div>
   </div>
-  <footer class="hqft"><p class="ft-guide"><a href="https://total-hq.com/guide?from=slapshot">How HQ works</a></p><div class="ft-sites"><a href="https://total-hq.com">Total HQ</a><a href="https://touchdown-hq.com">Touchdown</a><a href="https://slam-hq.com">Slam</a><a href="https://futbol-hq.com">Futbol</a><a href="https://moonshot-hq.com">Moonshot</a></div><p>Scores and projections are estimates, not guarantees, and book prices move.</p><p>21+ only. Bet with what you can afford to lose. Gambling problem? Call <a href="tel:18004264537">1-800-GAMBLER</a>.</p></footer>
+  <footer class="hqft"><p class="ft-guide"><a href="https://total-hq.com/guide?from=slapshot">How HQ works</a> · <a href="https://total-hq.com/privacy">Privacy</a></p><div class="ft-sites"><a href="https://total-hq.com">Total HQ</a><a href="https://touchdown-hq.com">Touchdown</a><a href="https://slam-hq.com">Slam</a><a href="https://futbol-hq.com">Futbol</a><a href="https://moonshot-hq.com">Moonshot</a></div><p>Scores and projections are estimates, not guarantees, and book prices move.</p><p>21+ only. Bet with what you can afford to lose. Gambling problem? Call <a href="tel:18004264537">1-800-GAMBLER</a>.</p></footer>
 </div>
 <script>
 "use strict";
@@ -759,6 +763,7 @@ function sportsMenuHTML(){
         return '<a href="'+s.url+'"><span class="lg">'+s.icon+'</span>'+s.name+'<span class="tag">'+s.tag+'</span></a>';
       }).join("")
     + '<div class="mdiv"></div>'
+    + '<a href="'+(/workers[.]dev$/.test(location.hostname) ? location.origin.replace(/(total|moonshot|touchdown|slapshot|slam|futbol)-hq/, "total-hq") : "https://total-hq.com")+'/groups"><span class="lg"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="none" stroke="#e6edf3" stroke-width="2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5" fill="none" stroke="#e6edf3" stroke-width="2" stroke-linecap="round"/><circle cx="16.5" cy="9" r="2.6" fill="none" stroke="#8b949e" stroke-width="2"/><path d="M17 14c2.3.3 3.6 1.8 4 4.5" fill="none" stroke="#8b949e" stroke-width="2" stroke-linecap="round"/></svg></span>Groups</a>'
     + '<a href="https://total-hq.com/guide?from=slapshot"><span class="lg"><span class="qm">?</span></span>How HQ works</a>'
     + '</div></div>';
 }
@@ -1544,8 +1549,9 @@ function plBar(){
     return '<div class="pl-leg"><div><b>'+esc(l.l)+'</b><span>'+esc(l.g||"")+(url ? ' · <a href="'+esc(url)+'" target="_blank" rel="noopener">open game</a>' : '')+'</span></div>'
       + '<div class="pl-p">'+px+'</div><button class="pl-x" data-i="'+i+'" aria-label="Remove">✕</button></div>';
   };
-  const bookRow = b=>'<button class="pl-bk'+(pick&&b.bk===pick.bk?" on":"")+(b.n<PL.length?" part":"")+'" data-bk="'+b.bk+'"><span>'+esc(BKNAME[b.bk]||b.bk)+'</span>'
-    + (b.n === PL.length ? '<b>'+gPrice(b.price)+'</b>' : '<i>'+b.n+' of '+PL.length+' legs</i>')+'</button>';
+  const bookRow = b=>'<button class="pl-bk'+(pick&&b.bk===pick.bk?" on":"")+(b.n<PL.length?" part":"")+'" data-bk="'+b.bk+'"><span>'+esc(BKNAME[b.bk]||b.bk)
+    + (b.n < PL.length ? '<i class="pl-mx">'+(b.missing.length === 1 ? 'missing '+esc(b.missing[0].l) : 'missing '+b.missing.length+' legs')+'</i>' : '')+'</span>'
+    + (b.n === PL.length ? '<b>'+gPrice(b.price)+'</b>' : '<b class="pl-pt">'+gPrice(b.price)+'<i>'+b.n+' of '+PL.length+' legs</i></b>')+'</button>';
   const games = [...new Set(PL.map(l=>l.g))];
   const oneGameUrl = pick && games.length === 1 ? (PL.find(l=>l.u && l.u[pick.bk])||{u:{}}).u[pick.bk] : null;
   const gone = PL.filter(l=>l.t && Date.now() >= l.t);
@@ -1566,7 +1572,7 @@ function plBar(){
       + (pick && !slip ? '<p class="pl-note">'+(oneGameUrl ? 'Opens this game at '+esc(BKNAME[pick.bk]||pick.bk)+'.' : 'Opens '+esc(BKNAME[pick.bk]||pick.bk)+'; add each leg there.')+'</p>' : '')
       + '<div class="pl-acts">'+(pick ? '<button class="navbtn" id="pl-placed">Track this bet</button>' : '')+'<button class="navbtn pl-quiet" id="pl-clear">Clear betslip</button></div></div>' : '')
     + '<button class="pl-head" id="pl-toggle"><span>Parlay · '+PL.length+' leg'+(PL.length>1?"s":"")+(pick ? ' · '+esc(BKNAME[pick.bk]||pick.bk) : '')+'</span>'
-    + '<b>'+(full && !gone.length ? gPrice(pick.price) : '—')+'</b><span class="pl-ch">'+(gone.length ? gone.length+' leg'+(gone.length>1?"s":"")+' started · tap to fix' : full ? 'ours '+gPct(m.ours)+' · book '+gPct(m.book) : pick ? pick.n+' of '+PL.length+' legs at this book' : '')+'</span></button>';
+    + '<b>'+(gone.length || !pick ? '—' : full ? gPrice(pick.price) : '<span class="pl-pt">'+gPrice(pick.price)+'</span>')+'</b><span class="pl-ch">'+(gone.length ? gone.length+' leg'+(gone.length>1?"s":"")+' started · tap to fix' : full ? 'ours '+gPct(m.ours)+' · book '+gPct(m.book) : pick ? pick.n+' of '+PL.length+' legs at this book' : '')+'</span></button>';
   el.querySelectorAll(".pl-bk[data-bk]").forEach(b=> b.onclick = ()=>{ PLBK = b.dataset.bk; plSave(PL); plBar(); });
   el.querySelectorAll(".pl-chip[data-my]").forEach(b=> b.onclick = ()=>{
     const bk = b.dataset.my;
@@ -2396,7 +2402,7 @@ async function hqaSession(request, env) {
   const tok = hqaCookies(request).hq_s;
   if (!tok || !env.ACCOUNTS) return null;
   return await env.ACCOUNTS.prepare(
-    "SELECT u.id, u.email, u.method, u.opt_in, u.admin, u.free_until, u.prefs, u.pw_hash IS NOT NULL has_pw, u.created_at, s.token_hash, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?"
+    "SELECT u.id, u.email, u.method, u.opt_in, u.admin, u.free_until, u.prefs, u.pw_hash IS NOT NULL has_pw, u.created_at, u.name, u.nick, u.username, u.photo_v, s.token_hash, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?"
   ).bind(await hqaHash(tok), Date.now()).first();
 }
 async function hqaStartSession(env, userId, site) {
@@ -2470,6 +2476,11 @@ function hqaGate(app, site, auth) {
         const back = site === "total-hq" ? url.pathname + url.search : url.href;
         return hqaRedirect(hqaTotal(url, site) + "/login?next=" + encodeURIComponent(back));
       }
+      // every account needs a name and a username: anyone missing one finishes setting up before the boards
+      if (!me.name || !me.username) {
+        const back = site === "total-hq" ? url.pathname + url.search : url.href;
+        return hqaRedirect(hqaTotal(url, site) + "/setup?next=" + encodeURIComponent(back));
+      }
       let res = await app.fetch(request, env, ctx);
       if (res.status === 200 && (res.headers.get("Content-Type") || "").includes("text/html")) res = await hqaDecorate(res, me, url, site);
       const today = hqaDay(Date.now());
@@ -2514,7 +2525,8 @@ async function hqaSavePrefs(request, env, url) {
 }
 async function hqaDecorate(res, me, url, site) {
   const p = hqaPrefs(me), acct = hqaTotal(url, site) + "/account";
-  const who = JSON.stringify({ n: (me.email || "?").charAt(0).toUpperCase(), p, a: acct }).replace(/</g, "\\u003c");
+  const who = JSON.stringify({ n: (me.nick || me.name || me.email || "?").trim().charAt(0).toUpperCase(), p, a: acct,
+    ph: me.photo_v ? hqaTotal(url, site) + "/u/" + me.id + ".jpg?v=" + me.photo_v : "" }).replace(/</g, "\\u003c");
   // before the page's own scripts: the account's My books go where the boards read them, and changes there flow back
   const head = `<script>window.HQ_ME=${who};(function(){try{var k="hq.parlay",b=HQ_ME.p.books,ls=window.localStorage,set=Storage.prototype.setItem;
 if(b){var s=JSON.parse(ls.getItem(k)||"{}");if(Array.isArray(s))s={u:0,legs:s};if(JSON.stringify(s.my||[])!==JSON.stringify(b)){s.my=b;set.call(ls,k,JSON.stringify(s));}}
@@ -2522,8 +2534,8 @@ var last=JSON.stringify(b||[]);Storage.prototype.setItem=function(key,v){set.app
 if(m!==last){last=m;fetch("/auth/prefs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({books:JSON.parse(m)})});}}catch(e){}};}catch(e){}})();</script>`;
   // the badge sits at the end of each site's top bar; boards redraw that bar, so it's put back whenever it goes missing
   const tail = `<style>.hq-me{display:inline-flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;border-radius:50%;background:#EDEAE3;color:#08090C;
-font:700 15px/1 system-ui,sans-serif;text-decoration:none;margin-left:8px;align-self:center}.hq-me:focus-visible{outline:2px solid #EDEAE3;outline-offset:2px}</style>
-<script>(function(){function put(){if(document.querySelector(".hq-me"))return;var a=document.createElement("a");a.className="hq-me";a.href=HQ_ME.a;a.textContent=HQ_ME.n;a.title="Your account";a.setAttribute("aria-label","Your account");
+font:700 15px/1 system-ui,sans-serif;text-decoration:none;margin-left:8px;align-self:center}.hq-me{overflow:hidden}.hq-me img{width:100%;height:100%;object-fit:cover;display:block}.hq-me:focus-visible{outline:2px solid #EDEAE3;outline-offset:2px}</style>
+<script>(function(){function put(){if(document.querySelector(".hq-me"))return;var a=document.createElement("a");a.className="hq-me";a.href=HQ_ME.a;if(HQ_ME.ph){var im=document.createElement("img");im.src=HQ_ME.ph;im.alt="";a.appendChild(im);}else a.textContent=HQ_ME.n;a.title="Your account";a.setAttribute("aria-label","Your account");
 var t=document.getElementById("btn-refresh");if(t){t.insertAdjacentElement("afterend",a);return;}
 var h=document.querySelector("header h1");if(!h)return;h.parentNode.style.position="relative";a.style.position="absolute";a.style.right="0";
 a.style.top=(h.offsetTop+h.offsetHeight/2-17)+"px";h.insertAdjacentElement("afterend",a);}

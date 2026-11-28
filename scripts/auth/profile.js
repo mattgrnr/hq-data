@@ -1,0 +1,136 @@
+// ==== HQ PROFILES (scripts/auth/profile.js, Total HQ only, injected by scripts/auth/inject.py) ====
+// Name, username (a second way to sign in), optional nickname and photo. Photos are 256px JPEGs made in the browser,
+// stored in D1 and served from /u/<user id>.jpg.
+const HQP_RESERVED = /^(admin|administrator|root|support|help|total|totalhq|total_hq|hq|staff|mod|moderator|system|null|undefined|me|you|login|signup|account|groups)$/;
+
+function hqpName(s, max) { return String(s || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, max); }
+function hqpUser(s) { return String(s || "").trim().replace(/^@/, "").toLowerCase(); }
+function hqpUserProblem(u) {
+  if (u.length < 3 || u.length > 20) return "Usernames are 3 to 20 characters.";
+  if (!/^[a-z0-9_.]+$/.test(u)) return "Usernames can use letters, numbers, underscores and periods.";
+  if (/^[._]|[._]$|\.\./.test(u)) return "A username can't start or end with a period or underscore.";
+  if (HQP_RESERVED.test(u)) return "That username isn't available.";
+  return "";
+}
+// what a person is called around HQ when they haven't picked something else
+function hqpShort(me) { return me.nick || (me.name || "").split(" ")[0] || ""; }
+
+// a photo from the browser: a JPEG data URL, kept under about 200 KB
+function hqpPhoto(v) {
+  const s = String(v || "");
+  const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(s);
+  if (!m || m[1].length > 270000) return null;
+  try { const b = atob(m[1].slice(0, 8)); if (b.charCodeAt(0) !== 0xff || b.charCodeAt(1) !== 0xd8) return null; } catch (e) { return null; }
+  return m[1];
+}
+async function hqpServePhoto(env, id) {
+  const row = await env.ACCOUNTS.prepare("SELECT data FROM photos WHERE user_id = ?").bind(id).first();
+  if (!row) return new Response("Not found", { status: 404 });
+  const bytes = Uint8Array.from(atob(row.data), c => c.charCodeAt(0));
+  return new Response(bytes, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=31536000, immutable" } });
+}
+
+// name, username, nickname and photo from a form; returns an error message, or "" once saved
+async function hqpSave(env, me, f, photoToo) {
+  const name = hqpName(f.get("name"), 60), nick = hqpName(f.get("nick"), 24), username = hqpUser(f.get("username"));
+  if (!name) return "Add your name.";
+  const bad = hqpUserProblem(username);
+  if (bad) return bad;
+  const db = env.ACCOUNTS;
+  const taken = await db.prepare("SELECT id FROM users WHERE username = ? AND id != ?").bind(username, me.id).first();
+  if (taken) return "That username is taken. Try another.";
+  const st = [db.prepare("UPDATE users SET name = ?, nick = ?, username = ? WHERE id = ?").bind(name, nick || null, username, me.id)];
+  if (photoToo) {
+    const ph = hqpPhoto(f.get("photo")), now = Date.now();
+    if (ph) st.push(db.prepare("INSERT OR REPLACE INTO photos (user_id, data, updated_at) VALUES (?, ?, ?)").bind(me.id, ph, now),
+      db.prepare("UPDATE users SET photo_v = ? WHERE id = ?").bind(now, me.id));
+    else if (f.get("nophoto") === "yes") st.push(db.prepare("DELETE FROM photos WHERE user_id = ?").bind(me.id),
+      db.prepare("UPDATE users SET photo_v = NULL WHERE id = ?").bind(me.id));
+  }
+  try { await db.batch(st); } catch (e) { return "That username is taken. Try another."; }
+  return "";
+}
+
+// the fields, shared by the setup step and the account page
+function hqpFields(v, me) {
+  const pic = me.photo_v ? `/u/${me.id}.jpg?v=${me.photo_v}` : "";
+  const init = hqaEsc((v.nick || v.name || me.email || "?").trim().charAt(0).toUpperCase());
+  return `<label class="f" for="pname">Full name</label>
+  <input id="pname" type="text" name="name" maxlength="60" autocomplete="name" required value="${hqaEsc(v.name || "")}">
+  <label class="f" for="puser" style="margin-top:12px">Username <span style="color:var(--dim)">(you can sign in with it)</span></label>
+  <input id="puser" type="text" name="username" maxlength="20" minlength="3" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" pattern="@?[A-Za-z0-9_.]{3,20}" required value="${hqaEsc(v.username || "")}">
+  <label class="f" for="pnick" style="margin-top:12px">Nickname <span style="color:var(--dim)">(optional, what your groups see)</span></label>
+  <input id="pnick" type="text" name="nick" maxlength="24" value="${hqaEsc(v.nick || "")}" placeholder="Your first name if you leave it blank">
+  <label class="f" style="margin-top:14px">Profile photo <span style="color:var(--dim)">(optional)</span></label>
+  <div class="phrow"><span class="phav" id="phav">${pic ? `<img src="${pic}" alt="">` : init}</span>
+  <label class="btn phbtn"><input type="file" accept="image/*" id="phfile" hidden>${pic ? "Change photo" : "Add a photo"}</label>
+  ${pic ? `<label class="check phrm"><input type="checkbox" name="nophoto" value="yes"><span>Remove photo</span></label>` : ""}</div>
+  <input type="hidden" name="photo" id="phdata">
+  <p class="fine" id="phmsg" style="margin-top:8px" hidden></p>
+<style>.phrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.phav{width:56px;height:56px;border-radius:50%;background:var(--paper);color:#000;display:grid;place-items:center;
+font:700 22px 'Space Grotesk',system-ui,sans-serif;overflow:hidden;flex:none}.phav img{width:100%;height:100%;object-fit:cover}.phbtn{width:auto;padding:0 16px;margin:0;min-height:44px}
+.phrm{margin:0;padding:10px 12px}</style>
+<script>(function(){var f=document.getElementById("phfile"),d=document.getElementById("phdata"),av=document.getElementById("phav"),msg=document.getElementById("phmsg");
+f.onchange=function(){var file=f.files&&f.files[0];if(!file)return;var img=new Image(),u=URL.createObjectURL(file);
+img.onload=function(){var s=Math.min(img.naturalWidth,img.naturalHeight),c=document.createElement("canvas");c.width=c.height=256;
+c.getContext("2d").drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,256,256);URL.revokeObjectURL(u);
+d.value=c.toDataURL("image/jpeg",.85);av.innerHTML='<img alt="" src="'+d.value+'">';msg.hidden=false;msg.textContent="Looks good. It saves when you press the button below.";};
+img.onerror=function(){msg.hidden=false;msg.textContent="That file isn't a photo we can read. Try a JPEG or PNG.";};img.src=u;};})();</script>`;
+}
+
+// ---------- the setup step everyone passes through once ----------
+function hqpSetupPage(me, next, v, error) {
+  return hqaPage("Finish setting up · Total HQ", `
+<h1>FINISH <span>SETTING UP</span></h1>
+<p class="lede">Add your name and pick a username. From now on you can sign in with your username or your email.</p>
+${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
+<form method="post" action="/setup">
+  <input type="hidden" name="next" value="${hqaEsc(next)}">
+  ${hqpFields(v, me)}
+  <button class="btn go" type="submit">Finish setup</button>
+</form>
+<p class="fine">Your name stays private. People in your groups see your nickname (or first name) and photo, never your email. <a href="/privacy">Privacy</a></p>`);
+}
+async function hqpSetup(request, env, url) {
+  const me = await hqaSession(request, env);
+  const next = request.method === "POST" ? null : url.searchParams.get("next") || "/";
+  if (!me) return hqaRedirect("/login?next=" + encodeURIComponent("/setup?next=" + encodeURIComponent(next || "/")));
+  if (request.method !== "POST") {
+    if (me.name && me.username) return hqaRedirect(hqaSafeNext(next, url));
+    return hqaHtml(hqpSetupPage(me, next, { name: me.name, nick: me.nick, username: me.username || hqpGuess(me) }));
+  }
+  const f = await hqaForm(request), to = String(f.get("next") || "/");
+  const err = await hqpSave(env, me, f, true);
+  if (err) return hqaHtml(hqpSetupPage(me, to, { name: f.get("name"), nick: f.get("nick"), username: f.get("username") }, err), 400);
+  return hqaRedirect(hqaSafeNext(to, url));
+}
+// a starting suggestion from the email, which they can change
+function hqpGuess(me) {
+  const u = String(me.email || "").split("@")[0].toLowerCase().replace(/[^a-z0-9_.]/g, "").replace(/^[._]+|[._]+$/g, "").slice(0, 20);
+  return u.length >= 3 && !hqpUserProblem(u) ? u : "";
+}
+
+// ---------- the one email asking existing members to finish setting up ----------
+async function hqpSetupMail(env, url) {
+  const db = env.ACCOUNTS;
+  const left = (await db.prepare("SELECT id, email FROM users WHERE (name IS NULL OR username IS NULL) AND setup_mailed IS NULL AND (pw_hash IS NOT NULL OR google_sub IS NOT NULL OR apple_sub IS NOT NULL) LIMIT 100").all()).results;
+  if (!left.length) return { sent: 0, failed: 0 };
+  const link = url.origin + "/setup";
+  const text = "We've added usernames, nicknames and profile photos to Total HQ.\n\nTake a minute to finish setting up your account: add your name and pick a username. After that you can sign in with your username or your email.\n\nFinish setup: " + link + "\n\nYour name stays private. People in your groups only see your nickname (or first name) and photo.\n\nQuestions? Just reply, or email support@total-hq.com.";
+  const html = `<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.5;color:#111;max-width:520px">
+<p>We've added usernames, nicknames and profile photos to Total HQ.</p>
+<p>Take a minute to finish setting up your account: add your name and pick a username. After that you can sign in with your username or your email.</p>
+<p><a href="${link}" style="display:inline-block;background:#FF4D3D;color:#fff;text-decoration:none;font-weight:600;padding:12px 18px;border-radius:10px">Finish setup</a></p>
+<p style="color:#555;font-size:14px">Your name stays private. People in your groups only see your nickname (or first name) and photo.</p>
+<p style="color:#555;font-size:14px">Questions? Just reply, or email support@total-hq.com.</p></div>`;
+  const r = await fetch("https://api.resend.com/emails/batch", {
+    method: "POST", headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify(left.map(u => ({ from: "Total HQ <noreply@total-hq.com>", reply_to: "support@total-hq.com", to: [u.email],
+      subject: "Finish setting up your Total HQ account", text, html }))),
+  }).catch(() => null);
+  if (!r || !r.ok) return { sent: 0, failed: left.length };
+  const now = Date.now();
+  await db.batch(left.map(u => db.prepare("UPDATE users SET setup_mailed = ? WHERE id = ?").bind(now, u.id)));
+  return { sent: left.length, failed: 0 };
+}
+// ==== /HQ PROFILES ====
