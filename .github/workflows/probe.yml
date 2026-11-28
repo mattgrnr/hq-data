@@ -1,0 +1,25 @@
+name: probe
+on: { push: { branches: [probe/sec] } }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          UA="Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1"
+          echo "== old workers (should not serve boards)"
+          for u in golazo-hq moonshot-hq-test; do echo "-- $u"; curl -s -o /tmp/o -w "%{http_code} %{redirect_url}\n" -A "$UA" -H "Accept: text/html" https://$u.wehttam30.workers.dev/; head -c 300 /tmp/o | tr '\n' ' '; echo; done
+          for d in total-hq.com futbol-hq.com slam-hq.com slapshot-hq.com touchdown-hq.com moonshot-hq.com soccer-hq.com; do
+            echo "== $d"
+            echo -n "http -> "; curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" http://$d/
+            echo -n "signed-out page -> "; curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" -A "$UA" -H "Accept: text/html" https://$d/
+            echo -n "admin -> "; curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" -A "$UA" -H "Accept: text/html" https://$d/admin
+            for v in 1.0 1.1 1.2 1.3; do echo -n "TLS$v: "; curl -s -o /dev/null --tlsv$v --tls-max $v -w "%{http_code}\n" https://$d/robots.txt 2>/dev/null || echo refused; done
+            echo "headers:"; curl -s -D - -o /dev/null -A "$UA" -H "Accept: text/html" https://$d/login | grep -iE "^(strict-transport|content-security|x-frame|x-content-type|referrer-policy|permissions-policy|set-cookie|server):" | sed 's/=[^;]*/=…/'
+          done
+          echo "== json/data endpoints signed out"
+          curl -s -o /dev/null -w "slate %{http_code}\n" https://total-hq.com/slate
+          curl -s -o /dev/null -w "board %{http_code}\n" https://futbol-hq.com/board.json
+          curl -s -o /dev/null -w "groups %{http_code} %{redirect_url}\n" -H "Accept: text/html" https://total-hq.com/groups
+          curl -s -o /dev/null -w "cross-site post %{http_code}\n" -X POST -H "Origin: https://evil.example" -d "sure=yes" https://total-hq.com/account/delete
+          echo "== workers.dev copies of the live sites"
+          for w in total-hq futbol-hq slam-hq; do curl -s -o /dev/null -w "$w %{http_code} %{redirect_url}\n" -A "$UA" -H "Accept: text/html" https://$w.wehttam30.workers.dev/; done
