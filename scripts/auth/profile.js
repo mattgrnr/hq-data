@@ -123,7 +123,7 @@ async function hqpSetupMail(env, url) {
 <p style="color:#555;font-size:14px">Questions? Just reply, or email support@total-hq.com.</p></div>`;
   const r = await fetch("https://api.resend.com/emails/batch", {
     method: "POST", headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify(left.map(u => ({ from: "Total HQ <noreply@total-hq.com>", reply_to: "support@total-hq.com", to: [u.email],
+    body: JSON.stringify(left.map(u => ({ from: "YBT at Total HQ <ybt@total-hq.com>", reply_to: "support@total-hq.com", to: [u.email],
       subject: "Finish setting up your Total HQ account", text, html }))),
   }).catch(() => null);
   if (!r || !r.ok) return { sent: 0, failed: left.length };
