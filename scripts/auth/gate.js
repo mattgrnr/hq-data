@@ -71,7 +71,31 @@ async function hqaHandoff(url, env, site) {
 }
 
 // Wraps a site's Worker: sign-in pages on Total HQ, the lock everywhere, and a daily visit count.
+// every response: HTTPS only, never shown inside another site's frame, no sniffing, and other sites learn only which HQ site a visitor came from
+const HQA_HEADERS = { "Strict-Transport-Security": "max-age=31536000", "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin", "X-Frame-Options": "DENY", "Content-Security-Policy": "frame-ancestors 'none'" };
+function hqaHarden(res) {
+  if (res.status === 101 || res.webSocket) return res;
+  const out = new Response(res.body, res);
+  for (const [k, v] of Object.entries(HQA_HEADERS)) if (!out.headers.has(k)) out.headers.set(k, v);
+  return out;
+}
 function hqaWrap(app, site, auth) {
+  const inner = hqaGate(app, site, auth);
+  return {
+    ...inner,
+    async fetch(request, env, ctx) {
+      const url = new URL(request.url);
+      // plain http never gets a page: everything moves to https first, before any cookie or form is involved
+      if (url.protocol === "http:" && url.hostname !== "localhost" && !url.hostname.startsWith("127.")) {
+        url.protocol = "https:";
+        return hqaHarden(new Response(null, { status: 301, headers: { Location: url.href } }));
+      }
+      return hqaHarden(await inner.fetch(request, env, ctx));
+    },
+  };
+}
+function hqaGate(app, site, auth) {
   return {
     ...app,
     async fetch(request, env, ctx) {
