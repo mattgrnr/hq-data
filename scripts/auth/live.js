@@ -17,6 +17,8 @@ const HQL_BOOKS = { draftkings: "DK", fanduel: "FD", betmgm: "MGM", williamhill_
   espnbet: "ESPN", betrivers: "BR", hardrock: "HR" };
 const HQL_SLIP = { DK: 1, FD: 1, FAN: 1, MGM: 1, HR: 1 };
 
+// a spread is the same line from either side: count it by the home team's number
+function hqlPt(r) { return r.m === "spreads" && r.s === "away" ? -r.pt : r.pt; }
 // one live event: main lines only, from books still taking bets in-game, rows matched across books by side and player
 function hqlSlim(ev) {
   const rows = {}, links = {};
@@ -28,9 +30,11 @@ function hqlSlim(ev) {
       if (m.suspended_at || (m.line_type && m.line_type !== "main") || m.team || !["", null, undefined, "full_game", "ft"].includes(m.period)) continue;
       for (const o of m.outcomes || []) {
         if (o.price == null) continue;
-        const side = ["home", "away", "draw", "over", "under", "yes", "no"].includes(o.side) ? o.side : String(o.name || "").toLowerCase();
-        const k = [m.key, side, String(o.description || "").toLowerCase(), o.point == null ? "" : o.point].join("|");
-        const r = rows[k] || (rows[k] = { m: m.key, s: side, n: o.name, d: o.description || "", pt: o.point, p: {}, x: {} });
+        let side = ["home", "away", "draw", "over", "under", "yes", "no"].includes(o.side) ? o.side : String(o.name || "").toLowerCase(), desc = o.description || "";
+        // a scorer market named by player ("Alex Newhook") at one book and "Yes / Alex Newhook" at another is the same bet
+        if (m.key.startsWith("player") && !desc && !["over", "under", "yes", "no"].includes(side)) { desc = o.name; side = "yes"; }
+        const k = [m.key, side, desc.toLowerCase(), o.point == null ? "" : o.point].join("|");
+        const r = rows[k] || (rows[k] = { m: m.key, s: side, n: o.name, d: desc, pt: o.point, p: {}, x: {} });
         r.p[bk] = o.price;
         let id = bk === "MGM" || bk === "HR" ? o.book_outcome_id : o.outcome_id;
         if (bk === "MGM" && id) { const fx = o.book_fixture_id || b.book_event_id; id = fx ? fx + "-" + String(id).replace(/:/g, "-") : null; }
@@ -43,12 +47,12 @@ function hqlSlim(ev) {
   const all = Object.values(rows), pick = {};
   for (const r of all) {
     if (r.pt == null) continue;
-    const g = r.m + "|" + r.d.toLowerCase(), n = r.m === "spreads" ? Math.abs(r.pt) : r.pt, c = pick[g] || (pick[g] = {});
+    const g = r.m + "|" + r.d.toLowerCase(), n = hqlPt(r), c = pick[g] || (pick[g] = {});
     c[n] = (c[n] || 0) + Object.keys(r.p).length;
   }
   const best = {};
   for (const [g, c] of Object.entries(pick)) best[g] = +Object.entries(c).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0];
-  const kept = all.filter(r => r.pt == null || (r.m === "spreads" ? Math.abs(r.pt) : r.pt) === best[r.m + "|" + r.d.toLowerCase()]);
+  const kept = all.filter(r => r.pt == null || hqlPt(r) === best[r.m + "|" + r.d.toLowerCase()]);
   return { id: ev.id, h: ev.home_team, a: ev.away_team, hk: abbr(ev.home_team_logo_url), ak: abbr(ev.away_team_logo_url),
     t: ev.commence_time, lk: links, rows: kept };
 }
