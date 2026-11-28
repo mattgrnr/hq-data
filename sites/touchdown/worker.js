@@ -2334,13 +2334,15 @@ function paint(h){
   while(lt && lt.parentNode !== app) lt = lt.parentNode;
   while(nt && nt.parentNode !== tmp) nt = nt.parentNode;
   if(!lt || !nt || lt !== lc || nt !== nc){ app.style.minHeight = ""; app.innerHTML = h; return; }
+  const was = app.offsetHeight;
   // only the list under the box changes while typing; the header, tabs and filters stay put
   while(lc.nextSibling) lc.nextSibling.remove();
   const kids = [...tmp.children];
   kids.slice(kids.indexOf(nc) + 1).forEach(n=> app.appendChild(n));
-  // fewer results mustn't shorten the page above the bottom of the screen, or the phone scrolls it out from under the box
-  const need = Math.ceil(innerHeight - app.getBoundingClientRect().top);
-  app.style.minHeight = app.offsetHeight < need ? need + "px" : "";
+  // the page mustn't get shorter while the keyboard is up, or the phone nudges the scroll on every letter;
+  // it lets go once the keyboard closes
+  if(app.offsetHeight < was) app.style.minHeight = was + "px";
+  live.onblur = ()=>{ app.style.minHeight = ""; };
 }
 
 function render(banner){
