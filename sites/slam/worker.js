@@ -2124,6 +2124,7 @@ function filtered(list){
 
 // Redraws the board but leaves the search box in place while it's being typed in.
 // Swapping it out on every letter makes phones drop the keyboard, jump the page and lose letters.
+let QT = 0;   // waits for a pause in typing before redrawing
 function paint(h){
   const live = document.getElementById("f-q");
   if(!live || document.activeElement !== live){ app.style.minHeight = ""; app.innerHTML = h; return; }
@@ -2133,11 +2134,10 @@ function paint(h){
   while(lt && lt.parentNode !== app) lt = lt.parentNode;
   while(nt && nt.parentNode !== tmp) nt = nt.parentNode;
   if(!lt || !nt || lt !== lc || nt !== nc){ app.style.minHeight = ""; app.innerHTML = h; return; }
-  [...nc.children].forEach((c, j)=>{ const oc = lc.children[j]; if(oc && !oc.contains(live)) oc.replaceWith(c); });
-  [...app.children].forEach(o=>{ if(o !== lc) o.remove(); });
-  const kids = [...tmp.children], k = kids.indexOf(nc);
-  kids.slice(0, k).forEach(n=> app.insertBefore(n, lc));
-  kids.slice(k + 1).forEach(n=> app.appendChild(n));
+  // only the list under the box changes while typing; the header, tabs and filters stay put
+  while(lc.nextSibling) lc.nextSibling.remove();
+  const kids = [...tmp.children];
+  kids.slice(kids.indexOf(nc) + 1).forEach(n=> app.appendChild(n));
   // fewer results mustn't shorten the page above the bottom of the screen, or the phone scrolls it out from under the box
   const need = Math.ceil(innerHeight - app.getBoundingClientRect().top);
   app.style.minHeight = app.offsetHeight < need ? need + "px" : "";
@@ -2203,8 +2203,8 @@ function wire(){
   document.querySelectorAll(".pos").forEach(el=> el.onclick = ()=>{ if(el.dataset.stat==="GAMES"){ GV = true; render(); return; } GV = false; F.stat = el.dataset.stat; render(); });
   if(GV){ wireGames(); return; }
   const q = document.getElementById("f-q"), qx = document.getElementById("f-qx");
-  q.oninput = ()=>{ F.q = q.value; qx.style.display = F.q? "block":"none"; renderRowsOnly(); };
-  qx.onclick = ()=>{ F.q=""; q.value=""; render(); };
+  q.oninput = ()=>{ F.q = q.value; qx.style.display = F.q? "block":"none"; clearTimeout(QT); QT = setTimeout(renderRowsOnly, 160); };
+  qx.onclick = ()=>{ clearTimeout(QT); F.q=""; q.value=""; render(); };
   qx.style.display = F.q? "block":"none";
   document.getElementById("f-game").onchange = e=>{ F.game=e.target.value; render(); };
   document.getElementById("f-day").onchange = e=>{ DAYSEL = +e.target.value; F.game = "all"; boot(true); };
