@@ -2899,6 +2899,7 @@ async function hqgRoute(request, env, url) {
   if (path === "/groups/new" && post) {
     const f = await hqgForm(request), name = hqgName(f.get("name"), 30), you = hqgName(f.get("you"), 24);
     if (!name || !you) return back("/groups", "Give the group a name, and yourself one.", true);
+    if (hqpBad(name) || hqpBad(you)) return back("/groups", "That name isn't allowed. Pick another.", true);
     const own = await DB.prepare("SELECT COUNT(*) n FROM groups WHERE owner_id = ?").bind(me.id).first();
     if (own && own.n >= HQG_MAX_GROUPS) return back("/groups", "You can own up to " + HQG_MAX_GROUPS + " groups.", true);
     const id = hqgId(8);
@@ -2939,6 +2940,7 @@ async function hqgRoute(request, env, url) {
     if (cnt.n >= HQG_MAX_MEMBERS) return hqgJoinPage(me, g, cnt.n, "This group is full.");
     const you = hqgName((await hqgForm(request)).get("you"), 24);
     if (!you) return hqgJoinPage(me, g, cnt.n, "Pick a name for the group to see.");
+    if (hqpBad(you)) return hqgJoinPage(me, g, cnt.n, "That name isn't allowed. Pick another.");
     await DB.prepare("INSERT OR IGNORE INTO members (group_id, user_id, name, joined_at) VALUES (?, ?, ?, ?)").bind(g.id, me.id, you, now).run();
     return back("/groups/" + g.id, "You’re in. Post a slip from any board’s betslip.");
   }
@@ -2979,6 +2981,7 @@ async function hqgRoute(request, env, url) {
   }
   if (act === "name") {
     const you = hqgName((await hqgForm(request)).get("you"), 24);
+    if (you && hqpBad(you)) return back(home, "That name isn't allowed. Pick another.", true);
     if (you) await DB.prepare("UPDATE members SET name = ? WHERE group_id = ? AND user_id = ?").bind(you, g.id, me.id).run();
     return back(home, "Name saved.");
   }
@@ -3190,10 +3193,21 @@ function hqpUserProblem(u) {
   if (!/^[a-z0-9_.]+$/.test(u)) return "Usernames can use letters, numbers, underscores and periods.";
   if (/^[._]|[._]$|\.\./.test(u)) return "A username can't start or end with a period or underscore.";
   if (HQP_RESERVED.test(u)) return "That username isn't available.";
+  if (hqpBad(u)) return "That username isn't allowed. Pick another.";
   return "";
 }
 // what a person is called around HQ when they haven't picked something else
 function hqpShort(me) { return me.username || ""; }   // the public handle: never the real name
+
+// names nobody else should have to see: slurs and explicit words, after undoing look-alike swaps (0 for o, 1 for i, and so on).
+// The list is encoded so it doesn't read as a wall of slurs in the source; "ok" holds normal words that contain one by accident.
+const HQP_BAD = JSON.parse(atob("eyJiIjogWyJuaWdnIiwgIm5pZ3IiLCAibmlnYSIsICJuZWdybyIsICJmYWdnb3QiLCAiZmFnb3QiLCAiZmFnIiwgImR5a2UiLCAidHJhbm55IiwgInJldGFyZCIsICJjaGluayIsICJnb29rIiwgImtpa2UiLCAid2V0YmFjayIsICJiZWFuZXIiLCAicmFnaGVhZCIsICJ0b3dlbGhlYWQiLCAic2FuZG5pZ2ciLCAic3BpY2siLCAiY29vbiIsICJqaWdhYm9vIiwgInBvcmNobW9ua2V5IiwgImtrayIsICJoaXRsZXIiLCAibmF6aSIsICJoZWlsIiwgInNpZWdoZWlsIiwgIndoaXRlcG93ZXIiLCAiZnVjayIsICJmdWsiLCAic2hpdCIsICJjdW50IiwgImNvY2siLCAiZGljayIsICJwdXNzeSIsICJwZW5pcyIsICJ2YWdpbmEiLCAicG9ybiIsICJib29iIiwgInRpdHMiLCAidGl0dGllcyIsICJ3aG9yZSIsICJzbHV0IiwgImJpdGNoIiwgInJhcGlzdCIsICJyYXBpbmciLCAiZGlsZG8iLCAiaml6eiIsICJtaWxmIiwgImJsb3dqb2IiLCAiaGFuZGpvYiIsICJob3JueSIsICJudWRlIiwgInh4eCIsICJjdW0iLCAiYW51cyIsICJhc3Nob2xlIiwgImFyc2Vob2xlIiwgImJhc3RhcmQiLCAidHdhdCIsICJ3YW5rIiwgInNlbWVuIiwgIm9yZ2FzbSIsICJjbGl0IiwgInBlZG8iLCAibW9sZXN0IiwgImluY2VzdCJdLCAib2siOiBbImNvY2t0YWlsIiwgInBlYWNvY2siLCAiaGFuY29jayIsICJjb2NrcGl0IiwgImNvY2tyZWxsIiwgImRpY2tlbnMiLCAiZGlja3NvbiIsICJkaWNrZXkiLCAiZGlja2Vyc29uIiwgInJhY2Nvb24iLCAiY29jb29uIiwgInR5Y29vbiIsICJzY3VudGhvcnBlIiwgImN1bWJlciIsICJjdW1taW5nIiwgImRvY3VtZW50IiwgImNpcmN1bSIsICJjdWN1bWJlciIsICJhY2N1bSIsICJ0aXRzd29ydGgiLCAic2hpdGFrZSIsICJzaGlpdGFrZSIsICJwZW5pc3RvbmUiLCAiYW5hbHlzdCIsICJmYWdhbiIsICJmYWdpbiIsICJuYXppciJdfQ=="));
+function hqpBad(s) {
+  const lk = { "0": "o", "1": "i", "!": "i", "|": "i", "3": "e", "4": "a", "@": "a", "5": "s", "$": "s", "7": "t", "8": "b", "9": "g" };
+  let x = String(s || "").toLowerCase().replace(/[01!|34@5$789]/g, c => lk[c]).replace(/[^a-z]/g, "");
+  for (const w of HQP_BAD.ok) x = x.split(w).join("");
+  return HQP_BAD.b.some(w => x.includes(w));
+}
 
 // a photo from the browser: a JPEG data URL, kept under about 200 KB
 function hqpPhoto(v) {

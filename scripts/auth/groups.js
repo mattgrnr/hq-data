@@ -352,6 +352,7 @@ async function hqgRoute(request, env, url) {
   if (path === "/groups/new" && post) {
     const f = await hqgForm(request), name = hqgName(f.get("name"), 30), you = hqgName(f.get("you"), 24);
     if (!name || !you) return back("/groups", "Give the group a name, and yourself one.", true);
+    if (hqpBad(name) || hqpBad(you)) return back("/groups", "That name isn't allowed. Pick another.", true);
     const own = await DB.prepare("SELECT COUNT(*) n FROM groups WHERE owner_id = ?").bind(me.id).first();
     if (own && own.n >= HQG_MAX_GROUPS) return back("/groups", "You can own up to " + HQG_MAX_GROUPS + " groups.", true);
     const id = hqgId(8);
@@ -392,6 +393,7 @@ async function hqgRoute(request, env, url) {
     if (cnt.n >= HQG_MAX_MEMBERS) return hqgJoinPage(me, g, cnt.n, "This group is full.");
     const you = hqgName((await hqgForm(request)).get("you"), 24);
     if (!you) return hqgJoinPage(me, g, cnt.n, "Pick a name for the group to see.");
+    if (hqpBad(you)) return hqgJoinPage(me, g, cnt.n, "That name isn't allowed. Pick another.");
     await DB.prepare("INSERT OR IGNORE INTO members (group_id, user_id, name, joined_at) VALUES (?, ?, ?, ?)").bind(g.id, me.id, you, now).run();
     return back("/groups/" + g.id, "You’re in. Post a slip from any board’s betslip.");
   }
@@ -432,6 +434,7 @@ async function hqgRoute(request, env, url) {
   }
   if (act === "name") {
     const you = hqgName((await hqgForm(request)).get("you"), 24);
+    if (you && hqpBad(you)) return back(home, "That name isn't allowed. Pick another.", true);
     if (you) await DB.prepare("UPDATE members SET name = ? WHERE group_id = ? AND user_id = ?").bind(you, g.id, me.id).run();
     return back(home, "Name saved.");
   }
