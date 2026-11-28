@@ -167,7 +167,8 @@ async function hqaSavePrefs(request, env, url) {
 async function hqaDecorate(res, me, url, site) {
   const p = hqaPrefs(me), acct = hqaTotal(url, site) + "/account";
   const who = JSON.stringify({ n: (me.nick || me.name || me.email || "?").trim().charAt(0).toUpperCase(), p, a: acct,
-    ph: me.photo_v ? hqaTotal(url, site) + "/u/" + me.id + ".jpg?v=" + me.photo_v : "" }).replace(/</g, "\\u003c");
+    ph: me.photo_v ? hqaTotal(url, site) + "/u/" + me.id + ".jpg?v=" + me.photo_v : "",
+    live: HQA_LIVE_SPORT[site] || "", lf: HQA_LIVE_SPORT[site] ? hqaTotal(url, site) + "/live/" + HQA_LIVE_SPORT[site] : "" }).replace(/</g, "\\u003c");
   // before the page's own scripts: the account's My books go where the boards read them, and changes there flow back
   const head = `<script>window.HQ_ME=${who};(function(){try{var k="hq.parlay",b=HQ_ME.p.books,ls=window.localStorage,set=Storage.prototype.setItem;
 if(b){var s=JSON.parse(ls.getItem(k)||"{}");if(Array.isArray(s))s={u:0,legs:s};if(JSON.stringify(s.my||[])!==JSON.stringify(b)){s.my=b;set.call(ls,k,JSON.stringify(s));}}
@@ -183,9 +184,101 @@ a.style.top=(h.offsetTop+h.offsetHeight/2-17)+"px";h.insertAdjacentElement("afte
 put();new MutationObserver(put).observe(document.body,{childList:true,subtree:true});})();</script>`;
   let html = await res.text();
   html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + head) : head + html;
-  html = html.includes("</body>") ? html.replace("</body>", tail + "</body>") : html + tail;
+  const all = tail + (HQA_LIVE_SPORT[site] ? HQA_LIVE : "");
+  html = html.includes("</body>") ? html.replace("</body>", () => all + "</body>") : html + all;
   const out = new Response(html, res);
   out.headers.delete("Content-Length");
   return out;
 }
+// ---------- live lines on the sport boards: a strip of games under way, each opening its in-game prices ----------
+const HQA_LIVE_SPORT = { "slam-hq": "nba", "slapshot-hq": "nhl", "touchdown-hq": "nfl", "futbol-hq": "soccer" };
+const HQA_LIVE = `<style>
+#hq-live{margin:12px 0 4px;display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#hq-live::-webkit-scrollbar{display:none}
+#hq-live .hql-t{flex:none;font:700 11px/1 system-ui,sans-serif;letter-spacing:.12em;color:#FF4D3D;display:flex;align-items:center;gap:6px}
+#hq-live .hql-t i{width:7px;height:7px;border-radius:50%;background:#FF4D3D;animation:hqlp 1.6s ease-in-out infinite}
+@keyframes hqlp{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){#hq-live .hql-t i{animation:none}}
+#hq-live button{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#e6edf3;font:600 13px system-ui,sans-serif;cursor:pointer}
+#hql-sheet{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+#hql-sheet .hql-p{width:100%;max-width:560px;max-height:86vh;overflow:auto;background:#0f141b;border:1px solid rgba(255,255,255,.1);border-radius:18px 18px 0 0;padding:14px 16px 28px;color:#e6edf3;font:14px/1.4 system-ui,sans-serif}
+#hql-sheet .hql-h{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-14px;background:#0f141b;padding:6px 0 10px;margin-top:-6px}
+#hql-sheet .hql-h b{font-size:18px}#hql-sheet .hql-h b span{color:#FF4D3D;font-size:11px;letter-spacing:.12em;margin-left:8px;vertical-align:middle}
+#hql-sheet .hql-x{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:none;color:#e6edf3;font-size:18px;cursor:pointer}
+#hql-sheet .hql-n{color:#8b949e;font-size:12.5px;margin:0 0 6px}
+#hql-sheet h4{margin:16px 0 4px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8b949e}
+#hql-sheet .hql-r{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+#hql-sheet .hql-r>span{flex:1;min-width:0}
+#hql-sheet .hql-r em{font-style:normal;color:#8b949e;font-size:12px;margin-left:6px}
+#hql-sheet .hql-r b{font-variant-numeric:tabular-nums;white-space:nowrap}
+#hql-sheet .pl-add{flex:none}
+</style>
+<script>(function(){
+var SP=HQ_ME.live,FEED=HQ_ME.lf,EV=[],AT=0,OPEN=null,BN={DK:"DraftKings",FD:"FanDuel",MGM:"BetMGM",CZR:"Caesars",FAN:"Fanatics",ESPN:"ESPN Bet",BR:"BetRivers",HR:"Hard Rock"};
+var W={player_points:"points",player_rebounds:"rebounds",player_assists:"assists",player_threes:"threes",player_points_rebounds_assists:"pts+reb+ast",
+player_goals:"goals",player_shots_on_goal:"shots on goal",player_anytime_td:"anytime TD",player_pass_yds:"pass yds",player_rush_yds:"rush yds",
+player_reception_yds:"rec yds",player_receptions:"receptions",anytime_goal_scorer:"to score",player_shots_on_target:"shots on target"};
+if(SP==="nhl")W.player_points="points";
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function dec(p){return p>0?1+p/100:1+100/-p;}
+function px(p){try{if(typeof gPrice==="function")return gPrice(p);}catch(e){}return p>0?"+"+p:String(p);}
+function mine(){try{return typeof PLMY!=="undefined"&&PLMY.length?PLMY:null;}catch(e){return null;}}
+function best(r){var my=mine(),b=null;for(var k in r.p){if(my&&my.indexOf(k)<0)continue;if(!b||dec(r.p[k])>dec(r.p[b]))b=k;}return b;}
+function gname(e){return (e.ak||e.a)+" @ "+(e.hk||e.h);}
+function team(e,r){return r.s==="home"?(e.hk||e.h):r.s==="away"?(e.ak||e.a):r.s==="draw"?"Draw":r.n;}
+function pt(v){return v>0?"+"+v:String(v);}
+function label(e,r){
+  if(r.m==="h2h")return r.s==="draw"?"Draw":team(e,r)+" to win";
+  if(r.m==="spreads")return team(e,r)+" "+pt(r.pt);
+  if(r.m==="totals")return (r.s==="under"?"Under ":"Over ")+r.pt+" total";
+  if(r.m==="both_teams_to_score")return "Both teams to score: "+(r.s==="no"?"No":"Yes");
+  if(!W[r.m]||!r.d)return null;
+  if(r.pt==null||r.m==="player_anytime_td"||r.m==="anytime_goal_scorer")return r.s==="no"||r.s==="under"?null:r.d+" "+W[r.m];
+  return r.d+" "+(r.s==="under"?"u":"o")+r.pt+" "+W[r.m];
+}
+function leg(e,r,lb,bk){
+  var site=typeof PSITE!=="undefined"?PSITE:"HQ",g=gname(e),pr=r.p,imp=1/dec(pr[bk]);
+  var a={},my=mine();for(var k in pr){if(!my||my.indexOf(k)>=0)a[k]=pr[k];}
+  return {i:site+"|"+g+"|"+lb+"|live",s:site,g:g,l:lb+" (live)",p:pr[bk],b:bk,a:a,u:e.lk||{},x:r.x||{},o:Math.round(1000*imp)/1000,k:Math.round(1000*imp)/1000,lv:1};
+}
+function row(e,r){
+  var lb=label(e,r);if(!lb)return "";var bk=best(r);if(!bk)return "";
+  var l=leg(e,r,lb,bk),on=false;try{on=PL.some(function(x){return x.i===l.i;});}catch(x){}
+  return '<div class="hql-r"><span>'+esc(lb)+'</span><b>'+px(r.p[bk])+'<em>'+esc(BN[bk]||bk)+'</em></b><button class="pl-add'+(on?" on":"")+'" data-leg="'+encodeURIComponent(JSON.stringify(l))+'" aria-label="Add to parlay">'+(on?"✓":"+")+'</button></div>';
+}
+function sheet(){
+  var s=document.getElementById("hql-sheet");
+  if(OPEN==null){if(s)s.remove();document.body.style.overflow="";return;}
+  var e=EV.filter(function(x){return x.id===OPEN;})[0];
+  if(!e){OPEN=null;sheet();return;}
+  if(!s){s=document.createElement("div");s.id="hql-sheet";s.setAttribute("role","dialog");s.setAttribute("aria-modal","true");document.body.appendChild(s);
+    s.addEventListener("click",function(ev){if(ev.target===s||ev.target.closest(".hql-x")){OPEN=null;sheet();}});document.body.style.overflow="hidden";}
+  var groups=[["Game lines",["h2h","spreads","totals","both_teams_to_score"]]];
+  Object.keys(W).forEach(function(m){groups.push([W[m].charAt(0).toUpperCase()+W[m].slice(1),[m]]);});
+  var body=groups.map(function(gr){
+    var rs=e.rows.filter(function(r){return gr[1].indexOf(r.m)>=0;}).sort(function(a,b){return gr[1].indexOf(a.m)-gr[1].indexOf(b.m)||String(a.d).localeCompare(b.d)||(a.pt||0)-(b.pt||0)||String(a.s).localeCompare(b.s);});
+    var h=rs.map(function(r){return row(e,r);}).join("");return h?"<h4>"+esc(gr[0])+"</h4>"+h:"";}).join("");
+  var y=s.querySelector(".hql-p")?s.querySelector(".hql-p").scrollTop:0;
+  s.innerHTML='<div class="hql-p"><div class="hql-h"><b>'+esc(gname(e))+'<span>LIVE</span></b><button class="hql-x" aria-label="Close">✕</button></div>'
+    +'<p class="hql-n">In-game prices, updated every 30 seconds. Our 0–100 scores are for pregame, so live picks show the book’s price only.</p>'
+    +(body||'<p class="hql-n">No book is taking bets on this game right now. Check back in a minute.</p>')+'</div>';
+  s.querySelector(".hql-p").scrollTop=y;
+}
+function strip(){
+  var el=document.getElementById("hq-live");
+  if(!EV.length){if(el)el.remove();return;}
+  var hd=document.querySelector("header");if(!hd)return;
+  if(!el){el=document.createElement("div");el.id="hq-live";el.addEventListener("click",function(ev){var b=ev.target.closest("button[data-e]");if(b){OPEN=b.dataset.e;sheet();}});}
+  if(el.previousElementSibling!==hd)hd.insertAdjacentElement("afterend",el);
+  var h='<span class="hql-t"><i></i>LIVE</span>'+EV.map(function(e){return '<button data-e="'+esc(e.id)+'">'+esc(gname(e))+'</button>';}).join("");
+  if(el.innerHTML!==h)el.innerHTML=h;
+}
+function pull(){
+  if(document.hidden)return;
+  fetch(FEED,{credentials:"omit"}).then(function(r){return r.json();}).then(function(d){EV=(d&&d.events)||[];AT=d&&d.at;strip();if(OPEN!=null)sheet();}).catch(function(){});
+}
+document.addEventListener("click",function(ev){if(ev.target.closest&&ev.target.closest("#hql-sheet .pl-add"))setTimeout(sheet,0);});
+document.addEventListener("visibilitychange",function(){if(!document.hidden)pull();});
+pull();setInterval(pull,30000);
+new MutationObserver(function(){if(EV.length&&!document.getElementById("hq-live"))strip();}).observe(document.body,{childList:true,subtree:true});
+})();</script>`;
 // ==== /HQ ACCOUNTS ====

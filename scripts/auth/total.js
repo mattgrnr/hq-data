@@ -767,6 +767,8 @@ async function hqaWelcome1(env, url, u) {
 async function hqaAuth(request, env, ctx, url) {
   const path = url.pathname, post = request.method === "POST";
   HQA_APPLE = !!(env.APPLE_SERVICES_ID && env.APPLE_TEAM_ID && env.APPLE_KEY_ID && env.APPLE_PRIVATE_KEY);
+  const live = /^\/live\/(nhl|nba|nfl|soccer)$/.exec(path);
+  if (live && request.method === "GET") return hqlFeed(env, ctx, live[1]);
   // forms only count when they come from this site (Apple's callback is the one cross-site post)
   if (post && path !== "/auth/apple/callback" && request.headers.get("Origin") !== url.origin) {
     if (/^\/(auth|account|logout|signup|forgot|admin|groups|join|setup)/.test(path)) return new Response("Forbidden", { status: 403 });
