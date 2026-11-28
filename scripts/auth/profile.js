@@ -13,7 +13,7 @@ function hqpUserProblem(u) {
   return "";
 }
 // what a person is called around HQ when they haven't picked something else
-function hqpShort(me) { return me.nick || (me.name || "").split(" ")[0] || ""; }
+function hqpShort(me) { return me.nick || me.first_name || ""; }
 
 // a photo from the browser: a JPEG data URL, kept under about 200 KB
 function hqpPhoto(v) {
@@ -32,14 +32,14 @@ async function hqpServePhoto(env, id) {
 
 // name, username, nickname and photo from a form; returns an error message, or "" once saved
 async function hqpSave(env, me, f, photoToo) {
-  const name = hqpName(f.get("name"), 60), nick = hqpName(f.get("nick"), 24), username = hqpUser(f.get("username"));
-  if (!name) return "Add your name.";
+  const first = hqpName(f.get("first"), 40), last = hqpName(f.get("last"), 40), nick = hqpName(f.get("nick"), 24), username = hqpUser(f.get("username"));
+  if (!first || !last) return "Add your first and last name.";
   const bad = hqpUserProblem(username);
   if (bad) return bad;
   const db = env.ACCOUNTS;
   const taken = await db.prepare("SELECT id FROM users WHERE username = ? AND id != ?").bind(username, me.id).first();
   if (taken) return "That username is taken. Try another.";
-  const st = [db.prepare("UPDATE users SET name = ?, nick = ?, username = ? WHERE id = ?").bind(name, nick || null, username, me.id)];
+  const st = [db.prepare("UPDATE users SET name = ?, first_name = ?, last_name = ?, nick = ?, username = ? WHERE id = ?").bind(first + " " + last, first, last, nick || null, username, me.id)];
   if (photoToo) {
     const ph = hqpPhoto(f.get("photo")), now = Date.now();
     if (ph) st.push(db.prepare("INSERT OR REPLACE INTO photos (user_id, data, updated_at) VALUES (?, ?, ?)").bind(me.id, ph, now),
@@ -54,9 +54,11 @@ async function hqpSave(env, me, f, photoToo) {
 // the fields, shared by the setup step and the account page
 function hqpFields(v, me) {
   const pic = me.photo_v ? `/u/${me.id}.jpg?v=${me.photo_v}` : "";
-  const init = hqaEsc((v.nick || v.name || me.email || "?").trim().charAt(0).toUpperCase());
-  return `<label class="f" for="pname">Full name</label>
-  <input id="pname" type="text" name="name" maxlength="60" autocomplete="name" required value="${hqaEsc(v.name || "")}">
+  const init = hqaEsc((v.nick || v.first || me.email || "?").trim().charAt(0).toUpperCase());
+  return `<div class="nm2"><div><label class="f" for="pfirst">First name</label>
+  <input id="pfirst" type="text" name="first" maxlength="40" autocomplete="given-name" required value="${hqaEsc(v.first || "")}"></div>
+  <div><label class="f" for="plast">Last name</label>
+  <input id="plast" type="text" name="last" maxlength="40" autocomplete="family-name" required value="${hqaEsc(v.last || "")}"></div></div>
   <label class="f" for="puser" style="margin-top:12px">Username <span style="color:var(--dim)">(you can sign in with it)</span></label>
   <input id="puser" type="text" name="username" maxlength="20" minlength="3" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" pattern="@?[A-Za-z0-9_.]{3,20}" required value="${hqaEsc(v.username || "")}">
   <label class="f" for="pnick" style="margin-top:12px">Nickname <span style="color:var(--dim)">(optional, what your groups see)</span></label>
@@ -69,7 +71,7 @@ function hqpFields(v, me) {
   <p class="fine" id="phmsg" style="margin-top:8px" hidden></p>
 <style>.phrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.phav{width:56px;height:56px;border-radius:50%;background:var(--paper);color:#000;display:grid;place-items:center;
 font:700 22px 'Space Grotesk',system-ui,sans-serif;overflow:hidden;flex:none}.phav img{width:100%;height:100%;object-fit:cover}.phbtn{width:auto;padding:0 16px;margin:0;min-height:44px}
-.phrm{margin:0;padding:10px 12px}</style>
+.phrm{margin:0;padding:10px 12px}.nm2{display:grid;grid-template-columns:1fr 1fr;gap:10px}</style>
 <script>(function(){var f=document.getElementById("phfile"),d=document.getElementById("phdata"),av=document.getElementById("phav"),msg=document.getElementById("phmsg");
 f.onchange=function(){var file=f.files&&f.files[0];if(!file)return;var img=new Image(),u=URL.createObjectURL(file);
 img.onload=function(){var s=Math.min(img.naturalWidth,img.naturalHeight),c=document.createElement("canvas");c.width=c.height=256;
@@ -82,7 +84,7 @@ img.onerror=function(){msg.hidden=false;msg.textContent="That file isn't a photo
 function hqpSetupPage(me, next, v, error) {
   return hqaPage("Finish setting up · Total HQ", `
 <h1>FINISH <span>SETTING UP</span></h1>
-<p class="lede">Add your name and pick a username. From now on you can sign in with your username or your email.</p>
+<p class="lede">Add your first and last name and pick a username. From now on you can sign in with your username or your email.</p>
 ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
 <form method="post" action="/setup">
   <input type="hidden" name="next" value="${hqaEsc(next)}">
@@ -96,12 +98,12 @@ async function hqpSetup(request, env, url) {
   const next = request.method === "POST" ? null : url.searchParams.get("next") || "/";
   if (!me) return hqaRedirect("/login?next=" + encodeURIComponent("/setup?next=" + encodeURIComponent(next || "/")));
   if (request.method !== "POST") {
-    if (me.name && me.username) return hqaRedirect(hqaSafeNext(next, url));
-    return hqaHtml(hqpSetupPage(me, next, { name: me.name, nick: me.nick, username: me.username || hqpGuess(me) }));
+    if (me.first_name && me.last_name && me.username) return hqaRedirect(hqaSafeNext(next, url));
+    return hqaHtml(hqpSetupPage(me, next, { first: me.first_name, last: me.last_name, nick: me.nick, username: me.username || hqpGuess(me) }));
   }
   const f = await hqaForm(request), to = String(f.get("next") || "/");
   const err = await hqpSave(env, me, f, true);
-  if (err) return hqaHtml(hqpSetupPage(me, to, { name: f.get("name"), nick: f.get("nick"), username: f.get("username") }, err), 400);
+  if (err) return hqaHtml(hqpSetupPage(me, to, { first: f.get("first"), last: f.get("last"), nick: f.get("nick"), username: f.get("username") }, err), 400);
   return hqaRedirect(hqaSafeNext(to, url));
 }
 // a starting suggestion from the email, which they can change
@@ -113,13 +115,13 @@ function hqpGuess(me) {
 // ---------- the one email asking existing members to finish setting up ----------
 async function hqpSetupMail(env, url) {
   const db = env.ACCOUNTS;
-  const left = (await db.prepare("SELECT id, email FROM users WHERE (name IS NULL OR username IS NULL) AND setup_mailed IS NULL AND (pw_hash IS NOT NULL OR google_sub IS NOT NULL OR apple_sub IS NOT NULL) LIMIT 100").all()).results;
+  const left = (await db.prepare("SELECT id, email FROM users WHERE (first_name IS NULL OR last_name IS NULL OR username IS NULL) AND setup_mailed IS NULL AND (pw_hash IS NOT NULL OR google_sub IS NOT NULL OR apple_sub IS NOT NULL) LIMIT 100").all()).results;
   if (!left.length) return { sent: 0, failed: 0 };
   const link = url.origin + "/setup";
-  const text = "We've added usernames, nicknames and profile photos to Total HQ.\n\nTake a minute to finish setting up your account: add your name and pick a username. After that you can sign in with your username or your email.\n\nFinish setup: " + link + "\n\nYour name stays private. People in your groups only see your nickname (or first name) and photo.\n\nQuestions? Just reply, or email support@total-hq.com.";
+  const text = "We've added usernames, nicknames and profile photos to Total HQ.\n\nTake a minute to finish setting up your account: add your first and last name and pick a username. After that you can sign in with your username or your email.\n\nFinish setup: " + link + "\n\nYour name stays private. People in your groups only see your nickname (or first name) and photo.\n\nQuestions? Just reply, or email support@total-hq.com.";
   const html = `<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.5;color:#111;max-width:520px">
 <p>We've added usernames, nicknames and profile photos to Total HQ.</p>
-<p>Take a minute to finish setting up your account: add your name and pick a username. After that you can sign in with your username or your email.</p>
+<p>Take a minute to finish setting up your account: add your first and last name and pick a username. After that you can sign in with your username or your email.</p>
 <p><a href="${link}" style="display:inline-block;background:#FF4D3D;color:#fff;text-decoration:none;font-weight:600;padding:12px 18px;border-radius:10px">Finish setup</a></p>
 <p style="color:#555;font-size:14px">Your name stays private. People in your groups only see your nickname (or first name) and photo.</p>
 <p style="color:#555;font-size:14px">Questions? Just reply, or email support@total-hq.com.</p></div>`;

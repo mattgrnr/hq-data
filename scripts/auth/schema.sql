@@ -12,7 +12,9 @@ CREATE TABLE IF NOT EXISTS users (
   email_ok INTEGER NOT NULL DEFAULT 1, -- 0 until Apple, Google or an admin vouches for the email
   prefs TEXT,                        -- JSON: My books, home sport, show finished games, odds format
   welcomed INTEGER,                  -- when the admin's welcome email went out
-  name TEXT,                         -- full name (private)
+  name TEXT,                         -- full name (private), first + last
+  first_name TEXT,
+  last_name TEXT,
   nick TEXT,                         -- optional nickname, what groups see
   username TEXT,                     -- lowercase, unique, a second way to sign in
   photo_v INTEGER,                   -- when the profile photo was last changed (null = none)

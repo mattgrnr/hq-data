@@ -345,7 +345,7 @@ ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
 ${me.free_until > Date.now() ? `<dt>Premium</dt><dd>${me.free_until >= HQA_FOREVER ? "Free for life" : "Free until " + new Date(me.free_until).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Chicago" })}</dd>` : ""}</dl>
 <h2>Profile</h2>
 <form method="post" action="/account/profile">
-  ${hqpFields({ name: me.name, nick: me.nick, username: me.username }, me)}
+  ${hqpFields({ first: me.first_name, last: me.last_name, nick: me.nick, username: me.username }, me)}
   <button class="btn go" type="submit">Save profile</button>
 </form>
 <h2>Preferences</h2>
@@ -515,8 +515,8 @@ async function hqaAdmin(request, env, url) {
     db.prepare("SELECT date((created_at - 21600000) / 1000, 'unixepoch') day, COUNT(*) n FROM users WHERE created_at > ? GROUP BY day").bind(now - 14 * 864e5),
     db.prepare("SELECT day, COUNT(DISTINCT user_id) n FROM visits WHERE day >= ? GROUP BY day").bind(since(13)),
     db.prepare("SELECT site, SUM(day = ?) today, COUNT(DISTINCT CASE WHEN day >= ? THEN user_id END) week FROM visits WHERE day >= ? GROUP BY site").bind(today, since(6), since(29)),
-    db.prepare("SELECT COUNT(*) n FROM users WHERE name IS NULL OR username IS NULL"),
-    db.prepare("SELECT COUNT(*) n FROM users WHERE (name IS NULL OR username IS NULL) AND setup_mailed IS NULL AND (pw_hash IS NOT NULL OR google_sub IS NOT NULL OR apple_sub IS NOT NULL)"),
+    db.prepare("SELECT COUNT(*) n FROM users WHERE first_name IS NULL OR last_name IS NULL OR username IS NULL"),
+    db.prepare("SELECT COUNT(*) n FROM users WHERE (first_name IS NULL OR last_name IS NULL OR username IS NULL) AND setup_mailed IS NULL AND (pw_hash IS NOT NULL OR google_sub IS NOT NULL OR apple_sub IS NOT NULL)"),
   ]);
   const n = r => (r.results[0] || {}).n || 0;
   const by = (r, k) => Object.fromEntries(r.results.map(x => [x[k], x]));
@@ -547,7 +547,7 @@ ${HQA_SITES.map(s => `<tr><td>${name[s]}</td><td>${(st[s] || {}).today || 0}</td
 ${days.map(d => `<tr><td>${new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })}</td><td>${(su[d] || {}).n || 0}</td><td>${(da[d] || {}).n || 0}</td></tr>`).join("")}
 </tbody></table>
 <h2>Finish setup</h2>
-<p class="lede" style="margin:0 0 6px">${n(nosetup)} of ${n(tot)} members still need a name and username. They're asked for both the next time they open a board.</p>
+<p class="lede" style="margin:0 0 6px">${n(nosetup)} of ${n(tot)} members still need a first and last name and a username. They're asked for both the next time they open a board.</p>
 ${n(tomail) ? `<form method="post" action="/admin/setupmail" onsubmit="return confirm('Email ${n(tomail)} member${n(tomail) === 1 ? "" : "s"} asking them to finish setting up?')"><button class="btn" type="submit">Email ${n(tomail)} member${n(tomail) === 1 ? "" : "s"}: Finish setting up your Total HQ account</button></form>` : `<p class="lede" style="margin:0">Everyone who needs the finish-setup email has had it.</p>`}
 <h2>What's new emails</h2>
 <p class="lede" style="margin:0 0 6px">Tell members about new features. Drafts wait for you to read, edit and send.</p>
@@ -799,7 +799,7 @@ async function hqaAuth(request, env, ctx, url) {
   if (path === "/admin" || path.startsWith("/admin/")) return hqaAdmin(request, env, url);
   if (path === "/groups" || path.startsWith("/groups/") || path.startsWith("/join/")) {
     const me = await hqaSession(request, env);
-    if (me && (!me.name || !me.username) && !post) return hqaRedirect("/setup?next=" + encodeURIComponent(path + url.search));
+    if (me && (!me.first_name || !me.last_name || !me.username) && !post) return hqaRedirect("/setup?next=" + encodeURIComponent(path + url.search));
     return hqgRoute(request, env, url);
   }
   if (path === "/logout") {

@@ -1495,7 +1495,7 @@ async function hqaSession(request, env) {
   const tok = hqaCookies(request).hq_s;
   if (!tok || !env.ACCOUNTS) return null;
   return await env.ACCOUNTS.prepare(
-    "SELECT u.id, u.email, u.method, u.opt_in, u.admin, u.free_until, u.prefs, u.pw_hash IS NOT NULL has_pw, u.created_at, u.name, u.nick, u.username, u.photo_v, s.token_hash, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?"
+    "SELECT u.id, u.email, u.method, u.opt_in, u.admin, u.free_until, u.prefs, u.pw_hash IS NOT NULL has_pw, u.created_at, u.name, u.first_name, u.last_name, u.nick, u.username, u.photo_v, s.token_hash, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?"
   ).bind(await hqaHash(tok), Date.now()).first();
 }
 async function hqaStartSession(env, userId, site) {
@@ -1570,7 +1570,7 @@ function hqaGate(app, site, auth) {
         return hqaRedirect(hqaTotal(url, site) + "/login?next=" + encodeURIComponent(back));
       }
       // every account needs a name and a username: anyone missing one finishes setting up before the boards
-      if (!me.name || !me.username) {
+      if (!me.first_name || !me.last_name || !me.username) {
         const back = site === "total-hq" ? url.pathname + url.search : url.href;
         return hqaRedirect(hqaTotal(url, site) + "/setup?next=" + encodeURIComponent(back));
       }
@@ -1618,7 +1618,7 @@ async function hqaSavePrefs(request, env, url) {
 }
 async function hqaDecorate(res, me, url, site) {
   const p = hqaPrefs(me), acct = hqaTotal(url, site) + "/account";
-  const who = JSON.stringify({ n: (me.nick || me.name || me.email || "?").trim().charAt(0).toUpperCase(), p, a: acct,
+  const who = JSON.stringify({ n: (me.nick || me.first_name || me.email || "?").trim().charAt(0).toUpperCase(), p, a: acct,
     ph: me.photo_v ? hqaTotal(url, site) + "/u/" + me.id + ".jpg?v=" + me.photo_v : "",
     live: HQA_LIVE_SPORT[site] || "", lf: HQA_LIVE_SPORT[site] ? hqaTotal(url, site) + "/live/" + HQA_LIVE_SPORT[site] : "" }).replace(/</g, "\\u003c");
   // before the page's own scripts: the account's My books go where the boards read them, and changes there flow back
@@ -2082,7 +2082,7 @@ ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
 ${me.free_until > Date.now() ? `<dt>Premium</dt><dd>${me.free_until >= HQA_FOREVER ? "Free for life" : "Free until " + new Date(me.free_until).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Chicago" })}</dd>` : ""}</dl>
 <h2>Profile</h2>
 <form method="post" action="/account/profile">
-  ${hqpFields({ name: me.name, nick: me.nick, username: me.username }, me)}
+  ${hqpFields({ first: me.first_name, last: me.last_name, nick: me.nick, username: me.username }, me)}
   <button class="btn go" type="submit">Save profile</button>
 </form>
 <h2>Preferences</h2>
@@ -2252,8 +2252,8 @@ async function hqaAdmin(request, env, url) {
     db.prepare("SELECT date((created_at - 21600000) / 1000, 'unixepoch') day, COUNT(*) n FROM users WHERE created_at > ? GROUP BY day").bind(now - 14 * 864e5),
     db.prepare("SELECT day, COUNT(DISTINCT user_id) n FROM visits WHERE day >= ? GROUP BY day").bind(since(13)),
     db.prepare("SELECT site, SUM(day = ?) today, COUNT(DISTINCT CASE WHEN day >= ? THEN user_id END) week FROM visits WHERE day >= ? GROUP BY site").bind(today, since(6), since(29)),
-    db.prepare("SELECT COUNT(*) n FROM users WHERE name IS NULL OR username IS NULL"),
-    db.prepare("SELECT COUNT(*) n FROM users WHERE (name IS NULL OR username IS NULL) AND setup_mailed IS NULL AND (pw_hash IS NOT NULL OR google_sub IS NOT NULL OR apple_sub IS NOT NULL)"),
+    db.prepare("SELECT COUNT(*) n FROM users WHERE first_name IS NULL OR last_name IS NULL OR username IS NULL"),
+    db.prepare("SELECT COUNT(*) n FROM users WHERE (first_name IS NULL OR last_name IS NULL OR username IS NULL) AND setup_mailed IS NULL AND (pw_hash IS NOT NULL OR google_sub IS NOT NULL OR apple_sub IS NOT NULL)"),
   ]);
   const n = r => (r.results[0] || {}).n || 0;
   const by = (r, k) => Object.fromEntries(r.results.map(x => [x[k], x]));
@@ -2284,7 +2284,7 @@ ${HQA_SITES.map(s => `<tr><td>${name[s]}</td><td>${(st[s] || {}).today || 0}</td
 ${days.map(d => `<tr><td>${new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })}</td><td>${(su[d] || {}).n || 0}</td><td>${(da[d] || {}).n || 0}</td></tr>`).join("")}
 </tbody></table>
 <h2>Finish setup</h2>
-<p class="lede" style="margin:0 0 6px">${n(nosetup)} of ${n(tot)} members still need a name and username. They're asked for both the next time they open a board.</p>
+<p class="lede" style="margin:0 0 6px">${n(nosetup)} of ${n(tot)} members still need a first and last name and a username. They're asked for both the next time they open a board.</p>
 ${n(tomail) ? `<form method="post" action="/admin/setupmail" onsubmit="return confirm('Email ${n(tomail)} member${n(tomail) === 1 ? "" : "s"} asking them to finish setting up?')"><button class="btn" type="submit">Email ${n(tomail)} member${n(tomail) === 1 ? "" : "s"}: Finish setting up your Total HQ account</button></form>` : `<p class="lede" style="margin:0">Everyone who needs the finish-setup email has had it.</p>`}
 <h2>What's new emails</h2>
 <p class="lede" style="margin:0 0 6px">Tell members about new features. Drafts wait for you to read, edit and send.</p>
@@ -2536,7 +2536,7 @@ async function hqaAuth(request, env, ctx, url) {
   if (path === "/admin" || path.startsWith("/admin/")) return hqaAdmin(request, env, url);
   if (path === "/groups" || path.startsWith("/groups/") || path.startsWith("/join/")) {
     const me = await hqaSession(request, env);
-    if (me && (!me.name || !me.username) && !post) return hqaRedirect("/setup?next=" + encodeURIComponent(path + url.search));
+    if (me && (!me.first_name || !me.last_name || !me.username) && !post) return hqaRedirect("/setup?next=" + encodeURIComponent(path + url.search));
     return hqgRoute(request, env, url);
   }
   if (path === "/logout") {
@@ -3171,7 +3171,7 @@ function hqpUserProblem(u) {
   return "";
 }
 // what a person is called around HQ when they haven't picked something else
-function hqpShort(me) { return me.nick || (me.name || "").split(" ")[0] || ""; }
+function hqpShort(me) { return me.nick || me.first_name || ""; }
 
 // a photo from the browser: a JPEG data URL, kept under about 200 KB
 function hqpPhoto(v) {
@@ -3190,14 +3190,14 @@ async function hqpServePhoto(env, id) {
 
 // name, username, nickname and photo from a form; returns an error message, or "" once saved
 async function hqpSave(env, me, f, photoToo) {
-  const name = hqpName(f.get("name"), 60), nick = hqpName(f.get("nick"), 24), username = hqpUser(f.get("username"));
-  if (!name) return "Add your name.";
+  const first = hqpName(f.get("first"), 40), last = hqpName(f.get("last"), 40), nick = hqpName(f.get("nick"), 24), username = hqpUser(f.get("username"));
+  if (!first || !last) return "Add your first and last name.";
   const bad = hqpUserProblem(username);
   if (bad) return bad;
   const db = env.ACCOUNTS;
   const taken = await db.prepare("SELECT id FROM users WHERE username = ? AND id != ?").bind(username, me.id).first();
   if (taken) return "That username is taken. Try another.";
-  const st = [db.prepare("UPDATE users SET name = ?, nick = ?, username = ? WHERE id = ?").bind(name, nick || null, username, me.id)];
+  const st = [db.prepare("UPDATE users SET name = ?, first_name = ?, last_name = ?, nick = ?, username = ? WHERE id = ?").bind(first + " " + last, first, last, nick || null, username, me.id)];
   if (photoToo) {
     const ph = hqpPhoto(f.get("photo")), now = Date.now();
     if (ph) st.push(db.prepare("INSERT OR REPLACE INTO photos (user_id, data, updated_at) VALUES (?, ?, ?)").bind(me.id, ph, now),
@@ -3212,9 +3212,11 @@ async function hqpSave(env, me, f, photoToo) {
 // the fields, shared by the setup step and the account page
 function hqpFields(v, me) {
   const pic = me.photo_v ? `/u/${me.id}.jpg?v=${me.photo_v}` : "";
-  const init = hqaEsc((v.nick || v.name || me.email || "?").trim().charAt(0).toUpperCase());
-  return `<label class="f" for="pname">Full name</label>
-  <input id="pname" type="text" name="name" maxlength="60" autocomplete="name" required value="${hqaEsc(v.name || "")}">
+  const init = hqaEsc((v.nick || v.first || me.email || "?").trim().charAt(0).toUpperCase());
+  return `<div class="nm2"><div><label class="f" for="pfirst">First name</label>
+  <input id="pfirst" type="text" name="first" maxlength="40" autocomplete="given-name" required value="${hqaEsc(v.first || "")}"></div>
+  <div><label class="f" for="plast">Last name</label>
+  <input id="plast" type="text" name="last" maxlength="40" autocomplete="family-name" required value="${hqaEsc(v.last || "")}"></div></div>
   <label class="f" for="puser" style="margin-top:12px">Username <span style="color:var(--dim)">(you can sign in with it)</span></label>
   <input id="puser" type="text" name="username" maxlength="20" minlength="3" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" pattern="@?[A-Za-z0-9_.]{3,20}" required value="${hqaEsc(v.username || "")}">
   <label class="f" for="pnick" style="margin-top:12px">Nickname <span style="color:var(--dim)">(optional, what your groups see)</span></label>
@@ -3227,7 +3229,7 @@ function hqpFields(v, me) {
   <p class="fine" id="phmsg" style="margin-top:8px" hidden></p>
 <style>.phrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.phav{width:56px;height:56px;border-radius:50%;background:var(--paper);color:#000;display:grid;place-items:center;
 font:700 22px 'Space Grotesk',system-ui,sans-serif;overflow:hidden;flex:none}.phav img{width:100%;height:100%;object-fit:cover}.phbtn{width:auto;padding:0 16px;margin:0;min-height:44px}
-.phrm{margin:0;padding:10px 12px}</style>
+.phrm{margin:0;padding:10px 12px}.nm2{display:grid;grid-template-columns:1fr 1fr;gap:10px}</style>
 <script>(function(){var f=document.getElementById("phfile"),d=document.getElementById("phdata"),av=document.getElementById("phav"),msg=document.getElementById("phmsg");
 f.onchange=function(){var file=f.files&&f.files[0];if(!file)return;var img=new Image(),u=URL.createObjectURL(file);
 img.onload=function(){var s=Math.min(img.naturalWidth,img.naturalHeight),c=document.createElement("canvas");c.width=c.height=256;
@@ -3240,7 +3242,7 @@ img.onerror=function(){msg.hidden=false;msg.textContent="That file isn't a photo
 function hqpSetupPage(me, next, v, error) {
   return hqaPage("Finish setting up · Total HQ", `
 <h1>FINISH <span>SETTING UP</span></h1>
-<p class="lede">Add your name and pick a username. From now on you can sign in with your username or your email.</p>
+<p class="lede">Add your first and last name and pick a username. From now on you can sign in with your username or your email.</p>
 ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
 <form method="post" action="/setup">
   <input type="hidden" name="next" value="${hqaEsc(next)}">
@@ -3254,12 +3256,12 @@ async function hqpSetup(request, env, url) {
   const next = request.method === "POST" ? null : url.searchParams.get("next") || "/";
   if (!me) return hqaRedirect("/login?next=" + encodeURIComponent("/setup?next=" + encodeURIComponent(next || "/")));
   if (request.method !== "POST") {
-    if (me.name && me.username) return hqaRedirect(hqaSafeNext(next, url));
-    return hqaHtml(hqpSetupPage(me, next, { name: me.name, nick: me.nick, username: me.username || hqpGuess(me) }));
+    if (me.first_name && me.last_name && me.username) return hqaRedirect(hqaSafeNext(next, url));
+    return hqaHtml(hqpSetupPage(me, next, { first: me.first_name, last: me.last_name, nick: me.nick, username: me.username || hqpGuess(me) }));
   }
   const f = await hqaForm(request), to = String(f.get("next") || "/");
   const err = await hqpSave(env, me, f, true);
-  if (err) return hqaHtml(hqpSetupPage(me, to, { name: f.get("name"), nick: f.get("nick"), username: f.get("username") }, err), 400);
+  if (err) return hqaHtml(hqpSetupPage(me, to, { first: f.get("first"), last: f.get("last"), nick: f.get("nick"), username: f.get("username") }, err), 400);
   return hqaRedirect(hqaSafeNext(to, url));
 }
 // a starting suggestion from the email, which they can change
@@ -3271,13 +3273,13 @@ function hqpGuess(me) {
 // ---------- the one email asking existing members to finish setting up ----------
 async function hqpSetupMail(env, url) {
   const db = env.ACCOUNTS;
-  const left = (await db.prepare("SELECT id, email FROM users WHERE (name IS NULL OR username IS NULL) AND setup_mailed IS NULL AND (pw_hash IS NOT NULL OR google_sub IS NOT NULL OR apple_sub IS NOT NULL) LIMIT 100").all()).results;
+  const left = (await db.prepare("SELECT id, email FROM users WHERE (first_name IS NULL OR last_name IS NULL OR username IS NULL) AND setup_mailed IS NULL AND (pw_hash IS NOT NULL OR google_sub IS NOT NULL OR apple_sub IS NOT NULL) LIMIT 100").all()).results;
   if (!left.length) return { sent: 0, failed: 0 };
   const link = url.origin + "/setup";
-  const text = "We've added usernames, nicknames and profile photos to Total HQ.\n\nTake a minute to finish setting up your account: add your name and pick a username. After that you can sign in with your username or your email.\n\nFinish setup: " + link + "\n\nYour name stays private. People in your groups only see your nickname (or first name) and photo.\n\nQuestions? Just reply, or email support@total-hq.com.";
+  const text = "We've added usernames, nicknames and profile photos to Total HQ.\n\nTake a minute to finish setting up your account: add your first and last name and pick a username. After that you can sign in with your username or your email.\n\nFinish setup: " + link + "\n\nYour name stays private. People in your groups only see your nickname (or first name) and photo.\n\nQuestions? Just reply, or email support@total-hq.com.";
   const html = `<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.5;color:#111;max-width:520px">
 <p>We've added usernames, nicknames and profile photos to Total HQ.</p>
-<p>Take a minute to finish setting up your account: add your name and pick a username. After that you can sign in with your username or your email.</p>
+<p>Take a minute to finish setting up your account: add your first and last name and pick a username. After that you can sign in with your username or your email.</p>
 <p><a href="${link}" style="display:inline-block;background:#FF4D3D;color:#fff;text-decoration:none;font-weight:600;padding:12px 18px;border-radius:10px">Finish setup</a></p>
 <p style="color:#555;font-size:14px">Your name stays private. People in your groups only see your nickname (or first name) and photo.</p>
 <p style="color:#555;font-size:14px">Questions? Just reply, or email support@total-hq.com.</p></div>`;
