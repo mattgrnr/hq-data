@@ -2032,7 +2032,7 @@ function label(e,r){
   if(r.m==="totals")return (r.s==="under"?"Under ":"Over ")+r.pt+" total";
   if(r.m==="both_teams_to_score")return "Both teams to score: "+(r.s==="no"?"No":"Yes");
   if(!W[r.m]||!r.d)return null;
-  if(r.pt==null||r.m==="player_anytime_td"||r.m==="anytime_goal_scorer")return r.s==="no"||r.s==="under"?null:r.d+" "+W[r.m];
+  if(r.pt==null||r.m==="player_anytime_td"||r.m==="anytime_goal_scorer")return r.s==="no"||r.s==="under"?null:r.d+" "+(r.m==="player_goals"?"to score":W[r.m]);
   return r.d+" "+(r.s==="under"?"u":"o")+r.pt+" "+W[r.m];
 }
 function leg(e,r,lb,bk){
