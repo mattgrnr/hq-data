@@ -6,5 +6,5 @@ jobs:
     steps:
       - run: |
           for u in secure-total-hq secure-futbol-hq; do
-            echo "== $u"; curl -s -D - -o /dev/null -H "Accept: text/html" -A "Mozilla/5.0" https://$u.wehttam30.workers.dev/login | grep -iE "^(HTTP|strict-transport|content-security|x-frame|x-content-type|referrer-policy|location):"
+            echo "== $u"; curl -s -D - -o /dev/null -H "Accept: text/html" -A "Mozilla/5.0" https://$u.wehttam30.workers.dev/login | tr -d "\r"; curl -s -o /dev/null -w "status %{http_code} -> %{redirect_url}\n" https://$u.wehttam30.workers.dev/robots.txt; curl -s -D - -o /dev/null https://$u.wehttam30.workers.dev/robots.txt | tr -d "\r"
           done
