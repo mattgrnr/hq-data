@@ -1,0 +1,74 @@
+// ==== HQ LIVE LINES (scripts/auth/live.js, Total HQ only, injected by scripts/auth/inject.py) ====
+// /live/<sport>: in-game prices for the games under way, straight from PropLine, shared by every board.
+// Each answer is cached for 25 seconds, so a full house of viewers costs one PropLine call per league per 25 seconds.
+// Needs the PROPLINE_KEY secret on the total-hq Worker.
+const HQL_SPORTS = {
+  nhl: ["hockey_nhl"], nba: ["basketball_nba"], nfl: ["football_nfl"],
+  soccer: ["soccer_epl", "soccer_la_liga", "soccer_serie_a", "soccer_bundesliga", "soccer_ligue_1", "soccer_uefa_champions_league",
+    "soccer_uefa_europa_league", "soccer_uefa_conference_league", "soccer_mls", "soccer_liga_mx", "soccer_saudi_pro"],
+};
+const HQL_MARKETS = {
+  nhl: "h2h,spreads,totals,player_goals,player_points,player_shots_on_goal",
+  nba: "h2h,spreads,totals,player_points,player_rebounds,player_assists,player_threes,player_points_rebounds_assists",
+  nfl: "h2h,spreads,totals,player_anytime_td,player_pass_yds,player_rush_yds,player_reception_yds,player_receptions",
+  soccer: "h2h,totals,both_teams_to_score,anytime_goal_scorer,player_shots_on_target",
+};
+const HQL_BOOKS = { draftkings: "DK", fanduel: "FD", betmgm: "MGM", williamhill_us: "CZR", caesars: "CZR", fanatics: "FAN",
+  espnbet: "ESPN", betrivers: "BR", hardrock: "HR" };
+const HQL_SLIP = { DK: 1, FD: 1, FAN: 1, MGM: 1, HR: 1 };
+
+// one live event: main lines only, from books still taking bets in-game, rows matched across books by side and player
+function hqlSlim(ev) {
+  const rows = {}, links = {};
+  for (const b of ev.bookmakers || []) {
+    const bk = HQL_BOOKS[b.key];
+    if (!bk || b.pregame_only) continue;
+    if (b.link) links[bk] = b.link;
+    for (const m of b.markets || []) {
+      if (m.suspended_at || (m.line_type && m.line_type !== "main") || m.team || !["", null, undefined, "full_game", "ft"].includes(m.period)) continue;
+      for (const o of m.outcomes || []) {
+        if (o.price == null) continue;
+        const side = ["home", "away", "draw", "over", "under", "yes", "no"].includes(o.side) ? o.side : String(o.name || "").toLowerCase();
+        const k = [m.key, side, String(o.description || "").toLowerCase(), o.point == null ? "" : o.point].join("|");
+        const r = rows[k] || (rows[k] = { m: m.key, s: side, n: o.name, d: o.description || "", pt: o.point, p: {}, x: {} });
+        r.p[bk] = o.price;
+        let id = bk === "MGM" || bk === "HR" ? o.book_outcome_id : o.outcome_id;
+        if (bk === "MGM" && id) { const fx = o.book_fixture_id || b.book_event_id; id = fx ? fx + "-" + String(id).replace(/:/g, "-") : null; }
+        if (HQL_SLIP[bk] && id) r.x[bk] = String(id);
+      }
+    }
+  }
+  const abbr = u => { const m = /\/([a-z]+)\.png/.exec(u || ""); return m ? m[1].toUpperCase() : null; };
+  // books disagree on the live number (o18.5 at one, o19.5 at another): keep, per player and market, the number most books offer
+  const all = Object.values(rows), pick = {};
+  for (const r of all) {
+    if (r.pt == null) continue;
+    const g = r.m + "|" + r.d.toLowerCase(), n = r.m === "spreads" ? Math.abs(r.pt) : r.pt, c = pick[g] || (pick[g] = {});
+    c[n] = (c[n] || 0) + Object.keys(r.p).length;
+  }
+  const best = {};
+  for (const [g, c] of Object.entries(pick)) best[g] = +Object.entries(c).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0];
+  const kept = all.filter(r => r.pt == null || (r.m === "spreads" ? Math.abs(r.pt) : r.pt) === best[r.m + "|" + r.d.toLowerCase()]);
+  return { id: ev.id, h: ev.home_team, a: ev.away_team, hk: abbr(ev.home_team_logo_url), ak: abbr(ev.away_team_logo_url),
+    t: ev.commence_time, lk: links, rows: kept };
+}
+async function hqlFeed(env, ctx, sp) {
+  const cors = { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=20" };
+  if (!HQL_SPORTS[sp]) return new Response('{"error":"unknown sport"}', { status: 404, headers: cors });
+  if (!env.PROPLINE_KEY) return new Response(JSON.stringify({ off: true, events: [] }), { headers: cors });
+  const key = new Request("https://live.total-hq.internal/" + sp), cache = caches.default;
+  const hit = await cache.match(key);
+  if (hit) return new Response(hit.body, { headers: cors });
+  const lists = await Promise.all(HQL_SPORTS[sp].map(async k => {
+    const q = new URLSearchParams({ apiKey: env.PROPLINE_KEY, markets: HQL_MARKETS[sp], includeLinks: "true", includeBookIds: "true" });
+    const r = await fetch("https://api.prop-line.com/v1/sports/" + k + "/odds?" + q, { headers: { "User-Agent": "hq-live" } }).catch(() => null);
+    if (!r || !r.ok) return [];
+    const d = await r.json().catch(() => null);
+    return Array.isArray(d) ? d : (d && (d.events || d.data)) || [];
+  }));
+  const events = lists.flat().filter(e => e && e.live).map(hqlSlim).filter(e => e.rows.length);
+  const body = JSON.stringify({ at: Date.now(), events });
+  ctx.waitUntil(cache.put(key, new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=25" } })));
+  return new Response(body, { headers: cors });
+}
+// ==== /HQ LIVE LINES ====

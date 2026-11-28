@@ -6,24 +6,17 @@ jobs:
     env:
       PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
     steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: "22" }
       - run: |
-          for s in nba nhl nfl soccer; do echo "== $s"; curl -s https://total-hq.com/live/$s | python3 -c "
-          import json,sys; d=json.load(sys.stdin); ev=d.get('events',[]); print('keys',list(d), 'events', len(ev))
-          for e in ev[:6]:
-              ms={}
-              for r in e['rows']: ms[r['m']]=ms.get(r['m'],0)+1
-              print(' ', e.get('ak'), '@', e.get('hk'), e.get('a'), '@', e.get('h'), 'rows', len(e['rows']), ms)
-          "; done
-          python3 - <<'PY'
-          import json, os, urllib.request, urllib.parse
-          u = "https://api.prop-line.com/v1/sports/basketball_nba/odds?" + urllib.parse.urlencode({"apiKey": os.environ["PROPLINE_KEY"], "markets": "h2h,spreads,totals,player_points,player_rebounds", "includeLinks": "true"})
-          d = json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "hq"}), timeout=60).read())
-          evs = d if isinstance(d, list) else d.get("events") or d.get("data") or []
-          live = [e for e in evs if e.get("live")]
-          print("NBA raw live", len(live), "of", len(evs))
-          for e in live[:3]:
-              print(" ", e["away_team"], "@", e["home_team"], e["commence_time"])
-              for b in e["bookmakers"]:
-                  if b["key"] in ("draftkings","fanduel","betmgm","fanatics","hardrock","betrivers","caesars","espnbet"):
-                      print("    ", b["key"], "pregame_only", b.get("pregame_only"), [(m["key"], m.get("line_type"), m.get("period"), bool(m.get("suspended_at")), len(m.get("outcomes") or [])) for m in b.get("markets") or []][:12])
-          PY
+          node -e '
+          const src = require("fs").readFileSync("scripts/auth/live.js","utf8"); eval(src.replace(/^const /gm,"var "));
+          (async()=>{ for (const sp of ["nba","nhl"]) {
+            const q = new URLSearchParams({ apiKey: process.env.PROPLINE_KEY, markets: HQL_MARKETS[sp], includeLinks: "true", includeBookIds: "true" });
+            const d = await (await fetch("https://api.prop-line.com/v1/sports/"+HQL_SPORTS[sp][0]+"/odds?"+q)).json();
+            const ev = (Array.isArray(d)?d:d.events||d.data||[]).filter(e=>e.live).map(hqlSlim);
+            for (const e of ev) { const c={}; e.rows.forEach(r=>c[r.m]=(c[r.m]||0)+1); console.log(sp, e.a, "@", e.h, "rows", e.rows.length, JSON.stringify(c));
+              const one = e.rows.find(r=>r.m.startsWith("player")); if (one) console.log("   e.g.", one.d, one.m, one.s, one.pt, JSON.stringify(one.p));
+              console.log("   lines", JSON.stringify(e.rows.filter(r=>["h2h","spreads","totals"].includes(r.m)).map(r=>[r.m,r.s,r.pt,Object.keys(r.p).length]))); }
+          }})()'
