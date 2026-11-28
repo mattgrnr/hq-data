@@ -844,10 +844,8 @@ function sportsMenuHTML(){
     + '<div class="sportmenu" id="sportmenu">'
     + '<a href="https://total-hq.com"><span class="lg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.86 18.13 A8 8 0 1 1 17.14 18.13" fill="none" stroke="#E3B341" stroke-width="3" stroke-linecap="round"/></svg></span>Total HQ<span class="tag">ALL</span></a>'
     + '<div class="mdiv"></div>'
-    + SPORTS.map(function(s){
-        return s.cur
-          ? '<a class="cur"><span class="lg">'+s.icon+'</span>'+s.name+'<span class="tag">'+s.tag+'</span></a>'
-          : '<a href="'+s.url+'"><span class="lg">'+s.icon+'</span>'+s.name+'<span class="tag">'+s.tag+'</span></a>';
+    + SPORTS.filter(function(s){ return !s.cur; }).map(function(s){
+        return '<a href="'+s.url+'"><span class="lg">'+s.icon+'</span>'+s.name+'<span class="tag">'+s.tag+'</span></a>';
       }).join("")
     + '<div class="mdiv"></div>'
     + '<a href="https://total-hq.com/guide?from=touchdown"><span class="lg"><span class="qm">?</span></span>How HQ works</a>'
