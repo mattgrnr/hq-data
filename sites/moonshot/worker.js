@@ -535,7 +535,7 @@ font-family:'Space Grotesk',system-ui,sans-serif;
 /* Moonshot: the shared palette name the dashboard uses */
 :root{--red:var(--stitch)}
 .hero .navbar{margin-left:auto;gap:8px}
-</style></head><body>
+@media (pointer:coarse){input[type=text],select{font-size:16px!important}}/* iPhones zoom the page into any box under 16px */</style></head><body>
 <div id="xfade"></div>
 <div class="hqnew" id="hqnew" hidden><span>New here?</span><a href="https://total-hq.com/guide?from=moonshot">See how it works</a><button type="button" aria-label="Dismiss">×</button></div>
 <script>(function(){ var e = document.getElementById("hqnew"); function done(){ try{ localStorage.setItem("hq.guide", "1"); }catch(x){} }

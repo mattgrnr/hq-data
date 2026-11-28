@@ -701,7 +701,7 @@ body{padding-bottom:84px}
 .cal-tbl th:first-child,.cal-tbl td:first-child{text-align:left}
 .cal-key{font-size:11px;color:var(--faint);margin:8px 0 0;line-height:1.5}
 /* ===== end results dashboard ===== */
-</style>
+@media (pointer:coarse){input[type=text],select{font-size:16px!important}}/* iPhones zoom the page into any box under 16px */</style>
 </head>
 <body>
 <div id="xfade"></div>
