@@ -5,7 +5,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          curl -s -o /dev/null -w "login page %{http_code}\n" -A "Mozilla/5.0" -H "Accept: text/html" https://total-hq.com/login
-          curl -s -o /tmp/o -w "wrong password %{http_code}\n" -A "Mozilla/5.0" -H "Origin: https://total-hq.com" --data "email=nobody-test%40example.com&password=wrongwrong1&next=%2F" https://total-hq.com/auth/password; grep -o "don&#39;t match[^<]*" /tmp/o | head -1
-          curl -s -o /dev/null -w "http redirect %{http_code} %{redirect_url}\n" http://total-hq.com/login
-          curl -s -D - -o /dev/null https://total-hq.com/login | tr -d "\r" | grep -iE "^(strict-transport|x-frame-options|set-cookie):" | sed 's/=[^;]*/=…/'
+          for d in total-hq.com futbol-hq.com; do echo "== $d"; curl -s -D - -o /dev/null -A "Mozilla/5.0" -H "Accept: text/html" https://$d/login | tr -d "\r" | grep -viE "^(report-to|nel|cf-ray|alt-svc|date):"; done
