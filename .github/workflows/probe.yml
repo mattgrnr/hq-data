@@ -5,6 +5,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for s in nba nhl; do echo "FEED $s $(curl -s -D /tmp/h https://total-hq.com/live/$s | base64 -w0)"; grep -i "access-control\|content-type\|cache" /tmp/h; done
-          curl -s -o /dev/null -w "options %{http_code}\n" -X OPTIONS -H "Origin: https://slam-hq.com" -H "Access-Control-Request-Method: GET" https://total-hq.com/live/nba
-          curl -s -D - -o /dev/null -H "Origin: https://slam-hq.com" https://total-hq.com/live/nba | grep -i "access-control\|HTTP/"
+          set +e
+          for s in nba nhl; do curl -s -D /tmp/h-$s -o /tmp/f-$s https://total-hq.com/live/$s; echo "STATUS $s $(head -1 /tmp/h-$s)"; grep -i "access-control\|content-type" /tmp/h-$s; echo "FEED $s $(base64 -w0 /tmp/f-$s)"; done
+          curl -s -o /dev/null -w "OPTIONS %{http_code}\n" -X OPTIONS -H "Origin: https://slam-hq.com" -H "Access-Control-Request-Method: GET" https://total-hq.com/live/nba
+          exit 0
