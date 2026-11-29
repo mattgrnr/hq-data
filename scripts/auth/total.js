@@ -373,6 +373,52 @@ async function hqaAgree(request, env, url) {
   await env.ACCOUNTS.prepare("UPDATE users SET terms_at = ? WHERE id = ?").bind(Date.now(), me.id).run();
   return hqaRedirect(hqaSafeNext(next, url));
 }
+
+// ---------- one address: every board under total-hq.com ----------
+// total-hq.com/nba is Slam HQ, /nhl Slapshot, /nfl Touchdown, /soccer Futbol, /mlb Moonshot. Total passes the request to that
+// board's own Worker (a service binding) with the path trimmed, then points the page's links and data calls back under the path.
+// One address means one sign-in: the cookie is total-hq.com's, so no hop between sites.
+const HQM_BOARDS = { nba: ["SLAM", "slam-hq.com", "X-Slam"], nhl: ["SLAPSHOT", "slapshot-hq.com", "X-Slapshot"], nfl: ["TOUCHDOWN", "touchdown-hq.com", "X-Touchdown"], soccer: ["FUTBOL", "futbol-hq.com", "X-Futbol"], mlb: ["MOONSHOT", "moonshot-hq.com", "X-Moonshot"] };
+const HQM_HOSTS = { "slam-hq.com": "nba", "slapshot-hq.com": "nhl", "touchdown-hq.com": "nfl", "futbol-hq.com": "soccer", "soccer-hq.com": "soccer", "moonshot-hq.com": "mlb" };
+// a board's own data calls; everything else that starts with / (sign-in, account, groups, the live feed) is Total's already
+const HQM_OWN = /^\/(board|inj|history|slate|profiles|og\.png|i18n|api\/|meteo\/|savant\/|live(?=$|\?))/;
+function hqmLinks(html, base, origin) {
+  // links to the old board addresses (and to Total) come home to this address, each board at its path
+  html = html.replace(/https?:\/\/(?:www\.)?(slam|slapshot|touchdown|futbol|soccer|moonshot)-hq\.com(\/[^"'\s<>)`]*)?/g, (m, s, rest) => origin + "/" + HQM_HOSTS[s + "-hq.com"] + (rest && rest !== "/" ? rest : ""));
+  html = html.replace(/https:\/\/(?:www\.)?total-hq\.com/g, origin);
+  // the board's own root-relative links and calls go under its path
+  html = html.replace(/((?:href|src|action)=["'])\/(?!\/)([^"']*)/g, (m, a, rest) => {
+    const p = "/" + rest;
+    if (Object.keys(HQM_BOARDS).some(k => p === "/" + k || p.startsWith("/" + k + "/") || p.startsWith("/" + k + "?"))) return m;
+    return HQM_OWN.test(p) || p === "/" || /^\/(favicon|apple-touch-icon)/.test(p) ? a + base + (p === "/" ? "" : p) : m;
+  });
+  const fix = `<script>(function(){var B=${JSON.stringify(base)},R=${HQM_OWN.toString()},f=window.fetch;window.fetch=function(u,o){if(typeof u==="string"&&R.test(u))u=B+u;return f.call(this,u,o);};})();</script>`;
+  return html.replace(/<head[^>]*>/i, m => m + fix);
+}
+// Total's own pages: every link to an old board address points at its path here instead
+async function hqmHome(res, url) {
+  if (!(res.headers.get("Content-Type") || "").includes("text/html")) return res;
+  const html = (await res.text()).replace(/https?:\/\/(?:www\.)?(slam|slapshot|touchdown|futbol|soccer|moonshot)-hq\.com(\/[^"'\s<>)`]*)?/g, (m, s, rest) => url.origin + "/" + HQM_HOSTS[s + "-hq.com"] + (rest && rest !== "/" ? rest : ""));
+  const h = new Headers(res.headers); h.delete("Content-Length");
+  return new Response(html, { status: res.status, statusText: res.statusText, headers: h });
+}
+async function hqmBoard(request, env, url, key, me) {
+  const [bind, host, mark] = HQM_BOARDS[key], svc = env[bind];
+  if (!svc) return new Response("Not found", { status: 404 });
+  const rest = url.pathname.slice(key.length + 1) || "/";
+  const fwd = new Request("https://" + host + rest + url.search, request);
+  // the board only serves its data to its own pages: a call from a page on this address counts as one
+  const o = request.headers.get("Origin") || "", r = request.headers.get("Referer") || "";
+  if (o === url.origin || r.startsWith(url.origin + "/")) fwd.headers.set(mark, "1");
+  const res = await svc.fetch(fwd);
+  const loc = res.headers.get("Location");
+  if (loc && res.status >= 300 && res.status < 400) {
+    const h = new Headers(res.headers); h.set("Location", hqmLinks('href="' + loc + '"', "/" + key, url.origin).slice(6, -1)); return new Response(null, { status: res.status, headers: h });
+  }
+  if (!(res.headers.get("Content-Type") || "").includes("text/html")) return res;
+  const h = new Headers(res.headers); h.delete("Content-Length");
+  return new Response(hqmLinks(await res.text(), "/" + key, url.origin), { status: res.status, headers: h });
+}
 // ---------- account, sign out, delete ----------
 function hqaAccountPage(me, note, error, open) {
   const p = hqaPrefs(me);
@@ -983,6 +1029,18 @@ async function hqaAuth(request, env, ctx, url) {
   if (path === "/auth/password" && post) return hqaPassword(request, env, url);
   if (path === "/auth/setup") return hqaSetup(request, env, url);
   if (path === "/signup") return hqaSignup(request, env, url);
+  const bm = /^\/(nba|nhl|nfl|soccer|mlb)(?=\/|$)/.exec(path);
+  if (bm && env[HQM_BOARDS[bm[1]][0]]) {
+    // the same checks Total's own pages get: signed in, set up, terms agreed
+    const page = (request.method === "GET" || request.method === "HEAD") && (request.headers.get("Accept") || "").includes("text/html");
+    const me = await hqaSession(request, env);
+    if (page && !HQA_BOTS.test(request.headers.get("User-Agent") || "")) {
+      if (!me) return hqaRedirect("/login?next=" + encodeURIComponent(path + url.search));
+      if (!me.first_name || !me.last_name || !me.username) return hqaRedirect("/setup?next=" + encodeURIComponent(path + url.search));
+      if (!me.terms_at) return hqaRedirect("/agree?next=" + encodeURIComponent(path + url.search));
+    }
+    return hqmBoard(request, env, url, bm[1], me);
+  }
   if (path === "/agree") return hqaAgree(request, env, url);
   const ogi = /^\/og-invite\/([A-Z0-9]{10})\.png$/.exec(path);
   if (ogi) return hqgInviteImageRoute(env, ogi[1]);
