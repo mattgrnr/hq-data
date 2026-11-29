@@ -1,8 +1,27 @@
 name: probe
 on: { push: { branches: [probe/sec] } }
+permissions: { contents: read }
 jobs:
   p:
     runs-on: ubuntu-latest
     steps:
-      - run: |
-          for u in https://futleague-futbol-hq.wehttam30.workers.dev/ https://futbol-hq.com/ https://futleague-total-hq.wehttam30.workers.dev/login https://total-hq.com/login; do echo "$u -> $(curl -s -o /tmp/b -w '%{http_code} %{redirect_url}' $u) $(head -c 120 /tmp/b | tr '\n' ' ')"; done
+      - uses: actions/checkout@v5
+        with: { ref: preview/markets }
+      - env: { PROPLINE_KEY: "${{ secrets.PROPLINE_KEY }}" }
+        run: |
+          for s in nba nfl nhl; do python3 scripts/odds.py $s | head -2; done
+          python3 - <<'PY'
+          import json
+          for s in ["nba","nfl","nhl"]:
+              d=json.load(open(f"{s}/odds.json")); cnt={}; ex={}
+              for ev in d["events"]:
+                  for m,rows in ev["m"].items():
+                      for r in rows:
+                          for bk,p in r[3].items():
+                              cnt[bk]=cnt.get(bk,0)+1
+                              if bk in ("KAL","POLY","NOV","PX") and (bk,m) not in ex: ex[(bk,m)]=(r[0],r[1],r[2],p,{b:v for b,v in r[3].items() if b in ("DK","FD")})
+                  for bk in ev.get("lk",{}):
+                      if bk in ("KAL","POLY","NOV","PX"): cnt["link_"+bk]=cnt.get("link_"+bk,0)+1
+              print(s, sorted(cnt.items(), key=lambda x:-x[1]))
+              for k,v in list(ex.items())[:14]: print("  ",k,v)
+          PY
