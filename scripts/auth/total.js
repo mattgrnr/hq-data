@@ -739,13 +739,23 @@ async function hqaChangePassword(request, env, url, me) {
 
 
 // one welcome email: their free time, and a 7-day link to set a password
+// accounts made ahead of time get their welcome on the next cron run, once each
+async function hqaWelcomeCron(env) {
+  if (!env.ACCOUNTS || !env.RESEND_API_KEY) return;
+  const db = env.ACCOUNTS, url = new URL("https://total-hq.com/");
+  const waiting = (await db.prepare("SELECT id, email, free_until FROM users WHERE pw_hash IS NULL AND google_sub IS NULL AND apple_sub IS NULL AND welcomed IS NULL LIMIT 20").all()).results || [];
+  for (const u of waiting) {
+    if (await hqaWelcome1(env, url, u)) await db.prepare("UPDATE users SET welcomed = ? WHERE id = ?").bind(Date.now(), u.id).run();
+    await new Promise(r => setTimeout(r, 600));
+  }
+}
 async function hqaWelcome1(env, url, u) {
   const link = await hqaMakeLink(env, url, u.id, 24 * 7);
   const term = u.free_until >= HQA_FOREVER ? "for life" : u.free_until > Date.now() ? "for a year" : "";
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST", headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: "Total HQ <noreply@total-hq.com>", reply_to: "support@total-hq.com", to: [u.email], subject: "Your Total HQ access is ready",
+      from: "YBT at Total HQ <ybt@total-hq.com>", reply_to: "support@total-hq.com", to: [u.email], subject: "Your Total HQ access is ready",
       text: (term ? "You've got free Total HQ access " + term + ", on us.\n\n" : "Your Total HQ account is ready.\n\n")
         + "Set your password to get in (the link works for 7 days):\n" + link
         + "\n\nTotal HQ scores every sport's player props and game lines from 0 to 100 and finds the best price across your books.\n\nQuestions? Just reply, or email support@total-hq.com.",
