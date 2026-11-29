@@ -355,6 +355,9 @@ ${me.free_until > Date.now() ? `<dt>Premium</dt><dd>${me.free_until >= HQA_FOREV
   <label class="f" for="home" style="margin-top:14px">Home sport <span style="color:var(--dim)">(listed first on Total HQ)</span></label>
   <select id="home" name="home">${[["", "No favorite"], ["nfl", "NFL · Touchdown"], ["nhl", "NHL · Slapshot"], ["nba", "NBA · Slam"], ["soc", "Soccer · Futbol"], ["mlb", "MLB · Moonshot"]]
     .map(([k, v]) => `<option value="${k}"${p.home === k ? " selected" : ""}>${v}</option>`).join("")}</select>
+  <label class="f" for="lang" style="margin-top:14px">Language</label>
+  <select id="lang" name="lang" onchange="this.form.submit()">${[["", "Automatic · your phone's language"], ...HQA_LANGS]
+    .map(([k, v]) => `<option value="${k}"${p.lang === k ? " selected" : ""}>${v}</option>`).join("")}</select>
   <label class="f" style="margin-top:14px">Odds format</label>
   <div class="chips"><label class="chip"><input type="radio" name="fmt" value="us"${p.fmt !== "dec" ? " checked" : ""}><span>American · +150</span></label><label class="chip"><input type="radio" name="fmt" value="dec"${p.fmt === "dec" ? " checked" : ""}><span>Decimal · 2.50</span></label></div>
   <label class="check"><input type="checkbox" name="fin" value="yes"${p.fin ? " checked" : ""}><span>Show finished games<small>Open the finished games and started players instead of folding them away.</small></span></label>
@@ -403,6 +406,7 @@ async function hqaAccount(request, env, url, path) {
     p.home = ["nfl", "nhl", "nba", "soc", "mlb"].includes(String(f.get("home"))) ? String(f.get("home")) : "";
     p.fin = f.get("fin") === "yes";
     p.fmt = f.get("fmt") === "dec" ? "dec" : "us";
+    p.lang = HQA_LANGS.some(l => l[0] === f.get("lang")) ? String(f.get("lang")) : "";
     await db.prepare("UPDATE users SET prefs = ? WHERE id = ?").bind(JSON.stringify(p), me.id).run();
     return hqaHtml(hqaAccountPage({ ...me, prefs: JSON.stringify(p) }, "Preferences saved. They follow you to any device you sign in on."));
   }

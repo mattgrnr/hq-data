@@ -150,6 +150,7 @@ function hqaPrefs(me) {
     home: ["nfl", "nhl", "nba", "soc", "mlb"].includes(p.home) ? p.home : "",
     fin: !!p.fin,
     fmt: p.fmt === "dec" ? "dec" : "us",
+    lang: HQA_LANGS.some(l => l[0] === p.lang) ? p.lang : "",
   };
 }
 // My books changed on a board: keep the account's copy in step (same-site posts only)
