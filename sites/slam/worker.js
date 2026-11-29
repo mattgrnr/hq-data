@@ -823,8 +823,8 @@ function project(p, game){
     const al = op.allow && op.allow[p.pos][k] != null ? op.allow[p.pos][k] : lgA;
     match[k] = clamp(al / lgA, 0.7, 1.3);
     const damp = RARE[k] ? 0.35 : 0.5;
-    // cal: how far projections have run from real box scores lately (build_nba.py), so "ours" stays honest
-    proj[k] = baseOf(p, k) * paceIdx * (1 + damp*(match[k]-1)) * home * (bst[k] || 1) * ((BOARD.cal && BOARD.cal[k]) || 1);
+    // pcal: how far projections have run from real box scores lately (build_nba.py), so "ours" stays honest
+    proj[k] = baseOf(p, k) * paceIdx * (1 + damp*(match[k]-1)) * home * (bst[k] || 1) * ((BOARD.pcal && BOARD.pcal[k]) || 1);
   }
   for(const k in COMBO){
     proj[k] = csum(proj, k);

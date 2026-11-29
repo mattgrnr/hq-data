@@ -94,7 +94,7 @@ async function rowsFor(cfg, bd) {
         }
         continue;
       }
-      out.games[g.key] = { home: g.home, away: g.away, start: new Date(g.start).toISOString(), ...(g.league ? { league: g.league } : {}), ...(bd.cal ? { cal: bd.cal } : {}) };
+      out.games[g.key] = { home: g.home, away: g.away, start: new Date(g.start).toISOString(), ...(g.league ? { league: g.league } : {}), ...(bd.pcal ? { pcal: bd.pcal } : {}) };
       out.picks[g.key] = picks.filter(p => p.g === g.key);
     }
     out.scored = new Date(NOW).toISOString();

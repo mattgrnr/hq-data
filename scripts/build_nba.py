@@ -236,7 +236,7 @@ def calibration(today):
         pf = hist / "picks" / f.name
         games = json.loads(pf.read_text()).get("games", {}) if pf.exists() else {}
         for r in day["rows"]:
-            used = (games.get(r["g"]) or {}).get("cal") or {}
+            used = (games.get(r["g"]) or {}).get("pcal") or {}
             for s, k in CAL_STATS.items():
                 pj, a = r["pj"].get(s), r["act"].get(s)
                 if pj and a is not None:
@@ -415,7 +415,7 @@ def main():
         })
 
     payload = {
-        "cal": calibration(today),
+        "pcal": calibration(today),
         "season": f"{season - 1}-{str(season)[2:]}",
         "date": today.isoformat(),
         "label": today.strftime("%a %b ") + str(today.day),
