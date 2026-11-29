@@ -430,10 +430,10 @@ ${card("profile", "Profile", sub(name || null, me.username ? "@" + me.username :
   function open(o){ uf.hidden=!o; document.querySelector('.ulock').hidden=o; if(o){ inp.focus(); inp.select(); check(); } }
   document.getElementById('uedit').onclick=function(){ open(true); };
   document.getElementById('uno').onclick=function(){ inp.value=cur; open(false); };
-  function check(){ clearTimeout(t); var v=inp.value.trim().replace(/^@/,'').toLowerCase(); save.disabled=true;
+  function check(){ clearTimeout(t); var v=inp.value.trim().replace(/^@/,''); save.disabled=true;
     if(!v || v===cur){ msg.textContent=''; return; }
     t=setTimeout(function(){ fetch('/account/username-check?u='+encodeURIComponent(v)).then(function(r){return r.json();}).then(function(j){
-      if(inp.value.trim().replace(/^@/,'').toLowerCase()!==v) return;
+      if(inp.value.trim().replace(/^@/,'')!==v) return;
       msg.className='fine '+(j.ok?'ucheck-ok':'ucheck-bad'); msg.textContent=j.ok?'@'+v+' is available':j.msg; save.disabled=!j.ok; }).catch(function(){ save.disabled=false; }); },250); }
   inp.addEventListener('input',check); })();</script>`)}
 ${card("betting", "Betting", sub((p.books || []).length ? p.books.map(k => HQA_BOOKS[k]).join(", ") : "Every book", p.fmt === "dec" ? "Decimal odds" : "American odds"), `
@@ -509,7 +509,7 @@ async function hqaAccount(request, env, url, path) {
   if (path === "/account/password" && request.method === "POST") return hqaChangePassword(request, env, url, me);
   if (path === "/account/username-check") {
     const u = hqpUser(url.searchParams.get("u")), bad = hqpUserProblem(u);
-    const taken = !bad && u !== me.username && await db.prepare("SELECT 1 FROM users WHERE username = ? AND id != ?").bind(u, me.id).first();
+    const taken = !bad && await db.prepare("SELECT 1 FROM users WHERE lower(username) = lower(?) AND id != ?").bind(u, me.id).first();
     return new Response(JSON.stringify({ ok: !bad && !taken, msg: bad || (taken ? "That username is taken. Try another." : "") }), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
   }
   if (path === "/account/username" && request.method === "POST") {
@@ -521,7 +521,7 @@ async function hqaAccount(request, env, url, path) {
     const bad = hqpUserProblem(u);
     if (bad) return hqaHtml(hqaAccountPage(me, "", bad, "profile"), 400);
     if (u === me.username) return hqaHtml(hqaAccountPage(me, null, null, "profile"));
-    if (await db.prepare("SELECT 1 FROM users WHERE username = ? AND id != ?").bind(u, me.id).first()) return hqaHtml(hqaAccountPage(me, "", "That username is taken. Try another.", "profile"), 400);
+    if (await db.prepare("SELECT 1 FROM users WHERE lower(username) = lower(?) AND id != ?").bind(u, me.id).first()) return hqaHtml(hqaAccountPage(me, "", "That username is taken. Try another.", "profile"), 400);
     try { await db.prepare("UPDATE users SET username = ? WHERE id = ?").bind(u, me.id).run(); }
     catch (e) { return hqaHtml(hqaAccountPage(me, "", "That username is taken. Try another.", "profile"), 400); }
     return hqaHtml(hqaAccountPage({ ...me, username: u }, "Username changed to @" + u + ".", null, "profile"));
@@ -776,7 +776,7 @@ async function hqaPassword(request, env, url) {
   const f = await hqaForm(request), db = env.ACCOUNTS, now = Date.now();
   const typed = String(f.get("email") || "").trim().toLowerCase(), pw = String(f.get("password") || ""), next = String(f.get("next") || "/");
   // a username signs in the same as the email it belongs to (and shares its lockout)
-  const byName = /.@/.test(typed) ? null : await db.prepare("SELECT email FROM users WHERE username = ?").bind(hqpUser(typed)).first();
+  const byName = /.@/.test(typed) ? null : await db.prepare("SELECT email FROM users WHERE lower(username) = lower(?)").bind(hqpUser(typed)).first();
   const email = byName ? byName.email : typed;
   const lock = await db.prepare("SELECT fails, locked_until FROM attempts WHERE email = ?").bind(email).first();
   if (lock && lock.locked_until > now) return hqaLogin(url, next, "Too many wrong passwords. Try again in 15 minutes, or reset your password.", typed);
@@ -984,6 +984,8 @@ async function hqaAuth(request, env, ctx, url) {
   if (path === "/auth/setup") return hqaSetup(request, env, url);
   if (path === "/signup") return hqaSignup(request, env, url);
   if (path === "/agree") return hqaAgree(request, env, url);
+  const ogi = /^\/og-invite\/([A-Z0-9]{10})\.png$/.exec(path);
+  if (ogi) return hqgInviteImageRoute(env, ogi[1]);
   if (path === "/terms") return hqaHtml(HQA_TERMS);
   if (path === "/forgot") return hqaForgot(request, env, url);
   if (path === "/account" || path.startsWith("/account/")) return hqaAccount(request, env, url, path);

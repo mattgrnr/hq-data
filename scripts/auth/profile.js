@@ -4,8 +4,10 @@
 const HQP_RESERVED = /^(admin|administrator|root|support|help|total|totalhq|total_hq|hq|staff|mod|moderator|system|null|undefined|me|you|login|signup|account|groups)$/;
 
 function hqpName(s, max) { return String(s || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, max); }
-function hqpUser(s) { return String(s || "").trim().replace(/^@/, "").toLowerCase(); }
+// kept exactly as typed (YBT stays YBT); lookups and uniqueness ignore case, so nobody can register a lookalike
+function hqpUser(s) { return String(s || "").trim().replace(/^@/, ""); }
 function hqpUserProblem(u) {
+  u = String(u || "").toLowerCase();
   if (u.length < 3 || u.length > 20) return "Usernames are 3 to 20 characters.";
   if (!/^[a-z0-9_.]+$/.test(u)) return "Usernames can use letters, numbers, underscores and periods.";
   if (/^[._]|[._]$|\.\./.test(u)) return "A username can't start or end with a period or underscore.";
@@ -49,7 +51,7 @@ async function hqpSave(env, me, f, photoToo) {
   const bad = hqpUserProblem(username);
   if (bad) return bad;
   const db = env.ACCOUNTS;
-  const taken = await db.prepare("SELECT id FROM users WHERE username = ? AND id != ?").bind(username, me.id).first();
+  const taken = await db.prepare("SELECT id FROM users WHERE lower(username) = lower(?) AND id != ?").bind(username, me.id).first();
   if (taken) return "That username is taken. Try another.";
   const st = [db.prepare("UPDATE users SET name = ?, first_name = ?, last_name = ?, username = ? WHERE id = ?").bind(first + " " + last, first, last, username, me.id)];
   if (photoToo) {

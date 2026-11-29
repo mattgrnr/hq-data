@@ -92,3 +92,4 @@ CREATE TABLE IF NOT EXISTS news (id TEXT PRIMARY KEY, subject TEXT NOT NULL, bod
 -- profile photos: a 256px JPEG, base64
 CREATE TABLE IF NOT EXISTS photos (user_id TEXT PRIMARY KEY, data TEXT NOT NULL, updated_at INTEGER NOT NULL);
 CREATE UNIQUE INDEX IF NOT EXISTS users_username ON users(username);
+CREATE UNIQUE INDEX IF NOT EXISTS users_username_lc ON users(lower(username));
