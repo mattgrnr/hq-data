@@ -423,6 +423,10 @@ body{background:
 #plbar .pl-bk b{font-variant-numeric:tabular-nums}
 #plbar .pl-bk.part{color:var(--faint)}
 #plbar .pl-bk i{font-style:normal;font-size:11.5px}
+#plbar .pl-bk span{min-width:0}
+#plbar .pl-mx{display:block;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#plbar .pl-pt{opacity:.75;white-space:nowrap;text-align:right}
+#plbar .pl-pt i{display:block;font-weight:400}
 #plbar .pl-no{font-size:11px;font-weight:400;color:#fbbf24}
 #plbar .pl-leg a{color:#4ade80;text-decoration:none}
 #plbar .pl-go{text-align:center;text-decoration:none;background:#4ade80;color:#0c1a10;border-color:#4ade80;font-weight:700}
@@ -506,90 +510,13 @@ body{padding-bottom:84px}
 #app .glog.all .lg-c.lg-x{display:block}
 #app .lg-all{display:block;width:100%;margin-top:8px;padding:8px 0;border:0;border-radius:10px;background:rgba(255,255,255,.04);color:var(--faint);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 #app .lg-note{font-size:11px;color:var(--faint);margin-bottom:10px}
+/* props board: started games folded into one line */
+#app .st-row{display:flex;justify-content:space-between;align-items:center;width:100%;margin:4px 0 8px;padding:12px 14px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.03);color:var(--faint);font:inherit;font-size:13.5px;cursor:pointer;text-align:left}
+#app .st-row span{color:var(--ink);font-weight:600;font-size:12.5px}
+#app .st-row:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#app .st-list{margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.08)}
 /* ===== end games view ===== */
-
-/* props board: started games folded into one line */
-#app .st-row{display:flex;justify-content:space-between;align-items:center;width:100%;margin:4px 0 8px;padding:12px 14px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.03);color:var(--faint);font:inherit;font-size:13.5px;cursor:pointer;text-align:left}
-#app .st-row span{color:var(--ink);font-weight:600;font-size:12.5px}
-#app .st-row:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-#app .st-list{margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.08)}
-
-/* props board: started games folded into one line */
-#app .st-row{display:flex;justify-content:space-between;align-items:center;width:100%;margin:4px 0 8px;padding:12px 14px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.03);color:var(--faint);font:inherit;font-size:13.5px;cursor:pointer;text-align:left}
-#app .st-row span{color:var(--ink);font-weight:600;font-size:12.5px}
-#app .st-row:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-#app .st-list{margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.08)}
-
-/* props board: started games folded into one line */
-#app .st-row{display:flex;justify-content:space-between;align-items:center;width:100%;margin:4px 0 8px;padding:12px 14px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.03);color:var(--faint);font:inherit;font-size:13.5px;cursor:pointer;text-align:left}
-#app .st-row span{color:var(--ink);font-weight:600;font-size:12.5px}
-#app .st-row:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-#app .st-list{margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.08)}
-
-/* props board: started games folded into one line */
-#app .st-row{display:flex;justify-content:space-between;align-items:center;width:100%;margin:4px 0 8px;padding:12px 14px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.03);color:var(--faint);font:inherit;font-size:13.5px;cursor:pointer;text-align:left}
-#app .st-row span{color:var(--ink);font-weight:600;font-size:12.5px}
-#app .st-row:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-#app .st-list{margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.08)}
-
-/* props board: started games folded into one line */
-#app .st-row{display:flex;justify-content:space-between;align-items:center;width:100%;margin:4px 0 8px;padding:12px 14px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.03);color:var(--faint);font:inherit;font-size:13.5px;cursor:pointer;text-align:left}
-#app .st-row span{color:var(--ink);font-weight:600;font-size:12.5px}
-#app .st-row:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-#app .st-list{margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.08)}
-
-/* props board: started games folded into one line */
-#app .st-row{display:flex;justify-content:space-between;align-items:center;width:100%;margin:4px 0 8px;padding:12px 14px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.03);color:var(--faint);font:inherit;font-size:13.5px;cursor:pointer;text-align:left}
-#app .st-row span{color:var(--ink);font-weight:600;font-size:12.5px}
-#app .st-row:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-#app .st-list{margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.08)}
-
-/* props board: started games folded into one line */
-#app .st-row{display:flex;justify-content:space-between;align-items:center;width:100%;margin:4px 0 8px;padding:12px 14px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.03);color:var(--faint);font:inherit;font-size:13.5px;cursor:pointer;text-align:left}
-#app .st-row span{color:var(--ink);font-weight:600;font-size:12.5px}
-#app .st-row:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-#app .st-list{margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.08)}
-
-/* props board: started games folded into one line */
-#app .st-row{display:flex;justify-content:space-between;align-items:center;width:100%;margin:4px 0 8px;padding:12px 14px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.03);color:var(--faint);font:inherit;font-size:13.5px;cursor:pointer;text-align:left}
-#app .st-row span{color:var(--ink);font-weight:600;font-size:12.5px}
-#app .st-row:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-#app .st-list{margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.08)}
 #app .bk.bk-none{color:var(--faint)}     /* a rung the books don't price: muted, but the player stays bright */
-
-/* props board: started games folded into one line */
-#app .st-row{display:flex;justify-content:space-between;align-items:center;width:100%;margin:4px 0 8px;padding:12px 14px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.03);color:var(--faint);font:inherit;font-size:13.5px;cursor:pointer;text-align:left}
-#app .st-row span{color:var(--ink);font-weight:600;font-size:12.5px}
-#app .st-row:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-#app .st-list{margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.08)}
-#app .bk.bk-none{color:var(--faint)}     /* a rung the books don't price: muted, but the player stays bright */
-
-/* props board: started games folded into one line */
-#app .st-row{display:flex;justify-content:space-between;align-items:center;width:100%;margin:4px 0 8px;padding:12px 14px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.03);color:var(--faint);font:inherit;font-size:13.5px;cursor:pointer;text-align:left}
-#app .st-row span{color:var(--ink);font-weight:600;font-size:12.5px}
-#app .st-row:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-#app .st-list{margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.08)}
-#app .bk.bk-none{color:var(--faint)}     /* a rung the books don't price: muted, but the player stays bright */
-
-/* props board: started games folded into one line */
-#app .st-row{display:flex;justify-content:space-between;align-items:center;width:100%;margin:4px 0 8px;padding:12px 14px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.03);color:var(--faint);font:inherit;font-size:13.5px;cursor:pointer;text-align:left}
-#app .st-row span{color:var(--ink);font-weight:600;font-size:12.5px}
-#app .st-row:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-#app .st-list{margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.08)}
-#app .bk.bk-none{color:var(--faint)}     /* a rung the books don't price: muted, but the player stays bright */
-
-/* props board: started games folded into one line */
-#app .st-row{display:flex;justify-content:space-between;align-items:center;width:100%;margin:4px 0 8px;padding:12px 14px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.03);color:var(--faint);font:inherit;font-size:13.5px;cursor:pointer;text-align:left}
-#app .st-row span{color:var(--ink);font-weight:600;font-size:12.5px}
-#app .st-row:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-#app .st-list{margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.08)}
-#app .bk.bk-none{color:var(--faint)}     /* a rung the books don't price: muted, but the player stays bright */
-
-/* props board: started games folded into one line */
-#app .st-row{display:flex;justify-content:space-between;align-items:center;width:100%;margin:4px 0 8px;padding:12px 14px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.03);color:var(--faint);font:inherit;font-size:13.5px;cursor:pointer;text-align:left}
-#app .st-row span{color:var(--ink);font-weight:600;font-size:12.5px}
-#app .st-row:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-#app .st-list{margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.08)}
 /* ===== results dashboard + starred players (shared) ===== */
 /* header: logo and buttons share one row; the date line lives in the board itself */
 #app header.hero .sub{display:none}
@@ -1220,11 +1147,22 @@ function gCard(g){
   return h + '</div>';
 }
 
+// Today / Tomorrow in the viewer's own calendar: a slate is named by the local day its games land on (Sydney sees Sunday night's games as Monday)
+function dayName(i){
+  try {
+    const loc = x=>x.toLocaleDateString("en-CA"), now = Date.now();
+    let at = DAYAT(i); if(at == null) return i ? "Tomorrow" : "Today";
+    const d = loc(new Date(at));
+    return d === loc(new Date(now)) ? "Today" : d === loc(new Date(now + 864e5)) ? "Tomorrow" : d === loc(new Date(now - 864e5)) ? "Yesterday" : new Date(at).toLocaleDateString([], { weekday:"long" });
+  } catch(e){ return i ? "Tomorrow" : "Today"; }
+}
+// a US slate's games start in the evening, Central time
+function DAYAT(i){ const c = new Date(Date.now() + i*864e5).toLocaleDateString("en-CA", { timeZone:"America/Chicago" }); return Date.parse(c + "T19:00:00-06:00"); }
 // Today / Tomorrow on the Games tab, on sites with a daily slate; shares the day with the player props tab
 function gDayBar(){
   if(typeof gDay !== "function") return "";
   const d = gDay();
-  return '<div class="g-days">'+[0,1].map(i=>'<button data-day="'+i+'"'+(d === i ? ' class="on"' : '')+'>'+(i ? "Tomorrow" : "Today")+'</button>').join("")+'</div>';
+  return '<div class="g-days">'+[0,1].map(i=>'<button data-day="'+i+'"'+(d === i ? ' class="on"' : '')+'>'+dayName(i)+'</button>').join("")+'</div>';
 }
 function gamesHTML(){
   const list = gList().filter(g=>g.proj);
@@ -1454,6 +1392,12 @@ function betLast(b){ return (b.legs || []).reduce((m, l)=>Math.max(m, l.t || 0),
 function betsFresh(v){ const now = Date.now(); return (v || []).filter(b=> b.end ? b.end > now - 2*86400e3 : !betLast(b) || betLast(b) > now - 2*86400e3).slice(0, 30); }
 let PL = (function(){
   let st = plRead();
+  // a slip tailed from a group arrives in the address (it survives sign-in on the way here): it always lands, keeping your tracked bets and books
+  const tq = /[?&]tail=([A-Za-z0-9_-]+)/.exec(location.search);
+  if(tq){
+    try { const inc = plDec(tq[1]); st = { u: Date.now(), legs: inc.legs || [], bk: inc.bk || st.bk || null, my: st.my || [], bets: st.bets || [] }; localStorage.setItem(PLKEY, JSON.stringify(st)); } catch(e) {}
+    try { history.replaceState(null, "", location.pathname); } catch(e) {}
+  }
   const m = /[#&]pl=([A-Za-z0-9_-]+)/.exec(location.hash);
   if(m){
     try { const inc = plDec(m[1]); if(inc && (inc.u||0) >= (st.u||0)) st = inc; } catch(e) {}
@@ -1591,8 +1535,9 @@ function plBar(){
     return '<div class="pl-leg"><div><b>'+esc(l.l)+'</b><span>'+esc(l.g||"")+(url ? ' · <a href="'+esc(url)+'" target="_blank" rel="noopener">open game</a>' : '')+'</span></div>'
       + '<div class="pl-p">'+px+'</div><button class="pl-x" data-i="'+i+'" aria-label="Remove">✕</button></div>';
   };
-  const bookRow = b=>'<button class="pl-bk'+(pick&&b.bk===pick.bk?" on":"")+(b.n<PL.length?" part":"")+'" data-bk="'+b.bk+'"><span>'+esc(BKNAME[b.bk]||b.bk)+'</span>'
-    + (b.n === PL.length ? '<b>'+gPrice(b.price)+'</b>' : '<i>'+b.n+' of '+PL.length+' legs</i>')+'</button>';
+  const bookRow = b=>'<button class="pl-bk'+(pick&&b.bk===pick.bk?" on":"")+(b.n<PL.length?" part":"")+'" data-bk="'+b.bk+'"><span>'+esc(BKNAME[b.bk]||b.bk)
+    + (b.n < PL.length ? '<i class="pl-mx">'+(b.missing.length === 1 ? 'missing '+esc(b.missing[0].l) : 'missing '+b.missing.length+' legs')+'</i>' : '')+'</span>'
+    + (b.n === PL.length ? '<b>'+gPrice(b.price)+'</b>' : '<b class="pl-pt">'+gPrice(b.price)+'<i>'+b.n+' of '+PL.length+' legs</i></b>')+'</button>';
   const games = [...new Set(PL.map(l=>l.g))];
   const oneGameUrl = pick && games.length === 1 ? (PL.find(l=>l.u && l.u[pick.bk])||{u:{}}).u[pick.bk] : null;
   const gone = PL.filter(l=>l.t && Date.now() >= l.t);
@@ -1608,12 +1553,12 @@ function plBar(){
       + (m.full.length ? '' : '<p class="pl-note pl-warn">'+plMissing(pick, slip)+'</p>')
       + (m.sameGame ? '<p class="pl-note">Some legs share a game. Books price same-game parlays their own way, so the price there may differ.</p>' : '')
       + '<div class="pl-acts">'+(placeUrl ? '<a class="navbtn pl-go" id="pl-go" href="'+esc(SLIPLINK[placeUrl] || placeUrl)+'"'+(slip ? '' : ' target="_blank" rel="noopener"')+'>'+(slip ? (ready.length < PL.length ? 'Add '+ready.length+' of '+PL.length+' legs to ' : 'Add to ')+esc(BKNAME[pick.bk]||pick.bk)+' bet slip' : 'Open '+esc(BKNAME[pick.bk]||pick.bk))+'</a>' : '')
-      + '<button class="navbtn" id="pl-share">Share betslip</button></div>'
+      + '<button class="navbtn" id="pl-share">Share betslip</button><button class="navbtn" id="pl-group">Post to group</button></div>'
       + (pick && PLWENT ? '<p class="pl-note"><b>Placed it?</b> Track it to follow it live in My bets on Total HQ.</p>' : '')
       + (pick && !slip ? '<p class="pl-note">'+(oneGameUrl ? 'Opens this game at '+esc(BKNAME[pick.bk]||pick.bk)+'.' : 'Opens '+esc(BKNAME[pick.bk]||pick.bk)+'; add each leg there.')+'</p>' : '')
       + '<div class="pl-acts">'+(pick ? '<button class="navbtn" id="pl-placed">Track this bet</button>' : '')+'<button class="navbtn pl-quiet" id="pl-clear">Clear betslip</button></div></div>' : '')
     + '<button class="pl-head" id="pl-toggle"><span>Parlay · '+PL.length+' leg'+(PL.length>1?"s":"")+(pick ? ' · '+esc(BKNAME[pick.bk]||pick.bk) : '')+'</span>'
-    + '<b>'+(full && !gone.length ? gPrice(pick.price) : '—')+'</b><span class="pl-ch">'+(gone.length ? gone.length+' leg'+(gone.length>1?"s":"")+' started · tap to fix' : full ? 'ours '+gPct(m.ours)+' · book '+gPct(m.book) : pick ? pick.n+' of '+PL.length+' legs at this book' : '')+'</span></button>';
+    + '<b>'+(gone.length || !pick ? '—' : full ? gPrice(pick.price) : '<span class="pl-pt">'+gPrice(pick.price)+'</span>')+'</b><span class="pl-ch">'+(gone.length ? gone.length+' leg'+(gone.length>1?"s":"")+' started · tap to fix' : full ? 'ours '+gPct(m.ours)+' · book '+gPct(m.book) : pick ? pick.n+' of '+PL.length+' legs at this book' : '')+'</span></button>';
   el.querySelectorAll(".pl-bk[data-bk]").forEach(b=> b.onclick = ()=>{ PLBK = b.dataset.bk; plSave(PL); plBar(); });
   el.querySelectorAll(".pl-chip[data-my]").forEach(b=> b.onclick = ()=>{
     const bk = b.dataset.my;
@@ -1636,11 +1581,24 @@ function plBar(){
   const dr = document.getElementById("pl-drop");
   if(dr) dr.onclick = ()=>{ PL = PL.filter(l=>!(l.t && Date.now() >= l.t)); plSave(PL); plBar(); plSync(); };
   const sh = document.getElementById("pl-share");
-  if(sh){ sharePrep(PL, pick && pick.bk); sh.onclick = ()=> shareGo(PL, pick && pick.bk, sh, "Share betslip"); }   // the link is made while the slip is open, so a tap shares at once
+  if(sh){ sharePrep(PL, pick && pick.bk); sh.onclick = ()=> shareGo(PL, pick && pick.bk, sh, "Share betslip"); }
+  const pg = document.getElementById("pl-group"); if(pg) pg.onclick = ()=> postToGroup(PL, pick && pick.bk, pg);   // the link is made while the slip is open, so a tap shares at once
   document.getElementById("pl-toggle").onclick = ()=>{ PLOPEN = !PLOPEN; plBar(); };
   el.querySelectorAll(".pl-x").forEach(b=> b.onclick = ()=>{ PL.splice(+b.dataset.i, 1); plSave(PL); plBar(); plSync(); });
   const c = document.getElementById("pl-clear"); if(c) c.onclick = ()=>{ plNote({ k:"undo", legs:PL }, 5000); PL = []; plSave(PL); PLOPEN = false; plBar(); plSync(); };
   plLinks();
+}
+// ---------- post a betslip to one of your groups on Total HQ: the slip is saved like a share, then you pick the group there ----------
+function groupHost(){ return /workers[.]dev$/.test(location.hostname) ? location.origin.replace(/(total|moonshot|touchdown|slapshot|slam|futbol)-hq/, "total-hq") : "https://total-hq.com"; }
+function postToGroup(legs, bk, btn){
+  const live = legs.filter(l=>!(l.t && Date.now() >= l.t) && !l.lv);      // in-game legs can't be graded on a group leaderboard yet
+  if(!live.length){ btn.textContent = legs.some(l=>l.lv) ? "Live legs can’t be posted yet" : "Every leg has started"; setTimeout(()=>{ btn.textContent = "Post to group"; }, 1800); return; }
+  btn.textContent = "Opening…";
+  sharePrep(live, bk, url=>{
+    const m = url && /[/]p[/]([A-Za-z0-9]{7})/.exec(url);
+    if(!m){ btn.textContent = "Couldn't open groups"; setTimeout(()=>{ btn.textContent = "Post to group"; }, 1800); return; }
+    location.href = groupHost() + "/groups/post?s=" + m[1];
+  });
 }
 // ---------- share a betslip: a short total-hq.com link that opens the slip, priced at every book, ready to place ----------
 var SHARE = { sig:"", url:null, busy:"" };
