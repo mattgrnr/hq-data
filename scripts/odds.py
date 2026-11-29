@@ -88,7 +88,11 @@ def slim(ev, key):
             for o in m.get("outcomes") or []:
                 if o.get("price") is None:
                     continue
-                k = (m["key"], o.get("name"), o.get("description") or "", o.get("point"))
+                name = o.get("name")
+                # prediction markets name a side "Chicago" or "Blackhawks": file it under the full team name like every book
+                if m["key"] in ("h2h", "spreads", "draw_no_bet") and o.get("side") in ("home", "away"):
+                    name = ev.get("home_team" if o["side"] == "home" else "away_team") or name
+                k = (m["key"], name, o.get("description") or "", o.get("point"))
                 rows.setdefault(k, [{}, {}])[0][bk] = o["price"]
                 oid = o.get("book_outcome_id") if bk in ("MGM", "HR") else o.get("outcome_id")
                 if bk in SLIP and oid:
