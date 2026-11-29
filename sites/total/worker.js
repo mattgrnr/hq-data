@@ -839,7 +839,9 @@ h1 .badge{background:none;color:var(--hq);font-size:1em;font-weight:800;
 .pl-chip.on{color:#0c1a10;background:var(--open);border-color:var(--open);font-weight:600}
 .pl-edit{border-style:dashed;color:var(--paper)}
 .pl-grp{margin:8px 0 6px;font-size:11.5px;color:var(--mute)}
-.pl-save{color:#0c1a10;background:var(--paper);border-color:var(--paper);font-weight:700}
+.pl-myact{display:flex;align-items:center;gap:14px;margin-top:10px;padding-top:12px;border-top:1px solid var(--rule)}
+.pl-save{flex:1;min-height:44px;border-radius:10px;border:0;background:var(--paper);color:#0c1a10;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.pl-myact .pl-cancel{background:none;border:0;color:var(--mute);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:10px 4px}
 .pl-go{flex:1;text-align:center;padding:11px 14px;border:1px solid var(--open);border-radius:10px;background:var(--open);color:#0c1a10;font-weight:700;text-decoration:none;font-size:14px}
 .pl-cp{padding:11px 14px;border-radius:10px;border:1px solid var(--rule);background:rgba(255,255,255,.05);color:var(--paper);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .pl-warn{color:#fbbf24}
@@ -1182,7 +1184,7 @@ function renderParlay(mode){
     + (PLMYED ? [["Sportsbooks", ["FD", "DK", "FAN", "HR", "MGM", "BR"]], ["Prediction markets", ["KAL", "POLY", "NOV", "PX"]]].map(function(g){ return '<div class="pl-grp">' + g[0] + '</div>'
         + g[1].map(function(bk){ return '<button class="pl-chip' + (PLMYD.indexOf(bk) >= 0 ? ' on' : '') + '" data-my="' + bk + '">' + esc(nm(bk)) + '</button>'; }).join(""); }).join("")
       : (PLMY.length ? PLMY.map(function(bk){ return '<span class="pl-chip on">' + esc(nm(bk)) + '</span>'; }).join("") : '<span class="pl-chip on">All books</span>'))
-    + (PLMYED ? '<div class="pl-grp"><button class="pl-chip pl-save">Save</button><button class="pl-chip pl-edit pl-cancel">Cancel</button></div>' : '<button class="pl-chip pl-edit">Edit</button>') + '</div>';
+    + (PLMYED ? '<div class="pl-myact"><button class="pl-save">Save</button><button class="pl-edit pl-cancel">Cancel</button></div>' : '<button class="pl-chip pl-edit">Edit</button>') + '</div>';
   var gs = Object.keys(games), one = pick && gs.length === 1 ? (L.filter(function(l){ return l.u && l.u[pick.bk]; })[0] || { u:{} }).u[pick.bk] : null;
   var started = L.filter(function(l){ return l.t && Date.now() >= l.t; });
   // load every leg the book has; a leg it doesn't carry is named in the note above the buttons

@@ -516,7 +516,9 @@ body{background:
 #plbar .pl-chip{display:inline-block;margin:0 6px 6px 0;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--faint);font:inherit;font-size:12.5px;cursor:pointer}
 #plbar .pl-edit{border-style:dashed;color:var(--ink)}
 #plbar .pl-grp{margin:8px 0 6px;font-size:11.5px;color:var(--faint)}
-#plbar .pl-save{color:var(--bg,#0b0c10);background:var(--ink);border-color:var(--ink);font-weight:700}
+#plbar .pl-myact{display:flex;align-items:center;gap:14px;margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
+#plbar .pl-save{flex:1;min-height:44px;border-radius:10px;border:0;background:var(--ink);color:#0b0c10;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+#plbar .pl-cancel{background:none;border:0;color:var(--faint);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:10px 4px}
 #plbar .pl-chip.on{color:#0c1a10;background:#4ade80;border-color:#4ade80;font-weight:600}
 #plbar .pl-acts{display:flex;gap:10px;margin-top:10px}
 #plbar .pl-acts .navbtn{flex:1 1 0;min-width:0;font-size:14px;padding:11px 14px;border-radius:10px}     /* same size as Total HQ's slip */
@@ -1756,7 +1758,7 @@ function plBar(){
       + (PLMYED ? [["Sportsbooks", ["FD", "DK", "FAN", "HR", "MGM", "BR"]], ["Prediction markets", ["KAL", "POLY", "NOV", "PX"]]].map(([h, bks])=>'<div class="pl-grp">'+h+'</div>'
           + bks.map(bk=>'<button class="pl-chip'+(PLMYD.includes(bk)?" on":"")+'" data-my="'+bk+'">'+esc(BKNAME[bk])+'</button>').join("")).join("")
         : (PLMY.length ? PLMY.map(bk=>'<span class="pl-chip on">'+esc(BKNAME[bk]||bk)+'</span>').join("") : '<span class="pl-chip on">All books</span>'))
-      + (PLMYED ? '<div class="pl-grp"><button class="pl-chip pl-save" id="pl-mysave">Save</button><button class="pl-chip pl-edit" id="pl-mycancel">Cancel</button></div>'
+      + (PLMYED ? '<div class="pl-myact"><button class="pl-save" id="pl-mysave">Save</button><button class="pl-cancel" id="pl-mycancel">Cancel</button></div>'
         : '<button class="pl-chip pl-edit" id="pl-myedit">Edit</button>')+'</div>'
       + (gone.length ? '<p class="pl-note pl-warn">'+gone.length+' leg'+(gone.length>1?"s have":" has")+' started and can\\'t be bet anymore. <button class="pl-link" id="pl-drop">Remove started legs</button></p>' : '')
       + (m.full.length ? '' : '<p class="pl-note pl-warn">'+plMissing(pick, slip)+'</p>')
