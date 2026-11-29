@@ -247,7 +247,7 @@ details.method[open]>summary::before{content:"▾"}
 .hqnew{transition:opacity .4s}
 .hqnew.bye{opacity:0}
 @media (prefers-reduced-motion:reduce){.hqnew{transition:none}}
-.hqnew{display:flex;align-items:center;gap:8px;font-size:13px;color:#8b949e;padding:8px 8px 8px 12px;margin:12px 0 0;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.03)}
+.hqnew{display:flex;align-items:center;gap:8px;font-size:13px;color:#8b949e;padding:8px 8px 8px 12px;margin:12px 0 10px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.03)}
 .hqnew[hidden]{display:none}
 .hqnew a{color:inherit;font-weight:600;text-underline-offset:3px}
 .hqnew a:hover{color:#e6edf3}
@@ -593,7 +593,9 @@ function sportsMenuHTML(){
 function wireSports(){
   var sb=document.getElementById("btn-sports"), sm=document.getElementById("sportmenu");
   if(sb && sm){
-    sb.addEventListener("click", function(e){ e.stopPropagation(); sm.classList.toggle("open"); });
+    sb.addEventListener("click", function(e){ e.stopPropagation(); sm.classList.toggle("open");
+      // the button sits at the right edge here, so the menu opens leftward instead of running off the screen
+      sm.style.left = ""; sm.style.right = ""; var r = sm.getBoundingClientRect(); if(r.right > innerWidth - 8){ sm.style.left = "auto"; sm.style.right = "0"; } });
     document.addEventListener("click", function(){ sm.classList.remove("open"); });
   }
 }
