@@ -219,6 +219,38 @@ def prior_profile(season, teams):
 
 # ---------- board ----------
 
+CAL_STATS = {"PTS": "pts", "REB": "reb", "AST": "ast", "3PM": "fg3m", "STL": "stl", "BLK": "blk"}
+CAL_DAYS, CAL_PRIOR = 21, 400
+
+
+def calibration(today):
+    """How far our projections have run from what players actually did, per stat, over the last three weeks of graded nights:
+    actual / projected, measured on the projection before any earlier correction, so it can't chase its own tail.
+    Pulled toward 1 when there's little to go on, and kept between 0.8 and 1.1."""
+    hist = ROOT / "history"
+    act, raw, n = defaultdict(float), defaultdict(float), defaultdict(int)
+    for f in sorted((hist / "graded").glob("*.json")):
+        if not f.stem[:10] < today.isoformat() or f.stem[:10] < (today - dt.timedelta(days=CAL_DAYS)).isoformat():
+            continue
+        day = json.loads(f.read_text())
+        pf = hist / "picks" / f.name
+        games = json.loads(pf.read_text()).get("games", {}) if pf.exists() else {}
+        for r in day["rows"]:
+            used = (games.get(r["g"]) or {}).get("cal") or {}
+            for s, k in CAL_STATS.items():
+                pj, a = r["pj"].get(s), r["act"].get(s)
+                if pj and a is not None:
+                    act[k] += a
+                    raw[k] += pj / (used.get(k) or 1)
+                    n[k] += 1
+    out = {}
+    for k in CAL_STATS.values():
+        if raw[k] > 0:
+            w = n[k] / (n[k] + CAL_PRIOR)
+            out[k] = round(min(1.1, max(0.8, 1 + w * (act[k] / raw[k] - 1))), 3)
+    return out
+
+
 def main():
     now = dt.datetime.now(ET)
     today = dt.date.fromisoformat(os.environ["TODAY"]) if os.environ.get("TODAY") else now.date()
@@ -383,6 +415,7 @@ def main():
         })
 
     payload = {
+        "cal": calibration(today),
         "season": f"{season - 1}-{str(season)[2:]}",
         "date": today.isoformat(),
         "label": today.strftime("%a %b ") + str(today.day),
