@@ -91,7 +91,7 @@ function hqgLeg(l, g) {
 }
 // settle the open slips that have started; each is looked at at most once a minute
 async function hqgGrade(env, rows, limit) {
-  const now = Date.now(), games = {}, todo = rows.filter(p => p.status === "open" && p.first_at && p.first_at <= now && p.checked_at < now - 60e3).slice(0, limit || 12);
+  const now = Date.now(), games = {}, todo = rows.filter(p => (p.status === "open" || p.status === "lost") && p.first_at && p.first_at <= now && p.checked_at < now - 60e3).slice(0, limit || 12);
   for (const p of todo) {
     const legs = JSON.parse(p.legs);
     const res = await Promise.all(legs.map(async l => {
@@ -100,6 +100,12 @@ async function hqgGrade(env, rows, limit) {
       if (!(k in games)) games[k] = gameNow(l.q.sp, l.q.gid, l.q.wk).catch(() => null);
       return hqgLeg(l, await games[k]);
     }));
+    // a slip that already missed is settled, but its other legs keep updating until their games end, so the card shows how each one did
+    if (p.status === "lost") {
+      p.res = JSON.stringify(res); p.checked_at = now;
+      await env.ACCOUNTS.prepare("UPDATE posts SET res = ?, checked_at = ? WHERE id = ?").bind(p.res, now, p.id).run();
+      continue;
+    }
     const lost = res.some(r => r && r.c === "miss"), won = res.length && res.every(r => r && r.c === "hit");
     // a leg we can't follow, or a game that never reports, can't hold a slip open forever
     const stale = !lost && !won && now > (p.last_at || p.first_at) + 36 * 3600e3;
@@ -114,7 +120,10 @@ async function hqgGrade(env, rows, limit) {
 async function hqgGradeOpen(env) {
   if (!env.ACCOUNTS) return;
   await hqgSchema(env);
-  const { results } = await env.ACCOUNTS.prepare("SELECT * FROM posts WHERE status = 'open' AND first_at <= ? ORDER BY checked_at LIMIT 40").bind(Date.now()).all();
+  const now = Date.now();
+  const { results } = await env.ACCOUNTS.prepare(
+    "SELECT * FROM posts WHERE (status = 'open' AND first_at <= ?) OR (status = 'lost' AND COALESCE(last_at, first_at) > ? AND (res IS NULL OR res LIKE '%null%' OR res LIKE '%\"live\"%')) ORDER BY checked_at LIMIT 40"
+  ).bind(now, now - 36 * 3600e3).all();
   await hqgGrade(env, results || [], 40);
 }
 function hqgCron(app) {
