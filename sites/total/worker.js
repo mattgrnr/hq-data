@@ -178,11 +178,23 @@ h2{font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:28px
 .d-books span.part{color:var(--mute)}
 .d-books b{font-weight:700}
 .d-books i{font-style:normal;font-size:12px}
+.d-books .pn,.d-books .part b{display:flex;flex-direction:column;border:0;padding:0}.d-books .part b{align-items:flex-end;color:var(--paper);opacity:.8}.d-books .part i{font-weight:400;color:var(--mute)}
 .d-chips{display:flex;flex-wrap:wrap;gap:6px}
 .d-chips span{padding:6px 11px;border-radius:99px;border:1px solid rgba(255,255,255,.14);color:var(--mute);font-size:12.5px}
 .d-chips span.on{background:var(--open);border-color:var(--open);color:#06240f;font-weight:600}
 .tiers{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mute)}
 .tiers b{color:var(--paper);font-weight:700;letter-spacing:.06em}
+.d-list{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.d-list .hd,.d-my .g{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:600;margin-bottom:6px}
+.d-list ul{list-style:none;padding:0;margin:0;display:grid;gap:5px}
+.d-list li{display:flex;justify-content:space-between;font-weight:600;font-size:13.5px}
+.d-list li i{font-style:normal;color:var(--mute);font-weight:500;font-size:11.5px}
+.d-my .hd{font-weight:700;margin-bottom:10px}.d-my .hd span{color:var(--mute);font-weight:400;margin-left:6px}
+.d-my .g{margin:8px 0 6px}
+.d-my .act{display:flex;align-items:center;gap:14px;margin-top:12px;padding-top:10px;border-top:1px solid var(--rule)}
+.d-my .save{flex:1;text-align:center;background:var(--paper);color:var(--void);font-weight:700;padding:9px;border-radius:10px}
+.d-my .cx{color:var(--mute);text-decoration:underline}
+.item p a{color:var(--paper)}
 footer{color:var(--dim);font-size:12px;line-height:1.6;margin-top:30px;padding-top:16px;border-top:1px solid var(--rule)}
 footer p{margin:0 0 8px}
 footer .sites{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px;letter-spacing:.06em}
@@ -200,7 +212,7 @@ footer a:hover{color:var(--paper)}
 </header>
 
 <nav class="toc" aria-label="Sections">
-  <a href="#numbers">The numbers</a><a href="#players">Players</a><a href="#games">Games</a><a href="#parlay">Parlays</a><a href="#tracking">Tracking</a><a href="#groups">Groups</a><a href="#best">Best bets</a><a href="#results">Results</a>
+  <a href="#numbers">The numbers</a><a href="#players">Players</a><a href="#games">Games</a><a href="#books">The books</a><a href="#parlay">Parlays</a><a href="#live">Live lines</a><a href="#tracking">Tracking</a><a href="#groups">Groups</a><a href="#best">Best bets</a><a href="#results">Results</a><a href="#account">Your account</a>
 </nav>
 
 <section id="numbers">
@@ -217,7 +229,7 @@ footer a:hover{color:var(--paper)}
   </div>
   <div class="item">
     <h3>The price</h3>
-    <p>We show the best price across the books, with the book’s initials under it (DK DraftKings, FD FanDuel, and so on). Prices move, so check it before you bet.</p>
+    <p>We show the best price across <b>your books</b>, with the book’s initials under it (FD FanDuel, KAL Kalshi, and so on; the full list is under <a href="#books">The books</a>). Prices move, so check it before you bet.</p>
   </div>
 </section>
 
@@ -251,11 +263,34 @@ footer a:hover{color:var(--paper)}
   </div>
   <div class="item">
     <h3>Live</h3>
-    <p>Once a game starts, player cards show their live stat line, updated every 30 seconds.</p>
+    <p>Once a game starts, player cards show their live stat line, updated every 30 seconds. In-game prices are under <a href="#live">Live lines</a>.</p>
   </div>
   <div class="item">
     <h3>From Total HQ</h3>
     <p>Tap <b>Games</b> on any sport to see the day’s games without leaving (the NFL shows the whole week): win chances, the live score, and Final once it ends. Finished games tuck into one <b>Show</b> line while there’s still more to play. Tap a game to open it on its own board.</p>
+  </div>
+</section>
+
+<section id="books">
+  <h2>The books</h2>
+  <div class="item">
+    <h3>Every book we price</h3>
+    <p>Every board puts <b>sportsbooks and prediction markets side by side</b>, so the best price always wins, wherever it is.</p>
+    <div class="demo d-list"><div><div class="hd">Sportsbooks</div><ul><li>FanDuel <i>FD</i></li><li>DraftKings <i>DK</i></li><li>Fanatics <i>FAN</i></li><li>Hard Rock <i>HR</i></li><li>BetMGM <i>MGM</i></li><li>BetRivers <i>BR</i></li></ul></div>
+    <div><div class="hd">Prediction markets</div><ul><li>Kalshi <i>KAL</i></li><li>Polymarket <i>POLY</i></li><li>Novig <i>NOV</i></li><li>ProphetX <i>PX</i></li></ul></div></div>
+  </div>
+  <div class="item">
+    <h3>Add to your parlay</h3>
+    <p>Tap <b>+</b> on any player prop or game line and it drops into your betslip, priced at every book you use.</p>
+  </div>
+  <div class="item">
+    <h3>Pick your books</h3>
+    <p>In your betslip, under <b>My books</b>, tap <b>Edit</b>. Choose the sportsbooks and prediction markets you use, then tap <b>Save</b>. Nothing changes until you save. From then on, every price on every board and in your slip comes from your books only. Pick none and every book is priced.</p>
+    <div class="demo d-my"><div class="hd">My books <span>Change anytime in your profile</span></div><div class="g">Sportsbooks</div><span class="d-chips"><span class="on">FanDuel</span><span>DraftKings</span><span>Fanatics</span><span>Hard Rock</span><span>BetMGM</span><span>BetRivers</span></span><div class="g">Prediction markets</div><span class="d-chips"><span class="on">Kalshi</span><span>Polymarket</span><span>Novig</span><span>ProphetX</span></span><div class="act"><span class="save">Save</span><span class="cx">Cancel</span></div></div>
+  </div>
+  <div class="item">
+    <h3>Change them anytime</h3>
+    <p>Tap your profile picture at the top of any board, and your books are under <b>Preferences</b>. They follow you to every HQ site and every device you sign in on.</p>
   </div>
 </section>
 
@@ -267,18 +302,29 @@ footer a:hover{color:var(--paper)}
   </div>
   <div class="item">
     <h3>Compare every book</h3>
-    <p>The slip prices your whole parlay at <b>every sportsbook</b>, best price first, and flags any book that’s missing a leg. Tap a book to see its price on each leg.</p>
-    <div class="demo d-books"><span class="on">DraftKings<b>+612</b></span><span>FanDuel<b>+580</b></span><span class="part">BetMGM<i>3 of 4 legs</i></span></div>
-  </div>
-  <div class="item">
-    <h3>My books</h3>
-    <p>Tap the sportsbooks you use. From then on, <b>every price on every board</b> and in your slip comes from those books only, on every HQ site. If your book doesn’t have a leg, the slip names it and which books have every leg.</p>
-    <div class="demo"><span class="d-chips"><span class="on">FanDuel</span><span class="on">DraftKings</span><span>Fanatics</span><span>Hard Rock</span><span>BetMGM</span><span>BetRivers</span></span></div>
+    <p>The slip prices your whole parlay at <b>every book you use</b>, best price first. A book that’s missing a leg still shows its price for the legs it has, and says which one it’s missing. Tap a book to see its price on each leg.</p>
+    <div class="demo d-books"><span class="on">Kalshi<b>+640</b></span><span>FanDuel<b>+580</b></span><span class="part"><span class="pn">BetMGM<i>missing D. Malen to score</i></span><b>+410<i>3 of 4 legs</i></b></span></div>
   </div>
   <div class="item">
     <h3>Place it or share it</h3>
-    <p>Where the book supports it, the green button loads your legs straight into that book’s bet slip, every one it has. <b>Share betslip</b> opens your phone’s share menu with a short link. Friends who open it see the same parlay on Total HQ, priced at every book, and one tap adds it to their own betslip there. The link works until two days after the last game.</p>
+    <p>At FanDuel, DraftKings, Fanatics, BetMGM and Hard Rock, the green button loads your legs straight into that book’s bet slip, every one it has. Other books and the prediction markets open the game or the app, and you add each leg there. <b>Share betslip</b> opens your phone’s share menu with a short link. Friends who open it see the same parlay on Total HQ, priced at every book, and one tap adds it to their own betslip there. The link works until two days after the last game.</p>
     <div class="demo d-grid"><span class="go">Add to FanDuel bet slip</span><span>Share betslip</span><span>Post to group</span><span>Track this bet</span></div>
+  </div>
+</section>
+
+<section id="live">
+  <h2>Live lines</h2>
+  <div class="item">
+    <h3>The LIVE strip</h3>
+    <p>When games are on, a <b>LIVE</b> strip appears under the header on every board (Total HQ shows every sport). Tap a game for its in-game prices from your books, and tap <b>+</b> to add one to your parlay like any other pick.</p>
+  </div>
+  <div class="item">
+    <h3>On player cards</h3>
+    <p>Once a player’s game starts, his card shows his live prices too, next to his live stat line.</p>
+  </div>
+  <div class="item">
+    <h3>Good to know</h3>
+    <p>Live prices move fast, so check the price at the book before you bet. In-game legs can’t be posted to a group yet.</p>
   </div>
 </section>
 
@@ -298,7 +344,7 @@ footer a:hover{color:var(--paper)}
   <h2>Groups</h2>
   <div class="item">
     <h3>Bet with your crew</h3>
-    <p>Betting’s more fun with your crew. Start a group, send your friends the invite link, and you’re in business. You’ll find <b>Groups</b> on your account page, or head straight to total-hq.com/groups.</p>
+    <p>Betting’s more fun with your crew. Start a group, send your friends the invite link, and you’re in business. Tap the <b>Groups</b> icon at the top of Total HQ, or Groups in the <b>HQ</b> menu on any board.</p>
   </div>
   <div class="item">
     <h3>Start one</h3>
@@ -332,6 +378,26 @@ footer a:hover{color:var(--paper)}
   <div class="item">
     <h3>How we’ve done</h3>
     <p>Every board has one. Each pick is graded after the games, so you can see how often our top picks hit and <b>how our chances held up</b> against what actually happened.</p>
+  </div>
+</section>
+
+<section id="account">
+  <h2>Your account</h2>
+  <div class="item">
+    <h3>Username and photo</h3>
+    <p>Pick a username and sign in with it or your email. A profile photo is optional. Only people in your groups see your username and photo; your name and email stay private.</p>
+  </div>
+  <div class="item">
+    <h3>Language</h3>
+    <p>HQ opens in your phone’s language: English, Español, Português, Français, Deutsch, Italiano, Nederlands, 日本語, العربية, 한국어, Türkçe or Polski. To change it, tap your profile and pick one under <b>Preferences</b>.</p>
+  </div>
+  <div class="item">
+    <h3>Time zone</h3>
+    <p>Game times and group posts show in your own time zone, picked up from your phone. If it’s ever wrong, set it yourself under <b>Preferences</b>.</p>
+  </div>
+  <div class="item">
+    <h3>Update emails</h3>
+    <p>Want to hear when something new lands? Turn on update emails in your account, and turn them off anytime.</p>
   </div>
 </section>
 
