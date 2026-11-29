@@ -514,6 +514,7 @@ body{background:
 #plbar .pl-my{margin-top:12px}
 #plbar .pl-my .pl-wt span{color:var(--faint);font-weight:400;margin-left:6px}
 #plbar .pl-chip{display:inline-block;margin:0 6px 6px 0;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--faint);font:inherit;font-size:12.5px;cursor:pointer}
+#plbar .pl-edit{border-style:dashed;color:var(--ink)}
 #plbar .pl-chip.on{color:#0c1a10;background:#4ade80;border-color:#4ade80;font-weight:600}
 #plbar .pl-acts{display:flex;gap:10px;margin-top:10px}
 #plbar .pl-acts .navbtn{flex:1 1 0;min-width:0;font-size:14px;padding:11px 14px;border-radius:10px}     /* same size as Total HQ's slip */
@@ -1585,7 +1586,7 @@ function plFresh(v){ return v.filter(l=>!l.t || l.t > Date.now() - 6*3600e3); }
 function plRead(){ try { const v = JSON.parse(localStorage.getItem(PLKEY) || "[]"); return Array.isArray(v) ? { u:0, legs:v } : v; } catch(e){ return { u:0, legs:[] }; } }
 function plEnc(o){ return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,""); }
 function plDec(x){ x = x.replace(/-/g,"+").replace(/_/g,"/"); while(x.length % 4) x += "="; return JSON.parse(decodeURIComponent(escape(atob(x)))); }
-let PLU = 0, PLBK = null, PLMY = [], PLBETS = [];      // PLMY: the books this person uses (empty = every book); PLBETS: parlays they placed
+let PLU = 0, PLBK = null, PLMY = [], PLBETS = [], PLMYED = false;      // PLMY: the books this person uses (empty = every book); PLBETS: parlays they placed
 // a placed bet keeps only what following it needs; settled bets go after three days
 function betSlim(l){ return { i:l.i, s:l.s, g:l.g, t:l.t, l:l.l, p:l.p, b:l.b, q:l.q, r:l.r }; }
 function betLast(b){ return (b.legs || []).reduce((m, l)=>Math.max(m, l.t || 0), 0); }
@@ -1747,8 +1748,11 @@ function plBar(){
   const placeUrl = pick ? (slip || oneGameUrl || BKHOME[pick.bk]) : null;
   el.innerHTML = (PLOPEN ? '<div class="pl-legs">'+PL.map(legLine).join("")
       + '<div class="pl-where"><div class="pl-wt">Tap a sportsbook to price your parlay there</div>'+all.slice(0, 8).map(bookRow).join("")+'</div>'
-      + '<div class="pl-my"><div class="pl-wt">My books <span>'+(PLMY.length ? 'only these are priced' : 'tap the ones you use')+'</span></div>'
-      + MYBOOKS.map(bk=>'<button class="pl-chip'+(PLMY.includes(bk)?" on":"")+'" data-my="'+bk+'">'+esc(BKNAME[bk])+'</button>').join("")+'</div>'
+      + '<div class="pl-my"><div class="pl-wt">My books <span>Change anytime in your profile</span></div>'
+      // just your books, with Edit opening the full list; nothing picked means every book is priced
+      + (PLMYED ? MYBOOKS.map(bk=>'<button class="pl-chip'+(PLMY.includes(bk)?" on":"")+'" data-my="'+bk+'">'+esc(BKNAME[bk])+'</button>').join("")
+        : (PLMY.length ? PLMY.map(bk=>'<span class="pl-chip on">'+esc(BKNAME[bk]||bk)+'</span>').join("") : '<span class="pl-chip on">All books</span>'))
+      + '<button class="pl-chip pl-edit" id="pl-myedit">'+(PLMYED ? 'Done' : 'Edit')+'</button></div>'
       + (gone.length ? '<p class="pl-note pl-warn">'+gone.length+' leg'+(gone.length>1?"s have":" has")+' started and can\\'t be bet anymore. <button class="pl-link" id="pl-drop">Remove started legs</button></p>' : '')
       + (m.full.length ? '' : '<p class="pl-note pl-warn">'+plMissing(pick, slip)+'</p>')
       + (m.sameGame ? '<p class="pl-note">Some legs share a game. Books price same-game parlays their own way, so the price there may differ.</p>' : '')
@@ -1760,6 +1764,7 @@ function plBar(){
     + '<button class="pl-head" id="pl-toggle"><span>Parlay · '+PL.length+' leg'+(PL.length>1?"s":"")+(pick ? ' · '+esc(BKNAME[pick.bk]||pick.bk) : '')+'</span>'
     + '<b>'+(gone.length || !pick ? '—' : full ? gPrice(pick.price) : '<span class="pl-pt">'+gPrice(pick.price)+'</span>')+'</b><span class="pl-ch">'+(gone.length ? gone.length+' leg'+(gone.length>1?"s":"")+' started · tap to fix' : full ? 'ours '+gPct(m.ours)+' · book '+gPct(m.book) : pick ? pick.n+' of '+PL.length+' legs at this book' : '')+'</span></button>';
   el.querySelectorAll(".pl-bk[data-bk]").forEach(b=> b.onclick = ()=>{ PLBK = b.dataset.bk; plSave(PL); plBar(); });
+  const myEd = document.getElementById("pl-myedit"); if(myEd) myEd.onclick = ()=>{ PLMYED = !PLMYED; plBar(); };
   el.querySelectorAll(".pl-chip[data-my]").forEach(b=> b.onclick = ()=>{
     const bk = b.dataset.my;
     PLMY = PLMY.includes(bk) ? PLMY.filter(x=>x!==bk) : PLMY.concat(bk);

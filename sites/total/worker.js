@@ -837,6 +837,7 @@ h1 .badge{background:none;color:var(--hq);font-size:1em;font-weight:800;
 .pl-link{background:none;border:0;padding:0;font:inherit;color:var(--open);text-decoration:underline;cursor:pointer}
 .pl-chip{display:inline-block;margin:0 6px 6px 0;padding:6px 11px;border-radius:999px;border:1px solid var(--rule);background:transparent;color:var(--mute);font:inherit;font-size:12.5px;cursor:pointer}
 .pl-chip.on{color:#0c1a10;background:var(--open);border-color:var(--open);font-weight:600}
+.pl-edit{border-style:dashed;color:var(--paper)}
 .pl-go{flex:1;text-align:center;padding:11px 14px;border:1px solid var(--open);border-radius:10px;background:var(--open);color:#0c1a10;font-weight:700;text-decoration:none;font-size:14px}
 .pl-cp{padding:11px 14px;border-radius:10px;border:1px solid var(--rule);background:rgba(255,255,255,.05);color:var(--paper);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .pl-warn{color:#fbbf24}
@@ -1015,7 +1016,7 @@ function plFresh(v){ return v.filter(function(l){ return !l.t || l.t > Date.now(
 function plRead(){ try { var v = JSON.parse(localStorage.getItem(PLKEY) || "[]"); return Array.isArray(v) ? { u:0, legs:v } : v; } catch(e){ return { u:0, legs:[] }; } }
 function plEnc(o){ return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,""); }
 function plDec(x){ x = x.replace(/-/g,"+").replace(/_/g,"/"); while(x.length % 4) x += "="; return JSON.parse(decodeURIComponent(escape(atob(x)))); }
-var PLU = 0, PLBK = null, PLMY = [], PLBETS = [];
+var PLU = 0, PLBK = null, PLMY = [], PLBETS = [], PLMYED = false;
 function betSlim(l){ return { i:l.i, s:l.s, g:l.g, t:l.t, l:l.l, p:l.p, b:l.b, q:l.q, r:l.r }; }
 function betLast(b){ return (b.legs || []).reduce(function(m, l){ return Math.max(m, l.t || 0); }, 0); }
 function betsFresh(v){ var now = Date.now(); return (v || []).filter(function(b){ return b.end ? b.end > now - 2*86400e3 : !betLast(b) || betLast(b) > now - 2*86400e3; }).slice(0, 30); }
@@ -1174,8 +1175,11 @@ function renderParlay(mode){
       + (b.n < L.length ? '<i class="pl-mx">' + (b.missing.length === 1 ? 'missing ' + esc(b.missing[0].l) : 'missing ' + b.missing.length + ' legs') + '</i>' : '') + '</span>'
       + (b.n === L.length ? '<b>' + amer(b.d) + '</b>' : '<b class="pl-pt">' + amer(b.d) + '<i>' + b.n + ' of ' + L.length + ' legs</i></b>') + '</button>';
   }).join("");
-  h += '<div class="pl-sport">My books' + (PLMY.length ? ' · only these are priced' : ' · tap the ones you use') + '</div><div class="pl-chips">'
-    + ["FD", "DK", "FAN", "HR", "MGM", "BR", "KAL", "POLY", "NOV", "PX"].map(function(bk){ return '<button class="pl-chip' + (PLMY.indexOf(bk) >= 0 ? ' on' : '') + '" data-my="' + bk + '">' + esc(nm(bk)) + '</button>'; }).join("") + '</div>';
+  // just your books, with Edit opening the full list; nothing picked means every book is priced
+  h += '<div class="pl-sport">My books · change anytime in your profile</div><div class="pl-chips">'
+    + (PLMYED ? ["FD", "DK", "FAN", "HR", "MGM", "BR", "KAL", "POLY", "NOV", "PX"].map(function(bk){ return '<button class="pl-chip' + (PLMY.indexOf(bk) >= 0 ? ' on' : '') + '" data-my="' + bk + '">' + esc(nm(bk)) + '</button>'; }).join("")
+      : (PLMY.length ? PLMY.map(function(bk){ return '<span class="pl-chip on">' + esc(nm(bk)) + '</span>'; }).join("") : '<span class="pl-chip on">All books</span>'))
+    + '<button class="pl-chip pl-edit">' + (PLMYED ? 'Done' : 'Edit') + '</button></div>';
   var gs = Object.keys(games), one = pick && gs.length === 1 ? (L.filter(function(l){ return l.u && l.u[pick.bk]; })[0] || { u:{} }).u[pick.bk] : null;
   var started = L.filter(function(l){ return l.t && Date.now() >= l.t; });
   // load every leg the book has; a leg it doesn't carry is named in the note above the buttons
@@ -1196,6 +1200,7 @@ function renderParlay(mode){
   var again = function(){ if(share) renderParlay("share"); else { plSave(PL); renderParlay(); } };
   el.querySelectorAll(".pl-leg button").forEach(function(b){ b.onclick = function(){ L.splice(+b.dataset.i, 1); again(); }; });
   el.querySelectorAll(".pl-bk[data-bk]").forEach(function(b){ b.onclick = function(){ if(share) SBK = b.dataset.bk; else PLBK = b.dataset.bk; again(); }; });
+  el.querySelectorAll(".pl-edit").forEach(function(b){ b.onclick = function(){ PLMYED = !PLMYED; if(share) renderParlay("share"); else renderParlay(); }; });
   el.querySelectorAll(".pl-chip[data-my]").forEach(function(b){ b.onclick = function(){
     var bk = b.dataset.my, at = PLMY.indexOf(bk);
     if(at >= 0) PLMY.splice(at, 1); else PLMY.push(bk);
