@@ -410,6 +410,8 @@ async function hqmBoard(request, env, url, key, me) {
   // the board only serves its data to its own pages: a call from a page on this address counts as one
   const o = request.headers.get("Origin") || "", r = request.headers.get("Referer") || "";
   if (o === url.origin || r.startsWith(url.origin + "/")) fwd.headers.set(mark, "1");
+  // tells the board this came through Total, so its old-address redirect leaves it alone
+  fwd.headers.set("X-HQ-Via", "total");
   const res = await svc.fetch(fwd);
   const loc = res.headers.get("Location");
   if (loc && res.status >= 300 && res.status < 400) {

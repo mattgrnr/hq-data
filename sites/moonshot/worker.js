@@ -1882,12 +1882,24 @@ function hqaHarden(res) {
   for (const [k, v] of Object.entries(HQA_HEADERS)) if (!out.headers.has(k)) out.headers.set(k, v);
   return out;
 }
+// the old board addresses: everything now lives at total-hq.com/<sport>, so each old domain sends its visitors there,
+// keeping the rest of the link (path and query) so old bookmarks and shared links land in the same spot
+const HQA_MOVED = { "slam-hq": "nba", "slapshot-hq": "nhl", "touchdown-hq": "nfl", "futbol-hq": "soccer", "moonshot-hq": "mlb" };
+function hqaMoved(url, site, request) {
+  const key = HQA_MOVED[site];
+  if (!key || request.headers.get("X-HQ-Via") === "total") return null;
+  const h = url.hostname.replace(/^www\./, "");
+  if (h !== site + ".com" && !(site === "futbol-hq" && h === "soccer-hq.com")) return null;
+  return new Response(null, { status: 301, headers: { Location: "https://total-hq.com/" + key + (url.pathname === "/" ? "" : url.pathname) + url.search, "Cache-Control": "public, max-age=3600" } });
+}
 function hqaWrap(app, site, auth) {
   const inner = hqaGate(app, site, auth);
   return {
     ...inner,
     async fetch(request, env, ctx) {
       const url = new URL(request.url);
+      const moved = hqaMoved(url, site, request);
+      if (moved) return moved;
       // plain http never gets a page: everything moves to https first, before any cookie or form is involved
       if (url.protocol === "http:" && url.hostname !== "localhost" && !url.hostname.startsWith("127.")) {
         url.protocol = "https:";
