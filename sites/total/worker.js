@@ -838,6 +838,8 @@ h1 .badge{background:none;color:var(--hq);font-size:1em;font-weight:800;
 .pl-chip{display:inline-block;margin:0 6px 6px 0;padding:6px 11px;border-radius:999px;border:1px solid var(--rule);background:transparent;color:var(--mute);font:inherit;font-size:12.5px;cursor:pointer}
 .pl-chip.on{color:#0c1a10;background:var(--open);border-color:var(--open);font-weight:600}
 .pl-edit{border-style:dashed;color:var(--paper)}
+.pl-grp{margin:8px 0 6px;font-size:11.5px;color:var(--mute)}
+.pl-save{color:#0c1a10;background:var(--paper);border-color:var(--paper);font-weight:700}
 .pl-go{flex:1;text-align:center;padding:11px 14px;border:1px solid var(--open);border-radius:10px;background:var(--open);color:#0c1a10;font-weight:700;text-decoration:none;font-size:14px}
 .pl-cp{padding:11px 14px;border-radius:10px;border:1px solid var(--rule);background:rgba(255,255,255,.05);color:var(--paper);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .pl-warn{color:#fbbf24}
@@ -1016,7 +1018,7 @@ function plFresh(v){ return v.filter(function(l){ return !l.t || l.t > Date.now(
 function plRead(){ try { var v = JSON.parse(localStorage.getItem(PLKEY) || "[]"); return Array.isArray(v) ? { u:0, legs:v } : v; } catch(e){ return { u:0, legs:[] }; } }
 function plEnc(o){ return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,""); }
 function plDec(x){ x = x.replace(/-/g,"+").replace(/_/g,"/"); while(x.length % 4) x += "="; return JSON.parse(decodeURIComponent(escape(atob(x)))); }
-var PLU = 0, PLBK = null, PLMY = [], PLBETS = [], PLMYED = false;
+var PLU = 0, PLBK = null, PLMY = [], PLBETS = [], PLMYED = false, PLMYD = [];     // PLMYD: picks being edited, applied on Save
 function betSlim(l){ return { i:l.i, s:l.s, g:l.g, t:l.t, l:l.l, p:l.p, b:l.b, q:l.q, r:l.r }; }
 function betLast(b){ return (b.legs || []).reduce(function(m, l){ return Math.max(m, l.t || 0); }, 0); }
 function betsFresh(v){ var now = Date.now(); return (v || []).filter(function(b){ return b.end ? b.end > now - 2*86400e3 : !betLast(b) || betLast(b) > now - 2*86400e3; }).slice(0, 30); }
@@ -1177,9 +1179,10 @@ function renderParlay(mode){
   }).join("");
   // just your books, with Edit opening the full list; nothing picked means every book is priced
   h += '<div class="pl-sport">My books · change anytime in your profile</div><div class="pl-chips">'
-    + (PLMYED ? ["FD", "DK", "FAN", "HR", "MGM", "BR", "KAL", "POLY", "NOV", "PX"].map(function(bk){ return '<button class="pl-chip' + (PLMY.indexOf(bk) >= 0 ? ' on' : '') + '" data-my="' + bk + '">' + esc(nm(bk)) + '</button>'; }).join("")
+    + (PLMYED ? [["Sportsbooks", ["FD", "DK", "FAN", "HR", "MGM", "BR"]], ["Prediction markets", ["KAL", "POLY", "NOV", "PX"]]].map(function(g){ return '<div class="pl-grp">' + g[0] + '</div>'
+        + g[1].map(function(bk){ return '<button class="pl-chip' + (PLMYD.indexOf(bk) >= 0 ? ' on' : '') + '" data-my="' + bk + '">' + esc(nm(bk)) + '</button>'; }).join(""); }).join("")
       : (PLMY.length ? PLMY.map(function(bk){ return '<span class="pl-chip on">' + esc(nm(bk)) + '</span>'; }).join("") : '<span class="pl-chip on">All books</span>'))
-    + '<button class="pl-chip pl-edit">' + (PLMYED ? 'Done' : 'Edit') + '</button></div>';
+    + (PLMYED ? '<div class="pl-grp"><button class="pl-chip pl-save">Save</button><button class="pl-chip pl-edit pl-cancel">Cancel</button></div>' : '<button class="pl-chip pl-edit">Edit</button>') + '</div>';
   var gs = Object.keys(games), one = pick && gs.length === 1 ? (L.filter(function(l){ return l.u && l.u[pick.bk]; })[0] || { u:{} }).u[pick.bk] : null;
   var started = L.filter(function(l){ return l.t && Date.now() >= l.t; });
   // load every leg the book has; a leg it doesn't carry is named in the note above the buttons
@@ -1200,10 +1203,16 @@ function renderParlay(mode){
   var again = function(){ if(share) renderParlay("share"); else { plSave(PL); renderParlay(); } };
   el.querySelectorAll(".pl-leg button").forEach(function(b){ b.onclick = function(){ L.splice(+b.dataset.i, 1); again(); }; });
   el.querySelectorAll(".pl-bk[data-bk]").forEach(function(b){ b.onclick = function(){ if(share) SBK = b.dataset.bk; else PLBK = b.dataset.bk; again(); }; });
-  el.querySelectorAll(".pl-edit").forEach(function(b){ b.onclick = function(){ PLMYED = !PLMYED; if(share) renderParlay("share"); else renderParlay(); }; });
+  // picks are only a draft until Save: no price changes while you choose
+  var redraw = function(){ if(share) renderParlay("share"); else renderParlay(); };
+  el.querySelectorAll(".pl-edit").forEach(function(b){ b.onclick = function(){ if(!PLMYED) PLMYD = PLMY.slice(); PLMYED = !PLMYED; redraw(); }; });
   el.querySelectorAll(".pl-chip[data-my]").forEach(function(b){ b.onclick = function(){
-    var bk = b.dataset.my, at = PLMY.indexOf(bk);
-    if(at >= 0) PLMY.splice(at, 1); else PLMY.push(bk);
+    var bk = b.dataset.my, at = PLMYD.indexOf(bk);
+    if(at >= 0) PLMYD.splice(at, 1); else PLMYD.push(bk);
+    redraw();
+  }; });
+  el.querySelectorAll(".pl-save").forEach(function(b){ b.onclick = function(){
+    PLMY = PLMYD.slice(); PLMYED = false;
     if(PLBK && PLMY.length && PLMY.indexOf(PLBK) < 0) PLBK = null;
     if(SBK && PLMY.length && PLMY.indexOf(SBK) < 0) SBK = null;
     plSave(PL); renderParlay(); if(SHARED && SHARED.legs) renderParlay("share");
@@ -2197,7 +2206,8 @@ ${me.free_until > Date.now() ? `<dt>Premium</dt><dd>${me.free_until >= HQA_FOREV
 <h2>Preferences</h2>
 <form method="post" action="/account/prefs">
   <label class="f">My books <span style="color:var(--dim)">(betslips price only these; none ticked = every book)</span></label>
-  <div class="chips">${Object.entries(HQA_BOOKS).map(([k, v]) => `<label class="chip"><input type="checkbox" name="books" value="${k}"${(p.books || []).includes(k) ? " checked" : ""}><span>${v}</span></label>`).join("")}</div>
+  ${[["Sportsbooks", ["FD", "DK", "FAN", "HR", "MGM", "BR"]], ["Prediction markets", ["KAL", "POLY", "NOV", "PX"]]].map(([h, ks]) => `<div style="margin:10px 0 6px;font-size:13px;color:var(--dim)">${h}</div>
+  <div class="chips">${ks.map(k => `<label class="chip"><input type="checkbox" name="books" value="${k}"${(p.books || []).includes(k) ? " checked" : ""}><span>${HQA_BOOKS[k]}</span></label>`).join("")}</div>`).join("")}
   <label class="f" for="home" style="margin-top:14px">Home sport <span style="color:var(--dim)">(listed first on Total HQ)</span></label>
   <select id="home" name="home">${[["", "No favorite"], ["nfl", "NFL · Touchdown"], ["nhl", "NHL · Slapshot"], ["nba", "NBA · Slam"], ["soc", "Soccer · Futbol"], ["mlb", "MLB · Moonshot"]]
     .map(([k, v]) => `<option value="${k}"${p.home === k ? " selected" : ""}>${v}</option>`).join("")}</select>

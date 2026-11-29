@@ -351,7 +351,8 @@ ${me.free_until > Date.now() ? `<dt>Premium</dt><dd>${me.free_until >= HQA_FOREV
 <h2>Preferences</h2>
 <form method="post" action="/account/prefs">
   <label class="f">My books <span style="color:var(--dim)">(betslips price only these; none ticked = every book)</span></label>
-  <div class="chips">${Object.entries(HQA_BOOKS).map(([k, v]) => `<label class="chip"><input type="checkbox" name="books" value="${k}"${(p.books || []).includes(k) ? " checked" : ""}><span>${v}</span></label>`).join("")}</div>
+  ${[["Sportsbooks", ["FD", "DK", "FAN", "HR", "MGM", "BR"]], ["Prediction markets", ["KAL", "POLY", "NOV", "PX"]]].map(([h, ks]) => `<div style="margin:10px 0 6px;font-size:13px;color:var(--dim)">${h}</div>
+  <div class="chips">${ks.map(k => `<label class="chip"><input type="checkbox" name="books" value="${k}"${(p.books || []).includes(k) ? " checked" : ""}><span>${HQA_BOOKS[k]}</span></label>`).join("")}</div>`).join("")}
   <label class="f" for="home" style="margin-top:14px">Home sport <span style="color:var(--dim)">(listed first on Total HQ)</span></label>
   <select id="home" name="home">${[["", "No favorite"], ["nfl", "NFL · Touchdown"], ["nhl", "NHL · Slapshot"], ["nba", "NBA · Slam"], ["soc", "Soccer · Futbol"], ["mlb", "MLB · Moonshot"]]
     .map(([k, v]) => `<option value="${k}"${p.home === k ? " selected" : ""}>${v}</option>`).join("")}</select>
