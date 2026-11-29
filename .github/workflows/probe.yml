@@ -3,20 +3,8 @@ on: { push: { branches: [probe/sec] } }
 jobs:
   p:
     runs-on: ubuntu-latest
-    env:
-      PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with: { node-version: "22" }
       - run: |
-          node -e '
-          const src = require("fs").readFileSync("scripts/auth/live.js","utf8"); eval(src.replace(/^const /gm,"var "));
-          (async()=>{ for (const sp of ["nba","nhl"]) {
-            const q = new URLSearchParams({ apiKey: process.env.PROPLINE_KEY, markets: HQL_MARKETS[sp], includeLinks: "true", includeBookIds: "true" });
-            const d = await (await fetch("https://api.prop-line.com/v1/sports/"+HQL_SPORTS[sp][0]+"/odds?"+q)).json();
-            const ev = (Array.isArray(d)?d:d.events||d.data||[]).filter(e=>e.live).map(hqlSlim);
-            for (const e of ev) { const c={}; e.rows.forEach(r=>c[r.m]=(c[r.m]||0)+1); console.log(sp, e.a, "@", e.h, "rows", e.rows.length, JSON.stringify(c));
-              const one = e.rows.find(r=>r.m.startsWith("player")); if (one) console.log("   e.g.", one.d, one.m, one.s, one.pt, JSON.stringify(one.p));
-              console.log("   lines", JSON.stringify(e.rows.filter(r=>["h2h","spreads","totals"].includes(r.m)).map(r=>[r.m,r.s,r.pt,Object.keys(r.p).length]))); }
-          }})()'
+          for s in nba nhl; do echo "FEED $s $(curl -s -D /tmp/h https://total-hq.com/live/$s | base64 -w0)"; grep -i "access-control\|content-type\|cache" /tmp/h; done
+          curl -s -o /dev/null -w "options %{http_code}\n" -X OPTIONS -H "Origin: https://slam-hq.com" -H "Access-Control-Request-Method: GET" https://total-hq.com/live/nba
+          curl -s -D - -o /dev/null -H "Origin: https://slam-hq.com" https://total-hq.com/live/nba | grep -i "access-control\|HTTP/"
