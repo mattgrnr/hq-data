@@ -1,11 +1,13 @@
 name: probe
 on: { push: { branches: [probe/sec] } }
+permissions: { contents: write }
 jobs:
   p:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v5
+        with: { ref: probe/sec }
       - run: |
-          mkdir out; for s in nba nhl nfl; do curl -s -o out/feed-$s.json https://total-hq.com/live/$s; python3 -c "
-          import json;d=json.load(open('out/feed-$s.json'));print('$s',len(d.get('events',[])),[(e.get('ak'),e.get('hk'),len(e['rows'])) for e in d.get('events',[])])"; done
-      - uses: actions/upload-artifact@v4
-        with: { name: feeds, path: out }
+          mkdir -p feeds; for s in nba nhl; do curl -s -o feeds/feed-$s.json https://total-hq.com/live/$s; done
+          git config user.name probe; git config user.email probe@users.noreply.github.com
+          git checkout -B probe/feeds; git add feeds; git commit -qm feeds; git push -f origin probe/feeds
