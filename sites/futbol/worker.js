@@ -2056,13 +2056,19 @@ function paint(h){
   live.onblur = ()=>{ app.style.minHeight = ""; };
 }
 
+// leagues by popularity: the big five, then European cups, then the Americas and Saudi
+const LGORDER = [47, 87, 55, 54, 53, 42, 73, 10216, 130, 230, 536];
+function lgRank(id){ const i = LGORDER.indexOf(+id); return i < 0 ? 99 : i; }
 function render(){
   const all = sortedRows(), rows = filtered(all), top = rows[0];
   const games = dayGames();
   const lgs = [];
   for(const g of games){ if(!lgs.some(l=>l.id===g.lid)) lgs.push({ id:g.lid, name:g.league, n:0 }); }
   for(const g of games){ lgs.find(l=>l.id===g.lid).n++; }
-  const gl = F.lg==="all" ? games : games.filter(g=>String(g.lid)===F.lg);
+  lgs.sort((a,b)=>lgRank(a.id)-lgRank(b.id));
+  const gl = (F.lg==="all" ? games : games.filter(g=>String(g.lid)===F.lg)).slice().sort((a,b)=>lgRank(a.lid)-lgRank(b.lid) || String(a.t).localeCompare(String(b.t)));
+  const kick = g=>{ try { return new Date(g.t).toLocaleTimeString([], { hour:"numeric", minute:"2-digit" }); } catch(e){ return ""; } };
+  const gOpt = g=>'<option value="'+g.id+'"'+(F.game===String(g.id)?" selected":"")+'>'+esc(g.h)+' v '+esc(g.a)+(kick(g) ? ' · '+kick(g) : '')+'</option>';
   let h = '<header class="hero"><div class="topbar"><div>'
     + '<div class="brand">FUTBOL <b>HQ</b></div>'
     + '<div class="sub">'+esc(dayLabel(F.day))+' · '+games.length+' matches</div></div>'
@@ -2088,7 +2094,7 @@ function render(){
     + '<div class="ctrl"><label>League</label><select id="f-lg"><option value="all">All leagues</option>'
     + lgs.map(l=>'<option value="'+l.id+'"'+(F.lg===String(l.id)?" selected":"")+'>'+esc(l.name)+' ('+l.n+')</option>').join("")+'</select></div>'
     + '<div class="ctrl"><label>Match</label><select id="f-game"><option value="all">All matches</option>'
-    + gl.map(g=>'<option value="'+g.id+'"'+(F.game===String(g.id)?" selected":"")+'>'+esc(g.h)+' v '+esc(g.a)+'</option>').join("")+'</select></div>'
+    + (F.lg==="all" ? lgs.map(l=>'<optgroup label="'+esc(l.name)+'">'+gl.filter(g=>g.lid===l.id).map(gOpt).join("")+'</optgroup>').join("") : gl.map(gOpt).join(""))+'</select></div>'
     + '<div class="ctrl"><label>Position</label><select id="f-pos">'
     + [["all","All"],["3","Forwards"],["2","Midfielders"],["1","Defenders"]].map(o=>'<option value="'+o[0]+'"'+(F.pos===o[0]?" selected":"")+'>'+o[1]+'</option>').join("")+'</select></div>'
     + '<div class="ctrl"><label>Tier</label><select id="f-tier"><option value="all">All</option>'
