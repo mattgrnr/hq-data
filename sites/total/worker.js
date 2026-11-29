@@ -2769,7 +2769,7 @@ function hqgLeg(l, g) {
     const x = g.players ? g.players[q.pid] : null;
     const v = !x ? null : COMBO[q.st] ? COMBO[q.st].reduce((a, k) => a + (x[k] || 0), 0) : x[q.st];
     if (v == null) return fin ? { c: "miss", t: "Didn’t play" } : null;
-    const lbl = HQG_LBL[q.st] || q.st;
+    const lbl = (HQG_LBL[q.st] || q.st).replace(/^(goal|assist|point|shot|three)s/, (m, w) => v === 1 ? w : m);
     if (v >= q.k) return { c: "hit", t: v + " " + lbl };
     return fin ? { c: "miss", t: v + " " + lbl } : { c: "live", t: v + " " + lbl + " · " + (q.k - v) + " to go" };
   }
@@ -2849,7 +2849,7 @@ async function hqgMine(env, uid) {
 async function hqgGroup(env, gid, uid) {
   const g = await env.ACCOUNTS.prepare("SELECT * FROM groups WHERE id = ?").bind(gid).first();
   if (!g) return null;
-  const { results } = await env.ACCOUNTS.prepare("SELECT m.user_id, m.name, m.joined_at, u.photo_v FROM members m JOIN users u ON u.id = m.user_id WHERE m.group_id = ? ORDER BY m.joined_at").bind(gid).all();
+  const { results } = await env.ACCOUNTS.prepare("SELECT m.user_id, COALESCE(u.username, m.name) name, m.joined_at, u.photo_v FROM members m JOIN users u ON u.id = m.user_id WHERE m.group_id = ? ORDER BY m.joined_at").bind(gid).all();
   g.members = results || [];
   g.me = g.members.find(m => m.user_id === uid) || null;
   g.owner = g.owner_id === uid;
@@ -2948,8 +2948,7 @@ ${groups.length ? groups.map(g => `<a class="card row" href="/groups/${g.id}"><d
 <form method="post" action="/groups/new">
   <label class="f" for="gname">Group name</label>
   <input id="gname" type="text" name="name" maxlength="30" required>
-  <label class="f" for="yname" style="margin-top:12px">Your name in the group</label>
-  <input id="yname" type="text" name="you" maxlength="24" value="${hqaEsc(hqgDefaultName(me))}" required>
+  <input type="hidden" name="you" value="${hqaEsc(hqgDefaultName(me))}">
   <button class="btn go" type="submit">Start group</button>
 </form>
 <p class="fine">You’ll own it: only you can invite people, remove members or reset the invite link. Members only ever see the names people choose, never real names or emails.</p>`, me);
@@ -3005,8 +3004,7 @@ ${rows.map((r, i) => `<tr class="${r.uid === me.id ? "me" : ""}"><td class="rk"$
 <script>(function(){var b=document.getElementById("copy"),i=document.getElementById("inv");b.onclick=function(){var done=function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1600)};
 if(navigator.share){navigator.share({title:"Join ${hqaEsc(g.name).replace(/"/g, "")} on Total HQ",url:i.value}).catch(function(){});return;}
 try{navigator.clipboard.writeText(i.value).then(done,function(){i.select()})}catch(e){i.select()}}})();</script>`
-    : `<h2>Your name here</h2><form method="post" action="/groups/${g.id}/name"><input type="text" name="you" maxlength="24" value="${hqaEsc(g.me.name)}" aria-label="Your name in the group" required><button class="btn" type="submit">Save name</button></form>
-<form method="post" action="/groups/${g.id}/leave" style="margin-top:18px"><button class="btn quiet" type="submit" style="color:var(--hq)">Leave group</button></form>`;
+    : `<form method="post" action="/groups/${g.id}/leave" style="margin-top:18px"><button class="btn quiet" type="submit" style="color:var(--hq)">Leave group</button></form>`;
   return hqgShell(g.name, head + body + admin, me);
 }
 function hqgPostPage(me, groups, slip, sid, pick, error) {
@@ -3031,11 +3029,10 @@ function hqgJoinPage(me, g, n, error) {
 <p class="lede">${n} member${n === 1 ? "" : "s"}. Post betslips, tail your friends’ and see who’s up this week.</p>
 ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
 <form method="post" action="/join/${hqaEsc(g.invite)}">
-  <label class="f" for="yname">Your name in the group</label>
-  <input id="yname" type="text" name="you" maxlength="24" value="${hqaEsc(hqgDefaultName(me))}" required>
+  <input type="hidden" name="you" value="${hqaEsc(hqgDefaultName(me))}">
   <button class="btn go" type="submit">Join group</button>
 </form>
-<p class="fine">Members see the name you choose, never your real name or email.</p>`, me);
+<p class="fine">Members see your username${me.username ? " (" + hqaEsc(me.username) + ")" : ""} and photo, never your real name or email.</p>`, me);
 }
 
 // ---------- routes ----------
