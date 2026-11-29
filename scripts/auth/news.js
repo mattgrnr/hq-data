@@ -23,21 +23,28 @@ function hqnHtml(body) {
   return String(body || "").trim().split(/\n\s*\n/).map(block => {
     const lines = block.split("\n");
     if (lines.every(l => /^\s*- /.test(l))) return `<ul style="padding-left:20px;margin:0 0 16px">${lines.map(l => `<li style="margin:0 0 6px">${inline(l.replace(/^\s*- /, ""))}</li>`).join("")}</ul>`;
+    // a closing "P.S." reads as an aside: smaller and quieter than the letter
+    if (/^P\.S\./.test(lines[0])) return `<p style="margin:22px 0 0;padding-top:16px;border-top:1px solid #2C2E35;color:#A9A59C;font-size:14px">${lines.map(inline).join("<br>")}</p>`;
     return `<p style="margin:0 0 16px">${lines.map(inline).join("<br>")}</p>`;
   }).join("");
 }
 function hqnText(body) {
   return String(body || "").trim().replace(/\*\*(.+?)\*\*/g, "$1").replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, "$1 ($2)");
 }
+// dark like the boards: the logo first, then the letter; tables and bgcolor so mail apps keep the colors
 function hqnEmail(n, unsub) {
   return {
     subject: n.subject,
     text: hqnText(n.body) + "\n\nOpen Total HQ: https://total-hq.com\n\nYou're getting this because you asked for Total HQ updates. Unsubscribe: " + unsub,
-    html: `<div style="font-family:system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.55;color:#111;max-width:540px">
-<div style="font-family:Impact,'Arial Narrow',sans-serif;font-size:26px;letter-spacing:.5px;margin:0 0 18px">TOTAL <span style="color:#FF4D3D">HQ</span></div>
+    html: `<!doctype html><html><head><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"></head>
+<body style="margin:0;padding:0;background:#17191E">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#17191E" style="background:#17191E"><tr><td align="center" style="padding:28px 18px 36px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:540px"><tr><td style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.6;color:#ECE8E0">
+<div style="text-align:center;margin:0 0 26px"><img src="https://total-hq.com/email-logo.png" width="120" height="113" alt="Total HQ" style="display:inline-block;border:0;width:120px;height:auto"></div>
 ${hqnHtml(n.body)}
-<p style="margin:22px 0"><a href="https://total-hq.com" style="display:inline-block;background:#FF4D3D;color:#fff;text-decoration:none;font-weight:600;padding:12px 18px;border-radius:10px">Open Total HQ</a></p>
-<p style="color:#777;font-size:13px;margin:26px 0 0">You're getting this because you asked for Total HQ updates. <a href="${unsub}" style="color:#777">Unsubscribe</a></p></div>`,
+<p style="margin:26px 0"><a href="https://total-hq.com" style="display:inline-block;background:#FF4D3D;color:#fff;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:10px">Open Total HQ</a></p>
+<p style="color:#7D7A73;font-size:12.5px;margin:30px 0 0">You're getting this because you asked for Total HQ updates. <a href="${unsub}" style="color:#7D7A73">Unsubscribe</a></p>
+</td></tr></table></td></tr></table></body></html>`,
   };
 }
 async function hqnSend(env, url, n, people) {
