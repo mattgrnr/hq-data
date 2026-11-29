@@ -434,7 +434,7 @@ async function showSlip(id, env, url) {
   const slip = JSON.parse(raw);
   const dec = a => a > 0 ? 1 + a / 100 : 1 + 100 / (-a);
   const amer = d => d >= 2 ? "+" + Math.round((d - 1) * 100) : String(Math.round(-100 / (d - 1)));
-  const names = { DK: "DraftKings", FD: "FanDuel", MGM: "BetMGM", CZR: "Caesars", FAN: "Fanatics", ESPN: "ESPN Bet", BR: "BetRivers", HR: "Hard Rock" };
+  const names = { DK: "DraftKings", FD: "FanDuel", MGM: "BetMGM", CZR: "Caesars", FAN: "Fanatics", ESPN: "ESPN Bet", BR: "BetRivers", HR: "Hard Rock", KAL: "Kalshi", POLY: "Polymarket", NOV: "Novig", PX: "ProphetX" };
   let best = null;
   for (const bk of new Set(slip.legs.flatMap(l => Object.keys(l.a || {})))) {
     if (!slip.legs.every(l => l.a && l.a[bk] != null)) continue;
@@ -1074,14 +1074,14 @@ function price(a){
   if(ODEC) return (a > 0 ? 1 + a/100 : 1 + 100/-a).toFixed(2);
   return a > 0 ? "+" + a : String(a);
 }
-var BKNAME = { DK:"DraftKings", FD:"FanDuel", MGM:"BetMGM", CZR:"Caesars", FAN:"Fanatics", ESPN:"ESPN Bet", BR:"BetRivers", HR:"Hard Rock", BOV:"Bovada", PIN:"Pinnacle" };
+var BKNAME = { DK:"DraftKings", FD:"FanDuel", MGM:"BetMGM", CZR:"Caesars", FAN:"Fanatics", ESPN:"ESPN Bet", BR:"BetRivers", HR:"Hard Rock", KAL:"Kalshi", POLY:"Polymarket", NOV:"Novig", PX:"ProphetX", BOV:"Bovada", PIN:"Pinnacle" };
 function legPrices(l){ if(l.a) return l.a; var o = {}; o[l.b] = l.p; return o; }
 // a parlay is placed at one book, so it is priced book by book from that book's own prices
 // when My books can't take every leg: name the leg, and the books of ours that do have it
 function plMissing(L, pick, slip){
   if(!PLMY.length || !pick) return 'No single sportsbook has every leg right now. Remove a leg or swap it for one your book has.';
   var miss = L.filter(function(l){ return legPrices(l)[pick.bk] == null; }), one = miss.length === 1, bk = esc(BKNAME[pick.bk] || pick.bk), left = L.length - miss.length;
-  var alt = ["FD", "DK", "FAN", "HR", "MGM", "BR"].filter(function(b){ return b !== pick.bk && miss.every(function(l){ return legPrices(l)[b] != null; }); }).map(function(b){ return BKNAME[b]; });
+  var alt = ["FD", "DK", "FAN", "HR", "MGM", "BR", "KAL", "POLY", "NOV", "PX"].filter(function(b){ return b !== pick.bk && miss.every(function(l){ return legPrices(l)[b] != null; }); }).map(function(b){ return BKNAME[b]; });
   return '<b>' + (one ? esc(miss[0].l) + ' isn\u2019t' : miss.length + ' legs aren\u2019t') + ' at ' + bk + '.</b> '
     + (slip ? 'The button adds the other ' + left + (left === 1 ? ' leg' : '') + '.' : 'Remove ' + (one ? 'it' : 'them') + ' to bet the rest there.')
     + (alt.length ? ' ' + alt.slice(0, 3).join(', ').replace(/, ([^,]*)$/, ' and $1') + ' ' + (alt.length === 1 ? 'has' : 'have') + ' ' + (L.length === 2 ? 'both' : 'all ' + L.length) + ', if you use ' + (alt.length === 1 ? 'that book' : 'those books') + '.' : '');
@@ -1099,7 +1099,8 @@ function byBook(legs){
 }
 var BKHOME = { DK:"https://sportsbook.draftkings.com", FD:"https://sportsbook.fanduel.com", MGM:"https://sports.betmgm.com",
   CZR:"https://sportsbook.caesars.com", FAN:"https://sportsbook.fanatics.com", ESPN:"https://espnbet.com", BR:"https://www.betrivers.com",
-  HR:"https://app.hardrock.bet" };
+  HR:"https://app.hardrock.bet",
+  KAL:"https://kalshi.com/sports", POLY:"https://polymarket.com/sports", NOV:"https://novig.us", PX:"https://www.prophetx.co" };
 var SLIPLINK = {};
 function slipUrl(bk, legs){
   var ids = legs.map(function(l){ return (l.x || {})[bk]; });
@@ -1174,7 +1175,7 @@ function renderParlay(mode){
       + (b.n === L.length ? '<b>' + amer(b.d) + '</b>' : '<b class="pl-pt">' + amer(b.d) + '<i>' + b.n + ' of ' + L.length + ' legs</i></b>') + '</button>';
   }).join("");
   h += '<div class="pl-sport">My books' + (PLMY.length ? ' · only these are priced' : ' · tap the ones you use') + '</div><div class="pl-chips">'
-    + ["FD", "DK", "FAN", "HR", "MGM", "BR"].map(function(bk){ return '<button class="pl-chip' + (PLMY.indexOf(bk) >= 0 ? ' on' : '') + '" data-my="' + bk + '">' + esc(nm(bk)) + '</button>'; }).join("") + '</div>';
+    + ["FD", "DK", "FAN", "HR", "MGM", "BR", "KAL", "POLY", "NOV", "PX"].map(function(bk){ return '<button class="pl-chip' + (PLMY.indexOf(bk) >= 0 ? ' on' : '') + '" data-my="' + bk + '">' + esc(nm(bk)) + '</button>'; }).join("") + '</div>';
   var gs = Object.keys(games), one = pick && gs.length === 1 ? (L.filter(function(l){ return l.u && l.u[pick.bk]; })[0] || { u:{} }).u[pick.bk] : null;
   var started = L.filter(function(l){ return l.t && Date.now() >= l.t; });
   // load every leg the book has; a leg it doesn't carry is named in the note above the buttons
@@ -1607,7 +1608,7 @@ const HQA_TZS = [["Pacific/Honolulu", "Honolulu"], ["America/Anchorage", "Anchor
 const HQA_TZ_JS = tz => tz ? `<script>(function(z){try{new Intl.DateTimeFormat("en",{timeZone:z});}catch(e){return;}
 var D=Date.prototype;["toLocaleString","toLocaleDateString","toLocaleTimeString"].forEach(function(k){var f=D[k];D[k]=function(l,o){o=Object.assign({},o||{});if(!o.timeZone)o.timeZone=z;return f.call(this,l,o);};});
 var I=Intl.DateTimeFormat;function W(l,o){o=Object.assign({},o||{});if(!o.timeZone)o.timeZone=z;return new I(l,o);}W.prototype=I.prototype;W.supportedLocalesOf=I.supportedLocalesOf;Intl.DateTimeFormat=W;})(${JSON.stringify(tz)});</script>` : "";
-const HQA_BOOKS = { FD: "FanDuel", DK: "DraftKings", FAN: "Fanatics", HR: "Hard Rock", MGM: "BetMGM", BR: "BetRivers" };
+const HQA_BOOKS = { FD: "FanDuel", DK: "DraftKings", FAN: "Fanatics", HR: "Hard Rock", MGM: "BetMGM", BR: "BetRivers", KAL: "Kalshi", POLY: "Polymarket", NOV: "Novig", PX: "ProphetX" };
 function hqaPrefs(me) {
   let p = {};
   try { p = JSON.parse(me.prefs || "{}") || {}; } catch (e) {}
@@ -1684,7 +1685,7 @@ const HQA_LIVE = `<style>
 .bk.lv.hql-hide{display:none}
 </style>
 <script>(function(){
-var SP=HQ_ME.live,FEEDS=HQ_ME.lf||[],EV=[],ALL=SP==="all",SN={nba:"Slam",nhl:"Slapshot",nfl:"Touchdown",soccer:"Futbol"},SL={nba:"NBA",nhl:"NHL",nfl:"NFL",soccer:"Soccer"},AT=0,OPEN=null,BN={DK:"DraftKings",FD:"FanDuel",MGM:"BetMGM",CZR:"Caesars",FAN:"Fanatics",ESPN:"ESPN Bet",BR:"BetRivers",HR:"Hard Rock"};
+var SP=HQ_ME.live,FEEDS=HQ_ME.lf||[],EV=[],ALL=SP==="all",SN={nba:"Slam",nhl:"Slapshot",nfl:"Touchdown",soccer:"Futbol"},SL={nba:"NBA",nhl:"NHL",nfl:"NFL",soccer:"Soccer"},AT=0,OPEN=null,BN={DK:"DraftKings",FD:"FanDuel",MGM:"BetMGM",CZR:"Caesars",FAN:"Fanatics",ESPN:"ESPN Bet",BR:"BetRivers",HR:"Hard Rock",KAL:"Kalshi",POLY:"Polymarket",NOV:"Novig",PX:"ProphetX"};
 var W={player_points:"points",player_rebounds:"rebounds",player_assists:"assists",player_threes:"threes",player_points_rebounds_assists:"pts+reb+ast",
 player_goals:"goals",player_shots_on_goal:"shots on goal",player_anytime_td:"anytime TD",player_pass_yds:"pass yds",player_rush_yds:"rush yds",
 player_reception_yds:"rec yds",player_receptions:"receptions",anytime_goal_scorer:"to score",player_shots_on_target:"shots on target"};
@@ -2677,7 +2678,7 @@ async function hqaAuth(request, env, ctx, url) {
 const HQG_MAX_GROUPS = 10, HQG_MAX_MEMBERS = 50, HQG_FEED = 40;
 const HQG_LBL = { PTS: "pts", REB: "reb", AST: "ast", PRA: "pts+reb+ast", PR: "pts+reb", PA: "pts+ast", RA: "reb+ast", "3PM": "threes", STL: "stl", BLK: "blk",
   G: "goals", A: "assists", P: "points", S: "shots", GA: "goals+assists", T: "shots on target", TD: "TD", CYD: "rec yds", RYD: "rush yds", REC: "rec", PYD: "pass yds", PTD: "pass TD" };
-const HQG_BOOK = { FD: "FanDuel", DK: "DraftKings", FAN: "Fanatics", HR: "Hard Rock", MGM: "BetMGM", BR: "BetRivers" };
+const HQG_BOOK = { FD: "FanDuel", DK: "DraftKings", FAN: "Fanatics", HR: "Hard Rock", MGM: "BetMGM", BR: "BetRivers", KAL: "Kalshi", POLY: "Polymarket", NOV: "Novig", PX: "ProphetX" };
 
 let HQG_READY = false;
 async function hqgSchema(env) {
@@ -3482,7 +3483,8 @@ const HQL_MARKETS = {
   soccer: "h2h,totals,both_teams_to_score,anytime_goal_scorer,player_shots_on_target",
 };
 const HQL_BOOKS = { draftkings: "DK", fanduel: "FD", betmgm: "MGM", williamhill_us: "CZR", caesars: "CZR", fanatics: "FAN",
-  espnbet: "ESPN", betrivers: "BR", hardrock: "HR" };
+  espnbet: "ESPN", betrivers: "BR", hardrock: "HR",
+  kalshi: "KAL", polymarket: "POLY", novig: "NOV", prophetx: "PX" };
 const HQL_SLIP = { DK: 1, FD: 1, FAN: 1, MGM: 1, HR: 1 };
 
 // a spread is the same line from either side: count it by the home team's number

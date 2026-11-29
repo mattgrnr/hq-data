@@ -5,7 +5,7 @@
 const HQG_MAX_GROUPS = 10, HQG_MAX_MEMBERS = 50, HQG_FEED = 40;
 const HQG_LBL = { PTS: "pts", REB: "reb", AST: "ast", PRA: "pts+reb+ast", PR: "pts+reb", PA: "pts+ast", RA: "reb+ast", "3PM": "threes", STL: "stl", BLK: "blk",
   G: "goals", A: "assists", P: "points", S: "shots", GA: "goals+assists", T: "shots on target", TD: "TD", CYD: "rec yds", RYD: "rush yds", REC: "rec", PYD: "pass yds", PTD: "pass TD" };
-const HQG_BOOK = { FD: "FanDuel", DK: "DraftKings", FAN: "Fanatics", HR: "Hard Rock", MGM: "BetMGM", BR: "BetRivers" };
+const HQG_BOOK = { FD: "FanDuel", DK: "DraftKings", FAN: "Fanatics", HR: "Hard Rock", MGM: "BetMGM", BR: "BetRivers", KAL: "Kalshi", POLY: "Polymarket", NOV: "Novig", PX: "ProphetX" };
 
 let HQG_READY = false;
 async function hqgSchema(env) {

@@ -14,7 +14,8 @@ const HQL_MARKETS = {
   soccer: "h2h,totals,both_teams_to_score,anytime_goal_scorer,player_shots_on_target",
 };
 const HQL_BOOKS = { draftkings: "DK", fanduel: "FD", betmgm: "MGM", williamhill_us: "CZR", caesars: "CZR", fanatics: "FAN",
-  espnbet: "ESPN", betrivers: "BR", hardrock: "HR" };
+  espnbet: "ESPN", betrivers: "BR", hardrock: "HR",
+  kalshi: "KAL", polymarket: "POLY", novig: "NOV", prophetx: "PX" };
 const HQL_SLIP = { DK: 1, FD: 1, FAN: 1, MGM: 1, HR: 1 };
 
 // a spread is the same line from either side: count it by the home team's number

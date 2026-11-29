@@ -447,7 +447,8 @@ function plBtn(leg){
 }
 const BKHOME = { DK:"https://sportsbook.draftkings.com", FD:"https://sportsbook.fanduel.com", MGM:"https://sports.betmgm.com",
   CZR:"https://sportsbook.caesars.com", FAN:"https://sportsbook.fanatics.com", ESPN:"https://espnbet.com", BR:"https://www.betrivers.com",
-  HR:"https://app.hardrock.bet" };
+  HR:"https://app.hardrock.bet",
+  KAL:"https://kalshi.com/sports", POLY:"https://polymarket.com/sports", NOV:"https://novig.us", PX:"https://www.prophetx.co" };
 // links that drop every leg into a book's bet slip (null when a leg has no id at that book)
 const SLIPLINK = {};
 function slipUrl(bk, legs){
@@ -464,8 +465,8 @@ function slipUrl(bk, legs){
   if(bk === "MGM") return "https://sports.betmgm.com/en/sports?options=" + ids.map(encodeURIComponent).join(",");
   return null;
 }
-const MYBOOKS = ["FD", "DK", "FAN", "HR", "MGM", "BR"];
-const BKNAME = { DK:"DraftKings", FD:"FanDuel", MGM:"BetMGM", CZR:"Caesars", FAN:"Fanatics", ESPN:"ESPN Bet", BR:"BetRivers", HR:"Hard Rock", BOV:"Bovada", PIN:"Pinnacle" };
+const MYBOOKS = ["FD", "DK", "FAN", "HR", "MGM", "BR", "KAL", "POLY", "NOV", "PX"];
+const BKNAME = { DK:"DraftKings", FD:"FanDuel", MGM:"BetMGM", CZR:"Caesars", FAN:"Fanatics", ESPN:"ESPN Bet", BR:"BetRivers", HR:"Hard Rock", KAL:"Kalshi", POLY:"Polymarket", NOV:"Novig", PX:"ProphetX", BOV:"Bovada", PIN:"Pinnacle" };
 function amer(d){ return d >= 2 ? Math.round((d-1)*100) : Math.round(-100/(d-1)); }
 // a parlay is placed at one book, so it is priced book by book from that book's own prices
 function plMath(legs){

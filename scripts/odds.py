@@ -20,10 +20,12 @@ ROOT = Path(__file__).resolve().parent.parent
 API = "https://api.prop-line.com/v1"
 
 GAME = ["h2h", "spreads", "totals"]
-# US books people actually bet at, plus Pinnacle as the sharp reference
+# US books people actually bet at, the prediction markets, plus Pinnacle as the sharp reference
 SLIP = {"DK", "FD", "FAN", "MGM", "HR"}   # books whose bet slip can be loaded by link; DK/FD/FAN keep PropLine's outcome id, BetMGM and Hard Rock their own
 BOOKS = {"draftkings": "DK", "fanduel": "FD", "betmgm": "MGM", "williamhill_us": "CZR", "caesars": "CZR", "fanatics": "FAN",
-         "espnbet": "ESPN", "betrivers": "BR", "hardrock": "HR", "bovada": "BOV", "pinnacle": "PIN"}
+         "espnbet": "ESPN", "betrivers": "BR", "hardrock": "HR", "bovada": "BOV", "pinnacle": "PIN",
+         # prediction markets and exchanges: legal in states without sportsbooks, priced in the same odds format
+         "kalshi": "KAL", "polymarket": "POLY", "novig": "NOV", "prophetx": "PX"}
 SPORTS = {
     "nhl": (["hockey_nhl"], GAME + ["player_goals", "player_goals_2plus", "player_points", "player_points_1plus", "player_points_2plus", "player_shots_on_goal"]),
     "nba": (["basketball_nba"], GAME + ["player_points", "player_rebounds", "player_assists", "player_points_rebounds_assists",
