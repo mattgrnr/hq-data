@@ -5,11 +5,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for s in nhl nba; do curl -s https://total-hq.com/live/$s | python3 -c "
-          import json,sys; d=json.load(sys.stdin)
-          for e in d['events']:
-              pg=[r for r in e['rows'] if r['m'].startswith('player')]
-              print('$s', e['ak'],'@',e['hk'],'rows',len(e['rows']),'props',len(pg), sorted({b for r in pg for b in r['p']}))
-              for r in e['rows']:
-                  if 'draisaitl' in r['d'].lower() or 'mcdavid' in r['d'].lower(): print('    HIT', r['d'], r['m'], r['s'], r['pt'], r['p'])
-          "; done
+          for u in https://futleague-futbol-hq.wehttam30.workers.dev/ https://futbol-hq.com/ https://futleague-total-hq.wehttam30.workers.dev/login https://total-hq.com/login; do echo "$u -> $(curl -s -o /tmp/b -w '%{http_code} %{redirect_url}' $u) $(head -c 120 /tmp/b | tr '\n' ' ')"; done
