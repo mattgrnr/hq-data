@@ -15,6 +15,27 @@ id = "8c34921c4f624543815f310ecf29dd12"
 [triggers]
 crons = ["*/10 * * * *"]
 
+# the boards, reached under total-hq.com/nba, /nhl, /nfl, /soccer and /mlb (scripts/auth/total.js)
+[[services]]
+binding = "SLAM"
+service = "slam-hq"
+
+[[services]]
+binding = "SLAPSHOT"
+service = "slapshot-hq"
+
+[[services]]
+binding = "TOUCHDOWN"
+service = "touchdown-hq"
+
+[[services]]
+binding = "FUTBOL"
+service = "futbol-hq"
+
+[[services]]
+binding = "MOONSHOT"
+service = "moonshot-hq"
+
 # accounts: sign-in, sessions and visit counts (scripts/auth)
 [[d1_databases]]
 binding = "ACCOUNTS"

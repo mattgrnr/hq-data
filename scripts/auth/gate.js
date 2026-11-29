@@ -91,7 +91,10 @@ function hqaWrap(app, site, auth) {
         url.protocol = "https:";
         return hqaHarden(new Response(null, { status: 301, headers: { Location: url.href } }));
       }
-      return hqaHarden(await inner.fetch(request, env, ctx));
+      let res = await inner.fetch(request, env, ctx);
+      // one address: once Total can reach the boards, its pages send people to total-hq.com/nba and friends
+      if (site === "total-hq" && env.SLAM && typeof hqmHome === "function" && !/^\/(nba|nhl|nfl|soccer|mlb)(\/|$)/.test(url.pathname)) res = await hqmHome(res, url);
+      return hqaHarden(res);
     },
   };
 }
