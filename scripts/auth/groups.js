@@ -41,11 +41,14 @@ const HQG_FIRE = 3;   // hits in a row for the 🔥
 function hqgAgo(ms) {
   const m = Math.round((Date.now() - ms) / 60000);
   return m < 1 ? "just now" : m < 60 ? m + "m ago" : m < 1440 ? Math.round(m / 60) + "h ago" : m < 2880 ? "yesterday"
-    : new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Chicago" });
+    : `<time data-t="${ms}" data-f="d">${new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Chicago" })}</time>`;
 }
+// written in Central time on the server, then switched to the reader's own time zone in the browser
 function hqgWhen(ms) {
-  return new Date(ms).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" });
+  return `<time data-t="${ms}" data-f="w">${new Date(ms).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" })}</time>`;
 }
+const HQG_LOCAL = `<script>document.querySelectorAll("time[data-t]").forEach(function(e){try{var d=new Date(+e.dataset.t);
+e.textContent=e.dataset.f==="w"?d.toLocaleString([],{weekday:"short",hour:"numeric",minute:"2-digit"}):d.toLocaleDateString([],{month:"short",day:"numeric"});}catch(x){}});</script>`;
 function hqgName(s, n) { return String(s || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, n); }
 function hqgEnc(o) {
   const b = new TextEncoder().encode(JSON.stringify(o));
@@ -215,7 +218,7 @@ const HQG_CSS = `<style>
 .pick input:focus-visible+span{outline:2px solid var(--paper);outline-offset:2px}
 </style>`;
 function hqgShell(title, body) {
-  return hqaHtml(hqaPage(title + " · Total HQ", HQG_CSS + body));
+  return hqaHtml(hqaPage(title + " · Total HQ", HQG_CSS + body + HQG_LOCAL));
 }
 function hqgTop(back, label) {
   return `<div class="gtop"><a href="${back}">← ${hqaEsc(label)}</a><a href="/guide#groups">How groups work</a></div>`;
@@ -250,7 +253,7 @@ ${groups.length ? groups.map(g => `<a class="card row" href="/groups/${g.id}"><d
 function hqgLegs(legs, res) {
   return `<div class="legs">${legs.map((l, i) => {
     const r = res && res[i], c = r ? r.c : "";
-    const right = r ? hqaEsc(r.t) : l.t && l.t <= Date.now() ? "Started" : l.t ? hqaEsc(hqgWhen(l.t)) : "";
+    const right = r ? hqaEsc(r.t) : l.t && l.t <= Date.now() ? "Started" : l.t ? hqgWhen(l.t) : "";
     return `<div class="leg ${c}"><div class="dot"></div><div class="lt">${hqaEsc(l.l)}<span>${hqaEsc([l.s, l.g].filter(Boolean).join(" · "))}</span></div><div class="ls">${right}</div></div>`;
   }).join("")}</div>`;
 }
