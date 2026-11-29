@@ -2511,6 +2511,20 @@ function hqaGate(app, site, auth) {
   };
 }
 // ---------- signed-in extras on every page: the account badge and the person's preferences ----------
+// time zones people can pick in settings; Automatic (blank) follows the phone
+const HQA_TZS = [["Pacific/Honolulu", "Honolulu"], ["America/Anchorage", "Anchorage"], ["America/Los_Angeles", "Los Angeles · Pacific"], ["America/Phoenix", "Phoenix"],
+  ["America/Denver", "Denver · Mountain"], ["America/Chicago", "Chicago · Central"], ["America/New_York", "New York · Eastern"], ["America/Halifax", "Halifax"],
+  ["America/Mexico_City", "Mexico City"], ["America/Bogota", "Bogotá"], ["America/Lima", "Lima"], ["America/Santiago", "Santiago"], ["America/Argentina/Buenos_Aires", "Buenos Aires"],
+  ["America/Sao_Paulo", "São Paulo"], ["Europe/London", "London"], ["Europe/Dublin", "Dublin"], ["Europe/Lisbon", "Lisbon"], ["Europe/Madrid", "Madrid"], ["Europe/Paris", "Paris"],
+  ["Europe/Berlin", "Berlin"], ["Europe/Amsterdam", "Amsterdam"], ["Europe/Rome", "Rome"], ["Europe/Warsaw", "Warsaw"], ["Europe/Athens", "Athens"], ["Europe/Istanbul", "Istanbul"],
+  ["Europe/Moscow", "Moscow"], ["Africa/Lagos", "Lagos"], ["Africa/Johannesburg", "Johannesburg"], ["Africa/Cairo", "Cairo"], ["Asia/Riyadh", "Riyadh"], ["Asia/Dubai", "Dubai"],
+  ["Asia/Karachi", "Karachi"], ["Asia/Kolkata", "India"], ["Asia/Bangkok", "Bangkok"], ["Asia/Singapore", "Singapore"], ["Asia/Manila", "Manila"], ["Asia/Shanghai", "China"],
+  ["Asia/Seoul", "Seoul"], ["Asia/Tokyo", "Tokyo"], ["Australia/Perth", "Perth"], ["Australia/Adelaide", "Adelaide"], ["Australia/Brisbane", "Brisbane"],
+  ["Australia/Sydney", "Sydney · Melbourne"], ["Pacific/Auckland", "Auckland"]];
+// a picked time zone wins over the phone's: every date and time the page shows without naming a zone uses it
+const HQA_TZ_JS = tz => tz ? `<script>(function(z){try{new Intl.DateTimeFormat("en",{timeZone:z});}catch(e){return;}
+var D=Date.prototype;["toLocaleString","toLocaleDateString","toLocaleTimeString"].forEach(function(k){var f=D[k];D[k]=function(l,o){o=Object.assign({},o||{});if(!o.timeZone)o.timeZone=z;return f.call(this,l,o);};});
+var I=Intl.DateTimeFormat;function W(l,o){o=Object.assign({},o||{});if(!o.timeZone)o.timeZone=z;return new I(l,o);}W.prototype=I.prototype;W.supportedLocalesOf=I.supportedLocalesOf;Intl.DateTimeFormat=W;})(${JSON.stringify(tz)});</script>` : "";
 const HQA_BOOKS = { FD: "FanDuel", DK: "DraftKings", FAN: "Fanatics", HR: "Hard Rock", MGM: "BetMGM", BR: "BetRivers" };
 function hqaPrefs(me) {
   let p = {};
@@ -2521,6 +2535,7 @@ function hqaPrefs(me) {
     fin: !!p.fin,
     fmt: p.fmt === "dec" ? "dec" : "us",
     lang: HQA_LANGS.some(l => l[0] === p.lang) ? p.lang : "",
+    tz: HQA_TZS.some(z => z[0] === p.tz) ? p.tz : "",
   };
 }
 // My books changed on a board: keep the account's copy in step (same-site posts only)
@@ -2542,7 +2557,7 @@ async function hqaDecorate(res, me, url, site) {
     live: HQA_LIVE_SPORT[site] || "",
     lf: (HQA_LIVE_SPORT[site] === "all" ? ["nba", "nhl", "nfl", "soccer"] : HQA_LIVE_SPORT[site] ? [HQA_LIVE_SPORT[site]] : []).map(s => hqaTotal(url, site) + "/live/" + s) }).replace(/</g, "\\u003c");
   // before the page's own scripts: the account's My books go where the boards read them, and changes there flow back
-  const head = `<script>window.HQ_ME=${who};(function(){try{var k="hq.parlay",b=HQ_ME.p.books,ls=window.localStorage,set=Storage.prototype.setItem;
+  const head = HQA_TZ_JS(p.tz) + `<script>window.HQ_ME=${who};(function(){try{var k="hq.parlay",b=HQ_ME.p.books,ls=window.localStorage,set=Storage.prototype.setItem;
 if(b){var s=JSON.parse(ls.getItem(k)||"{}");if(Array.isArray(s))s={u:0,legs:s};if(JSON.stringify(s.my||[])!==JSON.stringify(b)){s.my=b;set.call(ls,k,JSON.stringify(s));}}
 var last=JSON.stringify(b||[]);Storage.prototype.setItem=function(key,v){set.apply(this,arguments);if(key!==k)return;try{var m=JSON.stringify(JSON.parse(v).my||[]);
 if(m!==last){last=m;fetch("/auth/prefs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({books:JSON.parse(m)})});}}catch(e){}};}catch(e){}})();</script>`;

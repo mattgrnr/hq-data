@@ -1593,6 +1593,20 @@ function hqaGate(app, site, auth) {
   };
 }
 // ---------- signed-in extras on every page: the account badge and the person's preferences ----------
+// time zones people can pick in settings; Automatic (blank) follows the phone
+const HQA_TZS = [["Pacific/Honolulu", "Honolulu"], ["America/Anchorage", "Anchorage"], ["America/Los_Angeles", "Los Angeles · Pacific"], ["America/Phoenix", "Phoenix"],
+  ["America/Denver", "Denver · Mountain"], ["America/Chicago", "Chicago · Central"], ["America/New_York", "New York · Eastern"], ["America/Halifax", "Halifax"],
+  ["America/Mexico_City", "Mexico City"], ["America/Bogota", "Bogotá"], ["America/Lima", "Lima"], ["America/Santiago", "Santiago"], ["America/Argentina/Buenos_Aires", "Buenos Aires"],
+  ["America/Sao_Paulo", "São Paulo"], ["Europe/London", "London"], ["Europe/Dublin", "Dublin"], ["Europe/Lisbon", "Lisbon"], ["Europe/Madrid", "Madrid"], ["Europe/Paris", "Paris"],
+  ["Europe/Berlin", "Berlin"], ["Europe/Amsterdam", "Amsterdam"], ["Europe/Rome", "Rome"], ["Europe/Warsaw", "Warsaw"], ["Europe/Athens", "Athens"], ["Europe/Istanbul", "Istanbul"],
+  ["Europe/Moscow", "Moscow"], ["Africa/Lagos", "Lagos"], ["Africa/Johannesburg", "Johannesburg"], ["Africa/Cairo", "Cairo"], ["Asia/Riyadh", "Riyadh"], ["Asia/Dubai", "Dubai"],
+  ["Asia/Karachi", "Karachi"], ["Asia/Kolkata", "India"], ["Asia/Bangkok", "Bangkok"], ["Asia/Singapore", "Singapore"], ["Asia/Manila", "Manila"], ["Asia/Shanghai", "China"],
+  ["Asia/Seoul", "Seoul"], ["Asia/Tokyo", "Tokyo"], ["Australia/Perth", "Perth"], ["Australia/Adelaide", "Adelaide"], ["Australia/Brisbane", "Brisbane"],
+  ["Australia/Sydney", "Sydney · Melbourne"], ["Pacific/Auckland", "Auckland"]];
+// a picked time zone wins over the phone's: every date and time the page shows without naming a zone uses it
+const HQA_TZ_JS = tz => tz ? `<script>(function(z){try{new Intl.DateTimeFormat("en",{timeZone:z});}catch(e){return;}
+var D=Date.prototype;["toLocaleString","toLocaleDateString","toLocaleTimeString"].forEach(function(k){var f=D[k];D[k]=function(l,o){o=Object.assign({},o||{});if(!o.timeZone)o.timeZone=z;return f.call(this,l,o);};});
+var I=Intl.DateTimeFormat;function W(l,o){o=Object.assign({},o||{});if(!o.timeZone)o.timeZone=z;return new I(l,o);}W.prototype=I.prototype;W.supportedLocalesOf=I.supportedLocalesOf;Intl.DateTimeFormat=W;})(${JSON.stringify(tz)});</script>` : "";
 const HQA_BOOKS = { FD: "FanDuel", DK: "DraftKings", FAN: "Fanatics", HR: "Hard Rock", MGM: "BetMGM", BR: "BetRivers" };
 function hqaPrefs(me) {
   let p = {};
@@ -1603,6 +1617,7 @@ function hqaPrefs(me) {
     fin: !!p.fin,
     fmt: p.fmt === "dec" ? "dec" : "us",
     lang: HQA_LANGS.some(l => l[0] === p.lang) ? p.lang : "",
+    tz: HQA_TZS.some(z => z[0] === p.tz) ? p.tz : "",
   };
 }
 // My books changed on a board: keep the account's copy in step (same-site posts only)
@@ -1624,7 +1639,7 @@ async function hqaDecorate(res, me, url, site) {
     live: HQA_LIVE_SPORT[site] || "",
     lf: (HQA_LIVE_SPORT[site] === "all" ? ["nba", "nhl", "nfl", "soccer"] : HQA_LIVE_SPORT[site] ? [HQA_LIVE_SPORT[site]] : []).map(s => hqaTotal(url, site) + "/live/" + s) }).replace(/</g, "\\u003c");
   // before the page's own scripts: the account's My books go where the boards read them, and changes there flow back
-  const head = `<script>window.HQ_ME=${who};(function(){try{var k="hq.parlay",b=HQ_ME.p.books,ls=window.localStorage,set=Storage.prototype.setItem;
+  const head = HQA_TZ_JS(p.tz) + `<script>window.HQ_ME=${who};(function(){try{var k="hq.parlay",b=HQ_ME.p.books,ls=window.localStorage,set=Storage.prototype.setItem;
 if(b){var s=JSON.parse(ls.getItem(k)||"{}");if(Array.isArray(s))s={u:0,legs:s};if(JSON.stringify(s.my||[])!==JSON.stringify(b)){s.my=b;set.call(ls,k,JSON.stringify(s));}}
 var last=JSON.stringify(b||[]);Storage.prototype.setItem=function(key,v){set.apply(this,arguments);if(key!==k)return;try{var m=JSON.stringify(JSON.parse(v).my||[]);
 if(m!==last){last=m;fetch("/auth/prefs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({books:JSON.parse(m)})});}}catch(e){}};}catch(e){}})();</script>`;
@@ -2183,6 +2198,9 @@ ${me.free_until > Date.now() ? `<dt>Premium</dt><dd>${me.free_until >= HQA_FOREV
   <label class="f" for="lang" style="margin-top:14px">Language</label>
   <select id="lang" name="lang" onchange="this.form.submit()">${[["", "Automatic · your phone's language"], ...HQA_LANGS]
     .map(([k, v]) => `<option value="${k}"${p.lang === k ? " selected" : ""}>${v}</option>`).join("")}</select>
+  <label class="f" for="tz" style="margin-top:14px">Time zone <span style="color:var(--dim)">(game times and group posts)</span></label>
+  <select id="tz" name="tz" onchange="this.form.submit()">${[["", "Automatic · your phone's time zone"], ...HQA_TZS.map(([k, v]) => [k, v + " (" + hqaOffset(k) + ")"])]
+    .map(([k, v]) => `<option value="${k}"${p.tz === k ? " selected" : ""}>${hqaEsc(v)}</option>`).join("")}</select>
   <label class="f" style="margin-top:14px">Odds format</label>
   <div class="chips"><label class="chip"><input type="radio" name="fmt" value="us"${p.fmt !== "dec" ? " checked" : ""}><span>American · +150</span></label><label class="chip"><input type="radio" name="fmt" value="dec"${p.fmt === "dec" ? " checked" : ""}><span>Decimal · 2.50</span></label></div>
   <label class="check"><input type="checkbox" name="fin" value="yes"${p.fin ? " checked" : ""}><span>Show finished games<small>Open the finished games and started players instead of folding them away.</small></span></label>
@@ -2210,6 +2228,10 @@ ${me.admin ? `<h2>Delete account</h2>
   <button class="btn quiet" type="submit" style="color:var(--hq)">Delete my account</button>
 </form>`}`);
 }
+// "GMT-6" for a zone, right now
+function hqaOffset(z) {
+  try { return (new Intl.DateTimeFormat("en-US", { timeZone: z, timeZoneName: "shortOffset" }).formatToParts(new Date()).find(x => x.type === "timeZoneName") || {}).value || ""; } catch (e) { return ""; }
+}
 async function hqaAccount(request, env, url, path) {
   const me = await hqaSession(request, env);
   if (!me) return hqaRedirect("/login?next=" + encodeURIComponent(path));
@@ -2232,6 +2254,7 @@ async function hqaAccount(request, env, url, path) {
     p.fin = f.get("fin") === "yes";
     p.fmt = f.get("fmt") === "dec" ? "dec" : "us";
     p.lang = HQA_LANGS.some(l => l[0] === f.get("lang")) ? String(f.get("lang")) : "";
+    p.tz = HQA_TZS.some(z => z[0] === f.get("tz")) ? String(f.get("tz")) : "";
     await db.prepare("UPDATE users SET prefs = ? WHERE id = ?").bind(JSON.stringify(p), me.id).run();
     return hqaHtml(hqaAccountPage({ ...me, prefs: JSON.stringify(p) }, "Preferences saved. They follow you to any device you sign in on."));
   }
@@ -2866,8 +2889,8 @@ const HQG_CSS = `<style>
 .pick input:checked+span{border-color:#F5C451;color:#F5C451;background:rgba(245,196,81,.08)}
 .pick input:focus-visible+span{outline:2px solid var(--paper);outline-offset:2px}
 </style>`;
-function hqgShell(title, body) {
-  return hqaHtml(hqaPage(title + " · Total HQ", HQG_CSS + body + HQG_LOCAL));
+function hqgShell(title, body, me) {
+  return hqaHtml(hqaPage(title + " · Total HQ", HQA_TZ_JS(me ? hqaPrefs(me).tz : "") + HQG_CSS + body + HQG_LOCAL));
 }
 function hqgTop(back, label) {
   return `<div class="gtop"><a href="${back}">← ${hqaEsc(label)}</a><a href="/guide#groups">How groups work</a></div>`;
@@ -2896,7 +2919,7 @@ ${groups.length ? groups.map(g => `<a class="card row" href="/groups/${g.id}"><d
   <input id="yname" type="text" name="you" maxlength="24" value="${hqaEsc(hqgDefaultName(me))}" required>
   <button class="btn go" type="submit">Start group</button>
 </form>
-<p class="fine">You’ll own it: only you can invite people, remove members or reset the invite link. Members only ever see the names people choose, never real names or emails.</p>`);
+<p class="fine">You’ll own it: only you can invite people, remove members or reset the invite link. Members only ever see the names people choose, never real names or emails.</p>`, me);
 }
 
 function hqgLegs(legs, res) {
@@ -2951,7 +2974,7 @@ if(navigator.share){navigator.share({title:"Join ${hqaEsc(g.name).replace(/"/g, 
 try{navigator.clipboard.writeText(i.value).then(done,function(){i.select()})}catch(e){i.select()}}})();</script>`
     : `<h2>Your name here</h2><form method="post" action="/groups/${g.id}/name"><input type="text" name="you" maxlength="24" value="${hqaEsc(g.me.name)}" aria-label="Your name in the group" required><button class="btn" type="submit">Save name</button></form>
 <form method="post" action="/groups/${g.id}/leave" style="margin-top:18px"><button class="btn quiet" type="submit" style="color:var(--hq)">Leave group</button></form>`;
-  return hqgShell(g.name, head + body + admin);
+  return hqgShell(g.name, head + body + admin, me);
 }
 function hqgPostPage(me, groups, slip, sid, pick, error) {
   const legs = slip.legs.filter(l => !l.t || l.t > Date.now()), o = hqgOdds(legs, slip.bk);
@@ -2967,7 +2990,7 @@ ${!legs.length ? `<p class="note">Every leg in this slip has started, so there�
   <input id="note" type="text" name="note" maxlength="140">
   <button class="btn go" type="submit">Post slip</button>
 </form>`}
-<p class="fine">Members see your legs and the price, and can tail it into their own betslip. It counts on the group’s leaderboard once every leg settles.</p>`);
+<p class="fine">Members see your legs and the price, and can tail it into their own betslip. It counts on the group’s leaderboard once every leg settles.</p>`, me);
 }
 function hqgJoinPage(me, g, n, error) {
   return hqgShell("Join " + g.name, `${hqgTop("/groups", "Groups")}
@@ -2979,7 +3002,7 @@ ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
   <input id="yname" type="text" name="you" maxlength="24" value="${hqaEsc(hqgDefaultName(me))}" required>
   <button class="btn go" type="submit">Join group</button>
 </form>
-<p class="fine">Members see the name you choose, never your real name or email.</p>`);
+<p class="fine">Members see the name you choose, never your real name or email.</p>`, me);
 }
 
 // ---------- routes ----------

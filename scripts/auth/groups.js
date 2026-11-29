@@ -217,8 +217,8 @@ const HQG_CSS = `<style>
 .pick input:checked+span{border-color:#F5C451;color:#F5C451;background:rgba(245,196,81,.08)}
 .pick input:focus-visible+span{outline:2px solid var(--paper);outline-offset:2px}
 </style>`;
-function hqgShell(title, body) {
-  return hqaHtml(hqaPage(title + " · Total HQ", HQG_CSS + body + HQG_LOCAL));
+function hqgShell(title, body, me) {
+  return hqaHtml(hqaPage(title + " · Total HQ", HQA_TZ_JS(me ? hqaPrefs(me).tz : "") + HQG_CSS + body + HQG_LOCAL));
 }
 function hqgTop(back, label) {
   return `<div class="gtop"><a href="${back}">← ${hqaEsc(label)}</a><a href="/guide#groups">How groups work</a></div>`;
@@ -247,7 +247,7 @@ ${groups.length ? groups.map(g => `<a class="card row" href="/groups/${g.id}"><d
   <input id="yname" type="text" name="you" maxlength="24" value="${hqaEsc(hqgDefaultName(me))}" required>
   <button class="btn go" type="submit">Start group</button>
 </form>
-<p class="fine">You’ll own it: only you can invite people, remove members or reset the invite link. Members only ever see the names people choose, never real names or emails.</p>`);
+<p class="fine">You’ll own it: only you can invite people, remove members or reset the invite link. Members only ever see the names people choose, never real names or emails.</p>`, me);
 }
 
 function hqgLegs(legs, res) {
@@ -302,7 +302,7 @@ if(navigator.share){navigator.share({title:"Join ${hqaEsc(g.name).replace(/"/g, 
 try{navigator.clipboard.writeText(i.value).then(done,function(){i.select()})}catch(e){i.select()}}})();</script>`
     : `<h2>Your name here</h2><form method="post" action="/groups/${g.id}/name"><input type="text" name="you" maxlength="24" value="${hqaEsc(g.me.name)}" aria-label="Your name in the group" required><button class="btn" type="submit">Save name</button></form>
 <form method="post" action="/groups/${g.id}/leave" style="margin-top:18px"><button class="btn quiet" type="submit" style="color:var(--hq)">Leave group</button></form>`;
-  return hqgShell(g.name, head + body + admin);
+  return hqgShell(g.name, head + body + admin, me);
 }
 function hqgPostPage(me, groups, slip, sid, pick, error) {
   const legs = slip.legs.filter(l => !l.t || l.t > Date.now()), o = hqgOdds(legs, slip.bk);
@@ -318,7 +318,7 @@ ${!legs.length ? `<p class="note">Every leg in this slip has started, so there�
   <input id="note" type="text" name="note" maxlength="140">
   <button class="btn go" type="submit">Post slip</button>
 </form>`}
-<p class="fine">Members see your legs and the price, and can tail it into their own betslip. It counts on the group’s leaderboard once every leg settles.</p>`);
+<p class="fine">Members see your legs and the price, and can tail it into their own betslip. It counts on the group’s leaderboard once every leg settles.</p>`, me);
 }
 function hqgJoinPage(me, g, n, error) {
   return hqgShell("Join " + g.name, `${hqgTop("/groups", "Groups")}
@@ -330,7 +330,7 @@ ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
   <input id="yname" type="text" name="you" maxlength="24" value="${hqaEsc(hqgDefaultName(me))}" required>
   <button class="btn go" type="submit">Join group</button>
 </form>
-<p class="fine">Members see the name you choose, never your real name or email.</p>`);
+<p class="fine">Members see the name you choose, never your real name or email.</p>`, me);
 }
 
 // ---------- routes ----------

@@ -358,6 +358,9 @@ ${me.free_until > Date.now() ? `<dt>Premium</dt><dd>${me.free_until >= HQA_FOREV
   <label class="f" for="lang" style="margin-top:14px">Language</label>
   <select id="lang" name="lang" onchange="this.form.submit()">${[["", "Automatic · your phone's language"], ...HQA_LANGS]
     .map(([k, v]) => `<option value="${k}"${p.lang === k ? " selected" : ""}>${v}</option>`).join("")}</select>
+  <label class="f" for="tz" style="margin-top:14px">Time zone <span style="color:var(--dim)">(game times and group posts)</span></label>
+  <select id="tz" name="tz" onchange="this.form.submit()">${[["", "Automatic · your phone's time zone"], ...HQA_TZS.map(([k, v]) => [k, v + " (" + hqaOffset(k) + ")"])]
+    .map(([k, v]) => `<option value="${k}"${p.tz === k ? " selected" : ""}>${hqaEsc(v)}</option>`).join("")}</select>
   <label class="f" style="margin-top:14px">Odds format</label>
   <div class="chips"><label class="chip"><input type="radio" name="fmt" value="us"${p.fmt !== "dec" ? " checked" : ""}><span>American · +150</span></label><label class="chip"><input type="radio" name="fmt" value="dec"${p.fmt === "dec" ? " checked" : ""}><span>Decimal · 2.50</span></label></div>
   <label class="check"><input type="checkbox" name="fin" value="yes"${p.fin ? " checked" : ""}><span>Show finished games<small>Open the finished games and started players instead of folding them away.</small></span></label>
@@ -385,6 +388,10 @@ ${me.admin ? `<h2>Delete account</h2>
   <button class="btn quiet" type="submit" style="color:var(--hq)">Delete my account</button>
 </form>`}`);
 }
+// "GMT-6" for a zone, right now
+function hqaOffset(z) {
+  try { return (new Intl.DateTimeFormat("en-US", { timeZone: z, timeZoneName: "shortOffset" }).formatToParts(new Date()).find(x => x.type === "timeZoneName") || {}).value || ""; } catch (e) { return ""; }
+}
 async function hqaAccount(request, env, url, path) {
   const me = await hqaSession(request, env);
   if (!me) return hqaRedirect("/login?next=" + encodeURIComponent(path));
@@ -407,6 +414,7 @@ async function hqaAccount(request, env, url, path) {
     p.fin = f.get("fin") === "yes";
     p.fmt = f.get("fmt") === "dec" ? "dec" : "us";
     p.lang = HQA_LANGS.some(l => l[0] === f.get("lang")) ? String(f.get("lang")) : "";
+    p.tz = HQA_TZS.some(z => z[0] === f.get("tz")) ? String(f.get("tz")) : "";
     await db.prepare("UPDATE users SET prefs = ? WHERE id = ?").bind(JSON.stringify(p), me.id).run();
     return hqaHtml(hqaAccountPage({ ...me, prefs: JSON.stringify(p) }, "Preferences saved. They follow you to any device you sign in on."));
   }
