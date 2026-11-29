@@ -6,8 +6,14 @@ const HQP_RESERVED = /^(admin|administrator|root|support|help|total|totalhq|tota
 function hqpName(s, max) { return String(s || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, max); }
 // kept exactly as typed (YBT stays YBT); lookups and uniqueness ignore case, so nobody can register a lookalike
 function hqpUser(s) { return String(s || "").trim().replace(/^@/, ""); }
+// a starting username from the email: "katieingram9@gmail.com" -> "katieingram9"
+function hqpSuggest(me) {
+  const s = String((me && me.email) || "").split("@")[0].replace(/[^A-Za-z0-9_.]/g, "").replace(/^[._]+|[._]+$/g, "").slice(0, 20);
+  return s.length >= 3 && !/relay|privaterelay/i.test(String(me && me.email)) ? s : "";
+}
 function hqpUserProblem(u) {
   u = String(u || "").toLowerCase();
+  if (u.includes("@")) return "Use a username, not your email address.";
   if (u.length < 3 || u.length > 20) return "Usernames are 3 to 20 characters.";
   if (!/^[a-z0-9_.]+$/.test(u)) return "Usernames can use letters, numbers, underscores and periods.";
   if (/^[._]|[._]$|\.\./.test(u)) return "A username can't start or end with a period or underscore.";
@@ -46,7 +52,7 @@ async function hqpServePhoto(env, id) {
 
 // name, username and photo from a form; returns an error message, or "" once saved
 async function hqpSave(env, me, f, photoToo) {
-  const first = hqpName(f.get("first"), 40), last = hqpName(f.get("last"), 40), username = hqpUser(f.get("username"));
+  const first = hqpName(f.get("first"), 40), last = hqpName(f.get("last"), 40), username = hqpUser(f.get("handle") ?? f.get("username"));
   if (!first || !last) return "Add your first and last name.";
   const bad = hqpUserProblem(username);
   if (bad) return bad;
@@ -75,7 +81,19 @@ function hqpFields(v, me, locked) {
   <input id="plast" type="text" name="last" maxlength="40" autocomplete="family-name" required value="${hqaEsc(v.last || "")}"></div></div>
   ${locked ? `<label class="f" style="margin-top:12px">Username</label>
   <div class="ulock"><span>@${hqaEsc(v.username || "")}</span><button type="button" id="uedit">Edit</button></div>` : `<label class="f" for="puser" style="margin-top:12px">Username <span style="color:var(--dim)">(what people in your groups see, and you can sign in with it)</span></label>
-  <input id="puser" type="text" name="username" maxlength="20" minlength="3" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" pattern="@?[A-Za-z0-9_.]{3,20}" required value="${hqaEsc(v.username || "")}">`}
+  <input id="puser" type="text" name="handle" maxlength="40" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required value="${hqaEsc(v.username || hqpSuggest(me))}">
+  <p class="fine" id="puhint" style="margin-top:6px" aria-live="polite"></p>
+  <script>(function(){ var i=document.getElementById('puser'), h=document.getElementById('puhint'), t=null;
+    // phones like to drop the email address in here: keep the part before the @, and say so, instead of a cryptic error
+    function tidy(){ var v=i.value; if(/^.+@/.test(v)){ i.value=v.split('@')[0].replace(/[^A-Za-z0-9_.]/g,'').slice(0,20); h.className='fine'; h.textContent='A username can’t be an email address, so we kept the part before the @. Change it if you like.'; return true; } return false; }
+    function check(){ clearTimeout(t); var v=i.value.trim().replace(/^@/,''); i.setCustomValidity('');
+      if(!v){ h.textContent=''; return; }
+      t=setTimeout(function(){ fetch('/account/username-check?u='+encodeURIComponent(v),{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(j){
+        if(i.value.trim().replace(/^@/,'')!==v) return; h.className='fine '+(j.ok?'ucheck-ok':'ucheck-bad'); h.textContent=j.ok?'@'+v+' is available':j.msg; i.setCustomValidity(j.ok?'':j.msg); }).catch(function(){}); },300); }
+    i.addEventListener('input',function(){ var cut=tidy(); if(!cut) check(); else setTimeout(check,1200); });
+    i.addEventListener('invalid',function(){ if(!i.value) i.setCustomValidity('Pick a username: 3 to 20 letters, numbers, _ or .'); });
+    if(tidy()) setTimeout(check,1200); else if(i.value) check(); })();</script>
+  <style>.ucheck-ok{color:var(--open)}.ucheck-bad{color:var(--hq)}</style>`}
   <label class="f" style="margin-top:14px">Profile photo <span style="color:var(--dim)">(optional)</span></label>
   <div class="phrow"><span class="phwrap"><span class="phav" id="phav">${pic ? `<img src="${pic}" alt="">` : init}</span>
   <button type="button" class="phx" id="phx" aria-label="Remove photo"${pic ? "" : " hidden"}>✕</button></span>
@@ -120,7 +138,7 @@ async function hqpSetup(request, env, url) {
   }
   const f = await hqaForm(request), to = String(f.get("next") || "/");
   const err = await hqpSave(env, me, f, true);
-  if (err) return hqaHtml(hqpSetupPage(me, to, { first: f.get("first"), last: f.get("last"), username: f.get("username") }, err), 400);
+  if (err) return hqaHtml(hqpSetupPage(me, to, { first: f.get("first"), last: f.get("last"), username: f.get("handle") ?? f.get("username") }, err), 400);
   return hqaRedirect(hqaSafeNext(to, url));
 }
 // ---------- the one email asking existing members to finish setting up ----------
