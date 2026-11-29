@@ -682,7 +682,10 @@ header{padding:30px 0 0}
 .toprow{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .howlink{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--mute);text-decoration:none;white-space:nowrap}
 .howlink:hover{color:var(--paper)}
-.toplinks{display:flex;gap:16px;align-items:center}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px}.bar h1{white-space:nowrap}
+.toplinks{display:flex;gap:8px;align-items:center}
+.ico{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--paper);color:var(--void);text-decoration:none;font:700 16px/1 system-ui,sans-serif;flex:none}
+.ico svg{width:18px;height:18px}.ico:focus-visible{outline:2px solid var(--paper);outline-offset:2px}
 .howlink .gi svg{width:13px;height:13px}
 .howlink .qm{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--paper);color:var(--void);font-size:11px;font-weight:700;line-height:1}
 .rule{height:1px;background:var(--rule);margin:12px 0 20px}
@@ -920,9 +923,8 @@ footer{margin-top:32px;padding-top:18px;border-top:1px solid var(--rule);
 <div class="wrap">
 
   <header>
-    <div class="toprow"><div class="eyebrow">Every sport · Scored 0–100</div><div class="toplinks"><a class="howlink" href="/groups"><span class="qm gi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M3.5 19c.7-3 2.8-4.6 5.5-4.6s4.8 1.6 5.5 4.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16.5" cy="9.5" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M17 14.6c2 .4 3.2 1.8 3.6 4.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>Groups</a><a class="howlink" href="/guide"><span class="qm">?</span>How HQ works</a></div></div>
+    <div class="bar"><h1>TOTAL<span class="badge">HQ</span></h1><div class="toplinks" data-hqme><a class="ico" href="/groups" aria-label="Groups" title="Groups"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M3.5 19c.7-3 2.8-4.6 5.5-4.6s4.8 1.6 5.5 4.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16.5" cy="9.5" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M17 14.6c2 .4 3.2 1.8 3.6 4.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></a><a class="ico" href="/guide" aria-label="How HQ works" title="How HQ works">?</a></div></div>
     <div class="rule"></div>
-    <h1>TOTAL<span class="badge">HQ</span></h1>
   </header>
 <div class="hqnew" id="hqnew" hidden><span>New here?</span><a href="/guide">See how it works</a><button type="button" aria-label="Dismiss">×</button></div>
 <script>(function(){ var e = document.getElementById("hqnew"); function done(){ try{ localStorage.setItem("hq.guide", "1"); }catch(x){} }
@@ -1668,6 +1670,7 @@ if(m!==last){last=m;fetch("/auth/prefs",{method:"POST",headers:{"Content-Type":"
 font:700 15px/1 system-ui,sans-serif;text-decoration:none;margin-left:8px;align-self:center}.hq-me{overflow:hidden}.hq-me img{width:100%;height:100%;object-fit:cover;display:block}.hq-me:focus-visible{outline:2px solid #EDEAE3;outline-offset:2px}</style>
 <script>(function(){function put(){if(document.querySelector(".hq-me"))return;var a=document.createElement("a");a.className="hq-me";a.href=HQ_ME.a;if(HQ_ME.ph){var im=document.createElement("img");im.src=HQ_ME.ph;im.alt="";a.appendChild(im);}else a.textContent=HQ_ME.n;a.title="Your account";a.setAttribute("aria-label","Your account");
 var t=document.getElementById("btn-refresh");if(t){t.insertAdjacentElement("afterend",a);return;}
+var r=document.querySelector("[data-hqme]");if(r){a.style.marginLeft="0";r.appendChild(a);return;}
 var h=document.querySelector("header h1");if(!h)return;h.parentNode.style.position="relative";a.style.position="absolute";a.style.right="0";
 a.style.top=(h.offsetTop+h.offsetHeight/2-17)+"px";h.insertAdjacentElement("afterend",a);}
 put();new MutationObserver(put).observe(document.body,{childList:true,subtree:true});})();</script>`;
