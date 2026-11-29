@@ -19,9 +19,10 @@ jobs:
                       for r in rows:
                           for bk,p in r[3].items():
                               cnt[bk]=cnt.get(bk,0)+1
-                              if bk in ("KAL","POLY","NOV","PX") and (bk,m) not in ex: ex[(bk,m)]=(r[0],r[1],r[2],p,{b:v for b,v in r[3].items() if b in ("DK","FD")})
+                              if bk in ("KAL","POLY","NOV","PX") and m in ("h2h","spreads") and (bk,m) not in ex: ex[(bk,m)]=(r[0],r[1],r[2],p,{b:v for b,v in r[3].items() if b in ("DK","FD")})
                   for bk in ev.get("lk",{}):
                       if bk in ("KAL","POLY","NOV","PX"): cnt["link_"+bk]=cnt.get("link_"+bk,0)+1
-              print(s, sorted(cnt.items(), key=lambda x:-x[1]))
+              names={r[0] for ev in d["events"] for m in ("h2h",) for r in ev["m"].get(m,[])}
+              print(s, "h2h names sample", sorted(names)[:12])
               for k,v in list(ex.items())[:14]: print("  ",k,v)
           PY
