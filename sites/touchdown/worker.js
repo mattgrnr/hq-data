@@ -2776,7 +2776,8 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function dec(p){return p>0?1+p/100:1+100/-p;}
 function px(p){try{if(typeof gPrice==="function")return gPrice(p);}catch(e){}return p>0?"+"+p:String(p);}
 function mine(){try{return typeof PLMY!=="undefined"&&PLMY.length?PLMY:null;}catch(e){return null;}}
-function best(r){var my=mine(),b=null;for(var k in r.p){if(my&&my.indexOf(k)<0)continue;if(!b||dec(r.p[k])>dec(r.p[b]))b=k;}return b;}
+// best price at the books you use; if none of them has this live line, the best price anywhere
+function best(r){var my=mine(),b=null,any=null;for(var k in r.p){if(!any||dec(r.p[k])>dec(r.p[any]))any=k;if(my&&my.indexOf(k)<0)continue;if(!b||dec(r.p[k])>dec(r.p[b]))b=k;}return b||any;}
 function gname(e){return (e.ak||e.a)+" @ "+(e.hk||e.h);}
 function team(e,r){return r.s==="home"?(e.hk||e.h):r.s==="away"?(e.ak||e.a):r.s==="draw"?"Draw":r.n;}
 function pt(v){return v>0?"+"+v:String(v);}
@@ -2791,7 +2792,7 @@ function label(e,r){
 }
 function leg(e,r,lb,bk){
   var site=ALL||typeof PSITE==="undefined"?SN[e.sp]||"HQ":PSITE,g=gname(e),pr=r.p,imp=1/dec(pr[bk]);
-  var a={},my=mine();for(var k in pr){if(!my||my.indexOf(k)>=0)a[k]=pr[k];}
+  var a={},my=mine();for(var k in pr){if(!my||my.indexOf(k)>=0||k===bk)a[k]=pr[k];}
   return {i:site+"|"+g+"|"+lb+"|live",s:site,g:g,l:lb+" (live)",p:pr[bk],b:bk,a:a,u:e.lk||{},x:r.x||{},o:Math.round(1000*imp)/1000,k:Math.round(1000*imp)/1000,lv:1};
 }
 function row(e,r){
@@ -2830,7 +2831,9 @@ function strip(){
 var MK={nhl:{G:"player_goals",P:"player_points",S:"player_shots_on_goal"},nba:{PTS:"player_points",REB:"player_rebounds",AST:"player_assists",PRA:"player_points_rebounds_assists","3PM":"player_threes"},
 nfl:{TD:"player_anytime_td",PYD:"player_pass_yds",CYD:"player_reception_yds",RYD:"player_rush_yds",REC:"player_receptions"},soccer:{G:"anytime_goal_scorer",T:"player_shots_on_target"}};
 function nk(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z]/g,"");}
-function find(name,m){var n=nk(name),hit=null;EV.forEach(function(e){e.rows.forEach(function(r){if(r.m!==m||nk(r.d)!==n||r.s==="under"||r.s==="no")return;if(!hit||(hit.r.s==="yes"&&r.s==="over"))hit={e:e,r:r};});});return hit;}
+function find(name,m){var n=nk(name),hit=null;EV.forEach(function(e){e.rows.forEach(function(r){if(r.m!==m||nk(r.d)!==n||r.s==="under"||r.s==="no")return;var c={e:e,r:r};if(!hit||rank(c)<rank(hit))hit=c;});});return hit;}
+// the most likely line first (1+ before 2+), then the better price
+function rank(c){var pt=c.r.pt==null?0.5:c.r.pt,top=0;for(var k in c.r.p)top=Math.max(top,dec(c.r.p[k]));return pt*1000-top;}
 function cards(){
   if(ALL||typeof LVROW==="undefined")return;var st;try{st=F.stat;}catch(x){return;}
   var m=(MK[SP]||{})[st];
