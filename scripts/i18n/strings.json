@@ -1,0 +1,438 @@
+{
+"New here?": [
+"¿Eres nuevo?",
+"Primeira vez aqui?"
+],
+"See how it works": [
+"Mira cómo funciona",
+"Veja como funciona"
+],
+"Groups": [
+"Grupos",
+"Grupos"
+],
+"How HQ works": [
+"Cómo funciona HQ",
+"Como o HQ funciona"
+],
+"Results Dashboard": [
+"Resultados",
+"Resultados"
+],
+"Matches": [
+"Partidos",
+"Jogos"
+],
+"Leagues": [
+"Ligas",
+"Ligas"
+],
+"Search": [
+"Buscar",
+"Buscar"
+],
+"Today": [
+"Hoy",
+"Hoje"
+],
+"Tomorrow": [
+"Mañana",
+"Amanhã"
+],
+"Yesterday": [
+"Ayer",
+"Ontem"
+],
+"League": [
+"Liga",
+"Liga"
+],
+"All leagues": [
+"Todas las ligas",
+"Todas as ligas"
+],
+"Match": [
+"Partido",
+"Jogo"
+],
+"All matches": [
+"Todos los partidos",
+"Todos os jogos"
+],
+"Position": [
+"Posición",
+"Posição"
+],
+"All": [
+"Todos",
+"Todos"
+],
+"Forwards": [
+"Delanteros",
+"Atacantes"
+],
+"Midfielders": [
+"Mediocampistas",
+"Meio-campistas"
+],
+"Defenders": [
+"Defensas",
+"Defensores"
+],
+"Tier": [
+"Nivel",
+"Nível"
+],
+"Rank · Player · Matchup": [
+"Puesto · Jugador · Rival",
+"Posição · Jogador · Confronto"
+],
+"to score": [
+"para marcar",
+"para marcar"
+],
+"How to read this": [
+"Cómo leer esto",
+"Como ler isto"
+],
+"Penalty duty": [
+"Lanza penales",
+"Cobra pênaltis"
+],
+"Expected minutes": [
+"Minutos esperados",
+"Minutos esperados"
+],
+"Team attack": [
+"Ataque del equipo",
+"Ataque do time"
+],
+"Recent shooting": [
+"Tiros recientes",
+"Finalizações recentes"
+],
+"Goals": [
+"Goles",
+"Gols"
+],
+"Goals this season": [
+"Goles esta temporada",
+"Gols nesta temporada"
+],
+"Proj goals tonight": [
+"Goles proyectados hoy",
+"Gols projetados hoje"
+],
+"Chance to score": [
+"Probabilidad de marcar",
+"Chance de marcar"
+],
+"The rest": [
+"El resto",
+"O restante"
+],
+"Kickoff": [
+"Inicio",
+"Início"
+],
+"Lineup": [
+"Alineación",
+"Escalação"
+],
+"Predicted starter": [
+"Titular probable",
+"Titular provável"
+],
+"Minutes this season": [
+"Minutos esta temporada",
+"Minutos nesta temporada"
+],
+"Shots · on target this season": [
+"Tiros · al arco esta temporada",
+"Finalizações · no alvo nesta temporada"
+],
+"Started last match": [
+"Fue titular el último partido",
+"Titular no último jogo"
+],
+"Likely starter": [
+"Probable titular",
+"Provável titular"
+],
+"Not out yet": [
+"Aún sin confirmar",
+"Ainda não confirmado"
+],
+"How the model works": [
+"Cómo funciona el modelo",
+"Como o modelo funciona"
+],
+"Privacy": [
+"Privacidad",
+"Privacidade"
+],
+"Scores and projections are estimates, not guarantees, and book prices move.": [
+"Los puntajes y proyecciones son estimaciones, no garantías, y las cuotas cambian.",
+"As notas e projeções são estimativas, não garantias, e as odds mudam."
+],
+"player or team…": [
+"jugador o equipo…",
+"jogador ou time…"
+],
+"Draw": [
+"Empate",
+"Empate"
+],
+"Projected": [
+"Proyectado",
+"Projetado"
+],
+"Best bet": [
+"Mejor apuesta",
+"Melhor aposta"
+],
+"goal or assist": [
+"gol o asistencia",
+"gol ou assistência"
+],
+"to win": [
+"gana",
+"vence"
+],
+"goals": [
+"goles",
+"gols"
+],
+"to assist": [
+"para asistir",
+"para dar assistência"
+],
+"Assists": [
+"Asistencias",
+"Assistências"
+],
+"Assists this season": [
+"Asistencias esta temporada",
+"Assistências nesta temporada"
+],
+"Proj assists tonight": [
+"Asistencias proyectadas hoy",
+"Assistências projetadas hoje"
+],
+"Chance to assist": [
+"Probabilidad de asistir",
+"Chance de assistência"
+],
+"Book": [
+"Casa",
+"Casa"
+],
+"Accuracy": [
+"Precisión",
+"Precisão"
+],
+"Shots on target": [
+"Tiros al arco",
+"Finalizações no alvo"
+],
+"Shots": [
+"Tiros",
+"Finalizações"
+],
+"No results yet": [
+"Aún no hay resultados",
+"Ainda sem resultados"
+],
+"Avg chance": [
+"Prob. media",
+"Chance média"
+],
+"Best bets in this game": [
+"Mejores apuestas del partido",
+"Melhores apostas do jogo"
+],
+"Best price": [
+"Mejor cuota",
+"Melhor odd"
+],
+"Bets": [
+"Apuestas",
+"Apostas"
+],
+"Betslip cleared": [
+"Boleto vaciado",
+"Bilhete limpo"
+],
+"Board unavailable": [
+"Tablero no disponible",
+"Painel indisponível"
+],
+"Books said": [
+"Según las casas",
+"Segundo as casas"
+],
+"Chance of a goal or assist": [
+"Probabilidad de gol o asistencia",
+"Chance de gol ou assistência"
+],
+"Clear betslip": [
+"Vaciar boleto",
+"Limpar bilhete"
+],
+"Full board for this game": [
+"Tablero completo del partido",
+"Painel completo do jogo"
+],
+"Full board": [
+"Tablero completo",
+"Painel completo"
+],
+"GAMES": [
+"JUEGOS",
+"JOGOS"
+],
+"Games": [
+"Partidos",
+"Jogos"
+],
+"Happened": [
+"Ocurrió",
+"Aconteceu"
+],
+"How often it happened": [
+"Con qué frecuencia ocurrió",
+"Com que frequência aconteceu"
+],
+"How our chances held up": [
+"Cómo resultaron nuestras probabilidades",
+"Como nossas chances se saíram"
+],
+"How our game lines held up": [
+"Cómo resultaron nuestras líneas",
+"Como nossas linhas se saíram"
+],
+"Loading results": [
+"Cargando resultados",
+"Carregando resultados"
+],
+"Market": [
+"Mercado",
+"Mercado"
+],
+"Model expected": [
+"Esperado por el modelo",
+"Esperado pelo modelo"
+],
+"My books": [
+"Mis casas",
+"Minhas casas"
+],
+"No book line yet": [
+"Aún sin cuota",
+"Ainda sem odd"
+],
+"No game projections yet": [
+"Aún sin proyecciones",
+"Ainda sem projeções"
+],
+"No games tomorrow yet": [
+"Aún no hay partidos mañana",
+"Ainda não há jogos amanhã"
+],
+"Our chance": [
+"Nuestra probabilidad",
+"Nossa chance"
+],
+"Ours": [
+"Nuestra",
+"Nossa"
+],
+"Over rate": [
+"Tasa de over",
+"Taxa de over"
+],
+"Picks": [
+"Selecciones",
+"Palpites"
+],
+"Player": [
+"Jugador",
+"Jogador"
+],
+"Players": [
+"Jugadores",
+"Jogadores"
+],
+"Post to group": [
+"Publicar en grupo",
+"Publicar no grupo"
+],
+"Range": [
+"Rango",
+"Faixa"
+],
+"Rate": [
+"Tasa",
+"Taxa"
+],
+"Remove started legs": [
+"Quitar selecciones ya iniciadas",
+"Remover seleções já iniciadas"
+],
+"Replay": [
+"Repetir",
+"Repetir"
+],
+"Share betslip": [
+"Compartir boleto",
+"Compartilhar bilhete"
+],
+"Started": [
+"Iniciado",
+"Iniciado"
+],
+"Tap a bar to open it": [
+"Toca una barra para abrirla",
+"Toque em uma barra para abrir"
+],
+"Tap a tier to focus on it": [
+"Toca un nivel para verlo",
+"Toque em um nível para focar"
+],
+"Betslip": [
+"Boleto",
+"Bilhete"
+],
+"Language": [
+"Idioma",
+"Idioma"
+],
+"Day": [
+"Día",
+"Dia"
+],
+"GOALS": [
+"GOLES",
+"GOLS"
+],
+"ASSISTS": [
+"ASIST.",
+"ASSIST."
+],
+"SHOTS": [
+"TIROS",
+"CHUTES"
+],
+"Goal score": [
+"Puntaje de gol",
+"Nota de gol"
+],
+"Assist score": [
+"Puntaje de asistencia",
+"Nota de assistência"
+],
+"Top pick": [
+"Mejor opción",
+"Melhor escolha"
+]
+}

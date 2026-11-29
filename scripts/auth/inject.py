@@ -17,7 +17,7 @@ for site in sys.argv[1:] or list(SITES):
     if "\nexport default {" in src:
         src = src.replace("\nexport default {", "\nconst HQ_APP = {", 1)
     assert "\nconst HQ_APP = {" in src, site
-    block = (HERE / "gate.js").read_text()
+    block = (HERE / "gate.js").read_text() + "\n" + (HERE / "i18n.js").read_text()
     if site == "total":
         block += "\n" + (HERE / "total.js").read_text() + "\n" + (HERE / "groups.js").read_text() + "\n" + (HERE / "news.js").read_text() + "\n" + (HERE / "profile.js").read_text() + "\n" + (HERE / "live.js").read_text()
     auth = "hqaAuth" if site == "total" else "null"
