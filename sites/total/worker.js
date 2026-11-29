@@ -3179,11 +3179,11 @@ async function hqnSend(env, url, n, people) {
   return sent;
 }
 
-// a draft MG has approved for sending (status 'queued') goes out on the next cron run, once
+// a draft MG has approved for sending (status 'queued') goes out on the next cron run at or after its send_at time, once
 async function hqnQueued(env) {
   if (!env.ACCOUNTS || !env.RESEND_API_KEY) return;
   await hqnSchema(env);
-  const DB = env.ACCOUNTS, n = await DB.prepare("SELECT * FROM news WHERE status = 'queued' LIMIT 1").first();
+  const DB = env.ACCOUNTS, n = await DB.prepare("SELECT * FROM news WHERE status = 'queued' AND (send_at IS NULL OR send_at <= ?) LIMIT 1").bind(Date.now()).first();
   if (!n) return;
   const claim = await DB.prepare("UPDATE news SET status = 'sending' WHERE id = ? AND status = 'queued'").bind(n.id).run();
   if (!claim.meta || !claim.meta.changes) return;

@@ -86,7 +86,7 @@ CREATE INDEX IF NOT EXISTS posts_group ON posts(group_id, created_at);
 CREATE INDEX IF NOT EXISTS posts_open ON posts(status, first_at);
 CREATE TABLE IF NOT EXISTS tails (post_id TEXT NOT NULL, user_id TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (post_id, user_id));
 -- what's-new emails: drafts wait for the admin, then go to everyone with opt_in = 1 (scripts/auth/news.js creates this itself)
-CREATE TABLE IF NOT EXISTS news (id TEXT PRIMARY KEY, subject TEXT NOT NULL, body TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'draft', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, sent_at INTEGER, sent_to INTEGER);
+CREATE TABLE IF NOT EXISTS news (id TEXT PRIMARY KEY, subject TEXT NOT NULL, body TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'draft', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, sent_at INTEGER, sent_to INTEGER, send_at INTEGER);
 
 -- profile photos: a 256px JPEG, base64
 CREATE TABLE IF NOT EXISTS photos (user_id TEXT PRIMARY KEY, data TEXT NOT NULL, updated_at INTEGER NOT NULL);
