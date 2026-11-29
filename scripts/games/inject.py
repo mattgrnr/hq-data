@@ -69,6 +69,10 @@ def main(site):
     css = (HERE / "games.css").read_text()
     if JS_START in s:
         a = s.index(JS_START); b = s.index(JS_END, a) + len(JS_END) + 1
+        # boards were edited in place after games.js was copied in: refuse a refresh that would drop their functions
+        lost = set(re.findall(r"\nfunction (\w+)\(", s[a:b])) - set(re.findall(r"\nfunction (\w+)\(", block(site)))
+        if lost:
+            sys.exit(f"{site}: games.js is behind this board (would drop {', '.join(sorted(lost))}); bring games.js up to date first")
         s = s[:a] + block(site) + s[b:]
         a = s.index(CSS_START); b = s.index(JS_END, a) + len(JS_END) + 1
         s = s[:a] + css + s[b:]
