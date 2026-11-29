@@ -1128,11 +1128,22 @@ function gCard(g){
   return h + '</div>';
 }
 
+// Today / Tomorrow in the viewer's own calendar: a slate is named by the local day its games land on (Sydney sees Sunday night's games as Monday)
+function dayName(i){
+  try {
+    const loc = x=>x.toLocaleDateString("en-CA"), now = Date.now();
+    let at = DAYAT(i); if(at == null) return i ? "Tomorrow" : "Today";
+    const d = loc(new Date(at));
+    return d === loc(new Date(now)) ? "Today" : d === loc(new Date(now + 864e5)) ? "Tomorrow" : d === loc(new Date(now - 864e5)) ? "Yesterday" : new Date(at).toLocaleDateString([], { weekday:"long" });
+  } catch(e){ return i ? "Tomorrow" : "Today"; }
+}
+// a soccer slate is named by the middle kickoff of its matches
+function DAYAT(i){ const ts = GAMES.filter(g=>g.day===i).map(g=>Date.parse(g.t)).filter(x=>x).sort((a,b)=>a-b); return ts.length ? ts[Math.floor(ts.length/2)] : null; }
 // Today / Tomorrow on the Games tab, on sites with a daily slate; shares the day with the player props tab
 function gDayBar(){
   if(typeof gDay !== "function") return "";
   const d = gDay();
-  return '<div class="g-days">'+[0,1].map(i=>'<button data-day="'+i+'"'+(d === i ? ' class="on"' : '')+'>'+(i ? "Tomorrow" : "Today")+'</button>').join("")+'</div>';
+  return '<div class="g-days">'+[0,1].map(i=>'<button data-day="'+i+'"'+(d === i ? ' class="on"' : '')+'>'+dayName(i)+'</button>').join("")+'</div>';
 }
 function gamesHTML(){
   const list = gList().filter(g=>g.proj);
@@ -2090,7 +2101,7 @@ function render(){
   if(GV){ h += gamesHTML(); app.innerHTML = h; wire(); return; }
   h += '<div class="controls">'
     + '<div class="ctrl srch"><label>Search</label><input id="f-q" type="text" autocapitalize="none" autocorrect="off" placeholder="player or team…" value="'+esc(F.q)+'"><span id="f-qx" class="qx">✕</span></div>'
-    + '<div class="ctrl"><label>Day</label><select id="f-day">'+[0,1].map(d=>'<option value="'+d+'"'+(F.day===d?" selected":"")+'>'+(d?"Tomorrow":"Today")+'</option>').join("")+'</select></div>'
+    + '<div class="ctrl"><label>Day</label><select id="f-day">'+[0,1].map(d=>'<option value="'+d+'"'+(F.day===d?" selected":"")+'>'+dayName(d)+'</option>').join("")+'</select></div>'
     + '<div class="ctrl"><label>League</label><select id="f-lg"><option value="all">All leagues</option>'
     + lgs.map(l=>'<option value="'+l.id+'"'+(F.lg===String(l.id)?" selected":"")+'>'+esc(l.name)+' ('+l.n+')</option>').join("")+'</select></div>'
     + '<div class="ctrl"><label>Match</label><select id="f-game"><option value="all">All matches</option>'
