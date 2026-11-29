@@ -33,16 +33,19 @@ function hqnText(body) {
 }
 // dark like the boards: the logo first, then the letter; tables and bgcolor so mail apps keep the colors
 function hqnEmail(n, unsub) {
+  // a closing P.S. goes under the button, as the last thing before the fine print
+  const at = String(n.body || "").search(/\n\s*\nP\.S\./), main = at < 0 ? n.body : n.body.slice(0, at), ps = at < 0 ? "" : n.body.slice(at).trim();
   return {
     subject: n.subject,
-    text: hqnText(n.body) + "\n\nOpen Total HQ: https://total-hq.com\n\nYou're getting this because you asked for Total HQ updates. Unsubscribe: " + unsub,
+    text: hqnText(main) + "\n\nOpen Total HQ: https://total-hq.com" + (ps ? "\n\n" + hqnText(ps) : "") + "\n\nYou're getting this because you asked for Total HQ updates. Unsubscribe: " + unsub,
     html: `<!doctype html><html><head><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"></head>
 <body style="margin:0;padding:0;background:#17191E">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#17191E" style="background:#17191E"><tr><td align="center" style="padding:28px 18px 36px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:540px"><tr><td style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.6;color:#ECE8E0">
 <div style="text-align:center;margin:0 0 26px"><img src="https://total-hq.com/email-logo.png" width="120" height="113" alt="Total HQ" style="display:inline-block;border:0;width:120px;height:auto"></div>
-${hqnHtml(n.body)}
+${hqnHtml(main)}
 <p style="margin:26px 0"><a href="https://total-hq.com" style="display:inline-block;background:#FF4D3D;color:#fff;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:10px">Open Total HQ</a></p>
+${ps ? hqnHtml(ps) : ""}
 <p style="color:#7D7A73;font-size:12.5px;margin:30px 0 0">You're getting this because you asked for Total HQ updates. <a href="${unsub}" style="color:#7D7A73">Unsubscribe</a></p>
 </td></tr></table></td></tr></table></body></html>`,
   };
