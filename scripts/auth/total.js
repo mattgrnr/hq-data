@@ -332,46 +332,76 @@ ${HQA_FINE}`);
 }
 
 // ---------- account, sign out, delete ----------
-function hqaAccountPage(me, note, error) {
+function hqaAccountPage(me, note, error, open) {
   const p = hqaPrefs(me);
   const how = { apple: "Apple", google: "Google", email: "Email", password: "Email and password", invite: "Invite" }[me.method] || me.method;
+  const day = ms => new Date(ms).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Chicago" });
+  const name = [me.first_name, me.last_name].filter(Boolean).join(" ");
+  const plan = me.free_until >= HQA_FOREVER ? "Premium for life" : me.free_until > Date.now() ? "Premium until " + day(me.free_until) : "No plan yet";
+  const lang = (HQA_LANGS.find(l => l[0] === p.lang) || [])[1], tz = (HQA_TZS.find(z => z[0] === p.tz) || [])[1];
+  // one line under each card's title, so you can see your settings without opening anything; each piece is its own span so it translates
+  const sub = (...xs) => xs.filter(Boolean).map(x => `<span>${hqaEsc(x)}</span>`).join(" · ");
+  const card = (k, title, line, body) => `<details class="set" id="${k}"${open === k ? " open" : ""}><summary><span class="st">${title}</span><span class="ss">${line}</span><i aria-hidden="true"></i></summary><div class="in">${body}</div></details>`;
   return hqaPage("Your account · Total HQ", `
-<div class="top"><a href="/">← Total HQ</a><span>${me.admin ? `<a href="/admin">Admin</a>` : ""}</span></div>
+<style>
+.set [hidden]{display:none!important}
+.set{border:1px solid var(--rule);border-radius:14px;background:var(--lift);margin-top:12px}
+.set summary{list-style:none;cursor:pointer;padding:16px 44px 16px 16px;position:relative;display:block}
+.set summary::-webkit-details-marker{display:none}
+.set .st{display:block;font:700 22px/1.05 'Big Shoulders Display',sans-serif}
+.set .ss{display:block;margin-top:5px;font-size:13px;color:var(--mute);line-height:1.4}
+.set summary i{position:absolute;right:18px;top:50%;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-70%) rotate(45deg);transition:transform .15s}
+.set[open] summary i{transform:translateY(-30%) rotate(-135deg)}
+.set .in{padding:2px 16px 18px;border-top:1px solid var(--rule)}
+.set .in>form:first-child,.set .in>dl:first-child{margin-top:14px}
+.set dl.me{margin:14px 0 4px}
+.set h3{font:600 15px 'Space Grotesk',system-ui,sans-serif;margin:22px 0 8px}
+.danger{margin-top:12px;padding:14px;border:1px solid rgba(255,77,61,.35);border-radius:12px;background:rgba(255,77,61,.08);font-size:14px;line-height:1.45}
+.danger .row{display:flex;gap:10px;margin-top:12px}.danger .row .btn{min-height:44px;font-size:15px}
+@media (prefers-reduced-motion:reduce){.set summary i{transition:none}}
+</style>
+<div class="top"><a href="/">← Total HQ</a><span>${me.admin ? `<a href="/admin">Admin Dashboard</a>` : ""}</span></div>
+<script>addEventListener("DOMContentLoaded",function(){ var d=location.hash&&document.getElementById(location.hash.slice(1)); if(d&&d.tagName==="DETAILS") d.open=true; });</script>
 <h1>YOUR <span>ACCOUNT</span></h1>
 ${note ? `<p class="note ok">${hqaEsc(note)}</p>` : ""}
 ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
-<dl class="me">${me.username ? `<dt>Username</dt><dd>@${hqaEsc(me.username)}</dd>` : ""}<dt>Email</dt><dd>${hqaEsc(me.email)}</dd><dt>Signed up with</dt><dd>${how}</dd>
-<dt>Member since</dt><dd>${new Date(me.created_at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Chicago" })}</dd>
-${me.free_until > Date.now() ? `<dt>Premium</dt><dd>${me.free_until >= HQA_FOREVER ? "Free for life" : "Free until " + new Date(me.free_until).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Chicago" })}</dd>` : ""}</dl>
-<h2>Profile</h2>
+${card("profile", "Profile", sub(name || null, me.username ? "@" + me.username : "Pick a username"), `
+<dl class="me"><dt>Email</dt><dd>${hqaEsc(me.email)}</dd><dt>Member since</dt><dd>${day(me.created_at)}</dd></dl>
 <form method="post" action="/account/profile">
   ${hqpFields({ first: me.first_name, last: me.last_name, username: me.username }, me)}
   <button class="btn go" type="submit">Save profile</button>
-</form>
-<h2>Preferences</h2>
-<form method="post" action="/account/prefs">
+</form>`)}
+${card("betting", "Betting", sub((p.books || []).length ? p.books.map(k => HQA_BOOKS[k]).join(", ") : "Every book", p.fmt === "dec" ? "Decimal odds" : "American odds"), `
+<form method="post" action="/account/prefs"><input type="hidden" name="part" value="betting">
   <label class="f">My books <span style="color:var(--dim)">(betslips price only these; none ticked = every book)</span></label>
   ${[["Sportsbooks", ["FD", "DK", "FAN", "HR", "MGM", "BR"]], ["Prediction markets", ["KAL", "POLY", "NOV", "PX"]]].map(([h, ks]) => `<div style="margin:10px 0 6px;font-size:13px;color:var(--dim)">${h}</div>
   <div class="chips">${ks.map(k => `<label class="chip"><input type="checkbox" name="books" value="${k}"${(p.books || []).includes(k) ? " checked" : ""}><span>${HQA_BOOKS[k]}</span></label>`).join("")}</div>`).join("")}
+  <label class="f" style="margin-top:14px">Odds format</label>
+  <div class="chips"><label class="chip"><input type="radio" name="fmt" value="us"${p.fmt !== "dec" ? " checked" : ""}><span>American · +150</span></label><label class="chip"><input type="radio" name="fmt" value="dec"${p.fmt === "dec" ? " checked" : ""}><span>Decimal · 2.50</span></label></div>
   <label class="f" for="home" style="margin-top:14px">Home sport <span style="color:var(--dim)">(listed first on Total HQ)</span></label>
   <select id="home" name="home">${[["", "No favorite"], ["nfl", "NFL · Touchdown"], ["nhl", "NHL · Slapshot"], ["nba", "NBA · Slam"], ["soc", "Soccer · Futbol"], ["mlb", "MLB · Moonshot"]]
     .map(([k, v]) => `<option value="${k}"${p.home === k ? " selected" : ""}>${v}</option>`).join("")}</select>
-  <label class="f" for="lang" style="margin-top:14px">Language</label>
+  <label class="check"><input type="checkbox" name="fin" value="yes"${p.fin ? " checked" : ""}><span>Show finished games<small>Open the finished games and started players instead of folding them away.</small></span></label>
+  <button class="btn go" type="submit">Save betting settings</button>
+</form>`)}
+${card("plan", "Subscription", sub(plan), `
+<dl class="me"><dt>Plan</dt><dd>${hqaEsc(plan)}</dd><dt>Member since</dt><dd>${day(me.created_at)}</dd></dl>
+<p class="lede" style="margin:8px 0 0;font-size:14px">Plan changes and billing will live here.</p>`)}
+${card("notify", "Notifications", sub(me.opt_in ? "Update emails on" : "Update emails off"), `
+<p class="lede" style="margin:14px 0 4px;font-size:14px">Occasional emails when something big lands on HQ. Never more than that.</p>
+<form method="post" action="/account/updates"><input type="hidden" name="on" value="${me.opt_in ? "0" : "1"}">
+  <button class="btn${me.opt_in ? "" : " go"}" type="submit">${me.opt_in ? "Stop update emails" : "Send me occasional updates"}</button></form>`)}
+${card("region", "Language & region", sub(lang || "Automatic language", tz || "Automatic time zone"), `
+<form method="post" action="/account/prefs"><input type="hidden" name="part" value="region">
+  <label class="f" for="lang">Language</label>
   <select id="lang" name="lang" onchange="this.form.submit()">${[["", "Automatic · your phone's language"], ...HQA_LANGS]
     .map(([k, v]) => `<option value="${k}"${p.lang === k ? " selected" : ""}>${v}</option>`).join("")}</select>
   <label class="f" for="tz" style="margin-top:14px">Time zone <span style="color:var(--dim)">(game times and group posts)</span></label>
   <select id="tz" name="tz" onchange="this.form.submit()">${[["", "Automatic · your phone's time zone"], ...HQA_TZS.map(([k, v]) => [k, v + " (" + hqaOffset(k) + ")"])]
     .map(([k, v]) => `<option value="${k}"${p.tz === k ? " selected" : ""}>${hqaEsc(v)}</option>`).join("")}</select>
-  <label class="f" style="margin-top:14px">Odds format</label>
-  <div class="chips"><label class="chip"><input type="radio" name="fmt" value="us"${p.fmt !== "dec" ? " checked" : ""}><span>American · +150</span></label><label class="chip"><input type="radio" name="fmt" value="dec"${p.fmt === "dec" ? " checked" : ""}><span>Decimal · 2.50</span></label></div>
-  <label class="check"><input type="checkbox" name="fin" value="yes"${p.fin ? " checked" : ""}><span>Show finished games<small>Open the finished games and started players instead of folding them away.</small></span></label>
-  <button class="btn go" type="submit">Save preferences</button>
-</form>
-<h2>Emails</h2>
-<form method="post" action="/account/updates"><input type="hidden" name="on" value="${me.opt_in ? "0" : "1"}">
-  <button class="btn" type="submit">${me.opt_in ? "Stop update emails" : "Send me occasional updates"}</button></form>
-<form method="post" action="/logout"><button class="btn" type="submit">Sign out everywhere</button></form>
-<h2>${me.has_pw ? "Change password" : "Add a password"}</h2>
+</form>`)}
+${card("security", "Security", sub(me.method === "password" ? "Email and password" : how + (me.has_pw ? " + password" : "")), `
+<h3>${me.has_pw ? "Change password" : "Add a password"}</h3>
 <form method="post" action="/account/password">
   <input type="email" name="email" value="${hqaEsc(me.email)}" autocomplete="username" hidden>
   ${me.has_pw ? `<label class="f" for="cur">Current password</label><input id="cur" type="password" name="current" autocomplete="current-password" required>` : ""}
@@ -381,13 +411,22 @@ ${me.free_until > Date.now() ? `<dt>Premium</dt><dd>${me.free_until >= HQA_FOREV
   <input id="npw2" type="password" name="again" autocomplete="new-password" minlength="10" required>
   <button class="btn" type="submit">Save password</button>
 </form>
-${me.admin ? `<h2>Delete account</h2>
-<p class="lede" style="margin:0">This is the admin account, so it can't be deleted.</p>` : `<h2>Delete account</h2>
-<p class="lede" style="margin:0 0 6px">This removes your account and your visit history right away. It can't be undone.</p>
-<form method="post" action="/account/delete">
-  <label class="check"><input type="checkbox" name="sure" value="yes" required><span>Yes, delete my account</span></label>
-  <button class="btn quiet" type="submit" style="color:var(--hq)">Delete my account</button>
-</form>`}`);
+<h3>Sign out</h3>
+<form method="post" action="/logout"><button class="btn" type="submit">Sign out everywhere</button></form>
+<h3>Delete account</h3>
+${me.admin ? `<p class="lede" style="margin:0;font-size:14px">This is the admin account, so it can't be deleted.</p>` : `<p class="lede" style="margin:0 0 6px;font-size:14px">This removes your account, your photo and your visit history right away. It can't be undone.</p>
+<form method="post" action="/account/delete" id="delf"><input type="hidden" name="sure" value="">
+  <label class="f" for="delmail">Type your email to confirm</label>
+  <input id="delmail" type="email" name="confirm" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${hqaEsc(me.email)}">
+  <button class="btn quiet" type="button" id="delgo" style="color:var(--hq)" disabled>Delete my account</button>
+  <div class="danger" id="delsure" hidden role="alertdialog" aria-labelledby="delq"><b id="delq">Are you sure?</b> Your account is deleted for good. This can't be undone.
+    <div class="row"><button class="btn" type="button" id="delno">Cancel</button><button class="btn go" type="submit" id="delyes">Delete</button></div></div>
+</form>
+<script>(function(){ var f=document.getElementById('delf'), m=document.getElementById('delmail'), go=document.getElementById('delgo'), box=document.getElementById('delsure'), want=${JSON.stringify(String(me.email || "").toLowerCase()).replace(/</g, "\\u003c")};
+  m.oninput=function(){ go.disabled = m.value.trim().toLowerCase() !== want; if (go.disabled) box.hidden = true; };
+  go.onclick=function(){ box.hidden=false; go.hidden=true; document.getElementById('delno').focus(); };
+  document.getElementById('delno').onclick=function(){ box.hidden=true; go.hidden=false; go.focus(); };
+  f.onsubmit=function(){ f.sure.value='yes'; }; })();</script>`}`)}`);
 }
 // "GMT-6" for a zone, right now
 function hqaOffset(z) {
@@ -400,29 +439,37 @@ async function hqaAccount(request, env, url, path) {
   if (path === "/account/updates" && request.method === "POST") {
     const on = (await hqaForm(request)).get("on") === "1" ? 1 : 0;
     await db.prepare("UPDATE users SET opt_in = ? WHERE id = ?").bind(on, me.id).run();
-    return hqaHtml(hqaAccountPage({ ...me, opt_in: on }, on ? "You'll get occasional updates." : "Update emails are off."));
+    return hqaHtml(hqaAccountPage({ ...me, opt_in: on }, on ? "You'll get occasional updates." : "Update emails are off.", null, "notify"));
   }
   if (path === "/account/password" && request.method === "POST") return hqaChangePassword(request, env, url, me);
   if (path === "/account/profile" && request.method === "POST") {
     const err = await hqpSave(env, me, await hqaForm(request), true);
-    if (err) return hqaHtml(hqaAccountPage(me, "", err), 400);
-    return hqaHtml(hqaAccountPage(await hqaSession(request, env), "Profile saved."));
+    if (err) return hqaHtml(hqaAccountPage(me, "", err, "profile"), 400);
+    return hqaHtml(hqaAccountPage(await hqaSession(request, env), "Profile saved.", null, "profile"));
   }
   if (path === "/account/prefs" && request.method === "POST") {
-    const f = await hqaForm(request), p = hqaPrefs(me);
-    p.books = f.getAll("books").map(String).filter(b => HQA_BOOKS[b]);
-    p.home = ["nfl", "nhl", "nba", "soc", "mlb"].includes(String(f.get("home"))) ? String(f.get("home")) : "";
-    p.fin = f.get("fin") === "yes";
-    p.fmt = f.get("fmt") === "dec" ? "dec" : "us";
-    p.lang = HQA_LANGS.some(l => l[0] === f.get("lang")) ? String(f.get("lang")) : "";
-    p.tz = HQA_TZS.some(z => z[0] === f.get("tz")) ? String(f.get("tz")) : "";
+    const f = await hqaForm(request), p = hqaPrefs(me), part = String(f.get("part") || "");
+    // each card saves only its own settings
+    if (part !== "region") {
+      p.books = f.getAll("books").map(String).filter(b => HQA_BOOKS[b]);
+      p.home = ["nfl", "nhl", "nba", "soc", "mlb"].includes(String(f.get("home"))) ? String(f.get("home")) : "";
+      p.fin = f.get("fin") === "yes";
+      p.fmt = f.get("fmt") === "dec" ? "dec" : "us";
+    }
+    if (part !== "betting") {
+      p.lang = HQA_LANGS.some(l => l[0] === f.get("lang")) ? String(f.get("lang")) : "";
+      p.tz = HQA_TZS.some(z => z[0] === f.get("tz")) ? String(f.get("tz")) : "";
+    }
     await db.prepare("UPDATE users SET prefs = ? WHERE id = ?").bind(JSON.stringify(p), me.id).run();
-    return hqaHtml(hqaAccountPage({ ...me, prefs: JSON.stringify(p) }, "Preferences saved. They follow you to any device you sign in on."));
+    return hqaHtml(hqaAccountPage({ ...me, prefs: JSON.stringify(p) }, "Saved. Your settings follow you to any device you sign in on.", null, part === "region" ? "region" : "betting"));
   }
   if (path === "/account/delete" && request.method === "POST") {
     // the admin account runs the sites: it can't be deleted from the web, however the request is made
-    if (me.admin) return hqaHtml(hqaAccountPage(me, null, "The admin account can't be deleted."), 403);
-    if ((await hqaForm(request)).get("sure") !== "yes") return hqaHtml(hqaAccountPage(me));
+    if (me.admin) return hqaHtml(hqaAccountPage(me, null, "The admin account can't be deleted.", "security"), 403);
+    // two checks: they typed their own email, then said yes to Are you sure
+    const df = await hqaForm(request);
+    if (df.get("sure") !== "yes" || String(df.get("confirm") || "").trim().toLowerCase() !== String(me.email || "").toLowerCase())
+      return hqaHtml(hqaAccountPage(me, null, "Type your account email exactly to delete it.", "security"), 400);
     await hqgForget(env, me.id);
     await db.batch([
       db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(me.id),
@@ -740,14 +787,14 @@ ${ok ? "" : `<form method="post" action="/forgot"><label class="f" for="email">E
 async function hqaChangePassword(request, env, url, me) {
   const f = await hqaForm(request), db = env.ACCOUNTS;
   const row = await db.prepare("SELECT pw_hash FROM users WHERE id = ?").bind(me.id).first();
-  if (row.pw_hash && !(await hqaPwCheck(String(f.get("current") || ""), row.pw_hash))) return hqaHtml(hqaAccountPage(me, "", "Your current password isn't right."), 400);
+  if (row.pw_hash && !(await hqaPwCheck(String(f.get("current") || ""), row.pw_hash))) return hqaHtml(hqaAccountPage(me, "", "Your current password isn't right.", "security"), 400);
   const pw = String(f.get("password") || ""), bad = hqaPwProblem(pw, String(f.get("again") || ""));
-  if (bad) return hqaHtml(hqaAccountPage(me, "", bad), 400);
+  if (bad) return hqaHtml(hqaAccountPage(me, "", bad, "security"), 400);
   await db.batch([
     db.prepare("UPDATE users SET pw_hash = ? WHERE id = ?").bind(await hqaPwHash(pw), me.id),
     db.prepare("DELETE FROM sessions WHERE user_id = ? AND token_hash != ?").bind(me.id, me.token_hash),
   ]);
-  return hqaHtml(hqaAccountPage({ ...me, has_pw: 1 }, "Password saved. Other devices were signed out."));
+  return hqaHtml(hqaAccountPage({ ...me, has_pw: 1 }, "Password saved. Other devices were signed out.", null, "security"));
 }
 
 
