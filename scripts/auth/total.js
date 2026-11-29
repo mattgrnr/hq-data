@@ -514,7 +514,7 @@ const HQA_PRIVACY = hqaPage("Privacy · Total HQ", `
 <h2>Emails</h2>
 <p>We email you when you ask to reset your password. We only send anything else if you asked for updates, and every update has a way to stop them.</p>
 <h2>Deleting your account</h2>
-<p>Go to <a href="/account">your account</a> and choose Delete. Your account, photo and visit history are removed right away.</p>
+<p>Go to <a href="/account">your account</a> and open Security to delete it. Your account, photo and visit history are removed right away.</p>
 <h2>Age</h2>
 <p>HQ is for people 21 and older. Gambling problem? Call <a href="tel:18004264537">1-800-GAMBLER</a>.</p>
 <h2>Questions</h2>

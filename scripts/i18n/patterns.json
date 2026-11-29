@@ -1337,5 +1337,44 @@
 "{0}에 올라온 슬립만 집계돼요. 적중하면 게시 당시 배당 기준 1배당 10점: +120은 12점, +600은 60점이에요. 미적중은 감점 없음. 🔥는 {1}연속 이상 적중. 모든 레그가 끝나면 정산돼요.",
 "Yalnızca {0} içinde paylaşılan kuponlar sayılır. İsabet, paylaşıldığı orandaki her 1x için 10 puan getirir: +120 isabet 12 puan, +600 ise 60. Kaybetmek puan götürmez. 🔥 art arda {1} veya daha fazla isabet demek. Kuponlar tüm seçimler bitince sonuçlanır.",
 "Liczą się tylko kupony z {0}. Trafienie daje 10 punktów za każde 1x wypłaty po kursie z publikacji: +120 to 12 punktów, +600 to 60. Pudła nic nie kosztują. 🔥 to {1} lub więcej trafień z rzędu. Kupony rozliczają się po zakończeniu wszystkich typów."
+],
+"{0} to score": [
+"{0} marca",
+"{0} marca",
+"{0} buteur",
+"{0} trifft",
+"{0} segna",
+"{0} scoort",
+"{0} 得点",
+"{0} يسجل",
+"{0} 득점",
+"{0} gol atar",
+"{0} strzeli"
+],
+"missing {0}": [
+"falta {0}",
+"falta {0}",
+"manque {0}",
+"fehlt: {0}",
+"manca {0}",
+"mist {0}",
+"{0}なし",
+"ينقص {0}",
+"{0} 없음",
+"eksik: {0}",
+"brak: {0}"
+],
+"{#0} of {#1} legs": [
+"{0} de {1} selecciones",
+"{0} de {1} seleções",
+"{0} sélections sur {1}",
+"{0} von {1} Tipps",
+"{0} selezioni su {1}",
+"{0} van {1} selecties",
+"{1}レッグ中{0}",
+"{0} من {1} رهانات",
+"{1}개 중 {0}개 레그",
+"{1} seçimden {0}",
+"{0} z {1} typów"
 ]
 }
