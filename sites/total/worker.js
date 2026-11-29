@@ -3535,7 +3535,7 @@ function hqlSlim(ev) {
         if (m.key.startsWith("player") && !["over", "under", "yes", "no"].includes(side)) { desc = desc || o.name; side = "yes"; }
         const k = [m.key, side, desc.toLowerCase(), o.point == null ? "" : o.point].join("|");
         const r = rows[k] || (rows[k] = { m: m.key, s: side, n: o.name, d: desc, pt: o.point, p: {}, x: {} });
-        r.p[bk] = o.price;
+        r.p[bk] = o.price === -100 ? 100 : o.price;      // even money is +100: some markets send it as -100
         let id = bk === "MGM" || bk === "HR" ? o.book_outcome_id : o.outcome_id;
         if (bk === "MGM" && id) { const fx = o.book_fixture_id || b.book_event_id; id = fx ? fx + "-" + String(id).replace(/:/g, "-") : null; }
         if (HQL_SLIP[bk] && id) r.x[bk] = String(id);

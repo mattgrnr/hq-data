@@ -93,7 +93,8 @@ def slim(ev, key):
                 if m["key"] in ("h2h", "spreads", "draw_no_bet") and o.get("side") in ("home", "away"):
                     name = ev.get("home_team" if o["side"] == "home" else "away_team") or name
                 k = (m["key"], name, o.get("description") or "", o.get("point"))
-                rows.setdefault(k, [{}, {}])[0][bk] = o["price"]
+                # even money is +100: some markets send it as -100
+                rows.setdefault(k, [{}, {}])[0][bk] = 100 if o["price"] == -100 else o["price"]
                 oid = o.get("book_outcome_id") if bk in ("MGM", "HR") else o.get("outcome_id")
                 if bk in SLIP and oid:
                     if bk == "MGM":       # BetMGM's slip wants fixture-market-option
