@@ -2368,7 +2368,8 @@ async function hqaDecorate(res, me, url, site) {
   const p = hqaPrefs(me), acct = hqaTotal(url, site) + "/account";
   const who = JSON.stringify({ n: (me.username || me.email || "?").trim().charAt(0).toUpperCase(), p, a: acct,
     ph: me.photo_v ? hqaTotal(url, site) + "/u/" + me.id + ".jpg?v=" + me.photo_v : "",
-    live: HQA_LIVE_SPORT[site] || "", lf: HQA_LIVE_SPORT[site] ? hqaTotal(url, site) + "/live/" + HQA_LIVE_SPORT[site] : "" }).replace(/</g, "\\u003c");
+    live: HQA_LIVE_SPORT[site] || "",
+    lf: (HQA_LIVE_SPORT[site] === "all" ? ["nba", "nhl", "nfl", "soccer"] : HQA_LIVE_SPORT[site] ? [HQA_LIVE_SPORT[site]] : []).map(s => hqaTotal(url, site) + "/live/" + s) }).replace(/</g, "\\u003c");
   // before the page's own scripts: the account's My books go where the boards read them, and changes there flow back
   const head = `<script>window.HQ_ME=${who};(function(){try{var k="hq.parlay",b=HQ_ME.p.books,ls=window.localStorage,set=Storage.prototype.setItem;
 if(b){var s=JSON.parse(ls.getItem(k)||"{}");if(Array.isArray(s))s={u:0,legs:s};if(JSON.stringify(s.my||[])!==JSON.stringify(b)){s.my=b;set.call(ls,k,JSON.stringify(s));}}
@@ -2391,7 +2392,7 @@ put();new MutationObserver(put).observe(document.body,{childList:true,subtree:tr
   return out;
 }
 // ---------- live lines on the sport boards: a strip of games under way, each opening its in-game prices ----------
-const HQA_LIVE_SPORT = { "slam-hq": "nba", "slapshot-hq": "nhl", "touchdown-hq": "nfl", "futbol-hq": "soccer" };
+const HQA_LIVE_SPORT = { "slam-hq": "nba", "slapshot-hq": "nhl", "touchdown-hq": "nfl", "futbol-hq": "soccer", "total-hq": "all" };
 const HQA_LIVE = `<style>
 #hq-live{margin:12px 0 4px;display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #hq-live::-webkit-scrollbar{display:none}
@@ -2413,11 +2414,11 @@ const HQA_LIVE = `<style>
 #hql-sheet .pl-add{flex:none}
 </style>
 <script>(function(){
-var SP=HQ_ME.live,FEED=HQ_ME.lf,EV=[],AT=0,OPEN=null,BN={DK:"DraftKings",FD:"FanDuel",MGM:"BetMGM",CZR:"Caesars",FAN:"Fanatics",ESPN:"ESPN Bet",BR:"BetRivers",HR:"Hard Rock"};
+var SP=HQ_ME.live,FEEDS=HQ_ME.lf||[],EV=[],ALL=SP==="all",SN={nba:"Slam",nhl:"Slapshot",nfl:"Touchdown",soccer:"Futbol"},SL={nba:"NBA",nhl:"NHL",nfl:"NFL",soccer:"Soccer"},AT=0,OPEN=null,BN={DK:"DraftKings",FD:"FanDuel",MGM:"BetMGM",CZR:"Caesars",FAN:"Fanatics",ESPN:"ESPN Bet",BR:"BetRivers",HR:"Hard Rock"};
 var W={player_points:"points",player_rebounds:"rebounds",player_assists:"assists",player_threes:"threes",player_points_rebounds_assists:"pts+reb+ast",
 player_goals:"goals",player_shots_on_goal:"shots on goal",player_anytime_td:"anytime TD",player_pass_yds:"pass yds",player_rush_yds:"rush yds",
 player_reception_yds:"rec yds",player_receptions:"receptions",anytime_goal_scorer:"to score",player_shots_on_target:"shots on target"};
-if(SP==="nhl")W.player_points="points";
+
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function dec(p){return p>0?1+p/100:1+100/-p;}
 function px(p){try{if(typeof gPrice==="function")return gPrice(p);}catch(e){}return p>0?"+"+p:String(p);}
@@ -2436,7 +2437,7 @@ function label(e,r){
   return r.d+" "+(r.s==="under"?"u":"o")+r.pt+" "+W[r.m];
 }
 function leg(e,r,lb,bk){
-  var site=typeof PSITE!=="undefined"?PSITE:"HQ",g=gname(e),pr=r.p,imp=1/dec(pr[bk]);
+  var site=ALL||typeof PSITE==="undefined"?SN[e.sp]||"HQ":PSITE,g=gname(e),pr=r.p,imp=1/dec(pr[bk]);
   var a={},my=mine();for(var k in pr){if(!my||my.indexOf(k)>=0)a[k]=pr[k];}
   return {i:site+"|"+g+"|"+lb+"|live",s:site,g:g,l:lb+" (live)",p:pr[bk],b:bk,a:a,u:e.lk||{},x:r.x||{},o:Math.round(1000*imp)/1000,k:Math.round(1000*imp)/1000,lv:1};
 }
@@ -2469,14 +2470,18 @@ function strip(){
   var hd=document.querySelector("header");if(!hd)return;
   if(!el){el=document.createElement("div");el.id="hq-live";el.addEventListener("click",function(ev){var b=ev.target.closest("button[data-e]");if(b){OPEN=b.dataset.e;sheet();}});}
   if(el.previousElementSibling!==hd)hd.insertAdjacentElement("afterend",el);
-  var h='<span class="hql-t"><i></i>LIVE</span>'+EV.map(function(e){return '<button data-e="'+esc(e.id)+'">'+esc(gname(e))+'</button>';}).join("");
+  var h='<span class="hql-t"><i></i>LIVE</span>'+EV.map(function(e){return '<button data-e="'+esc(e.id)+'">'+(ALL?'<i style="font-style:normal;color:#8b949e;margin-right:6px">'+SL[e.sp]+'</i>':'')+esc(gname(e))+'</button>';}).join("");
   if(el.innerHTML!==h)el.innerHTML=h;
 }
 function pull(){
   if(document.hidden)return;
-  fetch(FEED,{credentials:"omit"}).then(function(r){return r.json();}).then(function(d){EV=(d&&d.events)||[];AT=d&&d.at;strip();if(OPEN!=null)sheet();}).catch(function(){});
+  Promise.all(FEEDS.map(function(u){var sp=u.split("/live/")[1];return fetch(u,{credentials:"omit"}).then(function(r){return r.json();}).then(function(d){return ((d&&d.events)||[]).map(function(e){e.sp=sp;return e;});}).catch(function(){return [];});}))
+    .then(function(l){EV=[].concat.apply([],l);strip();if(OPEN!=null)sheet();});
 }
-document.addEventListener("click",function(ev){if(ev.target.closest&&ev.target.closest("#hql-sheet .pl-add"))setTimeout(sheet,0);});
+document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("#hql-sheet .pl-add");if(!b)return;
+  // Total HQ's slip has no shared + handler, so the panel adds and removes legs itself there
+  if(ALL){try{var l=JSON.parse(decodeURIComponent(b.dataset.leg));if(PL.some(function(x){return x.i===l.i;}))PL=PL.filter(function(x){return x.i!==l.i;});else PL.push(l);plSave(PL);if(typeof renderParlay==="function")renderParlay();}catch(x){}}
+  setTimeout(sheet,0);});
 document.addEventListener("visibilitychange",function(){if(!document.hidden)pull();});
 pull();setInterval(pull,30000);
 new MutationObserver(function(){if(EV.length&&!document.getElementById("hq-live"))strip();}).observe(document.body,{childList:true,subtree:true});
