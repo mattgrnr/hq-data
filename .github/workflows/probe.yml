@@ -5,7 +5,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          set +e
-          for s in nba nhl; do curl -s -D /tmp/h-$s -o /tmp/f-$s https://total-hq.com/live/$s; echo "STATUS $s $(head -1 /tmp/h-$s)"; grep -i "access-control\|content-type" /tmp/h-$s; echo "FEED $s $(base64 -w0 /tmp/f-$s)"; done
-          curl -s -o /dev/null -w "OPTIONS %{http_code}\n" -X OPTIONS -H "Origin: https://slam-hq.com" -H "Access-Control-Request-Method: GET" https://total-hq.com/live/nba
-          exit 0
+          mkdir out; for s in nba nhl nfl; do curl -s -o out/feed-$s.json https://total-hq.com/live/$s; python3 -c "
+          import json;d=json.load(open('out/feed-$s.json'));print('$s',len(d.get('events',[])),[(e.get('ak'),e.get('hk'),len(e['rows'])) for e in d.get('events',[])])"; done
+      - uses: actions/upload-artifact@v4
+        with: { name: feeds, path: out }
