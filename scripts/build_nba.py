@@ -10,6 +10,9 @@ import urllib.error
 import urllib.request
 from collections import defaultdict
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent / "history"))
+import pcal  # noqa: E402
 from zoneinfo import ZoneInfo
 
 import pyarrow.parquet as pq
@@ -244,11 +247,12 @@ def calibration(today):
                     raw[k] += pj / (used.get(k) or 1)
                     n[k] += 1
     out = {}
-    for k in CAL_STATS.values():
+    for k in ("stl", "blk"):   # rare stats: a plain scale holds up better than a fitted line
         if raw[k] > 0:
             w = n[k] / (n[k] + CAL_PRIOR)
             out[k] = round(min(1.1, max(0.8, 1 + w * (act[k] / raw[k] - 1))), 3)
-    return out
+    lines = pcal.fit(hist, {s: k for s, k in CAL_STATS.items() if k not in ("stl", "blk")}, today.isoformat(), files=CAL_DAYS)
+    return {**lines, **out}
 
 
 def main():

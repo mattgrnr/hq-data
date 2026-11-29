@@ -872,6 +872,11 @@ function tabRanks(dvp){
   return out;
 }
 
+// pcal (build_nfl.py): a pair [a, b] is the fitted line a + b*proj from recent graded weeks; scores are left as they are
+function pcOf(k, v){
+  const c = PRO && PRO.pcal && PRO.pcal[k];
+  return Array.isArray(c) ? Math.max(0, c[0] + c[1]*v) : v;
+}
 function scoreTab(p, game, tab, imp){
   const t = TABINFO[tab], g = p.g;
   const per = p[t.field]/g;
@@ -896,7 +901,7 @@ function scoreTab(p, game, tab, imp){
                      : 0.62*v + 0.10*form + 0.16*match + 0.12*env;
   const score = clamp(Math.round(78*raw - 4), 4, 99);
   const rk = TRANK && TRANK[tab][p.pos] ? TRANK[tab][p.pos][oppN] || null : null;
-  return { score, tier: tierOf(score), proj, per, szn, vol, role, form, match, env, allow, rk };
+  return { score, tier: tierOf(score), proj: pcOf(tab, proj), per, szn, vol, role, form, match, env, allow, rk };
 }
 function scoreTabs(p, game, imp){
   const out = {};
@@ -1059,7 +1064,7 @@ function scorePlayer(p, game){
   const projY = Math.round((ydsOf(p)/g) * (0.65+0.35*matchYds) * (0.8+0.2*envIdx) * (p.pos==="QB"?1:wxAdj));
   // anytime TD: a quarterback only counts his own rushing scores
   const tdg = (p.pos==="QB" ? p.rtd : p.rtd + p.ctd) / g;
-  const projTD = Math.round(tdg * (0.6+0.4*matchIdx) * (0.75+0.25*envIdx) * 100) / 100;
+  const projTD = Math.round(pcOf("TD", tdg * (0.6+0.4*matchIdx) * (0.75+0.25*envIdx)) * 100) / 100;
   const rk = (DVPRANK && DVPRANK[p.pos]) ? DVPRANK[p.pos][oppN] : null;
   return { score, projY, projTD, imp:Math.round(imp*10)/10, idx:{ rz:rzIdx, use:useIdx, form:formIdx, match:matchIdx, env:envIdx, yds:ydsIdx }, wxNote, dv, g, oppRzRate, lbRzRate:lb.rzRate, rk, oppN };
 }
@@ -2461,7 +2466,7 @@ async function boot(force){
     let bd = null;
     try{ bd = await fetchJSON("/board"); }catch(e){}
     if(bd && bd.players && bd.players.length && bd.games){
-      PRO = { players: bd.players, dvp: bd.dvp, props: bd.props, evlinks: bd.evlinks, logcols: bd.logcols, cal: bd.cal };
+      PRO = { players: bd.players, dvp: bd.dvp, props: bd.props, evlinks: bd.evlinks, logcols: bd.logcols, cal: bd.cal, pcal: bd.pcal };
       AVG = computeAverages(PRO.players);
       DVPBASE = dvpBaselines(PRO.dvp);
       DVPRANK = dvpRanks(PRO.dvp, DVPBASE);

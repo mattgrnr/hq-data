@@ -811,6 +811,11 @@ function buildBoost(){
   }
 }
 
+// a number scales the projection; a pair [a, b] is the fitted line a + b*proj (scripts/history/pcal.py)
+function pcOf(k, v){
+  const c = BOARD.pcal && BOARD.pcal[k];
+  return c == null ? v : Array.isArray(c) ? Math.max(0, c[0] + c[1]*v) : v*c;
+}
 function project(p, game){
   const lg = BOARD.lg, oppN = game.opp(p);
   const me = BOARD.teams[p.team] || {}, op = BOARD.teams[oppN] || {};
@@ -824,7 +829,8 @@ function project(p, game){
     match[k] = clamp(al / lgA, 0.7, 1.3);
     const damp = RARE[k] ? 0.35 : 0.5;
     // pcal: how far projections have run from real box scores lately (build_nba.py), so "ours" stays honest
-    proj[k] = baseOf(p, k) * paceIdx * (1 + damp*(match[k]-1)) * home * (bst[k] || 1) * ((BOARD.pcal && BOARD.pcal[k]) || 1);
+    proj[k] = baseOf(p, k) * paceIdx * (1 + damp*(match[k]-1)) * home * (bst[k] || 1);
+    proj[k] = pcOf(k, proj[k]);
   }
   for(const k in COMBO){
     proj[k] = csum(proj, k);

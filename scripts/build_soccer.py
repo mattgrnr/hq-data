@@ -20,6 +20,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "history"))
+import pcal  # noqa: E402
+
 OUT = Path(__file__).resolve().parent.parent / "soccer"
 HIST = OUT / "hist"
 FIX = OUT / "fixtures"
@@ -463,6 +466,13 @@ def build_board(state, rows):
     names = state["players"]
 
     now_ct = datetime.fromisoformat(REPLAY + "T06:00:00").replace(tzinfo=CT) if REPLAY else datetime.now(CT)
+    # how projections have lined up with what players did lately (scripts/history/pcal.py); applied as a + b*proj
+    cal = pcal.fit(OUT / "history", {"G": "pg", "T": "psot", "S": "psh", "A": "pa"}, now_ct.date().isoformat())
+
+    def adj(k, v):
+        c = cal.get(k)
+        return max(0.0, c[0] + c[1] * v) if c else v
+
     # each player's current team (his latest appearance, if recent) and who has been taking penalties
     cutoff = int((now_ct - timedelta(days=150)).strftime("%Y%m%d"))
     roster = defaultdict(list)
@@ -552,8 +562,8 @@ def build_board(state, rows):
                 last = [x for x in p["log"]][:5]
                 out_players.append({
                     "id": pid, "n": nm[0] or str(pid), "pos": pos, "g": gi, "home": home, "st": status,
-                    "min": round(mins), "pg": round(proj_g, 3), "psot": round(proj_sot, 2),
-                    "psh": round(proj_sh, 2), "pa": round(proj_a, 3), "pen": round(share, 2),
+                    "min": round(mins), "pg": round(adj("pg", proj_g), 3), "psot": round(adj("psot", proj_sot), 2),
+                    "psh": round(adj("psh", proj_sh), 2), "pa": round(adj("pa", proj_a), 3), "pen": round(share, 2),
                     "r": {k2: round(v, 3) for k2, v in r.items()},
                     "szn": {k2: round(p["cur"][k2], 2) for k2 in ("min", "g", "a", "npxg", "sh", "sot")},
                     "l5": [[x[0], round(x[3]), int(x[5]), int(x[6]), int(x[8])] for x in last],
@@ -567,6 +577,8 @@ def build_board(state, rows):
     board = {"date": days[0].isoformat(), "built": datetime.now(timezone.utc).isoformat(timespec="seconds"),
              "leagues": [{"id": lid, "name": n} for lid, n in LEAGUES if lid in SLATE], "games": out_games,
              "players": out_players, "logcols": ["min", "g", "a", "sot", "sh"]}
+    if cal:
+        board["pcal"] = cal
     dest = OUT / "replay" / f"{REPLAY}.json" if REPLAY else OUT / "board.json"
     dest.parent.mkdir(exist_ok=True)
     dest.write_text(json.dumps(board, separators=(",", ":"), ensure_ascii=False))

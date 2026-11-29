@@ -12,6 +12,10 @@ from collections import defaultdict
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent / "history"))
+import pcal  # noqa: E402
+
 REL = "https://github.com/nflverse/nflverse-data/releases/download"
 GAMES_URL = "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv"
 IDS_URL = "https://raw.githubusercontent.com/dynastyprocess/data/master/files/db_playerids.csv"
@@ -483,6 +487,11 @@ def main():
         "games": slate,
         "logcols": LOGCOLS,
     }
+    # how projections have lined up with what players did lately (scripts/history/pcal.py); the board applies a + b*proj
+    cal = pcal.fit(Path(__file__).resolve().parent.parent / "nfl" / "history",
+                   {"TD": "TD", "CYD": "CYD", "RYD": "RYD", "REC": "REC"}, f"{season}-w{int(week):02d}")
+    if cal:
+        payload["pcal"] = cal
 
     if dest.exists():
         old = json.loads(dest.read_text())

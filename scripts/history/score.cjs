@@ -34,7 +34,7 @@ const SITES = {
   },
   touchdown: {
     stats: ["TD", "CYD", "RYD", "REC", "PYD", "PTD"],
-    run: `PRO = { players: bd.players, dvp: bd.dvp }; AVG = computeAverages(PRO.players);
+    run: `PRO = { players: bd.players, dvp: bd.dvp, pcal: bd.pcal }; AVG = computeAverages(PRO.players);
       DVPBASE = dvpBaselines(PRO.dvp); DVPRANK = dvpRanks(PRO.dvp, DVPBASE);
       TBASE = tabBases(PRO.players); TDBASE = tabDvpBases(PRO.dvp); TRANK = tabRanks(PRO.dvp);
       GAMES = parseSlate(bd); SEASON = bd.season; WEEKNO = bd.week || 1; buildRows();
