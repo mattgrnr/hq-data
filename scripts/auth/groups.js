@@ -341,6 +341,96 @@ ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
 <p class="fine">Members see your username${me.username ? " (" + hqaEsc(me.username) + ")" : ""} and photo, never your real name or email.</p>`, me);
 }
 
+// what a signed-out visitor (and a link preview) sees for an invite link: the group, who invited them, and the way in.
+// Only the owner's username shows, the same name the group already sees; never a real name or an email.
+function hqgInvitePage(g, owner, n, url) {
+  const next = encodeURIComponent(url.pathname), who = owner ? owner : "A friend";
+  const title = who + " invited you to " + g.name, desc = "Join " + g.name + " on Total HQ. Post slips, tail your crew and climb the weekly leaderboard.";
+  // the picture's address changes with the names on it, so an old preview never sticks around
+  const e = hqaEsc, img = url.origin + "/og-invite/" + g.invite + ".png?v=" + [...(who + "|" + g.name)].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7).toString(36);
+  const head = `<meta name="description" content="${e(desc)}"><meta property="og:type" content="website"><meta property="og:site_name" content="Total HQ">
+<meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(desc)}"><meta property="og:url" content="${e(url.origin + url.pathname)}">
+<meta property="og:image" content="${img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(title)}"><meta name="twitter:description" content="${e(desc)}"><meta name="twitter:image" content="${img}">`;
+  return hqaHtml(hqaPage(title, HQG_CSS + `${hqgTop("/", "Total HQ")}
+<h1>JOIN <span>${e(g.name.toUpperCase())}</span></h1>
+<p class="lede">${e(who)} invited you to their group on Total HQ.</p>
+<p class="lede" style="margin-top:6px">${n} member${n === 1 ? "" : "s"}. Post betslips, tail your friends’ and see who’s up this week.</p>
+<a class="btn go" href="/signup?next=${next}">Create an account</a>
+<a class="btn" href="/login?next=${next}" style="margin-top:10px">I already have an account</a>
+<p class="fine">Your real name and email stay private. Members only see your username and photo.</p>`, false, head));
+}
+// ---------- the invite card picture ----------
+// A 1200x630 PNG with "YBT invited you to" and the group's name printed on it, so a texted invite shows both.
+// The background and letters ship with the worker (OG_INV); this just stamps the text and packs the PNG.
+const hqgB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function hqgPipe(bytes, T) { return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new T("deflate"))).arrayBuffer()); }
+let HQG_OGI = null, HQG_CRC = null;
+async function hqgOgi() {
+  if (HQG_OGI) return HQG_OGI;
+  const f = {};
+  for (const k in OG_INV.f) f[k] = { g: OG_INV.f[k].g, d: await hqgPipe(hqgB64(OG_INV.f[k].d), DecompressionStream) };
+  return HQG_OGI = { bg: await hqgPipe(hqgB64(OG_INV.bg), DecompressionStream), pal: hqgB64(OG_INV.pal), f };
+}
+function hqgTextW(font, s) { let w = 0; for (const ch of s) w += font.g[ch] ? font.g[ch][0] : 0; return w; }
+function hqgStamp(px, font, s, x, base, ramp) {
+  for (const ch of s) {
+    const gl = font.g[ch]; if (!gl) continue;
+    const [adv, xo, yo, w, h, off] = gl, x0 = Math.round(x) + xo;
+    for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
+      const a = font.d[off + yy * w + xx];
+      if (a) px[(base + yo + yy) * OG_INV.w + x0 + xx] = ramp + a - 1;
+    }
+    x += adv;
+  }
+}
+function hqgCrc(buf) {
+  if (!HQG_CRC) { HQG_CRC = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; HQG_CRC[n] = c >>> 0; } }
+  let c = 0xFFFFFFFF; for (let i = 0; i < buf.length; i++) c = HQG_CRC[(c ^ buf[i]) & 255] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function hqgChunk(type, data) {
+  const out = new Uint8Array(12 + data.length), dv = new DataView(out.buffer);
+  dv.setUint32(0, data.length); for (let i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i);
+  out.set(data, 8); dv.setUint32(8 + data.length, hqgCrc(out.subarray(4, 8 + data.length)));
+  return out;
+}
+async function hqgInviteImage(groupName, who) {
+  const o = await hqgOgi(), W = OG_INV.w, H = OG_INV.h, px = o.bg.slice(), maxW = 620, f = o.f;
+  // only letters the card's fonts have; anything else (emoji, accents) is left out
+  const keep = (s, font) => [...s].filter(ch => font.g[ch]).join("").replace(/\s+/g, " ").trim();
+  let line = keep((who || "A friend") + " invited you to", f.s38);
+  if (hqgTextW(f.s38, line) > maxW) line = "You're invited to";
+  let name = keep(String(groupName || "").toUpperCase(), f.b120) || "THE GROUP", big = f.b70, base = 300;
+  for (const [k, b] of [["b120", 330], ["b92", 312], ["b70", 300]]) if (hqgTextW(f[k], name) <= maxW) { big = f[k]; base = b; break; }
+  const cut = s => { if (hqgTextW(big, s) <= maxW) return s; while (s.length > 1 && hqgTextW(big, s + "...") > maxW) s = s.slice(0, -1); return s.trim() + "..."; };
+  let lines = [name];
+  if (hqgTextW(big, name) > maxW) {
+    // too long for one line: break it over two, at the last word that still fits
+    const words = name.split(" "); let a = "";
+    while (words.length && hqgTextW(big, (a + " " + words[0]).trim()) <= maxW) a = (a + " " + words.shift()).trim();
+    lines = a && words.length ? [a, cut(words.join(" "))] : [cut(name)];
+    if (lines.length === 2) base = 292;
+  }
+  hqgStamp(px, f.s38, line, 62, 200, 200);
+  lines.forEach((s, i) => hqgStamp(px, big, s, 58, base + i * 78, 215));
+  const raw = new Uint8Array(H * (W + 1));
+  for (let y = 0; y < H; y++) raw.set(px.subarray(y * W, y * W + W), y * (W + 1) + 1);
+  const ihdr = new Uint8Array(13), dv = new DataView(ihdr.buffer);
+  dv.setUint32(0, W); dv.setUint32(4, H); ihdr[8] = 8; ihdr[9] = 3;
+  const parts = [new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), hqgChunk("IHDR", ihdr), hqgChunk("PLTE", o.pal), hqgChunk("IDAT", await hqgPipe(raw, CompressionStream)), hqgChunk("IEND", new Uint8Array(0))];
+  const png = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let at = 0;
+  for (const p of parts) { png.set(p, at); at += p.length; }
+  return png;
+}
+async function hqgInviteImageRoute(env, code) {
+  await hqgSchema(env);
+  const g = await env.ACCOUNTS.prepare("SELECT * FROM groups WHERE invite = ?").bind(code).first();
+  if (!g) return new Response("Not found", { status: 404 });
+  const own = await env.ACCOUNTS.prepare("SELECT COALESCE(u.username, m.name) name FROM members m JOIN users u ON u.id = m.user_id WHERE m.group_id = ? AND m.user_id = ?").bind(g.id, g.owner_id).first();
+  return new Response(await hqgInviteImage(g.name, own && own.name), { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=3600" } });
+}
+
 // ---------- routes ----------
 async function hqgForm(request) { try { return await request.formData(); } catch (e) { return new FormData(); } }
 async function hqgPosts(env, gid, uid) {
@@ -352,6 +442,17 @@ async function hqgPosts(env, gid, uid) {
 async function hqgRoute(request, env, url) {
   const path = url.pathname, post = request.method === "POST";
   const me = await hqaSession(request, env);
+  // an invite link opened by someone signed out (or by a link-preview bot): show who's inviting them instead of a bare sign-in page
+  const jo = !me && /^\/join\/([A-Z0-9]{10})$/.exec(path);
+  if (jo && !post) {
+    await hqgSchema(env);
+    const g = await env.ACCOUNTS.prepare("SELECT * FROM groups WHERE invite = ?").bind(jo[1]).first();
+    if (g) {
+      const own = await env.ACCOUNTS.prepare("SELECT COALESCE(u.username, m.name) name FROM members m JOIN users u ON u.id = m.user_id WHERE m.group_id = ? AND m.user_id = ?").bind(g.id, g.owner_id).first();
+      const cnt = await env.ACCOUNTS.prepare("SELECT COUNT(*) n FROM members m JOIN users u ON u.id = m.user_id WHERE m.group_id = ?").bind(g.id).first();
+      return hqgInvitePage(g, own && own.name, cnt.n, url);
+    }
+  }
   if (!me) return hqaRedirect("/login?next=" + encodeURIComponent(path + url.search));
   await hqgSchema(env);
   const DB = env.ACCOUNTS, now = Date.now();

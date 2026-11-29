@@ -132,14 +132,14 @@ th{color:var(--mute);font-weight:500;font-size:12.5px}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;font-size:13px;color:var(--mute)}
 .top a{text-decoration:none}.top a:hover{color:var(--paper)}`;
 
-function hqaPage(title, body, wide) {
+function hqaPage(title, body, wide, head) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${hqaEsc(title)}</title><meta name="theme-color" content="#08090C"><meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>${HQA_CSS}</style></head><body><main class="wrap${wide ? " wide" : ""}">${body}</main>${HQA_EYE}${HQA_I18N()}</body></html>`;
+<style>${HQA_CSS}</style>${head || ""}</head><body><main class="wrap${wide ? " wide" : ""}">${body}</main>${HQA_EYE}${HQA_I18N()}</body></html>`;
 }
 // an eye on every password box: tap to see what you typed, tap again to hide it
 const HQA_EYE = `<script>(function(){
@@ -150,7 +150,7 @@ document.querySelectorAll('input[type=password]').forEach(function(i){
   var b=document.createElement('button'); b.type='button'; b.className='eye'; b.innerHTML=open; b.setAttribute('aria-label','Show password'); w.appendChild(b);
   b.onclick=function(){ var show=i.type==='password'; i.type=show?'text':'password'; b.innerHTML=show?shut:open; b.setAttribute('aria-label',show?'Hide password':'Show password'); i.focus(); };
 });})();</script>`;
-const HQA_FINE = `<p class="fine">21+ only. By continuing you agree to our <a href="/privacy">privacy policy</a>. Gambling problem? Call <a href="tel:18004264537">1-800-GAMBLER</a>.</p>`;
+const HQA_FINE = `<p class="fine">21+ only. By continuing you agree to our <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>. Gambling problem? Call <a href="tel:18004264537">1-800-GAMBLER</a>.</p>`;
 
 // the Apple button only shows once its keys are set up, so nobody taps a dead end
 let HQA_APPLE = false;
@@ -304,10 +304,11 @@ async function hqaWelcome(request, env, url) {
   if (request.method === "POST") {
     const f = await hqaForm(request);
     if (f.get("age") !== "yes") return hqaHtml(hqaWelcomePage(p, "You need to be 21 or older to use HQ."), 400);
+    if (f.get("terms") !== "yes") return hqaHtml(hqaWelcomePage(p, "Scroll through the terms and tick I agree to continue."), 400);
     const id = hqaToken().slice(0, 16), now = Date.now();
     await db.batch([
-      db.prepare("INSERT OR IGNORE INTO users (id, email, method, apple_sub, google_sub, opt_in, age_ok, created_at, last_seen) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
-        .bind(id, p.email, p.method, p.method === "apple" ? p.sub : null, p.method === "google" ? p.sub : null, f.get("updates") === "yes" ? 1 : 0, now, now, now),
+      db.prepare("INSERT OR IGNORE INTO users (id, email, method, apple_sub, google_sub, opt_in, age_ok, created_at, last_seen, terms_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+        .bind(id, p.email, p.method, p.method === "apple" ? p.sub : null, p.method === "google" ? p.sub : null, f.get("updates") === "yes" ? 1 : 0, now, now, now, now),
       db.prepare("DELETE FROM pending WHERE token_hash = ? OR expires_at < ?").bind(p.token_hash, now),
     ]);
     const user = await db.prepare("SELECT id FROM users WHERE email = ?").bind(p.email).first();
@@ -324,6 +325,7 @@ function hqaWelcomePage(p, error) {
 ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
 <form method="post" action="/auth/welcome">
   <label class="check"><input type="checkbox" name="age" value="yes" required><span>I'm 21 or older</span></label>
+  ${hqaTermsBox()}
   <label class="check"><input type="checkbox" name="updates" value="yes"><span>Send me occasional updates<small>New features and sports. No spam, and you can turn it off anytime.</small></span></label>
   <button class="btn go" type="submit">Create account</button>
 </form>
@@ -331,6 +333,46 @@ ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
 ${HQA_FINE}`);
 }
 
+
+// ---------- terms of use ----------
+const HQA_TERMS_V = "2026-11-29";
+const HQA_TERMS_SHORT = `<p><b>Total HQ Terms of Use, in short</b></p>
+<p><b>1. Information, not advice.</b> Scores, chances and picks on HQ are estimates from our models. They are not betting, financial or legal advice, and they are never a guarantee.</p>
+<p><b>2. We don’t take bets.</b> Any bet you place is with a sportsbook or prediction market you choose. It is your decision and your risk.</p>
+<p><b>3. You’re 21 or older</b>, and betting is legal where you are.</p>
+<p><b>4. HQ isn’t liable for your losses</b>, or for wrong prices, errors, delays or outages, on HQ or at any book. Prices move, so check them before you bet.</p>
+<p><b>5. Play it straight.</b> No abuse, cheating or scraping, and keep group posts decent. We can remove posts or accounts that break these rules.</p>
+<p><b>6. Bet responsibly.</b> Gambling problem? Call 1-800-GAMBLER.</p>
+<p>The full Terms are at total-hq.com/terms.</p>`;
+// a short box they scroll through; I agree wakes up once they reach the bottom
+function hqaTermsBox() {
+  return `<div class="terms" id="terms" tabindex="0" aria-label="Terms of Use">${HQA_TERMS_SHORT}</div>
+<label class="check" id="agreelab" style="opacity:.5"><input type="checkbox" name="terms" value="yes" id="agree" required disabled><span>I agree to the <a href="/terms" target="_blank">Terms of Use</a><small id="agreehint">Scroll to the end of the terms to agree.</small></span></label>
+<style>.terms{max-height:190px;overflow-y:auto;margin-top:12px;padding:14px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--lift);font-size:13.5px;line-height:1.5;color:var(--mute)}.terms p{margin:0 0 9px}.terms b{color:var(--paper)}</style>
+<script>(function(){ var t=document.getElementById('terms'), c=document.getElementById('agree'), l=document.getElementById('agreelab'), h=document.getElementById('agreehint');
+  function check(){ if (t.scrollTop + t.clientHeight >= t.scrollHeight - 6) { c.disabled=false; l.style.opacity=1; h.hidden=true; t.removeEventListener('scroll', check); } }
+  t.addEventListener('scroll', check); check(); })();</script>`;
+}
+function hqaAgreePage(next, error) {
+  return hqaPage("Terms of Use · Total HQ", `
+<h1>BEFORE YOU <span>CONTINUE</span></h1>
+<p class="lede">We added Terms of Use. Give them a scroll, then tick I agree to keep going.</p>
+${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
+<form method="post" action="/agree"><input type="hidden" name="next" value="${hqaEsc(next)}">
+${hqaTermsBox()}
+  <button class="btn go" type="submit">Continue</button>
+</form>
+${HQA_FINE}`);
+}
+async function hqaAgree(request, env, url) {
+  const me = await hqaSession(request, env);
+  if (!me) return hqaRedirect("/login");
+  if (request.method !== "POST") return hqaHtml(hqaAgreePage(url.searchParams.get("next") || "/"));
+  const f = await hqaForm(request), next = String(f.get("next") || "/");
+  if (f.get("terms") !== "yes") return hqaHtml(hqaAgreePage(next, "Scroll through the terms and tick I agree to continue."), 400);
+  await env.ACCOUNTS.prepare("UPDATE users SET terms_at = ? WHERE id = ?").bind(Date.now(), me.id).run();
+  return hqaRedirect(hqaSafeNext(next, url));
+}
 // ---------- account, sign out, delete ----------
 function hqaAccountPage(me, note, error, open) {
   const p = hqaPrefs(me);
@@ -367,10 +409,33 @@ ${note ? `<p class="note ok">${hqaEsc(note)}</p>` : ""}
 ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
 ${card("profile", "Profile", sub(name || null, me.username ? "@" + me.username : "Pick a username"), `
 <dl class="me"><dt>Email</dt><dd>${hqaEsc(me.email)}</dd><dt>Member since</dt><dd>${day(me.created_at)}</dd></dl>
-<form method="post" action="/account/profile">
-  ${hqpFields({ first: me.first_name, last: me.last_name, username: me.username }, me)}
+<form method="post" action="/account/profile" id="profilef">
+  ${hqpFields({ first: me.first_name, last: me.last_name, username: me.username }, me, true)}
   <button class="btn go" type="submit">Save profile</button>
-</form>`)}
+</form>
+<form method="post" action="/account/username" id="userf" hidden>
+  <label class="f" for="nuser">New username</label>
+  <input id="nuser" type="text" name="username" maxlength="20" minlength="3" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" pattern="@?[A-Za-z0-9_.]{3,20}" required value="${hqaEsc(me.username || "")}">
+  <p class="fine" id="ucheck" style="margin-top:6px" aria-live="polite"></p>
+  ${me.has_pw ? `<label class="f" for="ucur" style="margin-top:10px">Your password <span style="color:var(--dim)">(to confirm it’s you)</span></label>
+  <input id="ucur" type="password" name="current" autocomplete="current-password" required>` : `<label class="f" for="ucur" style="margin-top:10px">Your email <span style="color:var(--dim)">(to confirm it’s you)</span></label>
+  <input id="ucur" type="email" name="confirm" autocomplete="off" autocapitalize="none" spellcheck="false" required>`}
+  <div class="urow"><button class="btn" type="button" id="uno">Cancel</button><button class="btn go" type="submit" id="usave" disabled>Save username</button></div>
+</form>
+<style>.ulock{display:flex;align-items:center;justify-content:space-between;height:50px;padding:0 6px 0 14px;border:1px solid var(--rule);border-radius:12px;background:var(--lift);font:500 16px 'Space Grotesk',system-ui,sans-serif}
+.ulock button{border:0;background:none;color:var(--paper);font:600 14px 'Space Grotesk',system-ui,sans-serif;padding:10px 12px;border-radius:9px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#userf{margin-top:14px;padding:14px;border:1px solid var(--rule);border-radius:12px}.urow{display:flex;gap:10px;margin-top:12px}.urow .btn{margin:0}
+.ucheck-ok{color:var(--open)}.ucheck-bad{color:var(--hq)}</style>
+<script>(function(){ var pf=document.getElementById('profilef'), uf=document.getElementById('userf'), inp=document.getElementById('nuser'), msg=document.getElementById('ucheck'), save=document.getElementById('usave'), cur=${JSON.stringify(me.username || "")}, t=null;
+  function open(o){ uf.hidden=!o; document.querySelector('.ulock').hidden=o; if(o){ inp.focus(); inp.select(); check(); } }
+  document.getElementById('uedit').onclick=function(){ open(true); };
+  document.getElementById('uno').onclick=function(){ inp.value=cur; open(false); };
+  function check(){ clearTimeout(t); var v=inp.value.trim().replace(/^@/,''); save.disabled=true;
+    if(!v || v===cur){ msg.textContent=''; return; }
+    t=setTimeout(function(){ fetch('/account/username-check?u='+encodeURIComponent(v)).then(function(r){return r.json();}).then(function(j){
+      if(inp.value.trim().replace(/^@/,'')!==v) return;
+      msg.className='fine '+(j.ok?'ucheck-ok':'ucheck-bad'); msg.textContent=j.ok?'@'+v+' is available':j.msg; save.disabled=!j.ok; }).catch(function(){ save.disabled=false; }); },250); }
+  inp.addEventListener('input',check); })();</script>`)}
 ${card("betting", "Betting", sub((p.books || []).length ? p.books.map(k => HQA_BOOKS[k]).join(", ") : "Every book", p.fmt === "dec" ? "Decimal odds" : "American odds"), `
 <form method="post" action="/account/prefs"><input type="hidden" name="part" value="betting">
   <label class="f">My books <span style="color:var(--dim)">(betslips price only these; none ticked = every book)</span></label>
@@ -442,8 +507,30 @@ async function hqaAccount(request, env, url, path) {
     return hqaHtml(hqaAccountPage({ ...me, opt_in: on }, on ? "You'll get occasional updates." : "Update emails are off.", null, "notify"));
   }
   if (path === "/account/password" && request.method === "POST") return hqaChangePassword(request, env, url, me);
+  if (path === "/account/username-check") {
+    const u = hqpUser(url.searchParams.get("u")), bad = hqpUserProblem(u);
+    const taken = !bad && await db.prepare("SELECT 1 FROM users WHERE lower(username) = lower(?) AND id != ?").bind(u, me.id).first();
+    return new Response(JSON.stringify({ ok: !bad && !taken, msg: bad || (taken ? "That username is taken. Try another." : "") }), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+  }
+  if (path === "/account/username" && request.method === "POST") {
+    // changing the name people sign in with and see in groups: they prove it's them first
+    const f = await hqaForm(request), u = hqpUser(f.get("username"));
+    const row = await db.prepare("SELECT pw_hash FROM users WHERE id = ?").bind(me.id).first();
+    const proved = row.pw_hash ? await hqaPwCheck(String(f.get("current") || ""), row.pw_hash) : String(f.get("confirm") || "").trim().toLowerCase() === String(me.email || "").toLowerCase();
+    if (!proved) return hqaHtml(hqaAccountPage(me, "", row.pw_hash ? "Your password isn't right, so your username wasn't changed." : "That email doesn't match your account, so your username wasn't changed.", "profile"), 400);
+    const bad = hqpUserProblem(u);
+    if (bad) return hqaHtml(hqaAccountPage(me, "", bad, "profile"), 400);
+    if (u === me.username) return hqaHtml(hqaAccountPage(me, null, null, "profile"));
+    if (await db.prepare("SELECT 1 FROM users WHERE lower(username) = lower(?) AND id != ?").bind(u, me.id).first()) return hqaHtml(hqaAccountPage(me, "", "That username is taken. Try another.", "profile"), 400);
+    try { await db.prepare("UPDATE users SET username = ? WHERE id = ?").bind(u, me.id).run(); }
+    catch (e) { return hqaHtml(hqaAccountPage(me, "", "That username is taken. Try another.", "profile"), 400); }
+    return hqaHtml(hqaAccountPage({ ...me, username: u }, "Username changed to @" + u + ".", null, "profile"));
+  }
   if (path === "/account/profile" && request.method === "POST") {
-    const err = await hqpSave(env, me, await hqaForm(request), true);
+    const pf = await hqaForm(request);
+    // the username only changes through its own Edit, with a password check
+    pf.set("username", me.username || "");
+    const err = await hqpSave(env, me, pf, true);
     if (err) return hqaHtml(hqaAccountPage(me, "", err, "profile"), 400);
     return hqaHtml(hqaAccountPage(await hqaSession(request, env), "Profile saved.", null, "profile"));
   }
@@ -488,6 +575,41 @@ async function hqaAccount(request, env, url, path) {
 }
 
 // ---------- privacy ----------
+// the full Terms of Use; sign-up shows the short version (HQA_TERMS_SHORT) in a scroll box
+const HQA_TERMS = hqaPage("Terms of Use · Total HQ", `
+<div class="top"><a href="/">← Total HQ</a><span>Updated November 29, 2026</span></div>
+<h1>TERMS OF <span>USE</span></h1>
+<p class="lede">The Terms of Use are in English, the version that counts. Sign-up shows a short summary in your language.</p>
+<div class="prose" translate="no">
+<p>These terms cover Total HQ and every HQ board (Touchdown, Slapshot, Slam, Futbol and Moonshot), together “HQ”. By creating an account or using HQ, you agree to them.</p>
+<h2>What HQ is</h2>
+<p>HQ is a sports information tool. Our models score players and games and estimate how likely things are to happen, and we show prices from sportsbooks and prediction markets side by side so you can make more informed picks.</p>
+<p>HQ is <b>not a sportsbook</b>. We don’t take bets, hold money, set odds or pay out winnings. Any bet you place is between you and the book or market you choose, under their rules.</p>
+<h2>No guarantees</h2>
+<p>Scores, chances, edges, picks and projections are estimates. They can be wrong, and past results don’t predict future ones. Nothing on HQ is betting, financial, tax or legal advice. Prices, lines and availability come from third parties, can be late or wrong, and change fast, so always check the price at the book before you bet.</p>
+<h2>Who can use HQ</h2>
+<p>You must be 21 or older and allowed to bet where you are. It is up to you to follow the laws that apply to you. Don’t use HQ anywhere sports betting is illegal.</p>
+<h2>Your bets, your responsibility</h2>
+<p>Every decision to bet, and how much, is yours. Only bet what you can afford to lose. If gambling stops being fun, call 1-800-GAMBLER, set limits with your book, or take a break.</p>
+<h2>Limits on our liability</h2>
+<p>HQ is provided “as is” and “as available”, without warranties of any kind. To the fullest extent the law allows, HQ and its owners are not liable for any losses or damages that come from using HQ or relying on anything it shows, including betting losses, missed bets, wrong prices, errors, delays or outages. If we are ever found liable anyway, our total liability is limited to what you paid HQ in the 12 months before the claim, or $50 if you paid nothing.</p>
+<p>You agree to cover HQ and its owners for any claims, losses or costs that come from your bets, your use of HQ, or your breaking these terms.</p>
+<h2>Your account</h2>
+<p>Keep your sign-in to yourself; you are responsible for what happens on your account. One person per account.</p>
+<h2>Groups and what you post</h2>
+<p>What you post in a group (slips, notes, your username and photo) is seen by that group’s members. Keep it legal and decent: no harassment, hate, spam or other people’s private information. You own what you post, and you let HQ show it to the group. We can remove posts, and group owners can remove members.</p>
+<h2>Fair use</h2>
+<p>Don’t copy, scrape or resell HQ’s data or pages, try to break into accounts or systems, or overload the sites. We can suspend or close accounts that break these terms.</p>
+<h2>Plans and payments</h2>
+<p>Some features may need a paid plan. If you buy one, its price, renewal and how to cancel are shown before you pay.</p>
+<h2>Changes</h2>
+<p>We may update these terms. If the change matters, we’ll ask you to agree again before you keep using HQ. The date at the top shows the latest version.</p>
+<h2>Ending your account</h2>
+<p>You can delete your account any time under Security in <a href="/account">your account</a>. See the <a href="/privacy">privacy page</a> for what we keep and what we delete.</p>
+<h2>Questions</h2>
+<p>Email <a href="mailto:support@total-hq.com">support@total-hq.com</a>.</p>
+</div>
+${HQA_FINE}`);
 const HQA_PRIVACY = hqaPage("Privacy · Total HQ", `
 <div class="top"><a href="/">← Total HQ</a><span>Updated November 28, 2026</span></div>
 <h1>PRIVACY</h1>
@@ -654,7 +776,7 @@ async function hqaPassword(request, env, url) {
   const f = await hqaForm(request), db = env.ACCOUNTS, now = Date.now();
   const typed = String(f.get("email") || "").trim().toLowerCase(), pw = String(f.get("password") || ""), next = String(f.get("next") || "/");
   // a username signs in the same as the email it belongs to (and shares its lockout)
-  const byName = /.@/.test(typed) ? null : await db.prepare("SELECT email FROM users WHERE username = ?").bind(hqpUser(typed)).first();
+  const byName = /.@/.test(typed) ? null : await db.prepare("SELECT email FROM users WHERE lower(username) = lower(?)").bind(hqpUser(typed)).first();
   const email = byName ? byName.email : typed;
   const lock = await db.prepare("SELECT fails, locked_until FROM attempts WHERE email = ?").bind(email).first();
   if (lock && lock.locked_until > now) return hqaLogin(url, next, "Too many wrong passwords. Try again in 15 minutes, or reset your password.", typed);
@@ -683,6 +805,7 @@ ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
   <label class="f" for="pw2" style="margin-top:12px">Password again</label>
   <input id="pw2" type="password" name="again" autocomplete="new-password" minlength="10" required>
   <label class="check"><input type="checkbox" name="age" value="yes" required><span>I'm 21 or older</span></label>
+  ${hqaTermsBox()}
   <label class="check"><input type="checkbox" name="updates" value="yes"><span>Send me occasional updates<small>New features and sports. No spam, and you can turn it off anytime.</small></span></label>
   <button class="btn go" type="submit">Create account</button>
 </form>
@@ -697,13 +820,14 @@ async function hqaSignup(request, env, url) {
   const bad = hqaPwProblem(pw, String(f.get("again") || ""));
   if (bad) return hqaHtml(hqaSignupPage(next, bad, email), 400);
   if (f.get("age") !== "yes") return hqaHtml(hqaSignupPage(next, "You need to be 21 or older to use HQ.", email), 400);
+  if (f.get("terms") !== "yes") return hqaHtml(hqaSignupPage(next, "Scroll through the terms and tick I agree to continue.", email), 400);
   const had = await db.prepare("SELECT id, pw_hash IS NULL AND apple_sub IS NULL AND google_sub IS NULL waiting FROM users WHERE email = ?").bind(email).first();
   if (had && had.waiting) {
     // an account made for them ahead of time (free year and all): this sign-up claims it.
     // Until Apple, Google or an emailed link proves the inbox, the real owner can still take it back.
     await db.batch([
-      db.prepare("UPDATE users SET pw_hash = ?, email_ok = 0, opt_in = ?, age_ok = CASE WHEN age_ok = 0 THEN ? ELSE age_ok END WHERE id = ?")
-        .bind(await hqaPwHash(pw), f.get("updates") === "yes" ? 1 : 0, now, had.id),
+      db.prepare("UPDATE users SET pw_hash = ?, email_ok = 0, opt_in = ?, age_ok = CASE WHEN age_ok = 0 THEN ? ELSE age_ok END, terms_at = ? WHERE id = ?")
+        .bind(await hqaPwHash(pw), f.get("updates") === "yes" ? 1 : 0, now, now, had.id),
       db.prepare("DELETE FROM setup WHERE user_id = ?").bind(had.id),
     ]);
     return hqaContinue(env, url, had.id, next, await hqaStartSession(env, had.id, "total-hq"));
@@ -711,8 +835,8 @@ async function hqaSignup(request, env, url) {
   if (had) return hqaLogin(url, next, "There's already an account for this email. Sign in, or reset the password.", email);
   const id = hqaToken().slice(0, 16);
   // nobody has proved they own this inbox yet (email_ok = 0) until Apple, Google, an admin or an emailed link does
-  await db.prepare("INSERT INTO users (id, email, method, opt_in, age_ok, created_at, last_seen, pw_hash, email_ok) VALUES (?, ?, 'password', ?, ?, ?, ?, ?, 0)")
-    .bind(id, email, f.get("updates") === "yes" ? 1 : 0, now, now, now, await hqaPwHash(pw)).run();
+  await db.prepare("INSERT INTO users (id, email, method, opt_in, age_ok, created_at, last_seen, pw_hash, email_ok, terms_at) VALUES (?, ?, 'password', ?, ?, ?, ?, ?, 0, ?)")
+    .bind(id, email, f.get("updates") === "yes" ? 1 : 0, now, now, now, await hqaPwHash(pw), now).run();
   return hqaContinue(env, url, id, next, await hqaStartSession(env, id, "total-hq"));
 }
 
@@ -859,6 +983,10 @@ async function hqaAuth(request, env, ctx, url) {
   if (path === "/auth/password" && post) return hqaPassword(request, env, url);
   if (path === "/auth/setup") return hqaSetup(request, env, url);
   if (path === "/signup") return hqaSignup(request, env, url);
+  if (path === "/agree") return hqaAgree(request, env, url);
+  const ogi = /^\/og-invite\/([A-Z0-9]{10})\.png$/.exec(path);
+  if (ogi) return hqgInviteImageRoute(env, ogi[1]);
+  if (path === "/terms") return hqaHtml(HQA_TERMS);
   if (path === "/forgot") return hqaForgot(request, env, url);
   if (path === "/account" || path.startsWith("/account/")) return hqaAccount(request, env, url, path);
   if (path === "/admin/news" || path.startsWith("/admin/news/")) return hqnAdmin(request, env, url);
@@ -867,6 +995,7 @@ async function hqaAuth(request, env, ctx, url) {
   if (path === "/groups" || path.startsWith("/groups/") || path.startsWith("/join/")) {
     const me = await hqaSession(request, env);
     if (me && (!me.first_name || !me.last_name || !me.username) && !post) return hqaRedirect("/setup?next=" + encodeURIComponent(path + url.search));
+    if (me && !me.terms_at && !post) return hqaRedirect("/agree?next=" + encodeURIComponent(path + url.search));
     return hqgRoute(request, env, url);
   }
   if (path === "/logout") {

@@ -1,6 +1,7 @@
 // ==== HQ LIVE LINES (scripts/auth/live.js, Total HQ only, injected by scripts/auth/inject.py) ====
 // /live/<sport>: in-game prices for the games under way, straight from PropLine, shared by every board.
-// Each answer is cached for 25 seconds, so a full house of viewers costs one PropLine call per league per 25 seconds.
+// Each answer is kept 10 minutes and refreshed in the background once it is 25 seconds old, so viewers never wait on PropLine
+// and a full house still costs one PropLine call per league per 25 seconds.
 // Needs the PROPLINE_KEY secret on the total-hq Worker.
 const HQL_SPORTS = {
   nhl: ["hockey_nhl"], nba: ["basketball_nba"], nfl: ["football_nfl"],
@@ -62,8 +63,20 @@ async function hqlFeed(env, ctx, sp) {
   if (!HQL_SPORTS[sp]) return new Response('{"error":"unknown sport"}', { status: 404, headers: cors });
   if (!env.PROPLINE_KEY) return new Response(JSON.stringify({ off: true, events: [] }), { headers: cors });
   const key = new Request("https://live.total-hq.internal/" + sp), cache = caches.default;
+  // serve what we have right away; once it's 25 seconds old, fetch a fresh copy in the background for the next viewer.
+  // Only a cold start (nothing cached for 10 minutes) waits on PropLine.
   const hit = await cache.match(key);
-  if (hit) return new Response(hit.body, { headers: cors });
+  if (hit) {
+    const body = await hit.text(), age = Date.now() - (JSON.parse(body).at || 0);
+    // older than 3 minutes is too stale to show even briefly: wait for a fresh copy instead
+    if (age > 180000) return new Response(await hqlPull(env, ctx, sp, key), { headers: cors });
+    if (age > 25000 && !HQL_BUSY[sp]) { HQL_BUSY[sp] = 1; ctx.waitUntil(hqlPull(env, ctx, sp, key).finally(() => { HQL_BUSY[sp] = 0; })); }
+    return new Response(body, { headers: cors });
+  }
+  return new Response(await hqlPull(env, ctx, sp, key), { headers: cors });
+}
+const HQL_BUSY = {};
+async function hqlPull(env, ctx, sp, key) {
   const lists = await Promise.all(HQL_SPORTS[sp].map(async k => {
     const q = new URLSearchParams({ apiKey: env.PROPLINE_KEY, markets: HQL_MARKETS[sp], includeLinks: "true", includeBookIds: "true" });
     const r = await fetch("https://api.prop-line.com/v1/sports/" + k + "/odds?" + q, { headers: { "User-Agent": "hq-live" } }).catch(() => null);
@@ -73,7 +86,7 @@ async function hqlFeed(env, ctx, sp) {
   }));
   const events = lists.flat().filter(e => e && e.live).map(hqlSlim).filter(e => e.rows.length);
   const body = JSON.stringify({ at: Date.now(), events });
-  ctx.waitUntil(cache.put(key, new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=25" } })));
-  return new Response(body, { headers: cors });
+  await caches.default.put(key, new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } }));
+  return body;
 }
 // ==== /HQ LIVE LINES ====
