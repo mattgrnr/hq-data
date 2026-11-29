@@ -2265,7 +2265,7 @@ function hqaAccountPage(me, note, error) {
   const p = hqaPrefs(me);
   const how = { apple: "Apple", google: "Google", email: "Email", password: "Email and password", invite: "Invite" }[me.method] || me.method;
   return hqaPage("Your account · Total HQ", `
-<div class="top"><a href="/">← Total HQ</a><span><a href="/groups">Groups</a>${me.admin ? ` · <a href="/admin">Admin</a>` : ""}</span></div>
+<div class="top"><a href="/">← Total HQ</a><span>${me.admin ? `<a href="/admin">Admin</a>` : ""}</span></div>
 <h1>YOUR <span>ACCOUNT</span></h1>
 ${note ? `<p class="note ok">${hqaEsc(note)}</p>` : ""}
 ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
