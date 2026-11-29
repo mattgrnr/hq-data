@@ -3125,7 +3125,7 @@ async function hqgRoute(request, env, url) {
 let HQN_READY = false;
 async function hqnSchema(env) {
   if (HQN_READY) return;
-  await env.ACCOUNTS.prepare("CREATE TABLE IF NOT EXISTS news (id TEXT PRIMARY KEY, subject TEXT NOT NULL, body TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'draft', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, sent_at INTEGER, sent_to INTEGER)").run();
+  await env.ACCOUNTS.prepare("CREATE TABLE IF NOT EXISTS news (id TEXT PRIMARY KEY, subject TEXT NOT NULL, body TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'draft', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, sent_at INTEGER, sent_to INTEGER, send_at INTEGER)").run();
   HQN_READY = true;
 }
 // unsubscribe links can't be guessed: each is the account id signed with a server secret
