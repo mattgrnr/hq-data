@@ -2571,6 +2571,8 @@ const HQA_LIVE = `<style>
 #hql-sheet .hql-r em{font-style:normal;color:#8b949e;font-size:12px;margin-left:6px}
 #hql-sheet .hql-r b{font-variant-numeric:tabular-nums;white-space:nowrap}
 #hql-sheet .pl-add{flex:none}
+.hql-c .hql-tag{background:#d63a30;color:#fff;font:700 10px/1 system-ui,sans-serif;letter-spacing:.08em;padding:2px 5px;border-radius:4px;margin-right:6px;vertical-align:1px}
+.bk.lv.hql-hide{display:none}
 </style>
 <script>(function(){
 var SP=HQ_ME.live,FEEDS=HQ_ME.lf||[],EV=[],ALL=SP==="all",SN={nba:"Slam",nhl:"Slapshot",nfl:"Touchdown",soccer:"Futbol"},SL={nba:"NBA",nhl:"NHL",nfl:"NFL",soccer:"Soccer"},AT=0,OPEN=null,BN={DK:"DraftKings",FD:"FanDuel",MGM:"BetMGM",CZR:"Caesars",FAN:"Fanatics",ESPN:"ESPN Bet",BR:"BetRivers",HR:"Hard Rock"};
@@ -2632,10 +2634,30 @@ function strip(){
   var h='<span class="hql-t"><i></i>LIVE</span>'+EV.map(function(e){return '<button data-e="'+esc(e.id)+'">'+(ALL?'<i style="font-style:normal;color:#8b949e;margin-right:6px">'+SL[e.sp]+'</i>':'')+esc(gname(e))+'</button>';}).join("");
   if(el.innerHTML!==h)el.innerHTML=h;
 }
+// on a player's card, once his game starts: his live line for the stat being viewed, with a + like before the game
+var MK={nhl:{G:"player_goals",P:"player_points",S:"player_shots_on_goal"},nba:{PTS:"player_points",REB:"player_rebounds",AST:"player_assists",PRA:"player_points_rebounds_assists","3PM":"player_threes"},
+nfl:{TD:"player_anytime_td",PYD:"player_pass_yds",CYD:"player_reception_yds",RYD:"player_rush_yds",REC:"player_receptions"},soccer:{G:"anytime_goal_scorer",T:"player_shots_on_target"}};
+function nk(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z]/g,"");}
+function find(name,m){var n=nk(name),hit=null;EV.forEach(function(e){e.rows.forEach(function(r){if(r.m!==m||nk(r.d)!==n||r.s==="under"||r.s==="no")return;if(!hit||(hit.r.s==="yes"&&r.s==="over"))hit={e:e,r:r};});});return hit;}
+function cards(){
+  if(ALL||typeof LVROW==="undefined")return;var st;try{st=F.stat;}catch(x){return;}
+  var m=(MK[SP]||{})[st];
+  document.querySelectorAll(".bk.lv[data-lv]").forEach(function(el){
+    var nx=el.nextElementSibling,old=nx&&nx.classList.contains("hql-c")?nx:null,r=LVROW[el.dataset.lv],h="";
+    if(m&&r&&!el.classList.contains("fin")){var f=find(r.p.name||r.p.n,m);
+      if(f){var lb=label(f.e,f.r),bk=lb&&best(f.r);if(bk){var l=leg(f.e,f.r,lb,bk),on=false;try{on=PL.some(function(x){return x.i===l.i;});}catch(x){}
+        h='<button class="pl-add'+(on?" on":"")+'" data-leg="'+encodeURIComponent(JSON.stringify(l))+'" aria-label="Add to parlay">'+(on?"✓":"+")+'</button><span class="hql-tag">LIVE</span>'+esc(lb.replace(f.r.d+" ",""))+' · '+px(f.r.p[bk])+' <em>'+esc(bk)+'</em>';}}}
+    // the card's own "game started, can't be added" note gives way to the live line
+    el.classList.toggle("hql-hide",!!h&&/can.t be added/.test(el.textContent));
+    if(!h){if(old)old.remove();return;}
+    if(!old){old=document.createElement("div");old.className="bk hql-c";el.insertAdjacentElement("afterend",old);}
+    if(old.innerHTML!==h)old.innerHTML=h;
+  });
+}
 function pull(){
   if(document.hidden)return;
   Promise.all(FEEDS.map(function(u){var sp=u.split("/live/")[1];return fetch(u,{credentials:"omit"}).then(function(r){return r.json();}).then(function(d){return ((d&&d.events)||[]).map(function(e){e.sp=sp;return e;});}).catch(function(){return [];});}))
-    .then(function(l){EV=[].concat.apply([],l);strip();if(OPEN!=null)sheet();});
+    .then(function(l){EV=[].concat.apply([],l);strip();cards();if(OPEN!=null)sheet();});
 }
 document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("#hql-sheet .pl-add");if(!b)return;
   // Total HQ's slip has no shared + handler, so the panel adds and removes legs itself there
@@ -2643,7 +2665,7 @@ document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.targe
   setTimeout(sheet,0);});
 document.addEventListener("visibilitychange",function(){if(!document.hidden)pull();});
 pull();setInterval(pull,30000);
-new MutationObserver(function(){if(EV.length&&!document.getElementById("hq-live"))strip();}).observe(document.body,{childList:true,subtree:true});
+var CT=null;new MutationObserver(function(){if(!EV.length)return;if(!document.getElementById("hq-live"))strip();clearTimeout(CT);CT=setTimeout(cards,80);}).observe(document.body,{childList:true,subtree:true});
 })();</script>`;
 // ==== /HQ ACCOUNTS ====
 
