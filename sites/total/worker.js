@@ -178,6 +178,7 @@ h2{font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:28px
 .d-books span.part{color:var(--mute)}
 .d-books b{font-weight:700}
 .d-books i{font-style:normal;font-size:12px}
+.d-books .pn,.d-books .part b{display:flex;flex-direction:column;border:0;padding:0}.d-books .part b{align-items:flex-end;color:var(--paper);opacity:.8}.d-books .part i{font-weight:400;color:var(--mute)}
 .d-chips{display:flex;flex-wrap:wrap;gap:6px}
 .d-chips span{padding:6px 11px;border-radius:99px;border:1px solid rgba(255,255,255,.14);color:var(--mute);font-size:12.5px}
 .d-chips span.on{background:var(--open);border-color:var(--open);color:#06240f;font-weight:600}
@@ -302,7 +303,7 @@ footer a:hover{color:var(--paper)}
   <div class="item">
     <h3>Compare every book</h3>
     <p>The slip prices your whole parlay at <b>every book you use</b>, best price first. A book that’s missing a leg still shows its price for the legs it has, and says which one it’s missing. Tap a book to see its price on each leg.</p>
-    <div class="demo d-books"><span class="on">Kalshi<b>+640</b></span><span>FanDuel<b>+580</b></span><span class="part">BetMGM<i>3 of 4 legs</i></span></div>
+    <div class="demo d-books"><span class="on">Kalshi<b>+640</b></span><span>FanDuel<b>+580</b></span><span class="part"><span class="pn">BetMGM<i>missing D. Malen to score</i></span><b>+410<i>3 of 4 legs</i></b></span></div>
   </div>
   <div class="item">
     <h3>Place it or share it</h3>
