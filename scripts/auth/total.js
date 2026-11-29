@@ -139,7 +139,7 @@ function hqaPage(title, body, wide) {
 <link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>${HQA_CSS}</style></head><body><main class="wrap${wide ? " wide" : ""}">${body}</main>${HQA_EYE}</body></html>`;
+<style>${HQA_CSS}</style></head><body><main class="wrap${wide ? " wide" : ""}">${body}</main>${HQA_EYE}${HQA_I18N()}</body></html>`;
 }
 // an eye on every password box: tap to see what you typed, tap again to hide it
 const HQA_EYE = `<script>(function(){
@@ -342,7 +342,7 @@ function hqaAccountPage(me, note, error, open) {
   // one line under each card's title, so you can see your settings without opening anything; each piece is its own span so it translates
   const sub = (...xs) => xs.filter(Boolean).map(x => `<span>${hqaEsc(x)}</span>`).join(" · ");
   const card = (k, title, line, body) => `<details class="set" id="${k}"${open === k ? " open" : ""}><summary><span class="st">${title}</span><span class="ss">${line}</span><i aria-hidden="true"></i></summary><div class="in">${body}</div></details>`;
-  return hqaPage("Your account · Total HQ", `
+  return hqaPage("Your account · Total HQ", `<script>window.HQ_LANG=${JSON.stringify(p.lang || "")}</script>
 <style>
 .set [hidden]{display:none!important}
 .set{border:1px solid var(--rule);border-radius:14px;background:var(--lift);margin-top:12px}
