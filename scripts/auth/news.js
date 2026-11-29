@@ -86,6 +86,15 @@ async function hqnQueued(env) {
   }
 }
 
+// an update that went out, readable on the site (the board's "What's new" links here)
+async function hqnRead(env, id) {
+  await hqnSchema(env);
+  const n = await env.ACCOUNTS.prepare("SELECT subject, body, sent_at FROM news WHERE id = ? AND status = 'sent'").bind(id).first();
+  if (!n) return hqaHtml(hqaPage("Not found · Total HQ", `<h1>NOT <span>FOUND</span></h1><p class="lede">That update isn't here.</p>`), 404);
+  return hqaHtml(hqaPage(n.subject + " · Total HQ", `<p class="lede" style="margin-bottom:6px">${hqaEsc(new Date(n.sent_at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Chicago" }))}</p>
+<h2 style="font-size:24px;line-height:1.25;margin:0 0 18px">${hqaEsc(n.subject)}</h2><div style="font-size:16px;line-height:1.6">${hqnHtml(n.body)}</div>
+<p style="margin-top:22px"><a class="btn go" href="/" style="display:inline-block;text-decoration:none">Open Total HQ</a></p>`));
+}
 // ---------- unsubscribe: no sign-in needed; mail apps' one-tap button posts here ----------
 async function hqnUnsub(request, env, url) {
   const uid = url.searchParams.get("u") || "", t = url.searchParams.get("t") || "";

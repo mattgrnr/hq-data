@@ -816,6 +816,7 @@ async function hqaAuth(request, env, ctx, url) {
   if (path === "/account" || path.startsWith("/account/")) return hqaAccount(request, env, url, path);
   if (path === "/admin/news" || path.startsWith("/admin/news/")) return hqnAdmin(request, env, url);
   if (path === "/unsubscribe") return hqnUnsub(request, env, url);
+  if (/^\/news\/[A-Za-z0-9]{10}$/.test(path)) return hqnRead(env, path.slice(6));
   if (path === "/admin" || path.startsWith("/admin/")) return hqaAdmin(request, env, url);
   if (path === "/groups" || path.startsWith("/groups/") || path.startsWith("/join/")) {
     const me = await hqaSession(request, env);

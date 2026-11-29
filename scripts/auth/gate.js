@@ -105,6 +105,7 @@ function hqaGate(app, site, auth) {
       if (site === "futbol-hq" && (url.hostname === "soccer-hq.com" || url.hostname.startsWith("www."))) return app.fetch(request, env, ctx);
       if (url.pathname === "/auth/handoff" && site !== "total-hq") return hqaHandoff(url, env, site);
       if (url.pathname === "/auth/prefs" && request.method === "POST") return hqaSavePrefs(request, env, url);
+      if (url.pathname === "/auth/optin" && request.method === "POST") return hqaOptIn(request, env, url);
       if (auth) {
         const r = await auth(request, env, ctx, url);
         if (r) return r;
@@ -123,7 +124,7 @@ function hqaGate(app, site, auth) {
         return hqaRedirect(hqaTotal(url, site) + "/setup?next=" + encodeURIComponent(back));
       }
       let res = await app.fetch(request, env, ctx);
-      if (res.status === 200 && (res.headers.get("Content-Type") || "").includes("text/html")) res = await hqaDecorate(res, me, url, site);
+      if (res.status === 200 && (res.headers.get("Content-Type") || "").includes("text/html")) res = await hqaDecorate(res, me, url, site, env);
       const today = hqaDay(Date.now());
       if (hqaCookies(request).hq_v === today) return res;
       // once a day per site: count the visit and push the 90-day sign-in out again
@@ -166,6 +167,7 @@ function hqaPrefs(me) {
     fmt: p.fmt === "dec" ? "dec" : "us",
     lang: HQA_LANGS.some(l => l[0] === p.lang) ? p.lang : "",
     tz: HQA_TZS.some(z => z[0] === p.tz) ? p.tz : "",
+    seen: /^[A-Za-z0-9]{10}$/.test(p.seen || "") ? p.seen : "",
   };
 }
 // My books changed on a board: keep the account's copy in step (same-site posts only)
@@ -177,14 +179,46 @@ async function hqaSavePrefs(request, env, url) {
   try { body = await request.json(); } catch (e) {}
   const p = hqaPrefs(me);
   if (Array.isArray(body.books)) p.books = body.books.filter(b => HQA_BOOKS[b]);
+  if (/^[A-Za-z0-9]{10}$/.test(body.seen || "")) p.seen = body.seen;
   await env.ACCOUNTS.prepare("UPDATE users SET prefs = ? WHERE id = ?").bind(JSON.stringify(p), me.id).run();
   return new Response("{}", { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 }
-async function hqaDecorate(res, me, url, site) {
+// "What's new" on every board: the latest update email, for two weeks, until it's closed (and a way to opt in to the emails)
+let HQA_NEWS = null, HQA_NEWS_AT = 0;
+async function hqaLatestNews(env) {
+  if (Date.now() - HQA_NEWS_AT < 5 * 60e3) return HQA_NEWS;
+  HQA_NEWS_AT = Date.now();
+  try {
+    HQA_NEWS = await env.ACCOUNTS.prepare("SELECT id, subject, sent_at FROM news WHERE status = 'sent' AND sent_at > ? ORDER BY sent_at DESC LIMIT 1").bind(Date.now() - 14 * 864e5).first();
+  } catch (e) { HQA_NEWS = null; }
+  return HQA_NEWS;
+}
+async function hqaOptIn(request, env, url) {
+  if (request.headers.get("Origin") !== url.origin) return new Response("Forbidden", { status: 403 });
+  const me = await hqaSession(request, env);
+  if (!me) return new Response("Signed out", { status: 401 });
+  await env.ACCOUNTS.prepare("UPDATE users SET opt_in = 1 WHERE id = ?").bind(me.id).run();
+  return new Response("{}", { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+}
+const HQA_NEWS_BAR = `<style>#hq-new{max-width:760px;margin:10px auto 0;padding:0 16px;font:14px/1.4 system-ui,-apple-system,sans-serif}
+#hq-new .c{position:relative;display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;background:#22252C;border:1px solid rgba(227,179,65,.35);border-radius:14px;padding:12px 42px 12px 14px;color:#EDEAE3}
+#hq-new .t{font-weight:800;font-size:11px;letter-spacing:.12em;color:#17191E;background:#E3B341;border-radius:6px;padding:4px 7px;flex:none}
+#hq-new a.s{flex:1;min-width:180px;color:#EDEAE3;text-decoration:none;font-weight:600}#hq-new a.s span{color:#E3B341;white-space:nowrap}
+#hq-new button{font:inherit;cursor:pointer;border-radius:10px}#hq-new .o{background:#EDEAE3;color:#17191E;border:0;font-weight:700;padding:9px 12px}
+#hq-new .x{position:absolute;top:8px;right:8px;background:none;border:0;color:#8A909A;font-size:18px;padding:6px 8px;line-height:1}#hq-new .done{color:#4ADE80;font-weight:600}</style>
+<script>(function(){var n=HQ_ME.nw;if(!n)return;function put(){if(document.getElementById("hq-new"))return;
+var d=document.createElement("div");d.id="hq-new";d.innerHTML='<div class="c"><span class="t">NEW</span><a class="s" href="'+n.u+'">'+n.s.replace(/[<&]/g,"")+' <span>Read it</span></a>'
++(HQ_ME.oi?'':'<button class="o" type="button">Get update emails</button>')+'<button class="x" type="button" aria-label="Close">✕</button></div>';
+document.body.insertBefore(d,document.body.firstChild);
+var o=d.querySelector(".o");if(o)o.onclick=function(){fetch("/auth/optin",{method:"POST"}).then(function(r){if(r.ok){o.outerHTML='<span class="done">You\u2019re in</span>';HQ_ME.oi=1;}});};
+d.querySelector(".x").onclick=function(){d.remove();HQ_ME.nw=null;fetch("/auth/prefs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({seen:n.id})});};}
+put();})();</script>`;
+async function hqaDecorate(res, me, url, site, env) {
   const p = hqaPrefs(me), acct = hqaTotal(url, site) + "/account";
+  const nw = env ? await hqaLatestNews(env) : null, news = nw && nw.id !== p.seen ? { id: nw.id, s: nw.subject, u: hqaTotal(url, site) + "/news/" + nw.id } : null;
   const who = JSON.stringify({ n: (me.username || me.email || "?").trim().charAt(0).toUpperCase(), p, a: acct,
     ph: me.photo_v ? hqaTotal(url, site) + "/u/" + me.id + ".jpg?v=" + me.photo_v : "",
-    live: HQA_LIVE_SPORT[site] || "",
+    live: HQA_LIVE_SPORT[site] || "", nw: news, oi: me.opt_in ? 1 : 0,
     lf: (HQA_LIVE_SPORT[site] === "all" ? ["nba", "nhl", "nfl", "soccer"] : HQA_LIVE_SPORT[site] ? [HQA_LIVE_SPORT[site]] : []).map(s => hqaTotal(url, site) + "/live/" + s) }).replace(/</g, "\\u003c");
   // before the page's own scripts: the account's My books go where the boards read them, and changes there flow back
   const head = HQA_TZ_JS(p.tz) + `<script>window.HQ_ME=${who};(function(){try{var k="hq.parlay",b=HQ_ME.p.books,ls=window.localStorage,set=Storage.prototype.setItem;
@@ -201,7 +235,7 @@ a.style.top=(h.offsetTop+h.offsetHeight/2-17)+"px";h.insertAdjacentElement("afte
 put();new MutationObserver(put).observe(document.body,{childList:true,subtree:true});})();</script>`;
   let html = await res.text();
   html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + head) : head + html;
-  const all = tail + (HQA_LIVE_SPORT[site] ? HQA_LIVE : "") + (HQA_I18N_SITES[site] ? HQA_I18N() : "");
+  const all = tail + HQA_NEWS_BAR + (HQA_LIVE_SPORT[site] ? HQA_LIVE : "") + (HQA_I18N_SITES[site] ? HQA_I18N() : "");
   html = html.includes("</body>") ? html.replace("</body>", () => all + "</body>") : html + all;
   const out = new Response(html, res);
   out.headers.delete("Content-Length");
