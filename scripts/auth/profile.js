@@ -64,15 +64,16 @@ async function hqpSave(env, me, f, photoToo) {
 }
 
 // the fields, shared by the setup step and the account page
-function hqpFields(v, me) {
+function hqpFields(v, me, locked) {
   const pic = me.photo_v ? `/u/${me.id}.jpg?v=${me.photo_v}` : "";
   const init = hqaEsc((v.username || me.email || "?").trim().charAt(0).toUpperCase());
   return `<div class="nm2"><div><label class="f" for="pfirst">First name</label>
   <input id="pfirst" type="text" name="first" maxlength="40" autocomplete="given-name" required value="${hqaEsc(v.first || "")}"></div>
   <div><label class="f" for="plast">Last name</label>
   <input id="plast" type="text" name="last" maxlength="40" autocomplete="family-name" required value="${hqaEsc(v.last || "")}"></div></div>
-  <label class="f" for="puser" style="margin-top:12px">Username <span style="color:var(--dim)">(what people in your groups see, and you can sign in with it)</span></label>
-  <input id="puser" type="text" name="username" maxlength="20" minlength="3" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" pattern="@?[A-Za-z0-9_.]{3,20}" required value="${hqaEsc(v.username || "")}">
+  ${locked ? `<label class="f" style="margin-top:12px">Username</label>
+  <div class="ulock"><span>@${hqaEsc(v.username || "")}</span><button type="button" id="uedit">Edit</button></div>` : `<label class="f" for="puser" style="margin-top:12px">Username <span style="color:var(--dim)">(what people in your groups see, and you can sign in with it)</span></label>
+  <input id="puser" type="text" name="username" maxlength="20" minlength="3" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" pattern="@?[A-Za-z0-9_.]{3,20}" required value="${hqaEsc(v.username || "")}">`}
   <label class="f" style="margin-top:14px">Profile photo <span style="color:var(--dim)">(optional)</span></label>
   <div class="phrow"><span class="phwrap"><span class="phav" id="phav">${pic ? `<img src="${pic}" alt="">` : init}</span>
   <button type="button" class="phx" id="phx" aria-label="Remove photo"${pic ? "" : " hidden"}>✕</button></span>

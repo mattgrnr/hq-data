@@ -341,6 +341,24 @@ ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
 <p class="fine">Members see your username${me.username ? " (" + hqaEsc(me.username) + ")" : ""} and photo, never your real name or email.</p>`, me);
 }
 
+// what a signed-out visitor (and a link preview) sees for an invite link: the group, who invited them, and the way in.
+// Only the owner's username shows, the same name the group already sees; never a real name or an email.
+function hqgInvitePage(g, owner, n, url) {
+  const next = encodeURIComponent(url.pathname), who = owner ? owner : "A friend";
+  const title = "Join " + g.name + " on Total HQ", desc = who + " invited you. Post slips, tail your crew and climb the weekly leaderboard.";
+  const e = hqaEsc, img = url.origin + "/og-invite.png";
+  const head = `<meta name="description" content="${e(desc)}"><meta property="og:type" content="website"><meta property="og:site_name" content="Total HQ">
+<meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(desc)}"><meta property="og:url" content="${e(url.origin + url.pathname)}">
+<meta property="og:image" content="${img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(title)}"><meta name="twitter:description" content="${e(desc)}"><meta name="twitter:image" content="${img}">`;
+  return hqaHtml(hqaPage(title, HQG_CSS + `${hqgTop("/", "Total HQ")}
+<h1>JOIN <span>${e(g.name.toUpperCase())}</span></h1>
+<p class="lede">${e(who)} invited you to their group on Total HQ.</p>
+<p class="lede" style="margin-top:6px">${n} member${n === 1 ? "" : "s"}. Post betslips, tail your friends’ and see who’s up this week.</p>
+<a class="btn go" href="/signup?next=${next}">Create an account</a>
+<a class="btn" href="/login?next=${next}" style="margin-top:10px">I already have an account</a>
+<p class="fine">Your real name and email stay private. Members only see your username and photo.</p>`, false, head));
+}
 // ---------- routes ----------
 async function hqgForm(request) { try { return await request.formData(); } catch (e) { return new FormData(); } }
 async function hqgPosts(env, gid, uid) {
@@ -352,6 +370,17 @@ async function hqgPosts(env, gid, uid) {
 async function hqgRoute(request, env, url) {
   const path = url.pathname, post = request.method === "POST";
   const me = await hqaSession(request, env);
+  // an invite link opened by someone signed out (or by a link-preview bot): show who's inviting them instead of a bare sign-in page
+  const jo = !me && /^\/join\/([A-Z0-9]{10})$/.exec(path);
+  if (jo && !post) {
+    await hqgSchema(env);
+    const g = await env.ACCOUNTS.prepare("SELECT * FROM groups WHERE invite = ?").bind(jo[1]).first();
+    if (g) {
+      const own = await env.ACCOUNTS.prepare("SELECT COALESCE(u.username, m.name) name FROM members m JOIN users u ON u.id = m.user_id WHERE m.group_id = ? AND m.user_id = ?").bind(g.id, g.owner_id).first();
+      const cnt = await env.ACCOUNTS.prepare("SELECT COUNT(*) n FROM members m JOIN users u ON u.id = m.user_id WHERE m.group_id = ?").bind(g.id).first();
+      return hqgInvitePage(g, own && own.name, cnt.n, url);
+    }
+  }
   if (!me) return hqaRedirect("/login?next=" + encodeURIComponent(path + url.search));
   await hqgSchema(env);
   const DB = env.ACCOUNTS, now = Date.now();

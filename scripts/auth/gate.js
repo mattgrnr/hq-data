@@ -4,7 +4,7 @@
 // D1 database (binding ACCOUNTS). The lock is on for preview links, and on the real domains once GATE = "on".
 const HQA_SITES = ["total-hq", "slam-hq", "slapshot-hq", "touchdown-hq", "futbol-hq", "moonshot-hq"];
 const HQA_DAYS = 90;
-const HQA_OPEN = /^\/(guide|privacy|login|signup|forgot|logout|unsubscribe|auth\/.*|og[^/]*\.png|favicon\.(png|ico)|apple-touch-icon\.png|email-logo\.png|robots\.txt|registry\.json)$/;
+const HQA_OPEN = /^\/(guide|privacy|terms|agree|login|signup|forgot|logout|unsubscribe|auth\/.*|og[^/]*\.png|favicon\.(png|ico)|apple-touch-icon\.png|email-logo\.png|robots\.txt|registry\.json)$/;
 // link previews (X, iMessage, Slack, Discord...) still see each page's title and image
 const HQA_BOTS = /bot\b|crawler|spider|facebookexternalhit|twitterbot|slackbot|discordbot|whatsapp|telegrambot|linkedinbot|embedly|pinterest|skypeuripreview/i;
 
@@ -43,7 +43,7 @@ async function hqaSession(request, env) {
   const tok = hqaCookies(request).hq_s;
   if (!tok || !env.ACCOUNTS) return null;
   return await env.ACCOUNTS.prepare(
-    "SELECT u.id, u.email, u.method, u.opt_in, u.admin, u.free_until, u.prefs, u.pw_hash IS NOT NULL has_pw, u.created_at, u.name, u.first_name, u.last_name, u.username, u.photo_v, s.token_hash, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?"
+    "SELECT u.id, u.email, u.method, u.opt_in, u.admin, u.free_until, u.prefs, u.pw_hash IS NOT NULL has_pw, u.created_at, u.name, u.first_name, u.last_name, u.username, u.photo_v, u.terms_at, s.token_hash, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?"
   ).bind(await hqaHash(tok), Date.now()).first();
 }
 async function hqaStartSession(env, userId, site) {
@@ -121,6 +121,11 @@ function hqaGate(app, site, auth) {
       if (!me.first_name || !me.last_name || !me.username) {
         const back = site === "total-hq" ? url.pathname + url.search : url.href;
         return hqaRedirect(hqaTotal(url, site) + "/setup?next=" + encodeURIComponent(back));
+      }
+      // members from before the Terms existed agree once, the same scroll-through box new sign-ups see
+      if (!me.terms_at) {
+        const back = site === "total-hq" ? url.pathname + url.search : url.href;
+        return hqaRedirect(hqaTotal(url, site) + "/agree?next=" + encodeURIComponent(back));
       }
       let res = await app.fetch(request, env, ctx);
       if (res.status === 200 && (res.headers.get("Content-Type") || "").includes("text/html")) res = await hqaDecorate(res, me, url, site);

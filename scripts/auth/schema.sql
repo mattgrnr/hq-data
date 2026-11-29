@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS users (
   username TEXT,                     -- lowercase, unique, a second way to sign in
   photo_v INTEGER,                   -- when the profile photo was last changed (null = none)
   setup_mailed INTEGER,              -- when the finish-setup email went out
+  terms_at INTEGER,                  -- when they agreed to the Terms of Use (scrolled through and ticked I agree)
   age_ok INTEGER NOT NULL,           -- when they confirmed 21+
   created_at INTEGER NOT NULL,
   last_seen INTEGER NOT NULL

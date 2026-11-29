@@ -1376,5 +1376,44 @@
 "{1}개 중 {0}개 레그",
 "{1} seçimden {0}",
 "{0} z {1} typów"
+],
+"@{0} is available": [
+"@{0} está disponible",
+"@{0} está disponível",
+"@{0} est disponible",
+"@{0} ist frei",
+"@{0} è disponibile",
+"@{0} is beschikbaar",
+"@{0} は使えます",
+"@{0} متاح",
+"@{0} 사용 가능",
+"@{0} müsait",
+"@{0} jest wolna"
+],
+"Username changed to @{0}.": [
+"Usuario cambiado a @{0}.",
+"Usuário alterado para @{0}.",
+"Nom d’utilisateur changé en @{0}.",
+"Benutzername geändert zu @{0}.",
+"Nome utente cambiato in @{0}.",
+"Gebruikersnaam gewijzigd naar @{0}.",
+"ユーザー名を@{0}に変更しました。",
+"تم تغيير اسم المستخدم إلى @{0}.",
+"사용자 이름을 @{0}(으)로 바꿨어요.",
+"Kullanıcı adı @{0} olarak değiştirildi.",
+"Nazwa zmieniona na @{0}."
+],
+"{0} invited you to their group on Total HQ.": [
+"{0} te invitó a su grupo en Total HQ.",
+"{0} convidou você para o grupo dele no Total HQ.",
+"{0} vous invite dans son groupe sur Total HQ.",
+"{0} hat dich in seine Gruppe auf Total HQ eingeladen.",
+"{0} ti ha invitato nel suo gruppo su Total HQ.",
+"{0} nodigt je uit voor zijn groep op Total HQ.",
+"{0}さんがTotal HQのグループに招待しています。",
+"دعاك {0} إلى مجموعته في Total HQ.",
+"{0}님이 Total HQ 그룹에 초대했어요.",
+"{0} seni Total HQ'daki grubuna davet etti.",
+"{0} zaprasza cię do swojej grupy na Total HQ."
 ]
 }
