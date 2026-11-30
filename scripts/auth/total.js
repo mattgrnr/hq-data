@@ -502,7 +502,7 @@ ${card("profile", "Profile", sub(name || null, me.username ? "@" + me.username :
 ${card("betting", "Betting", sub((p.books || []).length ? p.books.map(k => HQA_BOOKS[k]).join(", ") : "Every book", p.fmt === "dec" ? "Decimal odds" : "American odds"), `
 <form method="post" action="/account/prefs"><input type="hidden" name="part" value="betting">
   <label class="f">My books <span style="color:var(--dim)">(betslips price only these; none ticked = every book)</span></label>
-  ${[["Sportsbooks", ["FD", "DK", "FAN", "HR", "MGM", "BR"]], ["Prediction markets", ["KAL", "POLY", "NOV", "PX"]]].map(([h, ks]) => `<div style="margin:10px 0 6px;font-size:13px;color:var(--dim)">${h}</div>
+  ${[["Sportsbooks", ["FD", "DK", "FAN", "HR", "MGM", "CZR", "B365", "BR", "CIR"]], ["Prediction markets", ["KAL", "POLY", "NOV", "PX"]]].map(([h, ks]) => `<div style="margin:10px 0 6px;font-size:13px;color:var(--dim)">${h}</div>
   <div class="chips">${ks.map(k => `<label class="chip"><input type="checkbox" name="books" value="${k}"${(p.books || []).includes(k) ? " checked" : ""}><span>${HQA_BOOKS[k]}</span></label>`).join("")}</div>`).join("")}
   <label class="f" style="margin-top:14px">Odds format</label>
   <div class="chips"><label class="chip"><input type="radio" name="fmt" value="us"${p.fmt !== "dec" ? " checked" : ""}><span>American · +150</span></label><label class="chip"><input type="radio" name="fmt" value="dec"${p.fmt === "dec" ? " checked" : ""}><span>Decimal · 2.50</span></label></div>
