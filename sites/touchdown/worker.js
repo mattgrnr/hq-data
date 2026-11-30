@@ -1672,7 +1672,7 @@ function plBtn(leg){
   return '<button class="pl-add'+(on?" on":"")+'" data-leg="'+encodeURIComponent(JSON.stringify(leg))+'" aria-label="Add to parlay">'+(on?"✓":"+")+'</button>';
 }
 const BKHOME = { DK:"https://sportsbook.draftkings.com", FD:"https://sportsbook.fanduel.com", MGM:"https://sports.betmgm.com",
-  CZR:"https://sportsbook.caesars.com", FAN:"https://sportsbook.fanatics.com", ESPN:"https://espnbet.com", BR:"https://www.betrivers.com",
+  CZR:"https://sportsbook.caesars.com", B365:"https://www.bet365.com", CIR:"https://www.circasports.com", FAN:"https://sportsbook.fanatics.com", ESPN:"https://espnbet.com", BR:"https://www.betrivers.com",
   HR:"https://app.hardrock.bet",
   KAL:"https://kalshi.com/sports", POLY:"https://polymarket.com/sports", NOV:"https://novig.us", PX:"https://www.prophetx.co" };
 // links that drop every leg into a book's bet slip (null when a leg has no id at that book)
@@ -1692,7 +1692,7 @@ function slipUrl(bk, legs){
   return null;
 }
 const MYBOOKS = ["FD", "DK", "FAN", "HR", "MGM", "BR", "KAL", "POLY", "NOV", "PX"];
-const BKNAME = { DK:"DraftKings", FD:"FanDuel", MGM:"BetMGM", CZR:"Caesars", FAN:"Fanatics", ESPN:"ESPN Bet", BR:"BetRivers", HR:"Hard Rock", KAL:"Kalshi", POLY:"Polymarket", NOV:"Novig", PX:"ProphetX", BOV:"Bovada", PIN:"Pinnacle" };
+const BKNAME = { DK:"DraftKings", FD:"FanDuel", MGM:"BetMGM", CZR:"Caesars",B365:"bet365",CIR:"Circa", FAN:"Fanatics", ESPN:"ESPN Bet", BR:"BetRivers", HR:"Hard Rock", KAL:"Kalshi", POLY:"Polymarket", NOV:"Novig", PX:"ProphetX", BOV:"Bovada", PIN:"Pinnacle" };
 function amer(d){ return d >= 2 ? Math.round((d-1)*100) : Math.round(-100/(d-1)); }
 // a parlay is placed at one book, so it is priced book by book from that book's own prices
 function plMath(legs){
@@ -2690,7 +2690,7 @@ const HQA_TZS = [["Pacific/Honolulu", "Honolulu"], ["America/Anchorage", "Anchor
 const HQA_TZ_JS = tz => tz ? `<script>(function(z){try{new Intl.DateTimeFormat("en",{timeZone:z});}catch(e){return;}
 var D=Date.prototype;["toLocaleString","toLocaleDateString","toLocaleTimeString"].forEach(function(k){var f=D[k];D[k]=function(l,o){o=Object.assign({},o||{});if(!o.timeZone)o.timeZone=z;return f.call(this,l,o);};});
 var I=Intl.DateTimeFormat;function W(l,o){o=Object.assign({},o||{});if(!o.timeZone)o.timeZone=z;return new I(l,o);}W.prototype=I.prototype;W.supportedLocalesOf=I.supportedLocalesOf;Intl.DateTimeFormat=W;})(${JSON.stringify(tz)});</script>` : "";
-const HQA_BOOKS = { FD: "FanDuel", DK: "DraftKings", FAN: "Fanatics", HR: "Hard Rock", MGM: "BetMGM", BR: "BetRivers", KAL: "Kalshi", POLY: "Polymarket", NOV: "Novig", PX: "ProphetX" };
+const HQA_BOOKS = { FD: "FanDuel", DK: "DraftKings", FAN: "Fanatics", HR: "Hard Rock", MGM: "BetMGM", CZR: "Caesars", B365: "bet365", CIR: "Circa", BR: "BetRivers", KAL: "Kalshi", POLY: "Polymarket", NOV: "Novig", PX: "ProphetX" };
 function hqaPrefs(me) {
   let p = {};
   try { p = JSON.parse(me.prefs || "{}") || {}; } catch (e) {}
@@ -2775,7 +2775,7 @@ const HQA_LIVE = `<style>
 .bk.lv.hql-hide{display:none}
 </style>
 <script>(function(){
-var SP=HQ_ME.live,FEEDS=HQ_ME.lf||[],EV=[],ALL=SP==="all",SN={nba:"Slam",nhl:"Slapshot",nfl:"Touchdown",soccer:"Futbol"},SL={nba:"NBA",nhl:"NHL",nfl:"NFL",soccer:"Soccer"},AT=0,OPEN=null,BN={DK:"DraftKings",FD:"FanDuel",MGM:"BetMGM",CZR:"Caesars",FAN:"Fanatics",ESPN:"ESPN Bet",BR:"BetRivers",HR:"Hard Rock",KAL:"Kalshi",POLY:"Polymarket",NOV:"Novig",PX:"ProphetX"};
+var SP=HQ_ME.live,FEEDS=HQ_ME.lf||[],EV=[],ALL=SP==="all",SN={nba:"Slam",nhl:"Slapshot",nfl:"Touchdown",soccer:"Futbol"},SL={nba:"NBA",nhl:"NHL",nfl:"NFL",soccer:"Soccer"},AT=0,OPEN=null,BN={DK:"DraftKings",FD:"FanDuel",MGM:"BetMGM",CZR:"Caesars",B365:"bet365",CIR:"Circa",FAN:"Fanatics",ESPN:"ESPN Bet",BR:"BetRivers",HR:"Hard Rock",KAL:"Kalshi",POLY:"Polymarket",NOV:"Novig",PX:"ProphetX"};
 var W={player_points:"points",player_rebounds:"rebounds",player_assists:"assists",player_threes:"threes",player_points_rebounds_assists:"pts+reb+ast",
 player_goals:"goals",player_shots_on_goal:"shots on goal",player_anytime_td:"anytime TD",player_pass_yds:"pass yds",player_rush_yds:"rush yds",
 player_reception_yds:"rec yds",player_receptions:"receptions",anytime_goal_scorer:"to score",player_shots_on_target:"shots on target"};
