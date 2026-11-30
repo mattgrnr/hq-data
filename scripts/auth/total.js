@@ -151,8 +151,12 @@ document.querySelectorAll('input[type=password]').forEach(function(i){
   b.onclick=function(){ var show=i.type==='password'; i.type=show?'text':'password'; b.innerHTML=show?shut:open; b.setAttribute('aria-label',show?'Hide password':'Show password'); i.focus(); };
 });})();</script>`;
 // signed out, the page follows the phone; this picks another language on this device, and a new account keeps the pick
-const HQA_PICK = `<p class="fine"><label for="hqlang">Language</label> <select id="hqlang" style="font:inherit;color:inherit;background:transparent;border:1px solid var(--rule);border-radius:8px;padding:3px 6px">${[["", "Automatic · your phone's language"], ...HQA_LANGS].map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></p>
+const HQA_PICK = `<p class="fine" style="display:flex;justify-content:flex-end"><span style="position:relative;display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:5px 11px;color:var(--paper);font-size:12.5px">
+<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>
+<span id="hqlangname" translate="no"></span><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+<select id="hqlang" aria-label="Language" style="position:absolute;inset:0;width:100%;opacity:0;font-size:16px;cursor:pointer">${[["", "Automatic · your phone's language"], ...HQA_LANGS].map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></span></p>
 <script>(function(){var s=document.getElementById("hqlang"),m=/(?:^|; )hq_lang=([a-z]{2})/.exec(document.cookie);if(m)s.value=m[1];
+var n={${HQA_LANGS.map(([k, v]) => `${k}:"${v}"`).join(",")}};document.getElementById("hqlangname").textContent=n[s.value||(navigator.language||"en").slice(0,2).toLowerCase()]||"English";
 s.onchange=function(){document.cookie="hq_lang="+s.value+"; Path=/; Max-Age="+(s.value?31536000:0)+"; Secure; SameSite=Lax";location.reload();};})();</script>`;
 // the language picked while signed out, for a new account's settings
 function hqaPickedLang(request) {
