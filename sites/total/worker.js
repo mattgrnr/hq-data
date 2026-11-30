@@ -1804,7 +1804,7 @@ html.hq-free .pl-add::after,html.hq-free .bst-add::after{content:"";display:bloc
 document.documentElement.classList.add("hq-free");
 var go=HQ_ME.a+"#plan",TRY="Start 7-day trial";
 var WHY={card:["Player cards are Premium","Every player’s projection, matchup, recent form and prices from your books."],
-slip:["Building a parlay is Premium","Add picks to a betslip, compare prices across sportsbooks and prediction markets, load it into your book and post it to your groups."],
+slip:["The Betslip builder is Premium","Build a parlay, compare its price across sportsbooks and prediction markets, load it into your book and post it to your groups."],
 live:["Live odds are Premium","In-game prices from your books while the game is on. Live scores stay open to everyone."]};
 function sheet(k){var w=WHY[k],d=document.createElement("div");d.id="hq-upsheet";
 d.innerHTML='<div class="hqu-p" role="dialog" aria-modal="true"><b></b><p></p><div><a href="'+go+'">'+TRY+'</a><button class="no" type="button">Not now</button></div></div>';
@@ -1821,8 +1821,8 @@ var c=document.createElement("div");c.className="hq-up";c.id=id;
 c.innerHTML='<b></b><p></p><a href="'+go+'">'+TRY+'</a>';c.querySelector("b").textContent=title;c.querySelector("p").textContent=text;
 up.parentNode.insertBefore(c,up);}
 function mark(){
-gate(document.querySelectorAll(".row[data-i]"),5,"hq-up-board","See the whole board","You’re seeing the top 5 for this stat. Premium opens every player, full player cards, live odds from your books, parlays and Groups.",function(r){return +r.getAttribute("data-i");});
-gate(document.querySelectorAll("#best .bst-r"),3,"hq-up-best","See every best bet","You’re seeing today’s top 3. Premium shows every edge across every sport and lets you build them into a parlay.");}
+gate(document.querySelectorAll(".row[data-i]"),5,"hq-up-board","See the whole board","You’re seeing the top 5 for this stat. Premium opens every player, full player cards, live odds from your books, the Betslip builder and Groups.",function(r){return +r.getAttribute("data-i");});
+gate(document.querySelectorAll("#best .bst-r"),3,"hq-up-best","See every best bet","You’re seeing today’s top 3. Premium shows every edge across every sport, ready to add to the Betslip builder.");}
 var q=0;function soon(){if(q)return;q=requestAnimationFrame(function(){q=0;mark();});}
 mark();new MutationObserver(soon).observe(document.body,{childList:true,subtree:true});})();</script>`;
 // preview links only: a pill to flip between the Premium view and the one without a plan
@@ -2599,7 +2599,8 @@ ${card("betting", "Betting", sub((p.books || []).length ? p.books.map(k => HQA_B
 ${card("plan", "Subscription", sub(plan), `
 <dl class="me"><dt>Plan</dt><dd>${hqaEsc(plan)}</dd><dt>Member since</dt><dd>${day(me.created_at)}</dd></dl>
 ${plan === "No plan yet" ? `<p class="lede" style="margin:12px 0 6px;font-size:15px"><b style="color:var(--ink)">Premium</b> opens everything:</p>
-<ul class="lede" style="margin:0;padding-left:20px;font-size:14px;line-height:1.7"><li>The whole board for every sport, not just the top 5</li><li>Full player cards: projection, matchup, form and prices</li><li>Live odds from your books during games</li><li>Building parlays and every best bet, not just the top 3</li><li>Groups: start one, join your friends’, post and tail slips</li></ul>
+<ul class="lede" style="margin:0;padding-left:20px;font-size:14px;line-height:1.7"><li>The whole board for every sport, not just the top 5</li><li>Full player cards: projection, matchup, form and prices</li><li>Live odds from your books during games</li><li>The Betslip builder and every best bet, not just the top 3</li><li>Groups: start one, join your friends’, post and tail slips</li></ul>
+<p class="lede" style="margin:12px 0 0;font-size:14px"><b style="color:var(--ink)">Prices compared across</b><br>Sportsbooks: FanDuel, DraftKings, BetMGM, Caesars, bet365, Fanatics, Hard Rock, BetRivers and Circa<br>Prediction markets: Kalshi, Polymarket, Novig and ProphetX</p>
 <p class="lede" style="margin:10px 0 0;font-size:14px">Today’s top picks, live scores and the Results Dashboard stay open to every member.</p>
 <div style="margin:14px 0 0;padding:14px;border-radius:12px;border:1px solid rgba(255,77,61,.4);background:rgba(255,77,61,.07)">
 <p style="margin:0;font-size:15px;color:var(--ink)"><b>$14.99 a month</b> or <b>$119.99 a year</b>, after a 7-day trial.</p>

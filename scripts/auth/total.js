@@ -515,7 +515,8 @@ ${card("betting", "Betting", sub((p.books || []).length ? p.books.map(k => HQA_B
 ${card("plan", "Subscription", sub(plan), `
 <dl class="me"><dt>Plan</dt><dd>${hqaEsc(plan)}</dd><dt>Member since</dt><dd>${day(me.created_at)}</dd></dl>
 ${plan === "No plan yet" ? `<p class="lede" style="margin:12px 0 6px;font-size:15px"><b style="color:var(--ink)">Premium</b> opens everything:</p>
-<ul class="lede" style="margin:0;padding-left:20px;font-size:14px;line-height:1.7"><li>The whole board for every sport, not just the top 5</li><li>Full player cards: projection, matchup, form and prices</li><li>Live odds from your books during games</li><li>Building parlays and every best bet, not just the top 3</li><li>Groups: start one, join your friends’, post and tail slips</li></ul>
+<ul class="lede" style="margin:0;padding-left:20px;font-size:14px;line-height:1.7"><li>The whole board for every sport, not just the top 5</li><li>Full player cards: projection, matchup, form and prices</li><li>Live odds from your books during games</li><li>The Betslip builder and every best bet, not just the top 3</li><li>Groups: start one, join your friends’, post and tail slips</li></ul>
+<p class="lede" style="margin:12px 0 0;font-size:14px"><b style="color:var(--ink)">Prices compared across</b><br>Sportsbooks: FanDuel, DraftKings, BetMGM, Caesars, bet365, Fanatics, Hard Rock, BetRivers and Circa<br>Prediction markets: Kalshi, Polymarket, Novig and ProphetX</p>
 <p class="lede" style="margin:10px 0 0;font-size:14px">Today’s top picks, live scores and the Results Dashboard stay open to every member.</p>
 <div style="margin:14px 0 0;padding:14px;border-radius:12px;border:1px solid rgba(255,77,61,.4);background:rgba(255,77,61,.07)">
 <p style="margin:0;font-size:15px;color:var(--ink)"><b>$14.99 a month</b> or <b>$119.99 a year</b>, after a 7-day trial.</p>
