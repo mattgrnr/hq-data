@@ -151,19 +151,21 @@ document.querySelectorAll('input[type=password]').forEach(function(i){
   b.onclick=function(){ var show=i.type==='password'; i.type=show?'text':'password'; b.innerHTML=show?shut:open; b.setAttribute('aria-label',show?'Hide password':'Show password'); i.focus(); };
 });})();</script>`;
 // signed out, the page follows the phone; this picks another language on this device, and a new account keeps the pick
-const HQA_PICK = `<p class="fine" style="display:flex;justify-content:flex-end;margin-top:8px"><span style="position:relative;display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:2px 9px;color:var(--paper);font-size:12px;line-height:1.5">
+const HQA_PICK = `<span style="position:relative;display:inline-flex;align-items:center;gap:4px;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:1px 8px;color:var(--paper);font-size:12px;line-height:1.5;white-space:nowrap;vertical-align:middle">
 <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>
-<span id="hqlangname" translate="no"></span><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
-<select id="hqlang" aria-label="Language" style="position:absolute;inset:0;width:100%;opacity:0;font-size:16px;cursor:pointer">${[["", "Automatic · your phone's language"], ...HQA_LANGS].map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></span></p>
-<script>(function(){var s=document.getElementById("hqlang"),m=/(?:^|; )hq_lang=([a-z]{2})/.exec(document.cookie);if(m)s.value=m[1];
-var n={${HQA_LANGS.map(([k, v]) => `${k}:"${v}"`).join(",")}};document.getElementById("hqlangname").textContent=n[s.value||(navigator.language||"en").slice(0,2).toLowerCase()]||"English";
+<span id="hqlangname" translate="no"></span><svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+<select id="hqlang" aria-label="Language" style="position:absolute;inset:0;width:100%;opacity:0;font-size:16px;cursor:pointer">${[["", "Automatic · your phone's language"], ...HQA_LANGS].map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></span>
+<script>(function(){var s=document.getElementById("hqlang"),m=/(?:^|; )hq_lang=([a-z]{2})/.exec(document.cookie),ok=${JSON.stringify(HQA_LANGS.map(l => l[0]))};if(m)s.value=m[1];
+var c=s.value||(navigator.language||"en").slice(0,2).toLowerCase();document.getElementById("hqlangname").textContent=(ok.indexOf(c)<0?"en":c).toUpperCase();
 s.onchange=function(){document.cookie="hq_lang="+s.value+"; Path=/; Max-Age="+(s.value?31536000:0)+"; Secure; SameSite=Lax";location.reload();};})();</script>`;
 // the language picked while signed out, for a new account's settings
 function hqaPickedLang(request) {
   const l = hqaCookies(request).hq_lang;
   return HQA_LANGS.some(x => x[0] === l) ? JSON.stringify({ lang: l }) : null;
 }
-const HQA_FINE = `<p class="fine">21+ only. By continuing you agree to our <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>. Gambling problem? Call <a href="tel:18004264537">1-800-GAMBLER</a>.</p>${HQA_PICK}`;
+const HQA_FINE_TEXT = `<p class="fine">21+ only. By continuing you agree to our <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>. Gambling problem? Call <a href="tel:18004264537">1-800-GAMBLER</a>.</p>`;
+// sign-in has its own spot for the picker; the other signed-out pages put it at the end of the fine print
+const HQA_FINE = HQA_FINE_TEXT.replace("</a>.</p>", () => "</a>. " + HQA_PICK + "</p>");
 
 // the Apple button only shows once its keys are set up, so nobody taps a dead end
 let HQA_APPLE = false;
@@ -186,8 +188,8 @@ ${HQA_APPLE ? `<a class="btn apple" href="/auth/apple?next=${n}">Continue with A
   <button class="btn go" type="submit">Sign in</button>
 </form>
 <a class="btn" href="/signup?next=${n}">Create an account</a>
-<p class="fine"><a href="/forgot">Forgot your password?</a> · <a href="/guide">See how HQ works</a></p>
-${HQA_FINE}`), error ? 400 : 200);
+<p class="fine" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><a href="/forgot">Forgot your password?</a> · <a href="/guide">See how HQ works</a></span>${HQA_PICK}</p>
+${HQA_FINE_TEXT}`), error ? 400 : 200);
 }
 
 function hqaCodePage(email, next, error, shown) {
