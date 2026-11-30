@@ -2279,7 +2279,8 @@ function hqaI18nClient(D, P) {
     seen.forEach(function (e) { if (!seen.some(function (o) { return o !== e && o.contains(e); })) tr(e); });
   }).observe(document.body, { childList: true, subtree: true });
 }
-const HQA_I18N = () => "<script>(" + hqaI18nClient.toString() + ")(" + JSON.stringify(HQA_STR).replace(/</g, "\\u003c") + "," + JSON.stringify(HQA_PAT).replace(/</g, "\\u003c") + ");</script>";
+// wrangler adds __name(...) calls inside named functions; the page has no __name, so it gets a no-op one or the whole script stops
+const HQA_I18N = () => "<script>(function(__name){(" + hqaI18nClient.toString() + ")(" + JSON.stringify(HQA_STR).replace(/</g, "\\u003c") + "," + JSON.stringify(HQA_PAT).replace(/</g, "\\u003c") + ");})(function(f){return f;});</script>";
 // ==== /HQ LANGUAGES ====
 
 export default hqaWrap(HQ_APP, "moonshot-hq", null);
