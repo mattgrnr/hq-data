@@ -2398,6 +2398,11 @@ function hqaCookies(request) {
 function hqaCookie(name, value, maxAge, sameSite) {
   return name + "=" + encodeURIComponent(value) + "; Path=/; Max-Age=" + maxAge + "; HttpOnly; Secure; SameSite=" + (sameSite || "Lax");
 }
+// Premium: a plan that's still running (lifetime included). Preview links can be switched with ?as=free / ?as=premium to compare.
+function hqaPrem(me, request, url) {
+  if (url.hostname.endsWith(".workers.dev") && hqaCookies(request).hq_as === "free") return false;
+  return !!me && me.free_until > Date.now();
+}
 function hqaDay(t) { return new Date(t - 6 * 3600e3).toISOString().slice(0, 10); }   // Central-ish day
 function hqaOn(url, env) { return env.GATE === "on" || url.hostname.endsWith(".workers.dev"); }
 // where Total HQ lives for this host: the matching preview link, or total-hq.com
@@ -2494,6 +2499,11 @@ function hqaGate(app, site, auth) {
       if (!env.ACCOUNTS || !hqaOn(url, env)) return app.fetch(request, env, ctx);
       // Futbol's other names (soccer-hq.com, www.) forward to futbol-hq.com first, then sign-in happens there
       if (site === "futbol-hq" && (url.hostname === "soccer-hq.com" || url.hostname.startsWith("www."))) return app.fetch(request, env, ctx);
+      const as = url.hostname.endsWith(".workers.dev") && url.searchParams.get("as");
+      if (as === "free" || as === "premium") {
+        url.searchParams.delete("as");
+        return hqaRedirect(url.pathname + url.search, [hqaCookie("hq_as", as, 30 * 86400)]);
+      }
       if (url.pathname === "/auth/handoff" && site !== "total-hq") return hqaHandoff(url, env, site);
       if (url.pathname === "/auth/prefs" && request.method === "POST") return hqaSavePrefs(request, env, url);
       if (auth) {
@@ -2518,6 +2528,8 @@ function hqaGate(app, site, auth) {
         const back = site === "total-hq" ? url.pathname + url.search : url.href;
         return hqaRedirect(hqaTotal(url, site) + "/agree?next=" + encodeURIComponent(back));
       }
+      me.prem = hqaPrem(me, request, url);
+      me.preview = url.hostname.endsWith(".workers.dev");
       let res = await app.fetch(request, env, ctx);
       if (res.status === 200 && (res.headers.get("Content-Type") || "").includes("text/html")) res = await hqaDecorate(res, me, url, site);
       const today = hqaDay(Date.now());
@@ -2580,7 +2592,7 @@ async function hqaDecorate(res, me, url, site) {
   const p = hqaPrefs(me), acct = hqaTotal(url, site) + "/account";
   const who = JSON.stringify({ n: (me.username || me.email || "?").trim().charAt(0).toUpperCase(), p, a: acct,
     ph: me.photo_v ? hqaTotal(url, site) + "/u/" + me.id + ".jpg?v=" + me.photo_v : "",
-    live: HQA_LIVE_SPORT[site] || "",
+    live: HQA_LIVE_SPORT[site] || "", pr: !!me.prem,
     lf: (HQA_LIVE_SPORT[site] === "all" ? ["nba", "nhl", "nfl", "soccer"] : HQA_LIVE_SPORT[site] ? [HQA_LIVE_SPORT[site]] : []).map(s => hqaTotal(url, site) + "/live/" + s) }).replace(/</g, "\\u003c");
   // before the page's own scripts: the account's My books go where the boards read them, and changes there flow back
   const head = HQA_TZ_JS(p.tz) + `<script>window.HQ_ME=${who};(function(){try{var k="hq.parlay",b=HQ_ME.p.books,ls=window.localStorage,set=Storage.prototype.setItem;
@@ -2598,12 +2610,50 @@ a.style.top=(h.offsetTop+h.offsetHeight/2-17)+"px";h.insertAdjacentElement("afte
 put();new MutationObserver(put).observe(document.body,{childList:true,subtree:true});})();</script>`;
   let html = await res.text();
   html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + head) : head + html;
-  const all = tail + (HQA_LIVE_SPORT[site] ? HQA_LIVE : "") + (HQA_I18N_SITES[site] ? HQA_I18N() : "");
+  const all = tail + (me.prem ? "" : HQA_PLAN) + (me.preview ? HQA_PREVIEW(me.prem) : "") + (HQA_LIVE_SPORT[site] ? HQA_LIVE : "") + (HQA_I18N_SITES[site] ? HQA_I18N() : "");
   html = html.includes("</body>") ? html.replace("</body>", () => all + "</body>") : html + all;
   const out = new Response(html, res);
   out.headers.delete("Content-Length");
   return out;
 }
+// ---------- what a member without Premium sees: the top five per stat, the scores and the results; the rest asks them to upgrade ----------
+const HQA_PLAN = `<style>
+.hq-lk{filter:blur(5px);opacity:.5;pointer-events:none;user-select:none}.hq-hd{display:none!important}
+html.hq-free .controls,html.hq-free .star,html.hq-free .favhead{display:none!important}
+.hq-up{margin:14px 0;padding:18px 16px;border-radius:14px;border:1px solid rgba(255,77,61,.4);background:rgba(255,77,61,.07);color:#e6edf3;font:15px/1.45 system-ui,sans-serif}
+.hq-up b{display:block;font-size:18px;margin-bottom:4px}.hq-up p{margin:0 0 12px;color:#aab4c0}
+.hq-up a,.hqu-p a,.hqu-p button{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#FF4D3D;color:#fff;font:700 15px system-ui,sans-serif;text-decoration:none;border:0;cursor:pointer}
+#hq-upsheet{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.hqu-p{width:100%;max-width:520px;background:#0f141b;border:1px solid rgba(255,255,255,.1);border-radius:18px 18px 0 0;padding:20px 18px 30px;color:#e6edf3;font:15px/1.45 system-ui,sans-serif}
+.hqu-p b{display:block;font-size:19px;margin-bottom:6px}.hqu-p p{margin:0 0 16px;color:#aab4c0}.hqu-p div{display:flex;gap:10px;flex-wrap:wrap}
+.hqu-p button.no{background:transparent;color:#e6edf3;border:1px solid rgba(255,255,255,.2)}
+#best.hq-bl .bst>:not(summary){filter:blur(5px);opacity:.5;pointer-events:none;user-select:none}
+</style><script>(function(){
+document.documentElement.classList.add("hq-free");
+var TOP=5,go=HQ_ME.a+"#plan";
+var WHY={card:["Player cards are Premium","Every player’s projection, matchup, recent form and prices from your books."],
+slip:["The betslip is Premium","Build parlays, compare prices across your books and post slips to your groups."],
+live:["Live odds are Premium","In-game prices from your books while the game is on. Live scores stay open to everyone."],
+best:["Best bets are Premium","The biggest edges across every sport, ranked, with the book that has the best price."]};
+function sheet(k){var w=WHY[k],d=document.createElement("div");d.id="hq-upsheet";
+d.innerHTML='<div class="hqu-p" role="dialog" aria-modal="true"><b></b><p></p><div><a href="'+go+'">Get Premium</a><button class="no" type="button">Not now</button></div></div>';
+d.querySelector("b").textContent=w[0];d.querySelector("p").textContent=w[1];
+d.onclick=function(e){if(e.target===d||e.target.closest(".no"))d.remove();};document.body.appendChild(d);}
+document.addEventListener("click",function(e){var t=e.target;if(!t.closest||t.closest("#hq-upsheet"))return;
+var k=t.closest(".pl-add,#pl-toggle")?"slip":t.closest("#hq-live button")?"live":t.closest("#best")&&!t.closest(".bst-h")?"best":t.closest(".row[data-i] .rowtop")?"card":null;
+if(!k)return;e.preventDefault();e.stopPropagation();sheet(k);},true);
+function mark(){var up=null;
+document.querySelectorAll(".row[data-i]").forEach(function(r){var i=+r.getAttribute("data-i"),lk=i>=TOP;r.classList.toggle("hq-lk",lk);r.classList.toggle("hq-hd",i>=TOP+3);r.classList.remove("open");
+if(lk&&!up&&!r.closest(".st-list"))up=r;});
+var old=document.querySelector(".hq-up");if(up&&old&&old.nextElementSibling===up)return;if(old)old.remove();
+if(up){var c=document.createElement("div");c.className="hq-up";
+c.innerHTML='<b>See the whole board</b><p>You’re seeing the top 5 for this stat. Premium opens every player, full player cards, live odds from your books, the betslip and Groups.</p><a href="'+go+'">Get Premium</a>';
+up.parentNode.insertBefore(c,up);}
+var b=document.getElementById("best");if(b)b.classList.add("hq-bl");}
+var q=0;function soon(){if(q)return;q=requestAnimationFrame(function(){q=0;mark();});}
+mark();new MutationObserver(soon).observe(document.body,{childList:true,subtree:true});})();</script>`;
+// preview links only: a pill to flip between the Premium view and the one without a plan
+const HQA_PREVIEW = prem => `<div id="hq-as" style="position:fixed;left:12px;bottom:96px;z-index:9998;background:#EDEAE3;color:#08090C;border-radius:999px;padding:8px 14px;font:600 13px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.4)" translate="no">Preview: ${prem ? "Premium" : "no plan"} · <a style="color:#c0261a" href="?as=${prem ? "free" : "premium"}">Switch to ${prem ? "no plan" : "Premium"}</a></div>`;
 // ---------- live lines on the sport boards: a strip of games under way, each opening its in-game prices ----------
 const HQA_LIVE_SPORT = { "slam-hq": "nba", "slapshot-hq": "nhl", "touchdown-hq": "nfl", "futbol-hq": "soccer", "total-hq": "all" };
 const HQA_LIVE = `<style>

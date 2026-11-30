@@ -442,7 +442,7 @@ function hqaAccountPage(me, note, error, open) {
   const how = { apple: "Apple", google: "Google", email: "Email", password: "Email and password", invite: "Invite" }[me.method] || me.method;
   const day = ms => new Date(ms).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Chicago" });
   const name = [me.first_name, me.last_name].filter(Boolean).join(" ");
-  const plan = me.free_until >= HQA_FOREVER ? "Premium for life" : me.free_until > Date.now() ? "Premium until " + day(me.free_until) : "No plan yet";
+  const plan = me.prem === false ? "No plan yet" : me.free_until >= HQA_FOREVER ? "Premium for life" : me.free_until > Date.now() ? "Premium until " + day(me.free_until) : "No plan yet";
   const lang = (HQA_LANGS.find(l => l[0] === p.lang) || [])[1], tz = (HQA_TZS.find(z => z[0] === p.tz) || [])[1];
   // one line under each card's title, so you can see your settings without opening anything; each piece is its own span so it translates
   const sub = (...xs) => xs.filter(Boolean).map(x => `<span>${hqaEsc(x)}</span>`).join(" · ");
@@ -514,6 +514,9 @@ ${card("betting", "Betting", sub((p.books || []).length ? p.books.map(k => HQA_B
 </form>`)}
 ${card("plan", "Subscription", sub(plan), `
 <dl class="me"><dt>Plan</dt><dd>${hqaEsc(plan)}</dd><dt>Member since</dt><dd>${day(me.created_at)}</dd></dl>
+${plan === "No plan yet" ? `<p class="lede" style="margin:12px 0 6px;font-size:15px"><b style="color:var(--ink)">Premium</b> opens everything:</p>
+<ul class="lede" style="margin:0;padding-left:20px;font-size:14px;line-height:1.7"><li>The whole board for every sport, not just the top 5</li><li>Full player cards: projection, matchup, form and prices</li><li>Live odds from your books during games</li><li>The betslip and best bets</li><li>Groups: start one, join your friends’, post and tail slips</li></ul>
+<p class="lede" style="margin:10px 0 0;font-size:14px">Today’s top picks, live scores and the Results Dashboard stay open to every member.</p>` : ""}
 <p class="lede" style="margin:8px 0 0;font-size:14px">Plan changes and billing will live here.</p>`)}
 ${card("notify", "Notifications", sub(me.opt_in ? "Update emails on" : "Update emails off"), `
 <p class="lede" style="margin:14px 0 4px;font-size:14px">Occasional emails when something big lands on HQ. Never more than that.</p>
@@ -563,6 +566,7 @@ function hqaOffset(z) {
 async function hqaAccount(request, env, url, path) {
   const me = await hqaSession(request, env);
   if (!me) return hqaRedirect("/login?next=" + encodeURIComponent(path));
+  me.prem = hqaPrem(me, request, url);
   const db = env.ACCOUNTS;
   if (path === "/account/updates" && request.method === "POST") {
     const on = (await hqaForm(request)).get("on") === "1" ? 1 : 0;

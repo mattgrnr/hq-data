@@ -242,7 +242,17 @@ function hqgDefaultName(me) {
   return s ? s.replace(/\b\w/g, c => c.toUpperCase()).slice(0, 24) : "";
 }
 
+// Groups are part of Premium: without it the page says what they get, and any groups they were already in wait for them
+const HQG_PREM = `<div class="card" style="padding:18px 16px"><b style="font-size:18px">Groups are part of Premium</b>
+<p class="fine" style="margin:6px 0 14px">Start a group, join your friends’ with their invite link, post betslips, tail theirs in one tap and race them on the weekly leaderboard.</p>
+<a class="btn go" href="/account#plan" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">Get Premium</a></div>`;
 function hqgListPage(me, groups, note, error) {
+  if (!me.prem) return hqgShell("Groups", `${hqgTop("/", "Total HQ")}
+<h1>YOUR <span>GROUPS</span></h1>
+<p class="lede">Post a betslip to your crew, tail theirs in one tap, and see who’s up this week. Each group keeps its own leaderboard.</p>
+${note ? `<p class="note ok">${hqaEsc(note)}</p>` : ""}${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
+${HQG_PREM}
+${groups.length ? `<p class="fine">Your group${groups.length === 1 ? "" : "s"} (${groups.map(g => hqaEsc(g.name)).join(", ")}) will be right here when you have Premium.</p>` : ""}`, me);
   return hqgShell("Groups", `${hqgTop("/", "Total HQ")}
 <h1>YOUR <span>GROUPS</span></h1>
 <p class="lede">Post a betslip to your crew, tail theirs in one tap, and see who’s up this week. Each group keeps its own leaderboard.</p>
@@ -334,10 +344,10 @@ function hqgJoinPage(me, g, n, error) {
 <h1>JOIN <span>${hqaEsc(g.name.toUpperCase())}</span></h1>
 <p class="lede">${n} member${n === 1 ? "" : "s"}. Post betslips, tail your friends’ and see who’s up this week.</p>
 ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
-<form method="post" action="/join/${hqaEsc(g.invite)}">
+${me.prem ? `<form method="post" action="/join/${hqaEsc(g.invite)}">
   <input type="hidden" name="you" value="${hqaEsc(hqgDefaultName(me))}">
   <button class="btn go" type="submit">Join group</button>
-</form>
+</form>` : HQG_PREM.replace("Groups are part of Premium", "Joining a group is part of Premium")}
 <p class="fine">Members see your username${me.username ? " (" + hqaEsc(me.username) + ")" : ""} and photo, never your real name or email.</p>`, me);
 }
 
@@ -454,12 +464,14 @@ async function hqgRoute(request, env, url) {
     }
   }
   if (!me) return hqaRedirect("/login?next=" + encodeURIComponent(path + url.search));
+  me.prem = hqaPrem(me, request, url);
   await hqgSchema(env);
   const DB = env.ACCOUNTS, now = Date.now();
   const back = (to, msg, bad) => hqaRedirect(to + (to.includes("?") ? "&" : "?") + (bad ? "e=" : "m=") + encodeURIComponent(msg));
   const note = url.searchParams.get("m"), error = url.searchParams.get("e");
 
   if (path === "/groups") return hqgListPage(me, await hqgMine(env, me.id), note, error);
+  if (!me.prem && !/^\/join\//.test(path) && (path.startsWith("/groups/") || post)) return hqaRedirect("/groups");
 
   if (path === "/groups/new" && post) {
     const f = await hqgForm(request), name = hqgName(f.get("name"), 30), you = hqgName(f.get("you"), 24);
@@ -501,7 +513,7 @@ async function hqgRoute(request, env, url) {
     const isIn = await DB.prepare("SELECT 1 FROM members WHERE group_id = ? AND user_id = ?").bind(g.id, me.id).first();
     if (isIn) return hqaRedirect("/groups/" + g.id);
     const cnt = await DB.prepare("SELECT COUNT(*) n FROM members m JOIN users u ON u.id = m.user_id WHERE m.group_id = ?").bind(g.id).first();
-    if (!post) return hqgJoinPage(me, g, cnt.n);
+    if (!post || !me.prem) return hqgJoinPage(me, g, cnt.n);
     if (cnt.n >= HQG_MAX_MEMBERS) return hqgJoinPage(me, g, cnt.n, "This group is full.");
     const you = hqgName((await hqgForm(request)).get("you"), 24);
     if (!you) return hqgJoinPage(me, g, cnt.n, "Pick a name for the group to see.");
