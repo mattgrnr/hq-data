@@ -2053,29 +2053,32 @@ html.hq-free .controls,html.hq-free .star,html.hq-free .favhead{display:none!imp
 .hqu-p{width:100%;max-width:520px;background:#0f141b;border:1px solid rgba(255,255,255,.1);border-radius:18px 18px 0 0;padding:20px 18px 30px;color:#e6edf3;font:15px/1.45 system-ui,sans-serif}
 .hqu-p b{display:block;font-size:19px;margin-bottom:6px}.hqu-p p{margin:0 0 16px;color:#aab4c0}.hqu-p div{display:flex;gap:10px;flex-wrap:wrap}
 .hqu-p button.no{background:transparent;color:#e6edf3;border:1px solid rgba(255,255,255,.2)}
-#best.hq-bl .bst>:not(summary){filter:blur(5px);opacity:.5;pointer-events:none;user-select:none}
+html.hq-free .bst-more{display:none!important}
+html.hq-free .pl-add,html.hq-free .bst-add{font-size:0!important;opacity:.75}
+html.hq-free .pl-add::after,html.hq-free .bst-add::after{content:"";display:block;width:13px;height:13px;margin:auto;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z'/%3E%3C/svg%3E") center/contain no-repeat}
 </style><script>(function(){
 document.documentElement.classList.add("hq-free");
-var TOP=5,go=HQ_ME.a+"#plan";
+var go=HQ_ME.a+"#plan",TRY="Start 7-day trial";
 var WHY={card:["Player cards are Premium","Every player’s projection, matchup, recent form and prices from your books."],
-slip:["The betslip is Premium","Build parlays, compare prices across your books and post slips to your groups."],
-live:["Live odds are Premium","In-game prices from your books while the game is on. Live scores stay open to everyone."],
-best:["Best bets are Premium","The biggest edges across every sport, ranked, with the book that has the best price."]};
+slip:["Building a parlay is Premium","Add picks to a betslip, compare prices across sportsbooks and prediction markets, load it into your book and post it to your groups."],
+live:["Live odds are Premium","In-game prices from your books while the game is on. Live scores stay open to everyone."]};
 function sheet(k){var w=WHY[k],d=document.createElement("div");d.id="hq-upsheet";
-d.innerHTML='<div class="hqu-p" role="dialog" aria-modal="true"><b></b><p></p><div><a href="'+go+'">Get Premium</a><button class="no" type="button">Not now</button></div></div>';
+d.innerHTML='<div class="hqu-p" role="dialog" aria-modal="true"><b></b><p></p><div><a href="'+go+'">'+TRY+'</a><button class="no" type="button">Not now</button></div></div>';
 d.querySelector("b").textContent=w[0];d.querySelector("p").textContent=w[1];
 d.onclick=function(e){if(e.target===d||e.target.closest(".no"))d.remove();};document.body.appendChild(d);}
 document.addEventListener("click",function(e){var t=e.target;if(!t.closest||t.closest("#hq-upsheet"))return;
-var k=t.closest(".pl-add,#pl-toggle")?"slip":t.closest("#hq-live button")?"live":t.closest("#best")&&!t.closest(".bst-h")?"best":t.closest(".row[data-i] .rowtop")?"card":null;
+var k=t.closest(".pl-add,#pl-toggle,.bst-add")?"slip":t.closest("#hq-live button")?"live":t.closest(".row[data-i] .rowtop")?"card":null;
 if(!k)return;e.preventDefault();e.stopPropagation();sheet(k);},true);
-function mark(){var up=null;
-document.querySelectorAll(".row[data-i]").forEach(function(r){var i=+r.getAttribute("data-i"),lk=i>=TOP;r.classList.toggle("hq-lk",lk);r.classList.toggle("hq-hd",i>=TOP+3);r.classList.remove("open");
-if(lk&&!up&&!r.closest(".st-list"))up=r;});
-var old=document.querySelector(".hq-up");if(up&&old&&old.nextElementSibling===up)return;if(old)old.remove();
-if(up){var c=document.createElement("div");c.className="hq-up";
-c.innerHTML='<b>See the whole board</b><p>You’re seeing the top 5 for this stat. Premium opens every player, full player cards, live odds from your books, the betslip and Groups.</p><a href="'+go+'">Get Premium</a>';
+// the first top rows stay open, the next three show blurred, the rest are hidden; one upgrade card sits where the lock starts
+function gate(rows,top,id,title,text,at){var up=null;
+rows.forEach(function(r,n){var i=at?at(r):n;r.classList.toggle("hq-lk",i>=top);r.classList.toggle("hq-hd",i>=top+3);r.classList.remove("open");if(i===top&&!up&&!r.closest(".st-list"))up=r;});
+var old=document.getElementById(id);if(up&&old&&old.nextElementSibling===up)return;if(old)old.remove();if(!up)return;
+var c=document.createElement("div");c.className="hq-up";c.id=id;
+c.innerHTML='<b></b><p></p><a href="'+go+'">'+TRY+'</a>';c.querySelector("b").textContent=title;c.querySelector("p").textContent=text;
 up.parentNode.insertBefore(c,up);}
-var b=document.getElementById("best");if(b)b.classList.add("hq-bl");}
+function mark(){
+gate(document.querySelectorAll(".row[data-i]"),5,"hq-up-board","See the whole board","You’re seeing the top 5 for this stat. Premium opens every player, full player cards, live odds from your books, parlays and Groups.",function(r){return +r.getAttribute("data-i");});
+gate(document.querySelectorAll("#best .bst-r"),3,"hq-up-best","See every best bet","You’re seeing today’s top 3. Premium shows every edge across every sport and lets you build them into a parlay.");}
 var q=0;function soon(){if(q)return;q=requestAnimationFrame(function(){q=0;mark();});}
 mark();new MutationObserver(soon).observe(document.body,{childList:true,subtree:true});})();</script>`;
 // preview links only: a pill to flip between the Premium view and the one without a plan

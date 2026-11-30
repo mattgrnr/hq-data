@@ -1797,29 +1797,32 @@ html.hq-free .controls,html.hq-free .star,html.hq-free .favhead{display:none!imp
 .hqu-p{width:100%;max-width:520px;background:#0f141b;border:1px solid rgba(255,255,255,.1);border-radius:18px 18px 0 0;padding:20px 18px 30px;color:#e6edf3;font:15px/1.45 system-ui,sans-serif}
 .hqu-p b{display:block;font-size:19px;margin-bottom:6px}.hqu-p p{margin:0 0 16px;color:#aab4c0}.hqu-p div{display:flex;gap:10px;flex-wrap:wrap}
 .hqu-p button.no{background:transparent;color:#e6edf3;border:1px solid rgba(255,255,255,.2)}
-#best.hq-bl .bst>:not(summary){filter:blur(5px);opacity:.5;pointer-events:none;user-select:none}
+html.hq-free .bst-more{display:none!important}
+html.hq-free .pl-add,html.hq-free .bst-add{font-size:0!important;opacity:.75}
+html.hq-free .pl-add::after,html.hq-free .bst-add::after{content:"";display:block;width:13px;height:13px;margin:auto;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z'/%3E%3C/svg%3E") center/contain no-repeat}
 </style><script>(function(){
 document.documentElement.classList.add("hq-free");
-var TOP=5,go=HQ_ME.a+"#plan";
+var go=HQ_ME.a+"#plan",TRY="Start 7-day trial";
 var WHY={card:["Player cards are Premium","Every player’s projection, matchup, recent form and prices from your books."],
-slip:["The betslip is Premium","Build parlays, compare prices across your books and post slips to your groups."],
-live:["Live odds are Premium","In-game prices from your books while the game is on. Live scores stay open to everyone."],
-best:["Best bets are Premium","The biggest edges across every sport, ranked, with the book that has the best price."]};
+slip:["Building a parlay is Premium","Add picks to a betslip, compare prices across sportsbooks and prediction markets, load it into your book and post it to your groups."],
+live:["Live odds are Premium","In-game prices from your books while the game is on. Live scores stay open to everyone."]};
 function sheet(k){var w=WHY[k],d=document.createElement("div");d.id="hq-upsheet";
-d.innerHTML='<div class="hqu-p" role="dialog" aria-modal="true"><b></b><p></p><div><a href="'+go+'">Get Premium</a><button class="no" type="button">Not now</button></div></div>';
+d.innerHTML='<div class="hqu-p" role="dialog" aria-modal="true"><b></b><p></p><div><a href="'+go+'">'+TRY+'</a><button class="no" type="button">Not now</button></div></div>';
 d.querySelector("b").textContent=w[0];d.querySelector("p").textContent=w[1];
 d.onclick=function(e){if(e.target===d||e.target.closest(".no"))d.remove();};document.body.appendChild(d);}
 document.addEventListener("click",function(e){var t=e.target;if(!t.closest||t.closest("#hq-upsheet"))return;
-var k=t.closest(".pl-add,#pl-toggle")?"slip":t.closest("#hq-live button")?"live":t.closest("#best")&&!t.closest(".bst-h")?"best":t.closest(".row[data-i] .rowtop")?"card":null;
+var k=t.closest(".pl-add,#pl-toggle,.bst-add")?"slip":t.closest("#hq-live button")?"live":t.closest(".row[data-i] .rowtop")?"card":null;
 if(!k)return;e.preventDefault();e.stopPropagation();sheet(k);},true);
-function mark(){var up=null;
-document.querySelectorAll(".row[data-i]").forEach(function(r){var i=+r.getAttribute("data-i"),lk=i>=TOP;r.classList.toggle("hq-lk",lk);r.classList.toggle("hq-hd",i>=TOP+3);r.classList.remove("open");
-if(lk&&!up&&!r.closest(".st-list"))up=r;});
-var old=document.querySelector(".hq-up");if(up&&old&&old.nextElementSibling===up)return;if(old)old.remove();
-if(up){var c=document.createElement("div");c.className="hq-up";
-c.innerHTML='<b>See the whole board</b><p>You’re seeing the top 5 for this stat. Premium opens every player, full player cards, live odds from your books, the betslip and Groups.</p><a href="'+go+'">Get Premium</a>';
+// the first top rows stay open, the next three show blurred, the rest are hidden; one upgrade card sits where the lock starts
+function gate(rows,top,id,title,text,at){var up=null;
+rows.forEach(function(r,n){var i=at?at(r):n;r.classList.toggle("hq-lk",i>=top);r.classList.toggle("hq-hd",i>=top+3);r.classList.remove("open");if(i===top&&!up&&!r.closest(".st-list"))up=r;});
+var old=document.getElementById(id);if(up&&old&&old.nextElementSibling===up)return;if(old)old.remove();if(!up)return;
+var c=document.createElement("div");c.className="hq-up";c.id=id;
+c.innerHTML='<b></b><p></p><a href="'+go+'">'+TRY+'</a>';c.querySelector("b").textContent=title;c.querySelector("p").textContent=text;
 up.parentNode.insertBefore(c,up);}
-var b=document.getElementById("best");if(b)b.classList.add("hq-bl");}
+function mark(){
+gate(document.querySelectorAll(".row[data-i]"),5,"hq-up-board","See the whole board","You’re seeing the top 5 for this stat. Premium opens every player, full player cards, live odds from your books, parlays and Groups.",function(r){return +r.getAttribute("data-i");});
+gate(document.querySelectorAll("#best .bst-r"),3,"hq-up-best","See every best bet","You’re seeing today’s top 3. Premium shows every edge across every sport and lets you build them into a parlay.");}
 var q=0;function soon(){if(q)return;q=requestAnimationFrame(function(){q=0;mark();});}
 mark();new MutationObserver(soon).observe(document.body,{childList:true,subtree:true});})();</script>`;
 // preview links only: a pill to flip between the Premium view and the one without a plan
@@ -2596,8 +2599,12 @@ ${card("betting", "Betting", sub((p.books || []).length ? p.books.map(k => HQA_B
 ${card("plan", "Subscription", sub(plan), `
 <dl class="me"><dt>Plan</dt><dd>${hqaEsc(plan)}</dd><dt>Member since</dt><dd>${day(me.created_at)}</dd></dl>
 ${plan === "No plan yet" ? `<p class="lede" style="margin:12px 0 6px;font-size:15px"><b style="color:var(--ink)">Premium</b> opens everything:</p>
-<ul class="lede" style="margin:0;padding-left:20px;font-size:14px;line-height:1.7"><li>The whole board for every sport, not just the top 5</li><li>Full player cards: projection, matchup, form and prices</li><li>Live odds from your books during games</li><li>The betslip and best bets</li><li>Groups: start one, join your friends’, post and tail slips</li></ul>
-<p class="lede" style="margin:10px 0 0;font-size:14px">Today’s top picks, live scores and the Results Dashboard stay open to every member.</p>` : ""}
+<ul class="lede" style="margin:0;padding-left:20px;font-size:14px;line-height:1.7"><li>The whole board for every sport, not just the top 5</li><li>Full player cards: projection, matchup, form and prices</li><li>Live odds from your books during games</li><li>Building parlays and every best bet, not just the top 3</li><li>Groups: start one, join your friends’, post and tail slips</li></ul>
+<p class="lede" style="margin:10px 0 0;font-size:14px">Today’s top picks, live scores and the Results Dashboard stay open to every member.</p>
+<div style="margin:14px 0 0;padding:14px;border-radius:12px;border:1px solid rgba(255,77,61,.4);background:rgba(255,77,61,.07)">
+<p style="margin:0;font-size:15px;color:var(--ink)"><b>$14.99 a month</b> or <b>$119.99 a year</b>, after a 7-day trial.</p>
+<p class="lede" style="margin:6px 0 0;font-size:14px">Founding members pay <b style="color:var(--ink)">$9.99 a month</b> or <b style="color:var(--ink)">$79.99 a year</b>, locked in for as long as you stay subscribed. We’ll email you two days before a trial ends.</p>
+<button class="btn" type="button" disabled style="margin-top:12px;opacity:.6">Start 7-day trial · opening soon</button></div>` : ""}
 <p class="lede" style="margin:8px 0 0;font-size:14px">Plan changes and billing will live here.</p>`)}
 ${card("notify", "Notifications", sub(me.opt_in ? "Update emails on" : "Update emails off"), `
 <p class="lede" style="margin:14px 0 4px;font-size:14px">Occasional emails when something big lands on HQ. Never more than that.</p>
@@ -3414,7 +3421,7 @@ function hqgDefaultName(me) {
 // Groups are part of Premium: without it the page says what they get, and any groups they were already in wait for them
 const HQG_PREM = `<div class="card" style="padding:18px 16px"><b style="font-size:18px">Groups are part of Premium</b>
 <p class="fine" style="margin:6px 0 14px">Start a group, join your friends’ with their invite link, post betslips, tail theirs in one tap and race them on the weekly leaderboard.</p>
-<a class="btn go" href="/account#plan" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">Get Premium</a></div>`;
+<a class="btn go" href="/account#plan" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">Start 7-day trial</a></div>`;
 function hqgListPage(me, groups, note, error) {
   if (!me.prem) return hqgShell("Groups", `${hqgTop("/", "Total HQ")}
 <h1>YOUR <span>GROUPS</span></h1>
@@ -3516,7 +3523,7 @@ ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
 ${me.prem ? `<form method="post" action="/join/${hqaEsc(g.invite)}">
   <input type="hidden" name="you" value="${hqaEsc(hqgDefaultName(me))}">
   <button class="btn go" type="submit">Join group</button>
-</form>` : HQG_PREM.replace("Groups are part of Premium", "Joining a group is part of Premium")}
+</form>` : HQG_PREM.replace("Groups are part of Premium", "Join with a 7-day Premium trial")}
 <p class="fine">Members see your username${me.username ? " (" + hqaEsc(me.username) + ")" : ""} and photo, never your real name or email.</p>`, me);
 }
 

@@ -245,7 +245,7 @@ function hqgDefaultName(me) {
 // Groups are part of Premium: without it the page says what they get, and any groups they were already in wait for them
 const HQG_PREM = `<div class="card" style="padding:18px 16px"><b style="font-size:18px">Groups are part of Premium</b>
 <p class="fine" style="margin:6px 0 14px">Start a group, join your friends’ with their invite link, post betslips, tail theirs in one tap and race them on the weekly leaderboard.</p>
-<a class="btn go" href="/account#plan" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">Get Premium</a></div>`;
+<a class="btn go" href="/account#plan" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">Start 7-day trial</a></div>`;
 function hqgListPage(me, groups, note, error) {
   if (!me.prem) return hqgShell("Groups", `${hqgTop("/", "Total HQ")}
 <h1>YOUR <span>GROUPS</span></h1>
@@ -347,7 +347,7 @@ ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
 ${me.prem ? `<form method="post" action="/join/${hqaEsc(g.invite)}">
   <input type="hidden" name="you" value="${hqaEsc(hqgDefaultName(me))}">
   <button class="btn go" type="submit">Join group</button>
-</form>` : HQG_PREM.replace("Groups are part of Premium", "Joining a group is part of Premium")}
+</form>` : HQG_PREM.replace("Groups are part of Premium", "Join with a 7-day Premium trial")}
 <p class="fine">Members see your username${me.username ? " (" + hqaEsc(me.username) + ")" : ""} and photo, never your real name or email.</p>`, me);
 }
 
