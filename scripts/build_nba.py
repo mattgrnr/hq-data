@@ -240,7 +240,7 @@ def calibration(today):
         games = json.loads(pf.read_text()).get("games", {}) if pf.exists() else {}
         for r in day["rows"]:
             used = (games.get(r["g"]) or {}).get("pcal") or {}
-            for s, k in CAL_STATS.items():
+            for s, k in (("STL", "stl"), ("BLK", "blk")):   # the rest are fitted as lines by pcal.fit below
                 pj, a = r["pj"].get(s), r["act"].get(s)
                 if pj and a is not None:
                     act[k] += a
