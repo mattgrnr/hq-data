@@ -10,7 +10,8 @@
 "التاتشداون التي يسمح بها {0} لـ{1} / مباراة",
 "{0}의 {1} 상대 허용 TD / 경기",
 "{0}'nin {1} oyuncularına izin verdiği TD / maç",
-"TD dopuszczone przez {0} dla {1} / mecz"
+"TD dopuszczone przez {0} dla {1} / mecz",
+"{0} 每场被 {1} 达阵次数"
 ],
 "{0} yds allowed to {1} / game": [
 "Yds que {0} permite a {1} / partido",
@@ -23,7 +24,8 @@
 "الياردات التي يسمح بها {0} لـ{1} / مباراة",
 "{0}의 {1} 상대 허용 야드 / 경기",
 "{0}'nin {1} oyuncularına izin verdiği yarda / maç",
-"Jardy dopuszczone przez {0} dla {1} / mecz"
+"Jardy dopuszczone przez {0} dla {1} / mecz",
+"{0} 每场被 {1} 推进码数"
 ],
 "{0} defense vs {1}": [
 "Defensa de {0} vs {1}",
@@ -36,7 +38,8 @@
 "دفاع {0} ضد {1}",
 "{0} 수비 vs {1}",
 "{0} savunması vs {1}",
-"Obrona {0} vs {1}"
+"Obrona {0} vs {1}",
+"{0} 对 {1} 的防守"
 ],
 "{0} red-zone TD rate vs {1}": [
 "% de TD en zona roja de {0} vs {1}",
@@ -49,7 +52,8 @@
 "نسبة تاتشداون المنطقة الحمراء لـ{0} ضد {1}",
 "{0} 레드존 TD 비율 vs {1}",
 "{0} kırmızı bölge TD oranı vs {1}",
-"Odsetek TD w red zone {0} vs {1}"
+"Odsetek TD w red zone {0} vs {1}",
+"{0} 对 {1} 的红区达阵率"
 ],
 "{0} allows to {1} / game": [
 "{0} permite a {1} / partido",
@@ -62,7 +66,8 @@
 "ما يسمح به {0} لـ{1} / مباراة",
 "{0}의 {1} 상대 허용 / 경기",
 "{0}'nin {1} oyuncularına izin verdiği / maç",
-"{0} pozwala {1} / mecz"
+"{0} pozwala {1} / mecz",
+"{0} 每场允许 {1}"
 ],
 "{0} vs {1} (goals)": [
 "{0} vs {1} (goles)",
@@ -75,7 +80,8 @@
 "{0} ضد {1} (أهداف)",
 "{0} vs {1} (골)",
 "{0} vs {1} (gol)",
-"{0} vs {1} (gole)"
+"{0} vs {1} (gole)",
+"{0} 对 {1}（进球）"
 ],
 "{0} vs centers": [
 "{0} vs pívots",
@@ -88,7 +94,8 @@
 "{0} ضد لاعبي الارتكاز",
 "{0} vs 센터",
 "{0} vs pivotlar",
-"{0} vs środkowi"
+"{0} vs środkowi",
+"{0} 对中锋"
 ],
 "{0} vs forwards": [
 "{0} vs aleros",
@@ -101,7 +108,8 @@
 "{0} ضد الأجنحة",
 "{0} vs 포워드",
 "{0} vs forvetler",
-"{0} vs skrzydłowi"
+"{0} vs skrzydłowi",
+"{0} 对前锋"
 ],
 "{0} vs guards": [
 "{0} vs bases y escoltas",
@@ -114,7 +122,8 @@
 "{0} ضد لاعبي الدفاع",
 "{0} vs 가드",
 "{0} vs gardlar",
-"{0} vs obrońcy"
+"{0} vs obrońcy",
+"{0} 对后卫"
 ],
 "{0} goals allowed / game": [
 "Goles permitidos por {0} / partido",
@@ -127,7 +136,8 @@
 "الأهداف التي يستقبلها {0} / مباراة",
 "{0} 실점 / 경기",
 "{0} yediği gol / maç",
-"Gole stracone przez {0} / mecz"
+"Gole stracone przez {0} / mecz",
+"{0} 每场失球"
 ],
 "{0} shots allowed / game": [
 "Tiros permitidos por {0} / partido",
@@ -140,7 +150,8 @@
 "التسديدات التي يسمح بها {0} / مباراة",
 "{0} 허용 슈팅 / 경기",
 "{0} izin verdiği şut / maç",
-"Strzały dopuszczone przez {0} / mecz"
+"Strzały dopuszczone przez {0} / mecz",
+"{0} 每场被射门"
 ],
 "{0} defense": [
 "Defensa de {0}",
@@ -153,7 +164,8 @@
 "دفاع {0}",
 "{0} 수비",
 "{0} savunması",
-"Obrona {0}"
+"Obrona {0}",
+"{0} 防守"
 ],
 "{0} tough defense": [
 "Defensa dura de {0}",
@@ -166,7 +178,8 @@
 "دفاع {0} الصلب",
 "{0}의 강한 수비",
 "{0} sert savunma",
-"Twarda obrona {0}"
+"Twarda obrona {0}",
+"{0} 防守强硬"
 ],
 "{0} soft defense": [
 "Defensa blanda de {0}",
@@ -179,7 +192,8 @@
 "دفاع {0} الضعيف",
 "{0}의 약한 수비",
 "{0} zayıf savunma",
-"Słaba obrona {0}"
+"Słaba obrona {0}",
+"{0} 防守较弱"
 ],
 "{0} very soft defense": [
 "Defensa muy blanda de {0}",
@@ -192,7 +206,8 @@
 "دفاع {0} الضعيف جدًا",
 "{0}의 매우 약한 수비",
 "{0} çok zayıf savunma",
-"Bardzo słaba obrona {0}"
+"Bardzo słaba obrona {0}",
+"{0} 防守很弱"
 ],
 "{0} average defense": [
 "Defensa promedio de {0}",
@@ -205,7 +220,8 @@
 "دفاع {0} المتوسط",
 "{0}의 평균 수비",
 "{0} ortalama savunma",
-"Przeciętna obrona {0}"
+"Przeciętna obrona {0}",
+"{0} 防守一般"
 ],
 "No history against {0}": [
 "Sin historial contra {0}",
@@ -218,7 +234,8 @@
 "لا سجل ضد {0}",
 "{0} 상대 기록 없음",
 "{0} karşısında geçmiş yok",
-"Brak historii z {0}"
+"Brak historii z {0}",
+"没有对阵 {0} 的记录"
 ],
 "Games vs {0}": [
 "Partidos vs {0}",
@@ -231,7 +248,8 @@
 "المباريات ضد {0}",
 "{0}전 경기",
 "{0} karşısındaki maçlar",
-"Mecze z {0}"
+"Mecze z {0}",
+"对阵 {0} 的比赛"
 ],
 "Games vs {0} ({#1})": [
 "Partidos vs {0} ({1})",
@@ -244,7 +262,8 @@
 "المباريات ضد {0} ({1})",
 "{0}전 경기 ({1})",
 "{0} karşısındaki maçlar ({1})",
-"Mecze z {0} ({1})"
+"Mecze z {0} ({1})",
+"对阵 {0} 的比赛（{1}）"
 ],
 "Matches vs {0}": [
 "Partidos vs {0}",
@@ -257,7 +276,8 @@
 "المباريات ضد {0}",
 "{0}전 경기",
 "{0} karşısındaki maçlar",
-"Mecze z {0}"
+"Mecze z {0}",
+"对阵 {0} 的比赛"
 ],
 "Matches vs {0} ({#1})": [
 "Partidos vs {0} ({1})",
@@ -270,7 +290,8 @@
 "المباريات ضد {0} ({1})",
 "{0}전 경기 ({1})",
 "{0} karşısındaki maçlar ({1})",
-"Mecze z {0} ({1})"
+"Mecze z {0} ({1})",
+"对阵 {0} 的比赛（{1}）"
 ],
 "{0}’s defense against his position: points it gives up to {1} a night. Above {#2} = generous.": [
 "Defensa de {0} contra su posición: puntos que concede a {1} por noche. Más de {2} = generosa.",
@@ -283,7 +304,8 @@
 "دفاع {0} ضد مركزه: النقاط التي يسمح بها لـ{1} في الليلة. فوق {2} = متساهل.",
 "{0}의 포지션별 수비: {1}에게 경기당 허용하는 득점. {2} 초과 = 느슨함.",
 "{0} savunmasının mevkisine karşı durumu: {1} oyuncularına gecede verdiği sayı. {2} üstü = cömert.",
-"Obrona {0} przeciw jego pozycji: punkty oddawane {1} na mecz. Powyżej {2} = hojna."
+"Obrona {0} przeciw jego pozycji: punkty oddawane {1} na mecz. Powyżej {2} = hojna.",
+"{0} 对其位置的防守：每晚让 {1} 得的分。高于 {2} = 宽松。"
 ],
 "Chances this defense gives up per game, adjusted for how its likely goalie has stopped them against expectation, blended with the goals it allows to {0}. Above {#1} = leaky.": [
 "Ocasiones que concede esta defensa por partido, ajustadas por cómo su portero probable las ha detenido frente a lo esperado, mezcladas con los goles que permite a {0}. Más de {1} = permeable.",
@@ -296,7 +318,8 @@
 "الفرص التي يسمح بها هذا الدفاع في كل مباراة، معدّلة بحسب تصديات حارسه المحتمل مقارنةً بالمتوقع، وممزوجة بالأهداف التي يستقبلها من {0}. فوق {1} = هش.",
 "이 수비가 경기당 허용하는 기회를 예상 골리의 기대 대비 선방으로 보정하고 {0}에게 허용한 골과 섞었습니다. {1} 초과 = 허술함.",
 "Bu savunmanın maç başına verdiği fırsatlar; muhtemel kalecisinin beklentiye göre kurtarışlarıyla düzeltilip {0} oyuncularına yediği gollerle harmanlanmış. {1} üstü = geçirgen.",
-"Okazje, które ta obrona oddaje na mecz, skorygowane o interwencje jej prawdopodobnego bramkarza wobec oczekiwań, zmieszane z golami traconymi przez {0}. Powyżej {1} = dziurawa."
+"Okazje, które ta obrona oddaje na mecz, skorygowane o interwencje jej prawdopodobnego bramkarza wobec oczekiwań, zmieszane z golami traconymi przez {0}. Powyżej {1} = dziurawa.",
+"这支防守每场允许的机会，按其预计门将相对预期的扑救表现调整，并结合其对 {0} 的失球。高于 {1} = 漏洞多。"
 ],
 "Chances {0} gives up per match against the league average. Above {#1} = a soft matchup.": [
 "Ocasiones que concede {0} por partido frente al promedio de la liga. Más de {1} = un rival accesible.",
@@ -309,7 +332,8 @@
 "الفرص التي يسمح بها {0} في كل مباراة مقارنةً بمتوسط الدوري. فوق {1} = مواجهة سهلة.",
 "{0}이(가) 경기당 허용하는 기회를 리그 평균과 비교. {1} 초과 = 수월한 상대.",
 "{0}'nin maç başına verdiği fırsatlar, lig ortalamasına göre. {1} üstü = kolay rakip.",
-"Okazje oddawane przez {0} na mecz wobec średniej ligi. Powyżej {1} = łatwy rywal."
+"Okazje oddawane przez {0} na mecz wobec średniej ligi. Powyżej {1} = łatwy rywal.",
+"{0} 每场允许的机会对比联盟平均。高于 {1} = 好打的对手。"
 ],
 "{0}'s chance creation this season against the league average, adjusted for home and away. Above {#1} = more chances to go around.": [
 "Creación de ocasiones de {0} esta temporada frente al promedio de la liga, ajustada por local y visitante. Más de {1} = más ocasiones para repartir.",
@@ -322,7 +346,8 @@
 "صناعة الفرص لدى {0} هذا الموسم مقارنةً بمتوسط الدوري، معدّلة للأرض والملعب. فوق {1} = فرص أكثر للتوزيع.",
 "{0}의 이번 시즌 기회 창출을 리그 평균과 비교(홈/원정 보정). {1} 초과 = 기회가 많음.",
 "{0}'nin bu sezonki fırsat üretimi, lig ortalamasına göre, iç saha/deplasman düzeltmeli. {1} üstü = paylaşılacak daha çok fırsat.",
-"Kreowanie okazji przez {0} w tym sezonie wobec średniej ligi, skorygowane o dom i wyjazd. Powyżej {1} = więcej okazji do podziału."
+"Kreowanie okazji przez {0} w tym sezonie wobec średniej ligi, skorygowane o dom i wyjazd. Powyżej {1} = więcej okazji do podziału.",
+"{0} 本赛季创造机会的能力对比联盟平均，已按主客场调整。高于 {1} = 机会更多。"
 ],
 "Points per game in his {#0} game against {1} over the last three seasons and this one, playoffs included, against what he’d normally put up in his minutes. Shown for context; small samples, so it isn’t part of the score.": [
 "Puntos por partido en su {0} partido contra {1} en las últimas tres temporadas y esta, playoffs incluidos, frente a lo que suele anotar en sus minutos. Solo contexto; muestra pequeña, no forma parte del puntaje.",
@@ -335,7 +360,8 @@
 "النقاط في كل مباراة خلال مباراته الـ{0} ضد {1} في المواسم الثلاثة الأخيرة وهذا الموسم، مع الأدوار الإقصائية، مقارنةً بما يسجله عادةً في دقائقه. للسياق فقط؛ عينة صغيرة لا تدخل في التقييم.",
 "지난 세 시즌과 이번 시즌 {1}전 {0}경기(플레이오프 포함)의 경기당 득점을 평소 출전 시간 기준과 비교. 참고용이며 표본이 작아 점수에는 포함되지 않습니다.",
 "Son üç sezon ve bu sezon {1} karşısındaki {0} maçında (playoff dahil) maç başına sayı, dakikalarında normalde yaptığına göre. Sadece bağlam; örneklem küçük, puana dahil değil.",
-"Punkty na mecz w jego {0} meczu z {1} w ostatnich trzech sezonach i tym, z play-offami, wobec tego, co zwykle zdobywa w swoich minutach. Tylko kontekst; mała próba, nie wchodzi do oceny."
+"Punkty na mecz w jego {0} meczu z {1} w ostatnich trzech sezonach i tym, z play-offami, wobec tego, co zwykle zdobywa w swoich minutach. Tylko kontekst; mała próba, nie wchodzi do oceny.",
+"过去三个赛季加本赛季，他对阵 {1} 的 {0} 场比赛（含季后赛）中的场均得分，对比他在同样出场时间里的正常水平。仅供参考；样本小，不计入评分。"
 ],
 "Points per game in his {#0} games against {1} over the last three seasons and this one, playoffs included, against what he’d normally put up in his minutes. Shown for context; small samples, so it isn’t part of the score.": [
 "Puntos por partido en sus {0} partidos contra {1} en las últimas tres temporadas y esta, playoffs incluidos, frente a lo que suele anotar en sus minutos. Solo contexto; muestra pequeña, no forma parte del puntaje.",
@@ -348,7 +374,8 @@
 "النقاط في كل مباراة خلال {0} مباريات ضد {1} في المواسم الثلاثة الأخيرة وهذا الموسم، مع الأدوار الإقصائية، مقارنةً بما يسجله عادةً في دقائقه. للسياق فقط؛ عينة صغيرة لا تدخل في التقييم.",
 "지난 세 시즌과 이번 시즌 {1}전 {0}경기(플레이오프 포함)의 경기당 득점을 평소 출전 시간 기준과 비교. 참고용이며 표본이 작아 점수에는 포함되지 않습니다.",
 "Son üç sezon ve bu sezon {1} karşısındaki {0} maçında (playoff dahil) maç başına sayı, dakikalarında normalde yaptığına göre. Sadece bağlam; örneklem küçük, puana dahil değil.",
-"Punkty na mecz w jego {0} meczach z {1} w ostatnich trzech sezonach i tym, z play-offami, wobec tego, co zwykle zdobywa w swoich minutach. Tylko kontekst; mała próba, nie wchodzi do oceny."
+"Punkty na mecz w jego {0} meczach z {1} w ostatnich trzech sezonach i tym, z play-offami, wobec tego, co zwykle zdobywa w swoich minutach. Tylko kontekst; mała próba, nie wchodzi do oceny.",
+"过去三个赛季加本赛季，他对阵 {1} 的 {0} 场比赛（含季后赛）中的场均得分，对比他在同样出场时间里的正常水平。仅供参考；样本小，不计入评分。"
 ],
 "Ruled out tonight: {0}. Their share of the points gets spread across the players who are left.": [
 "Bajas esta noche: {0}. Su parte de los puntos se reparte entre los jugadores que quedan.",
@@ -361,7 +388,8 @@
 "غائبون الليلة: {0}. تُوزّع حصتهم من النقاط على اللاعبين المتبقين.",
 "오늘 밤 결장: {0}. 이들의 득점 몫은 남은 선수들에게 나뉩니다.",
 "Bu gece yok: {0}. Sayı payları kalan oyunculara dağıtılır.",
-"Dziś wykluczeni: {0}. Ich część punktów rozkłada się na pozostałych zawodników."
+"Dziś wykluczeni: {0}. Ich część punktów rozkłada się na pozostałych zawodników.",
+"今晚缺阵：{0}。他们的得分份额会分给剩下的球员。"
 ],
 "Minutes we expect tonight from the lineup news and his recent usage. {0}. Every number below is scaled by this.": [
 "Minutos que esperamos esta noche según las noticias de la alineación y su uso reciente. {0}. Todos los números de abajo se ajustan a esto.",
@@ -374,7 +402,8 @@
 "الدقائق المتوقعة الليلة من أخبار التشكيلة ومشاركاته الأخيرة. {0}. كل الأرقام أدناه تُحسب على أساسها.",
 "라인업 소식과 최근 기용으로 예상한 오늘 밤 출전 시간. {0}. 아래 수치는 모두 이에 맞춰 조정됩니다.",
 "Kadro haberleri ve son kullanımına göre bu gece beklenen dakika. {0}. Aşağıdaki tüm rakamlar buna göre ölçeklenir.",
-"Minuty oczekiwane dziś na podstawie wieści o składzie i ostatnich występów. {0}. Wszystkie liczby poniżej się do tego odnoszą."
+"Minuty oczekiwane dziś na podstawie wieści o składzie i ostatnich występów. {0}. Wszystkie liczby poniżej się do tego odnoszą.",
+"根据首发消息和他近期的使用情况，我们预计他今晚的出场时间。{0}。下面的每个数字都按此换算。"
 ],
 "Matchup · {0}": [
 "Enfrentamiento · {0}",
@@ -387,7 +416,8 @@
 "المواجهة · {0}",
 "매치업 · {0}",
 "Eşleşme · {0}",
-"Rywal · {0}"
+"Rywal · {0}",
+"对阵 · {0}"
 ],
 "vs {0} ({#1} GP, {#2} seasons + this)": [
 "vs {0} ({1} PJ, {2} temporadas + esta)",
@@ -400,7 +430,8 @@
 "ضد {0} ({1} مباراة، {2} مواسم + هذا)",
 "vs {0} ({1}경기, {2}시즌 + 이번)",
 "vs {0} ({1} maç, {2} sezon + bu)",
-"vs {0} ({1} m., {2} sezony + ten)"
+"vs {0} ({1} m., {2} sezony + ten)",
+"对阵 {0}（{1} 场，{2} 个赛季 + 本赛季）"
 ],
 "vs {0} · {#1} GP": [
 "vs {0} · {1} PJ",
@@ -413,7 +444,8 @@
 "ضد {0} · {1} مباراة",
 "vs {0} · {1}경기",
 "vs {0} · {1} maç",
-"vs {0} · {1} m."
+"vs {0} · {1} m.",
+"对阵 {0} · {1} 场"
 ],
 "Per game, all {#0} · last {#1} seasons and this one": [
 "Por partido, los {0} · últimas {1} temporadas y esta",
@@ -426,7 +458,8 @@
 "في كل مباراة، كل الـ{0} · آخر {1} مواسم وهذا",
 "경기당, 전체 {0} · 지난 {1}시즌과 이번 시즌",
 "Maç başına, tüm {0} · son {1} sezon ve bu",
-"Na mecz, wszystkie {0} · ostatnie {1} sezony i ten"
+"Na mecz, wszystkie {0} · ostatnie {1} sezony i ten",
+"场均，共 {0} 场 · 过去 {1} 个赛季和本赛季"
 ],
 "Per game, all {#0} · this season and last": [
 "Por partido, los {0} · esta temporada y la anterior",
@@ -439,7 +472,8 @@
 "في كل مباراة، كل الـ{0} · هذا الموسم والماضي",
 "경기당, 전체 {0} · 이번 시즌과 지난 시즌",
 "Maç başına, tüm {0} · bu sezon ve geçen",
-"Na mecz, wszystkie {0} · ten sezon i poprzedni"
+"Na mecz, wszystkie {0} · ten sezon i poprzedni",
+"场均，共 {0} 场 · 本赛季和上赛季"
 ],
 "Last {#0} Games": [
 "Últimos {0} partidos",
@@ -452,7 +486,8 @@
 "آخر {0} مباريات",
 "최근 {0}경기",
 "Son {0} maç",
-"Ostatnie {0} mecze"
+"Ostatnie {0} mecze",
+"最近 {0} 场"
 ],
 "Last {#0} Matches": [
 "Últimos {0} partidos",
@@ -465,7 +500,8 @@
 "آخر {0} مباريات",
 "최근 {0}경기",
 "Son {0} maç",
-"Ostatnie {0} mecze"
+"Ostatnie {0} mecze",
+"最近 {0} 场"
 ],
 "Last {#0} games": [
 "Últimos {0} partidos",
@@ -478,7 +514,8 @@
 "آخر {0} مباريات",
 "최근 {0}경기",
 "Son {0} maç",
-"Ostatnie {0} mecze"
+"Ostatnie {0} mecze",
+"最近 {0} 场"
 ],
 "Show all {#0}": [
 "Ver los {0}",
@@ -491,7 +528,8 @@
 "عرض الكل ({0})",
 "전체 보기 ({0})",
 "Tümünü göster ({0})",
-"Pokaż wszystkie ({0})"
+"Pokaż wszystkie ({0})",
+"显示全部 {0} 项"
 ],
 "See all {#0}": [
 "Ver los {0}",
@@ -504,7 +542,8 @@
 "رؤية الكل ({0})",
 "전체 보기 ({0})",
 "Tümünü gör ({0})",
-"Zobacz wszystkie ({0})"
+"Zobacz wszystkie ({0})",
+"查看全部 {0} 项"
 ],
 "Show more ({#0} left)": [
 "Ver más (quedan {0})",
@@ -517,7 +556,8 @@
 "عرض المزيد (متبقٍ {0})",
 "더 보기 ({0}개 남음)",
 "Daha fazla ({0} kaldı)",
-"Pokaż więcej (zostało {0})"
+"Pokaż więcej (zostało {0})",
+"显示更多（还剩 {0}）"
 ],
 "Games played ({0})": [
 "Partidos jugados ({0})",
@@ -530,7 +570,8 @@
 "المباريات الملعوبة ({0})",
 "출전 경기 ({0})",
 "Oynanan maç ({0})",
-"Rozegrane mecze ({0})"
+"Rozegrane mecze ({0})",
+"出场次数（{0}）"
 ],
 "Goals · assists ({0})": [
 "Goles · asistencias ({0})",
@@ -543,7 +584,8 @@
 "أهداف · تمريرات حاسمة ({0})",
 "골 · 도움 ({0})",
 "Gol · asist ({0})",
-"Gole · asysty ({0})"
+"Gole · asysty ({0})",
+"进球 · 助攻（{0}）"
 ],
 "Points / game ({0})": [
 "Puntos / partido ({0})",
@@ -556,7 +598,8 @@
 "النقاط / مباراة ({0})",
 "포인트 / 경기 ({0})",
 "Puan / maç ({0})",
-"Punkty / mecz ({0})"
+"Punkty / mecz ({0})",
+"得分 / 场（{0}）"
 ],
 "Power-play goals ({0})": [
 "Goles en power play ({0})",
@@ -569,7 +612,8 @@
 "أهداف بزيادة عددية ({0})",
 "파워플레이 골 ({0})",
 "Güç oyunu golleri ({0})",
-"Gole w przewadze ({0})"
+"Gole w przewadze ({0})",
+"多打少进球（{0}）"
 ],
 "TDs ({0})": [
 "TDs ({0})",
@@ -582,7 +626,8 @@
 "التاتشداون ({0})",
 "TD ({0})",
 "TD ({0})",
-"TD ({0})"
+"TD ({0})",
+"达阵（{0}）"
 ],
 "Inside-the-5 looks ({0})": [
 "Oportunidades dentro de la 5 ({0})",
@@ -595,7 +640,8 @@
 "الفرص داخل الـ5 ({0})",
 "5야드 안 기회 ({0})",
 "5 yarda içi fırsat ({0})",
-"Okazje w 5 jardach ({0})"
+"Okazje w 5 jardach ({0})",
+"5 码线内机会（{0}）"
 ],
 "{#0} his games · {#1} position average": [
 "{0} sus partidos · {1} promedio de la posición",
@@ -608,7 +654,8 @@
 "{0} مبارياته · {1} متوسط المركز",
 "{0} 본인 경기 · {1} 포지션 평균",
 "{0} kendi maçları · {1} mevki ortalaması",
-"{0} jego mecze · {1} średnia pozycji"
+"{0} jego mecze · {1} średnia pozycji",
+"{0} 本人比赛 · {1} 位置平均"
 ],
 "{#0} rush · {#1} rec": [
 "{0} carrera · {1} rec",
@@ -621,7 +668,8 @@
 "{0} ركض · {1} استلام",
 "{0} 러싱 · {1} 리시브",
 "{0} koşu · {1} tutma",
-"{0} bieg · {1} odbiór"
+"{0} bieg · {1} odbiór",
+"{0} 冲球 · {1} 接球"
 ],
 "{#0} pass · {#1} rush": [
 "{0} pase · {1} carrera",
@@ -634,7 +682,8 @@
 "{0} تمرير · {1} ركض",
 "{0} 패스 · {1} 러싱",
 "{0} pas · {1} koşu",
-"{0} podanie · {1} bieg"
+"{0} podanie · {1} bieg",
+"{0} 传球 · {1} 冲球"
 ],
 "takes {#0} of team pens": [
 "lanza el {0} de los penales del equipo",
@@ -647,7 +696,8 @@
 "يسدد {0} من ركلات جزاء الفريق",
 "팀 PK의 {0} 담당",
 "takım penaltılarının {0}'ini kullanır",
-"wykonuje {0} karnych drużyny"
+"wykonuje {0} karnych drużyny",
+"主罚球队 {0} 的点球"
 ],
 "vs book {#0}": [
 "vs casa {0}",
@@ -660,7 +710,8 @@
 "مقابل الشركة {0}",
 "vs 북메이커 {0}",
 "vs bahis şirketi {0}",
-"vs bukmacher {0}"
+"vs bukmacher {0}",
+"vs 博彩公司 {0}"
 ],
 "Book {#0} · ours {#1} · {2}": [
 "Casa {0} · nuestra {1} · {2}",
@@ -673,7 +724,8 @@
 "الشركة {0} · نحن {1} · {2}",
 "북메이커 {0} · 우리 {1} · {2}",
 "Bahisçi {0} · biz {1} · {2}",
-"Bukmacher {0} · my {1} · {2}"
+"Bukmacher {0} · my {1} · {2}",
+"博彩公司 {0} · 我们 {1} · {2}"
 ],
 "{#0} · ours {#1} · {2}": [
 "{0} · nuestra {1} · {2}",
@@ -686,7 +738,8 @@
 "{0} · نحن {1} · {2}",
 "{0} · 우리 {1} · {2}",
 "{0} · biz {1} · {2}",
-"{0} · my {1} · {2}"
+"{0} · my {1} · {2}",
+"{0} · 我们 {1} · {2}"
 ],
 "{0} · ours {#1} vs {#2}": [
 "{0} · nuestra {1} vs {2}",
@@ -699,7 +752,8 @@
 "{0} · نحن {1} مقابل {2}",
 "{0} · 우리 {1} vs {2}",
 "{0} · biz {1} vs {2}",
-"{0} · my {1} vs {2}"
+"{0} · my {1} vs {2}",
+"{0} · 我们 {1} vs {2}"
 ],
 "{#0} final · {#1} players": [
 "{0} finalizados · {1} jugadores",
@@ -712,7 +766,8 @@
 "{0} منتهية · {1} لاعب",
 "{0}경기 종료 · 선수 {1}명",
 "{0} bitti · {1} oyuncu",
-"{0} zakończone · {1} zawodników"
+"{0} zakończone · {1} zawodników",
+"{0} 场已结束 · {1} 名球员"
 ],
 "{#0}+ point": [
 "{0}+ punto",
@@ -725,7 +780,8 @@
 "{0}+ نقطة",
 "{0}+ 포인트",
 "{0}+ puan",
-"{0}+ punkt"
+"{0}+ punkt",
+"{0}+ 分"
 ],
 "{#0}+ points": [
 "{0}+ puntos",
@@ -738,7 +794,8 @@
 "{0}+ نقاط",
 "{0}+ 포인트",
 "{0}+ puan",
-"{0}+ punkty"
+"{0}+ punkty",
+"{0}+ 分"
 ],
 "{#0}+ only. Bet with what you can afford to lose. Gambling problem? Call": [
 "Solo {0}+. Apuesta lo que puedas permitirte perder. ¿Problemas con el juego? Llama al",
@@ -751,7 +808,8 @@
 "لمن هم فوق {0} فقط. راهن بما يمكنك خسارته. مشكلة مع المقامرة؟ اتصل على",
 "{0}세 이상만. 잃어도 되는 만큼만 베팅하세요. 도박 문제? 전화:",
 "Yalnızca {0}+. Kaybetmeyi göze alabildiğin kadar oyna. Kumar sorunu mu? Ara:",
-"Tylko {0}+. Obstawiaj tyle, ile możesz stracić. Problem z hazardem? Zadzwoń:"
+"Tylko {0}+. Obstawiaj tyle, ile możesz stracić. Problem z hazardem? Zadzwoń:",
+"仅限 {0} 岁以上。只用输得起的钱下注。有赌博问题？请拨打"
 ],
 "Week {#0} · {#1}": [
 "Semana {0} · {1}",
@@ -764,7 +822,8 @@
 "الأسبوع {0} · {1}",
 "{0}주차 · {1}",
 "{0}. hafta · {1}",
-"Tydzień {0} · {1}"
+"Tydzień {0} · {1}",
+"第 {0} 周 · {1}"
 ],
 "Wk {#0}": [
 "Sem {0}",
@@ -777,7 +836,8 @@
 "أسبوع {0}",
 "{0}주",
 "{0}. hf",
-"Tydz. {0}"
+"Tydz. {0}",
+"第 {0} 周"
 ],
 "{#0} = a typical top-six forward": [
 "{0} = un delantero típico de las dos primeras líneas",
@@ -790,7 +850,8 @@
 "{0} = مهاجم نموذجي من أفضل ستة",
 "{0} = 평균적인 상위 6 포워드",
 "{0} = tipik bir ilk altı forvet",
-"{0} = typowy napastnik z pierwszej szóstki"
+"{0} = typowy napastnik z pierwszej szóstki",
+"{0} = 典型前六前锋"
 ],
 "{#0} = average for the position": [
 "{0} = promedio de la posición",
@@ -803,7 +864,8 @@
 "{0} = متوسط المركز",
 "{0} = 포지션 평균",
 "{0} = mevki ortalaması",
-"{0} = średnia pozycji"
+"{0} = średnia pozycji",
+"{0} = 位置平均"
 ],
 "{#0} = league average": [
 "{0} = promedio de la liga",
@@ -816,7 +878,8 @@
 "{0} = متوسط الدوري",
 "{0} = 리그 평균",
 "{0} = lig ortalaması",
-"{0} = średnia ligi"
+"{0} = średnia ligi",
+"{0} = 联盟平均"
 ],
 "Top pick · {0}": [
 "Mejor opción · {0}",
@@ -829,7 +892,8 @@
 "الاختيار الأفضل · {0}",
 "최고 픽 · {0}",
 "En iyi seçim · {0}",
-"Najlepszy typ · {0}"
+"Najlepszy typ · {0}",
+"首选 · {0}"
 ],
 "Open {0} →": [
 "Abrir {0} →",
@@ -842,7 +906,8 @@
 "افتح {0} ←",
 "{0} 열기 →",
 "{0} aç →",
-"Otwórz {0} →"
+"Otwórz {0} →",
+"打开 {0} →"
 ],
 "Every sport · Scored {#0}–{#1}": [
 "Todos los deportes · Puntuados {0}–{1}",
@@ -855,7 +920,8 @@
 "كل الرياضات · تقييم {0}–{1}",
 "모든 종목 · {0}–{1}점",
 "Tüm sporlar · {0}–{1} puan",
-"Każdy sport · Oceny {0}–{1}"
+"Każdy sport · Oceny {0}–{1}",
+"所有运动 · 评分 {0}–{1}"
 ],
 "Score ({#0}–{#1})": [
 "Puntaje ({0}–{1})",
@@ -868,7 +934,8 @@
 "التقييم ({0}–{1})",
 "점수 ({0}–{1})",
 "Puan ({0}–{1})",
-"Ocena ({0}–{1})"
+"Ocena ({0}–{1})",
+"评分（{0}–{1}）"
 ],
 "TD Score ({#0}–{#1})": [
 "Puntaje TD ({0}–{1})",
@@ -881,7 +948,8 @@
 "تقييم التاتشداون ({0}–{1})",
 "TD 점수 ({0}–{1})",
 "TD puanı ({0}–{1})",
-"Ocena TD ({0}–{1})"
+"Ocena TD ({0}–{1})",
+"TD 评分（{0}–{1}）"
 ],
 "{0} · {#1} matches": [
 "{0} · {1} partidos",
@@ -894,7 +962,8 @@
 "{0} · {1} مباريات",
 "{0} · {1}경기",
 "{0} · {1} maç",
-"{0} · {1} meczów"
+"{0} · {1} meczów",
+"{0} · {1} 场"
 ],
 "o{#0} {1}": [
 "más de {0} {1}",
@@ -907,7 +976,8 @@
 "أكثر من {0} {1}",
 "{1} {0} 초과",
 "{1} {0} üstü",
-"ponad {0} {1}"
+"ponad {0} {1}",
+"{1} 大于 {0}"
 ],
 "{o0}": [
 "{0}.º",
@@ -920,7 +990,8 @@
 "{0}",
 "P{0}",
 "{0}.",
-"{0}."
+"{0}.",
+"第 {0}"
 ],
 "{o0} of {#1}": [
 "{0}.º de {1}",
@@ -933,7 +1004,8 @@
 "{0} من {1}",
 "{1}개 중 {0}위",
 "{1} içinde {0}.",
-"{0}. z {1}"
+"{0}. z {1}",
+"{1} 中第 {0}"
 ],
 "{0} {o1}": [
 "{0} {1}.º",
@@ -946,7 +1018,8 @@
 "{0} {1}",
 "{0} {1}위",
 "{0} {1}.",
-"{0} {1}."
+"{0} {1}.",
+"{0} 第 {1}"
 ],
 "{0} {o1} vs {2}": [
 "{0} {1}.º vs {2}",
@@ -959,7 +1032,8 @@
 "{0} {1} أمام {2}",
 "{0} {2} 상대 {1}위",
 "{0} {2} karşı {1}.",
-"{0} {1}. vs {2}"
+"{0} {1}. vs {2}",
+"{0} 第 {1} vs {2}"
 ],
 "{#0} of {#1}": [
 "{0} de {1}",
@@ -972,7 +1046,8 @@
 "{0} من {1}",
 "{1}번 중 {0}번",
 "{1} maçta {0}",
-"{0} z {1}"
+"{0} z {1}",
+"{1} 次中 {0} 次"
 ],
 "{#0} in {#1}′": [
 "{0} en {1}′",
@@ -985,7 +1060,8 @@
 "{0} في {1}′",
 "{1}분 {0}",
 "{1}′ içinde {0}",
-"{0} w {1}′"
+"{0} w {1}′",
+"{1} 分钟内 {0}"
 ],
 "(lg {#0})": [
 "(liga {0})",
@@ -998,7 +1074,8 @@
 "(الدوري {0})",
 "(리그 {0})",
 "(lig {0})",
-"(liga {0})"
+"(liga {0})",
+"（联盟 {0}）"
 ],
 "{0} · cleared": [
 "{0} · superó",
@@ -1011,7 +1088,8 @@
 "{0} · تجاوز",
 "{0} · 넘김",
 "{0} · geçti",
-"{0} · przebił"
+"{0} · przebił",
+"{0} · 已超过"
 ],
 "szn {#0} · L{#1} {#2} · H2H {#3}": [
 "temp. {0} · Ú{1} {2} · H2H {3}",
@@ -1024,7 +1102,8 @@
 "الموسم {0} · آخر {1} {2} · مواجهات {3}",
 "시즌 {0} · 최근{1} {2} · 맞대결 {3}",
 "sezon {0} · S{1} {2} · H2H {3}",
-"sezon {0} · O{1} {2} · H2H {3}"
+"sezon {0} · O{1} {2} · H2H {3}",
+"本季 {0} · 近{1}场 {2} · 交手 {3}"
 ],
 "szn {#0} · L{#1} {#2}": [
 "temp. {0} · Ú{1} {2}",
@@ -1037,7 +1116,8 @@
 "الموسم {0} · آخر {1} {2}",
 "시즌 {0} · 최근{1} {2}",
 "sezon {0} · S{1} {2}",
-"sezon {0} · O{1} {2}"
+"sezon {0} · O{1} {2}",
+"本季 {0} · 近{1}场 {2}"
 ],
 "{#0} live · {#1} players": [
 "{0} en vivo · {1} jugadores",
@@ -1050,7 +1130,8 @@
 "{0} مباشر · {1} لاعب",
 "라이브 {0} · {1}명",
 "{0} canlı · {1} oyuncu",
-"{0} na żywo · {1} zawodników"
+"{0} na żywo · {1} zawodników",
+"{0} 场进行中 · {1} 名球员"
 ],
 "{0} · {1} · vs {2}": [
 "{0} · {1} · vs {2}",
@@ -1063,7 +1144,8 @@
 "{0} · {1} · ضد {2}",
 "{0} · {1} · vs {2}",
 "{0} · {1} · vs {2}",
-"{0} · {1} · vs {2}"
+"{0} · {1} · vs {2}",
+"{0} · {1} · 对阵 {2}"
 ],
 "Matchup · {o0}": [
 "Enfrentamiento · {0}.º",
@@ -1076,7 +1158,8 @@
 "المواجهة · {0}",
 "매치업 · {0}위",
 "Eşleşme · {0}.",
-"Rywal · {0}."
+"Rywal · {0}.",
+"对阵 · 第 {0}"
 ],
 "{0} o{#1} {2}": [
 "{0} más de {1} {2}",
@@ -1089,7 +1172,8 @@
 "{0} أكثر من {1} {2}",
 "{0} {2} {1} 초과",
 "{0} {2} {1} üstü",
-"{0} ponad {1} {2}"
+"{0} ponad {1} {2}",
+"{0} {2} 大于 {1}"
 ],
 "JOIN {0}": [
 "ÚNETE A|{0}",
@@ -1102,7 +1186,8 @@
 "انضم إلى|{0}",
 "|{0} 가입",
 "|{0} KATIL",
-"DOŁĄCZ:|{0}"
+"DOŁĄCZ:|{0}",
+"加入|{0}"
 ],
 "{#0} member": [
 "{0} miembro",
@@ -1115,7 +1200,8 @@
 "{0} عضو",
 "멤버 {0}명",
 "{0} üye",
-"{0} członek"
+"{0} członek",
+"{0} 名成员"
 ],
 "{#0} members": [
 "{0} miembros",
@@ -1128,7 +1214,8 @@
 "{0} أعضاء",
 "멤버 {0}명",
 "{0} üye",
-"{0} członków"
+"{0} członków",
+"{0} 名成员"
 ],
 "{#0} member · owned by {1}": [
 "{0} miembro · dueño: {1}",
@@ -1141,7 +1228,8 @@
 "{0} عضو · المالك: {1}",
 "멤버 {0}명 · 소유자: {1}",
 "{0} üye · sahibi: {1}",
-"{0} członek · właściciel: {1}"
+"{0} członek · właściciel: {1}",
+"{0} 名成员 · 群主：{1}"
 ],
 "{#0} members · owned by {1}": [
 "{0} miembros · dueño: {1}",
@@ -1154,7 +1242,8 @@
 "{0} أعضاء · المالك: {1}",
 "멤버 {0}명 · 소유자: {1}",
 "{0} üye · sahibi: {1}",
-"{0} członków · właściciel: {1}"
+"{0} członków · właściciel: {1}",
+"{0} 名成员 · 群主：{1}"
 ],
 "{0} (you)": [
 "{0} (tú)",
@@ -1167,7 +1256,8 @@
 "{0} (أنت)",
 "{0}(나)",
 "{0} (sen)",
-"{0} (ty)"
+"{0} (ty)",
+"{0}（你）"
 ],
 "Yes, delete {0} and its leaderboard": [
 "Sí, eliminar {0} y su tabla",
@@ -1180,7 +1270,8 @@
 "نعم، احذف {0} وترتيبها",
 "네, {0}과 순위표를 삭제합니다",
 "Evet, {0} ve sıralamasını sil",
-"Tak, usuń {0} i ranking"
+"Tak, usuń {0} i ranking",
+"是的，删除 {0} 及其排行榜"
 ],
 "Week of {0} · starts fresh every Monday": [
 "Semana del {0} · se reinicia cada lunes",
@@ -1193,7 +1284,8 @@
 "أسبوع {0} · يبدأ من جديد كل اثنين",
 "{0} 주 · 매주 월요일 초기화",
 "{0} haftası · her pazartesi sıfırlanır",
-"Tydzień od {0} · od nowa w każdy poniedziałek"
+"Tydzień od {0} · od nowa w każdy poniedziałek",
+"{0} 当周 · 每周一重新开始"
 ],
 "{#0}-leg parlay · {1}": [
 "Combinada de {0} · {1}",
@@ -1206,7 +1298,8 @@
 "تراكمي من {0} · {1}",
 "{0}폴더 팔레이 · {1}",
 "{0} maçlık kombine · {1}",
-"Kupon z {0} zdarzeń · {1}"
+"Kupon z {0} zdarzeń · {1}",
+"{0} 项串关 · {1}"
 ],
 "{#0}-leg parlay": [
 "Combinada de {0}",
@@ -1219,9 +1312,11 @@
 "تراكمي من {0}",
 "{0}폴더 팔레이",
 "{0} maçlık kombine",
-"Kupon z {0} zdarzeń"
+"Kupon z {0} zdarzeń",
+"{0} 项串关"
 ],
 "· {0}": [
+"· {0}",
 "· {0}",
 "· {0}",
 "· {0}",
@@ -1245,7 +1340,8 @@
 "نسخها {0}",
 "{0}명 따라 탐",
 "{0} kişi aldı",
-"{0} skopiowało"
+"{0} skopiowało",
+"{0} 人跟单"
 ],
 "You left {0}.": [
 "Saliste de {0}.",
@@ -1258,7 +1354,8 @@
 "غادرت {0}.",
 "{0}에서 나갔어요.",
 "{0} grubundan ayrıldın.",
-"Opuściłeś {0}."
+"Opuściłeś {0}.",
+"你已退出 {0}。"
 ],
 "Premium until {0}": [
 "Premium hasta {0}",
@@ -1271,7 +1368,8 @@
 "بريميوم حتى {0}",
 "{0}까지 프리미엄",
 "{0} tarihine kadar Premium",
-"Premium do {0}"
+"Premium do {0}",
+"高级会员至 {0}"
 ],
 "{0} + password": [
 "{0} + contraseña",
@@ -1284,7 +1382,8 @@
 "{0} + كلمة مرور",
 "{0} + 비밀번호",
 "{0} + şifre",
-"{0} + hasło"
+"{0} + hasło",
+"{0} + 密码"
 ],
 "Members see your username ({0}) and photo, never your real name or email.": [
 "Los miembros ven tu usuario ({0}) y tu foto, nunca tu nombre real ni tu correo.",
@@ -1297,7 +1396,8 @@
 "يرى الأعضاء اسم المستخدم ({0}) والصورة، وليس اسمك الحقيقي أو بريدك.",
 "멤버에게는 사용자 이름({0})과 사진만 보이고 실명이나 이메일은 보이지 않아요.",
 "Üyeler kullanıcı adını ({0}) ve fotoğrafını görür, gerçek adını veya e-postanı asla.",
-"Członkowie widzą twoją nazwę ({0}) i zdjęcie, nigdy prawdziwe imię ani e-mail."
+"Członkowie widzą twoją nazwę ({0}) i zdjęcie, nigdy prawdziwe imię ani e-mail.",
+"成员只能看到你的用户名（{0}）和头像，绝不会看到你的真实姓名或邮箱。"
 ],
 "{#0} member. Post betslips, tail your friends’ and see who’s up this week.": [
 "{0} miembro. Publica boletos, copia los de tus amigos y mira quién va arriba esta semana.",
@@ -1310,7 +1410,8 @@
 "{0} عضو. انشر قسائم، وانسخ قسائم أصدقائك، وشاهد المتصدر هذا الأسبوع.",
 "멤버 {0}명. 슬립을 올리고 친구 슬립을 따라 타며 이번 주 1위를 확인하세요.",
 "{0} üye. Kupon paylaş, arkadaşlarınınkini al ve bu hafta kimin önde olduğunu gör.",
-"{0} członek. Publikuj kupony, kopiuj kupony znajomych i sprawdzaj, kto prowadzi."
+"{0} członek. Publikuj kupony, kopiuj kupony znajomych i sprawdzaj, kto prowadzi.",
+"{0} 名成员。发布投注单，跟朋友的单，看看本周谁领先。"
 ],
 "{#0} members. Post betslips, tail your friends’ and see who’s up this week.": [
 "{0} miembros. Publica boletos, copia los de tus amigos y mira quién va arriba esta semana.",
@@ -1323,7 +1424,8 @@
 "{0} أعضاء. انشر قسائم، وانسخ قسائم أصدقائك، وشاهد المتصدر هذا الأسبوع.",
 "멤버 {0}명. 슬립을 올리고 친구 슬립을 따라 타며 이번 주 1위를 확인하세요.",
 "{0} üye. Kupon paylaş, arkadaşlarınınkini al ve bu hafta kimin önde olduğunu gör.",
-"{0} członków. Publikuj kupony, kopiuj kupony znajomych i sprawdzaj, kto prowadzi."
+"{0} członków. Publikuj kupony, kopiuj kupony znajomych i sprawdzaj, kto prowadzi.",
+"{0} 名成员。发布投注单，跟朋友的单，看看本周谁领先。"
 ],
 "Only slips posted in {0} count. A hit scores 10 points for every 1x it pays at the price when it was posted, so a +120 hit is 12 points and a +600 hit is 60. Misses don’t cost anything. 🔥 means {#1} or more hits in a row. Slips settle when every leg is final.": [
 "Solo cuentan los boletos publicados en {0}. Un acierto suma 10 puntos por cada 1x que paga a la cuota publicada: un acierto a +120 son 12 puntos y uno a +600 son 60. Los fallos no restan. 🔥 significa {1} o más aciertos seguidos. Los boletos se cierran cuando todas las selecciones terminan.",
@@ -1336,7 +1438,8 @@
 "تُحتسب فقط القسائم المنشورة في {0}. تمنح الإصابة 10 نقاط لكل 1x تدفعه بالسعر وقت النشر: +120 تساوي 12 نقطة و+600 تساوي 60. الخسارة لا تكلّف شيئًا. 🔥 تعني {1} إصابات متتالية أو أكثر. تُحسم القسائم عند انتهاء كل الرهانات.",
 "{0}에 올라온 슬립만 집계돼요. 적중하면 게시 당시 배당 기준 1배당 10점: +120은 12점, +600은 60점이에요. 미적중은 감점 없음. 🔥는 {1}연속 이상 적중. 모든 레그가 끝나면 정산돼요.",
 "Yalnızca {0} içinde paylaşılan kuponlar sayılır. İsabet, paylaşıldığı orandaki her 1x için 10 puan getirir: +120 isabet 12 puan, +600 ise 60. Kaybetmek puan götürmez. 🔥 art arda {1} veya daha fazla isabet demek. Kuponlar tüm seçimler bitince sonuçlanır.",
-"Liczą się tylko kupony z {0}. Trafienie daje 10 punktów za każde 1x wypłaty po kursie z publikacji: +120 to 12 punktów, +600 to 60. Pudła nic nie kosztują. 🔥 to {1} lub więcej trafień z rzędu. Kupony rozliczają się po zakończeniu wszystkich typów."
+"Liczą się tylko kupony z {0}. Trafienie daje 10 punktów za każde 1x wypłaty po kursie z publikacji: +120 to 12 punktów, +600 to 60. Pudła nic nie kosztują. 🔥 to {1} lub więcej trafień z rzędu. Kupony rozliczają się po zakończeniu wszystkich typów.",
+"只有发布在 {0} 的投注单才计分。命中按发布时的赔率，每 1 倍回报得 10 分：+120 命中得 12 分，+600 命中得 60 分。没中不扣分。🔥 表示连中 {1} 注或以上。所有选项结束后投注单结算。"
 ],
 "{0} to score": [
 "{0} marca",
@@ -1349,7 +1452,8 @@
 "{0} يسجل",
 "{0} 득점",
 "{0} gol atar",
-"{0} strzeli"
+"{0} strzeli",
+"{0} 进球"
 ],
 "missing {0}": [
 "falta {0}",
@@ -1362,7 +1466,8 @@
 "ينقص {0}",
 "{0} 없음",
 "eksik: {0}",
-"brak: {0}"
+"brak: {0}",
+"缺少 {0}"
 ],
 "{#0} of {#1} legs": [
 "{0} de {1} selecciones",
@@ -1375,7 +1480,8 @@
 "{0} من {1} رهانات",
 "{1}개 중 {0}개 레그",
 "{1} seçimden {0}",
-"{0} z {1} typów"
+"{0} z {1} typów",
+"{1} 项中 {0} 项"
 ],
 "@{0} is available": [
 "@{0} está disponible",
@@ -1388,7 +1494,8 @@
 "@{0} متاح",
 "@{0} 사용 가능",
 "@{0} müsait",
-"@{0} jest wolna"
+"@{0} jest wolna",
+"@{0} 可以使用"
 ],
 "Username changed to @{0}.": [
 "Usuario cambiado a @{0}.",
@@ -1401,7 +1508,8 @@
 "تم تغيير اسم المستخدم إلى @{0}.",
 "사용자 이름을 @{0}(으)로 바꿨어요.",
 "Kullanıcı adı @{0} olarak değiştirildi.",
-"Nazwa zmieniona na @{0}."
+"Nazwa zmieniona na @{0}.",
+"用户名已改为 @{0}。"
 ],
 "{0} invited you to their group on Total HQ.": [
 "{0} te invitó a su grupo en Total HQ.",
@@ -1414,7 +1522,8 @@
 "دعاك {0} إلى مجموعته في Total HQ.",
 "{0}님이 Total HQ 그룹에 초대했어요.",
 "{0} seni Total HQ'daki grubuna davet etti.",
-"{0} zaprasza cię do swojej grupy na Total HQ."
+"{0} zaprasza cię do swojej grupy na Total HQ.",
+"{0} 邀请你加入他们在 Total HQ 的群组。"
 ],
 "{#0} leg · ours {#1} · book {#2} · at {3}": [
 "{0} selección · nuestra {1} · casa {2} · en {3}",
@@ -1427,7 +1536,8 @@
 "{0} رهان · نحن {1} · الشركة {2} · لدى {3}",
 "{0}레그 · 우리 {1} · 북메이커 {2} · {3}",
 "{0} seçim · biz {1} · bahis şirketi {2} · {3}",
-"{0} typ · my {1} · bukmacher {2} · u {3}"
+"{0} typ · my {1} · bukmacher {2} · u {3}",
+"{0} 项 · 我们 {1} · 博彩公司 {2} · {3}"
 ],
 "{#0} legs · ours {#1} · book {#2} · at {3}": [
 "{0} selecciones · nuestra {1} · casa {2} · en {3}",
@@ -1440,7 +1550,8 @@
 "{0} رهانات · نحن {1} · الشركة {2} · لدى {3}",
 "{0}레그 · 우리 {1} · 북메이커 {2} · {3}",
 "{0} seçim · biz {1} · bahis şirketi {2} · {3}",
-"Typy: {0} · my {1} · bukmacher {2} · u {3}"
+"Typy: {0} · my {1} · bukmacher {2} · u {3}",
+"{0} 项 · 我们 {1} · 博彩公司 {2} · {3}"
 ],
 "{#0} legs · {#1} at {2}": [
 "{0} selecciones · {1} en {2}",
@@ -1453,7 +1564,8 @@
 "{0} رهانات · {1} لدى {2}",
 "{0}레그 · {2}에서 {1}개",
 "{0} seçim · {2}: {1}",
-"Typy: {0} · {1} u {2}"
+"Typy: {0} · {1} u {2}",
+"{0} 项 · {2} 有 {1} 项"
 ],
 "{#0} leg": [
 "{0} selección",
@@ -1466,7 +1578,8 @@
 "{0} رهان",
 "{0}레그",
 "{0} seçim",
-"{0} typ"
+"{0} typ",
+"{0} 项"
 ],
 "{#0} legs": [
 "{0} selecciones",
@@ -1479,7 +1592,8 @@
 "{0} رهانات",
 "{0}레그",
 "{0} seçim",
-"Typy: {0}"
+"Typy: {0}",
+"{0} 项"
 ],
 "missing {#0} legs": [
 "faltan {0} selecciones",
@@ -1492,7 +1606,8 @@
 "ينقص {0} رهانات",
 "{0}개 레그 없음",
 "eksik: {0} seçim",
-"brak: {0} typów"
+"brak: {0} typów",
+"缺少 {0} 项"
 ],
 "{0} · ours {#1} vs book {#2}": [
 "{0} · nuestra {1} vs casa {2}",
@@ -1505,7 +1620,8 @@
 "{0} · نحن {1} مقابل الشركة {2}",
 "{0} · 우리 {1} vs 북메이커 {2}",
 "{0} · biz {1} vs bahis şirketi {2}",
-"{0} · my {1} vs bukmacher {2}"
+"{0} · my {1} vs bukmacher {2}",
+"{0} · 我们 {1} vs 博彩公司 {2}"
 ],
 "{0} · ours {#1} vs book {#2} ·": [
 "{0} · nuestra {1} vs casa {2} ·",
@@ -1518,7 +1634,8 @@
 "{0} · نحن {1} مقابل الشركة {2} ·",
 "{0} · 우리 {1} vs 북메이커 {2} ·",
 "{0} · biz {1} vs bahis şirketi {2} ·",
-"{0} · my {1} vs bukmacher {2} ·"
+"{0} · my {1} vs bukmacher {2} ·",
+"{0} · 我们 {1} vs 博彩公司 {2} ·"
 ],
 "not at {0}": [
 "no está en {0}",
@@ -1531,7 +1648,8 @@
 "غير متوفر لدى {0}",
 "{0}에 없음",
 "{0}: yok",
-"brak u {0}"
+"brak u {0}",
+"{0} 没有"
 ],
 "Add {#0} of {#1} legs to {2} bet slip": [
 "Añadir {0} de {1} selecciones al boleto de {2}",
@@ -1544,7 +1662,8 @@
 "أضف {0} من {1} رهانات إلى قسيمة {2}",
 "{2} 베팅 슬립에 {1}개 중 {0}개 레그 추가",
 "{1} seçimden {0} tanesini {2} kuponuna ekle",
-"Dodaj {0} z {1} typów do kuponu {2}"
+"Dodaj {0} z {1} typów do kuponu {2}",
+"把 {1} 项中的 {0} 项加入 {2} 投注单"
 ],
 "Add to {0} bet slip": [
 "Añadir al boleto de {0}",
@@ -1557,7 +1676,8 @@
 "أضف إلى قسيمة {0}",
 "{0} 베팅 슬립에 추가",
 "{0} kuponuna ekle",
-"Dodaj do kuponu {0}"
+"Dodaj do kuponu {0}",
+"加入 {0} 投注单"
 ],
 "Open {0}": [
 "Abrir {0}",
@@ -1570,7 +1690,8 @@
 "افتح {0}",
 "{0} 열기",
 "{0} aç",
-"Otwórz {0}"
+"Otwórz {0}",
+"打开 {0}"
 ],
 "Opens {0}; add each leg there.": [
 "Abre {0}; añade cada selección ahí.",
@@ -1583,7 +1704,8 @@
 "يفتح {0}؛ أضف كل رهان هناك.",
 "{0}을(를) 엽니다. 각 레그는 그곳에서 추가하세요.",
 "{0} açılır; her seçimi orada ekle.",
-"Otwiera {0}; dodaj tam każdy typ."
+"Otwiera {0}; dodaj tam każdy typ.",
+"打开 {0}；在那里逐个添加选项。"
 ],
 "Opens this game at {0}.": [
 "Abre este partido en {0}.",
@@ -1596,7 +1718,8 @@
 "يفتح هذه المباراة لدى {0}.",
 "{0}에서 이 경기를 엽니다.",
 "Bu maçı {0} üzerinde açar.",
-"Otwiera ten mecz u {0}."
+"Otwiera ten mecz u {0}.",
+"在 {0} 打开这场比赛。"
 ],
 "{0} to win": [
 "{0} gana",
@@ -1609,7 +1732,8 @@
 "{0} يفوز",
 "{0} 승리",
 "{0} kazanır",
-"{0} wygra"
+"{0} wygra",
+"{0} 获胜"
 ],
 "{0} draw no bet": [
 "{0} empate apuesta no válida",
@@ -1622,7 +1746,8 @@
 "{0} استرداد عند التعادل",
 "{0} 무승부 시 환불",
 "{0} beraberlikte iade",
-"{0} remis bez zakładu"
+"{0} remis bez zakładu",
+"{0} 平局退款"
 ],
 "{0} {#1}+ point": [
 "{0} {1}+ punto",
@@ -1635,7 +1760,8 @@
 "{0} {1}+ نقطة",
 "{0} {1}+포인트",
 "{0} {1}+ puan",
-"{0} {1}+ punkt"
+"{0} {1}+ punkt",
+"{0} {1}+ 分"
 ],
 "{0} {#1}+ points": [
 "{0} {1}+ puntos",
@@ -1648,7 +1774,8 @@
 "{0} {1}+ نقاط",
 "{0} {1}+포인트",
 "{0} {1}+ puan",
-"{0} {1}+ punkty"
+"{0} {1}+ punkty",
+"{0} {1}+ 分"
 ],
 "Over {#0}": [
 "Más de {0}",
@@ -1661,7 +1788,8 @@
 "أكثر من {0}",
 "오버 {0}",
 "{0} Üst",
-"Powyżej {0}"
+"Powyżej {0}",
+"大于 {0}"
 ],
 "Under {#0}": [
 "Menos de {0}",
@@ -1674,7 +1802,8 @@
 "أقل من {0}",
 "언더 {0}",
 "{0} Alt",
-"Poniżej {0}"
+"Poniżej {0}",
+"小于 {0}"
 ],
 "{#0} edge today · top: {1} {#2}": [
 "{0} ventaja hoy · la mejor: {1} {2}",
@@ -1687,7 +1816,8 @@
 "{0} أفضلية اليوم · الأبرز: {1} {2}",
 "오늘 엣지 {0}개 · 최고: {1} {2}",
 "Bugün {0} avantaj · en iyisi: {1} {2}",
-"Przewagi dziś: {0} · najlepsza: {1} {2}"
+"Przewagi dziś: {0} · najlepsza: {1} {2}",
+"今天 {0} 个优势 · 最佳：{1} {2}"
 ],
 "{#0} edges today · top: {1} {#2}": [
 "{0} ventajas hoy · la mejor: {1} {2}",
@@ -1700,7 +1830,8 @@
 "{0} أفضليات اليوم · الأبرز: {1} {2}",
 "오늘 엣지 {0}개 · 최고: {1} {2}",
 "Bugün {0} avantaj · en iyisi: {1} {2}",
-"Przewagi dziś: {0} · najlepsza: {1} {2}"
+"Przewagi dziś: {0} · najlepsza: {1} {2}",
+"今天 {0} 个优势 · 最佳：{1} {2}"
 ],
 "{#0} open": [
 "{0} abiertas",
@@ -1713,7 +1844,8 @@
 "{0} مفتوحة",
 "진행 중 {0}",
 "{0} açık",
-"Otwarte: {0}"
+"Otwarte: {0}",
+"{0} 注进行中"
 ],
 "{#0} leg live": [
 "{0} selección en vivo",
@@ -1726,7 +1858,8 @@
 "{0} رهان مباشر",
 "라이브 {0}레그",
 "{0} seçim canlı",
-"Na żywo: {0} typ"
+"Na żywo: {0} typ",
+"{0} 项直播中"
 ],
 "{#0} legs live": [
 "{0} selecciones en vivo",
@@ -1739,7 +1872,8 @@
 "{0} رهانات مباشرة",
 "라이브 {0}레그",
 "{0} seçim canlı",
-"Na żywo: {0}"
+"Na żywo: {0}",
+"{0} 项直播中"
 ],
 "{#0} settled": [
 "{0} cerradas",
@@ -1752,7 +1886,8 @@
 "{0} محسومة",
 "확정 {0}",
 "{0} sonuçlandı",
-"Rozliczone: {0}"
+"Rozliczone: {0}",
+"{0} 注已结算"
 ],
 "{#0} hit": [
 "acertadas: {0}",
@@ -1765,7 +1900,8 @@
 "صائبة: {0}",
 "적중 {0}",
 "tutan: {0}",
-"trafione: {0}"
+"trafione: {0}",
+"命中 {0}"
 ],
 "{#0} missed": [
 "falladas: {0}",
@@ -1778,7 +1914,8 @@
 "خاطئة: {0}",
 "미적중 {0}",
 "tutmayan: {0}",
-"nietrafione: {0}"
+"nietrafione: {0}",
+"未中 {0}"
 ],
 "{#0} live": [
 "en vivo: {0}",
@@ -1791,7 +1928,8 @@
 "مباشر: {0}",
 "라이브 {0}",
 "canlı: {0}",
-"na żywo: {0}"
+"na żywo: {0}",
+"直播 {0}"
 ],
 "{#0} to start": [
 "por empezar: {0}",
@@ -1804,7 +1942,8 @@
 "لم تبدأ: {0}",
 "시작 전 {0}",
 "başlamayan: {0}",
-"do rozpoczęcia: {0}"
+"do rozpoczęcia: {0}",
+"未开始 {0}"
 ],
 "placed {0}": [
 "hecha {0}",
@@ -1817,7 +1956,8 @@
 "وُضع {0}",
 "{0} 베팅",
 "{0} oynandı",
-"postawiony {0}"
+"postawiony {0}",
+"下注于{0}"
 ],
 "{#0} min ago": [
 "hace {0} min",
@@ -1830,7 +1970,8 @@
 "قبل {0} دقيقة",
 "{0}분 전",
 "{0} dk önce",
-"{0} min temu"
+"{0} min temu",
+"{0} 分钟前"
 ],
 "{#0} hr ago": [
 "hace {0} h",
@@ -1843,7 +1984,8 @@
 "قبل {0} ساعة",
 "{0}시간 전",
 "{0} sa önce",
-"{0} godz. temu"
+"{0} godz. temu",
+"{0} 小时前"
 ],
 "{#0} days ago": [
 "hace {0} días",
@@ -1856,7 +1998,8 @@
 "قبل {0} أيام",
 "{0}일 전",
 "{0} gün önce",
-"{0} dni temu"
+"{0} dni temu",
+"{0} 天前"
 ],
 "Prices as of when this was shared, {0}. Books move, so check the price in your slip.": [
 "Precios del momento en que se compartió, {0}. Las cuotas cambian, revisa el precio en tu boleto.",
@@ -1869,7 +2012,8 @@
 "الأسعار وقت المشاركة، {0}. الأسعار تتغير، لذا تحقّق من السعر في قسيمتك.",
 "공유 시점({0})의 배당입니다. 배당은 변동되니 베팅 슬립에서 확인하세요.",
 "Paylaşıldığı andaki oranlar, {0}. Oranlar değişir, kuponundaki fiyatı kontrol et.",
-"Kursy z chwili udostępnienia, {0}. Kursy się zmieniają, sprawdź cenę na kuponie."
+"Kursy z chwili udostępnienia, {0}. Kursy się zmieniają, sprawdź cenę na kuponie.",
+"这是分享时（{0}）的赔率。赔率会变动，请在你的投注单中确认价格。"
 ],
 "{#0} leg has started, so it’s being followed live above and can’t be bet anymore. To bet the rest,": [
 "{0} selección ya empezó, así que se sigue en vivo arriba y ya no se puede apostar. Para apostar el resto,",
@@ -1882,7 +2026,8 @@
 "بدأ {0} رهان، لذا يُتابع مباشرة في الأعلى ولم يعد ممكنًا المراهنة عليه. للمراهنة على الباقي،",
 "{0}개 레그가 시작되어 위에서 실시간으로 추적 중이며 더 이상 베팅할 수 없습니다. 나머지를 베팅하려면",
 "{0} seçim başladı; yukarıda canlı takip ediliyor ve artık oynanamaz. Kalanı oynamak için",
-"{0} typ już się rozpoczął, jest śledzony na żywo powyżej i nie można go obstawić. Aby obstawić resztę,"
+"{0} typ już się rozpoczął, jest śledzony na żywo powyżej i nie można go obstawić. Aby obstawić resztę,",
+"{0} 项已开始，所以在上方实时跟踪，不能再下注。要下注其余的，"
 ],
 "{#0} legs have started, so it’s being followed live above and can’t be bet anymore. To bet the rest,": [
 "{0} selecciones ya empezaron, así que se siguen en vivo arriba y ya no se pueden apostar. Para apostar el resto,",
@@ -1895,7 +2040,8 @@
 "بدأت {0} رهانات، لذا تُتابع مباشرة في الأعلى ولم يعد ممكنًا المراهنة عليها. للمراهنة على الباقي،",
 "{0}개 레그가 시작되어 위에서 실시간으로 추적 중이며 더 이상 베팅할 수 없습니다. 나머지를 베팅하려면",
 "{0} seçim başladı; yukarıda canlı takip ediliyor ve artık oynanamaz. Kalanı oynamak için",
-"Rozpoczęte typy: {0}. Są śledzone na żywo powyżej i nie można ich obstawić. Aby obstawić resztę,"
+"Rozpoczęte typy: {0}. Są śledzone na żywo powyżej i nie można ich obstawić. Aby obstawić resztę,",
+"{0} 项已开始，所以在上方实时跟踪，不能再下注。要下注其余的，"
 ],
 "{0} isn’t at {1}.": [
 "{0} no está en {1}.",
@@ -1908,7 +2054,8 @@
 "{0} غير متوفر لدى {1}.",
 "{0}은(는) {1}에 없습니다.",
 "{0} {1} üzerinde yok.",
-"{0} nie ma u {1}."
+"{0} nie ma u {1}.",
+"{1} 没有 {0}。"
 ],
 "{#0} legs aren’t at {1}.": [
 "{0} selecciones no están en {1}.",
@@ -1921,7 +2068,8 @@
 "{0} رهانات غير متوفرة لدى {1}.",
 "{0}개 레그가 {1}에 없습니다.",
 "{0} seçim {1} üzerinde yok.",
-"{0} typów nie ma u {1}."
+"{0} typów nie ma u {1}.",
+"{1} 没有其中 {0} 项。"
 ],
 "The button adds the other {#0}.": [
 "El botón añade las otras {0}.",
@@ -1934,7 +2082,8 @@
 "يضيف الزر الرهانات الـ{0} الأخرى.",
 "버튼을 누르면 나머지 {0}개를 추가합니다.",
 "Düğme kalan {0} seçimi ekler.",
-"Przycisk doda pozostałe {0}."
+"Przycisk doda pozostałe {0}.",
+"按钮会添加其余 {0} 项。"
 ],
 "The button adds the other {#0} leg.": [
 "El botón añade {0} selección restante.",
@@ -1947,7 +2096,8 @@
 "يضيف الزر الرهان المتبقي ({0}).",
 "버튼을 누르면 나머지 {0}개를 추가합니다.",
 "Düğme kalan {0} seçimi ekler.",
-"Przycisk doda pozostały {0} typ."
+"Przycisk doda pozostały {0} typ.",
+"按钮会添加其余 {0} 项。"
 ],
 "Remove it to bet the rest there.": [
 "Quítala para apostar el resto ahí.",
@@ -1960,7 +2110,8 @@
 "أزله للمراهنة على الباقي هناك.",
 "빼면 나머지를 그곳에서 베팅할 수 있습니다.",
 "Kalanını orada oynamak için onu kaldır.",
-"Usuń go, aby obstawić tam resztę."
+"Usuń go, aby obstawić tam resztę.",
+"移除它，即可在那里下注其余选项。"
 ],
 "Remove them to bet the rest there.": [
 "Quítalas para apostar el resto ahí.",
@@ -1973,7 +2124,8 @@
 "أزلها للمراهنة على الباقي هناك.",
 "빼면 나머지를 그곳에서 베팅할 수 있습니다.",
 "Kalanını orada oynamak için onları kaldır.",
-"Usuń je, aby obstawić tam resztę."
+"Usuń je, aby obstawić tam resztę.",
+"移除它们，即可在那里下注其余选项。"
 ],
 "{0} has both, if you use that book.": [
 "{0} tiene las dos, si usas esa casa.",
@@ -1986,7 +2138,8 @@
 "{0} لديه الاثنان، إن كنت تستخدمه.",
 "{0}에는 둘 다 있습니다(이용 중이라면).",
 "{0} ikisini de sunuyor, o şirketi kullanıyorsan.",
-"{0} ma oba, jeśli tam grasz."
+"{0} ma oba, jeśli tam grasz.",
+"如果你用 {0}，它两项都有。"
 ],
 "{0} has all {#1}, if you use that book.": [
 "{0} tiene las {1}, si usas esa casa.",
@@ -1999,7 +2152,8 @@
 "{0} لديه الـ{1} كلها، إن كنت تستخدمه.",
 "{0}에는 {1}개 모두 있습니다(이용 중이라면).",
 "{0} {1} seçimin hepsini sunuyor, o şirketi kullanıyorsan.",
-"{0} ma wszystkie {1}, jeśli tam grasz."
+"{0} ma wszystkie {1}, jeśli tam grasz.",
+"如果你用 {0}，它 {1} 项都有。"
 ],
 "{0} and {1} have both, if you use those books.": [
 "{0} y {1} tienen las dos, si usas esas casas.",
@@ -2012,7 +2166,8 @@
 "{0} و{1} لديهم الاثنان، إن كنت تستخدمهم.",
 "{0}, {1}에는 둘 다 있습니다(이용 중이라면).",
 "{0} ve {1} ikisini de sunuyor, oraları kullanıyorsan.",
-"{0} i {1} mają oba, jeśli tam grasz."
+"{0} i {1} mają oba, jeśli tam grasz.",
+"如果你用 {0} 和 {1}，它们两项都有。"
 ],
 "{0} and {1} have all {#2}, if you use those books.": [
 "{0} y {1} tienen las {2}, si usas esas casas.",
@@ -2025,9 +2180,11 @@
 "{0} و{1} لديهم الـ{2} كلها، إن كنت تستخدمهم.",
 "{0}, {1}에는 {2}개 모두 있습니다(이용 중이라면).",
 "{0} ve {1} {2} seçimin hepsini sunuyor, oraları kullanıyorsan.",
-"{0} i {1} mają wszystkie {2}, jeśli tam grasz."
+"{0} i {1} mają wszystkie {2}, jeśli tam grasz.",
+"如果你用 {0} 和 {1}，它们 {2} 项都有。"
 ],
 "{0} · {1}": [
+"{0} · {1}",
 "{0} · {1}",
 "{0} · {1}",
 "{0} · {1}",
@@ -2051,7 +2208,8 @@
 "ينقص {0} استرداد عند التعادل",
 "{0} 무승부 시 환불 없음",
 "eksik: {0} beraberlikte iade",
-"brak: {0} remis bez zakładu"
+"brak: {0} remis bez zakładu",
+"缺少 {0} 平局退款"
 ],
 "missing {0} to win": [
 "falta {0} gana",
@@ -2064,7 +2222,8 @@
 "ينقص {0} يفوز",
 "{0} 승리 없음",
 "eksik: {0} kazanır",
-"brak: {0} wygra"
+"brak: {0} wygra",
+"缺少 {0} 获胜"
 ],
 "missing {0} to score": [
 "falta {0} marca",
@@ -2077,6 +2236,7 @@
 "ينقص {0} يسجل",
 "{0} 득점 없음",
 "eksik: {0} gol atar",
-"brak: {0} strzeli"
+"brak: {0} strzeli",
+"缺少 {0} 进球"
 ]
 }
