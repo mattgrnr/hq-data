@@ -150,7 +150,16 @@ document.querySelectorAll('input[type=password]').forEach(function(i){
   var b=document.createElement('button'); b.type='button'; b.className='eye'; b.innerHTML=open; b.setAttribute('aria-label','Show password'); w.appendChild(b);
   b.onclick=function(){ var show=i.type==='password'; i.type=show?'text':'password'; b.innerHTML=show?shut:open; b.setAttribute('aria-label',show?'Hide password':'Show password'); i.focus(); };
 });})();</script>`;
-const HQA_FINE = `<p class="fine">21+ only. By continuing you agree to our <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>. Gambling problem? Call <a href="tel:18004264537">1-800-GAMBLER</a>.</p>`;
+// signed out, the page follows the phone; this picks another language on this device, and a new account keeps the pick
+const HQA_PICK = `<p class="fine"><label for="hqlang">Language</label> <select id="hqlang" style="font:inherit;color:inherit;background:transparent;border:1px solid var(--rule);border-radius:8px;padding:3px 6px">${[["", "Automatic · your phone's language"], ...HQA_LANGS].map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></p>
+<script>(function(){var s=document.getElementById("hqlang"),m=/(?:^|; )hq_lang=([a-z]{2})/.exec(document.cookie);if(m)s.value=m[1];
+s.onchange=function(){document.cookie="hq_lang="+s.value+"; Path=/; Max-Age="+(s.value?31536000:0)+"; Secure; SameSite=Lax";location.reload();};})();</script>`;
+// the language picked while signed out, for a new account's settings
+function hqaPickedLang(request) {
+  const l = hqaCookies(request).hq_lang;
+  return HQA_LANGS.some(x => x[0] === l) ? JSON.stringify({ lang: l }) : null;
+}
+const HQA_FINE = `<p class="fine">21+ only. By continuing you agree to our <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>. Gambling problem? Call <a href="tel:18004264537">1-800-GAMBLER</a>.</p>${HQA_PICK}`;
 
 // the Apple button only shows once its keys are set up, so nobody taps a dead end
 let HQA_APPLE = false;
@@ -307,8 +316,8 @@ async function hqaWelcome(request, env, url) {
     if (f.get("terms") !== "yes") return hqaHtml(hqaWelcomePage(p, "Scroll through the terms and tick I agree to continue."), 400);
     const id = hqaToken().slice(0, 16), now = Date.now();
     await db.batch([
-      db.prepare("INSERT OR IGNORE INTO users (id, email, method, apple_sub, google_sub, opt_in, age_ok, created_at, last_seen, terms_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
-        .bind(id, p.email, p.method, p.method === "apple" ? p.sub : null, p.method === "google" ? p.sub : null, f.get("updates") === "yes" ? 1 : 0, now, now, now, now),
+      db.prepare("INSERT OR IGNORE INTO users (id, email, method, apple_sub, google_sub, opt_in, age_ok, created_at, last_seen, terms_at, prefs) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+        .bind(id, p.email, p.method, p.method === "apple" ? p.sub : null, p.method === "google" ? p.sub : null, f.get("updates") === "yes" ? 1 : 0, now, now, now, now, hqaPickedLang(request)),
       db.prepare("DELETE FROM pending WHERE token_hash = ? OR expires_at < ?").bind(p.token_hash, now),
     ]);
     const user = await db.prepare("SELECT id FROM users WHERE email = ?").bind(p.email).first();
@@ -874,8 +883,8 @@ async function hqaSignup(request, env, url) {
     // an account made for them ahead of time (free year and all): this sign-up claims it.
     // Until Apple, Google or an emailed link proves the inbox, the real owner can still take it back.
     await db.batch([
-      db.prepare("UPDATE users SET pw_hash = ?, email_ok = 0, opt_in = ?, age_ok = CASE WHEN age_ok = 0 THEN ? ELSE age_ok END, terms_at = ? WHERE id = ?")
-        .bind(await hqaPwHash(pw), f.get("updates") === "yes" ? 1 : 0, now, now, had.id),
+      db.prepare("UPDATE users SET pw_hash = ?, email_ok = 0, opt_in = ?, age_ok = CASE WHEN age_ok = 0 THEN ? ELSE age_ok END, terms_at = ?, prefs = COALESCE(prefs, ?) WHERE id = ?")
+        .bind(await hqaPwHash(pw), f.get("updates") === "yes" ? 1 : 0, now, now, hqaPickedLang(request), had.id),
       db.prepare("DELETE FROM setup WHERE user_id = ?").bind(had.id),
     ]);
     return hqaContinue(env, url, had.id, next, await hqaStartSession(env, had.id, "total-hq"));
@@ -883,8 +892,8 @@ async function hqaSignup(request, env, url) {
   if (had) return hqaLogin(url, next, "There's already an account for this email. Sign in, or reset the password.", email);
   const id = hqaToken().slice(0, 16);
   // nobody has proved they own this inbox yet (email_ok = 0) until Apple, Google, an admin or an emailed link does
-  await db.prepare("INSERT INTO users (id, email, method, opt_in, age_ok, created_at, last_seen, pw_hash, email_ok, terms_at) VALUES (?, ?, 'password', ?, ?, ?, ?, ?, 0, ?)")
-    .bind(id, email, f.get("updates") === "yes" ? 1 : 0, now, now, now, await hqaPwHash(pw), now).run();
+  await db.prepare("INSERT INTO users (id, email, method, opt_in, age_ok, created_at, last_seen, pw_hash, email_ok, terms_at, prefs) VALUES (?, ?, 'password', ?, ?, ?, ?, ?, 0, ?, ?)")
+    .bind(id, email, f.get("updates") === "yes" ? 1 : 0, now, now, now, await hqaPwHash(pw), now, hqaPickedLang(request)).run();
   return hqaContinue(env, url, id, next, await hqaStartSession(env, id, "total-hq"));
 }
 
