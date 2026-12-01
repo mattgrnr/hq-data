@@ -14,7 +14,7 @@ const HQL_MARKETS = {
   nfl: "h2h,spreads,totals,player_anytime_td,player_pass_yds,player_rush_yds,player_reception_yds,player_receptions",
   soccer: "h2h,totals,both_teams_to_score,anytime_goal_scorer,player_shots_on_target",
 };
-const HQL_BOOKS = { draftkings: "DK", fanduel: "FD", betmgm: "MGM", williamhill_us: "CZR", caesars: "CZR", fanatics: "FAN",
+const HQL_BOOKS = { draftkings: "DK", fanduel: "FD", betmgm: "MGM", williamhill_us: "CZR", caesars: "CZR", bet365: "B365", circa: "CIR", fanatics: "FAN",
   espnbet: "ESPN", betrivers: "BR", hardrock: "HR",
   kalshi: "KAL", polymarket: "POLY", novig: "NOV", prophetx: "PX" };
 const HQL_SLIP = { DK: 1, FD: 1, FAN: 1, MGM: 1, HR: 1 };
