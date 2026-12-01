@@ -2578,6 +2578,7 @@ function cards(){
     if(old.innerHTML!==h)old.innerHTML=h;
   });
 }
+var RT=0;
 function pull(){
   if(document.hidden)return;
   // each sport shows as soon as its own feed answers, so one slow league never holds up the rest
@@ -2585,7 +2586,9 @@ function pull(){
   FEEDS.forEach(function(u){var sp=u.split("/live/")[1];fetch(u,{credentials:"omit"}).then(function(r){return r.json();}).then(function(d){
     got[sp]=((d&&d.events)||[]).map(function(e){e.sp=sp;return e;});
     EV=[].concat.apply([],FEEDS.map(function(x){var s=x.split("/live/")[1];return got[s]||EV.filter(function(e){return e.sp===s;});}));
-    strip();cards();if(OPEN!=null)sheet();}).catch(function(){});});
+    strip();cards();if(OPEN!=null)sheet();
+    // an old copy shows the games right away; a fresh one is on its way, so ask again shortly
+    if(d&&d.stale&&!RT)RT=setTimeout(function(){RT=0;pull();},4000);}).catch(function(){});});
 }
 document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("#hql-sheet .pl-add");if(!b)return;
   // Total HQ's slip has no shared + handler, so the panel adds and removes legs itself there

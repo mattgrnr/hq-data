@@ -1969,6 +1969,7 @@ function cards(){
     if(old.innerHTML!==h)old.innerHTML=h;
   });
 }
+var RT=0;
 function pull(){
   if(document.hidden)return;
   // each sport shows as soon as its own feed answers, so one slow league never holds up the rest
@@ -1976,7 +1977,9 @@ function pull(){
   FEEDS.forEach(function(u){var sp=u.split("/live/")[1];fetch(u,{credentials:"omit"}).then(function(r){return r.json();}).then(function(d){
     got[sp]=((d&&d.events)||[]).map(function(e){e.sp=sp;return e;});
     EV=[].concat.apply([],FEEDS.map(function(x){var s=x.split("/live/")[1];return got[s]||EV.filter(function(e){return e.sp===s;});}));
-    strip();cards();if(OPEN!=null)sheet();}).catch(function(){});});
+    strip();cards();if(OPEN!=null)sheet();
+    // an old copy shows the games right away; a fresh one is on its way, so ask again shortly
+    if(d&&d.stale&&!RT)RT=setTimeout(function(){RT=0;pull();},4000);}).catch(function(){});});
 }
 document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("#hql-sheet .pl-add");if(!b)return;
   // Total HQ's slip has no shared + handler, so the panel adds and removes legs itself there
@@ -4164,8 +4167,11 @@ async function hqlFeed(env, ctx, sp) {
   const hit = await cache.match(key);
   if (hit) {
     const body = await hit.text(), age = Date.now() - (JSON.parse(body).at || 0);
-    // older than 3 minutes is too stale to show even briefly: wait for a fresh copy instead
-    if (age > 180000) return new Response(await hqlPull(env, ctx, sp, key), { headers: cors });
+    // older than 3 minutes: still answer right away so the games show, marked stale so the page asks again in a few seconds
+    if (age > 180000) {
+      if (!HQL_BUSY[sp]) { HQL_BUSY[sp] = 1; ctx.waitUntil(hqlPull(env, ctx, sp, key).finally(() => { HQL_BUSY[sp] = 0; })); }
+      return new Response(JSON.stringify(Object.assign(JSON.parse(body), { stale: 1 })), { headers: cors });
+    }
     if (age > 25000 && !HQL_BUSY[sp]) { HQL_BUSY[sp] = 1; ctx.waitUntil(hqlPull(env, ctx, sp, key).finally(() => { HQL_BUSY[sp] = 0; })); }
     return new Response(body, { headers: cors });
   }
@@ -4173,6 +4179,7 @@ async function hqlFeed(env, ctx, sp) {
 }
 const HQL_BUSY = {};
 async function hqlPull(env, ctx, sp, key) {
+  const early = HQL_SPORTS[sp].length === 1 ? hqlScoreFeed(env, HQL_SPORTS[sp]) : null;
   const lists = await Promise.all(HQL_SPORTS[sp].map(async k => {
     const q = new URLSearchParams({ apiKey: env.PROPLINE_KEY, markets: HQL_MARKETS[sp], includeLinks: "true", includeBookIds: "true" });
     const r = await fetch("https://api.prop-line.com/v1/sports/" + k + "/odds?" + q, { headers: { "User-Agent": "hq-live" } }).catch(() => null);
@@ -4181,20 +4188,20 @@ async function hqlPull(env, ctx, sp, key) {
     return (Array.isArray(d) ? d : (d && (d.events || d.data)) || []).map(e => ({ e, k }));
   }));
   const events = lists.flat().filter(x => x.e && x.e.live).map(x => Object.assign(hqlSlim(x.e), { lg: x.k })).filter(e => e.rows.length);
-  await hqlScores(env, sp, events);
+  hqlScores(events, await (early || hqlScoreFeed(env, HQL_SPORTS[sp].filter(k => events.some(e => e.lg === k)))));
   const body = JSON.stringify({ at: Date.now(), events });
   await caches.default.put(key, new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } }));
   return body;
 }
-// the score and period of each game under way, from PropLine's scores feed, asked only for leagues with a live game
-async function hqlScores(env, sp, events) {
-  if (!events.length) return;
-  const keys = HQL_SPORTS[sp].length === 1 ? HQL_SPORTS[sp] : HQL_SPORTS[sp].filter(k => events.some(e => e.lg === k));
-  const feed = (await Promise.all(keys.map(async k => {
+// the score and period of each game under way, from PropLine's scores feed
+async function hqlScoreFeed(env, keys) {
+  return (await Promise.all(keys.map(async k => {
     const r = await fetch("https://api.prop-line.com/v1/sports/" + k + "/scores?daysFrom=1&apiKey=" + encodeURIComponent(env.PROPLINE_KEY), { headers: { "User-Agent": "hq-live" } }).catch(() => null);
     const d = r && r.ok ? await r.json().catch(() => null) : null;
     return Array.isArray(d) ? d : (d && (d.events || d.data)) || [];
   }))).flat();
+}
+function hqlScores(events, feed) {
   for (const e of events) {
     const x = feed.find(x => x.id === e.id) || feed.find(x => x.home_team === e.h && x.away_team === e.a);
     if (!x || x.home_score == null) continue;
