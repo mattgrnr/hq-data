@@ -2459,6 +2459,8 @@ ${HQA_FINE}`);
 }
 async function hqaAgree(request, env, url) {
   const me = await hqaSession(request, env);
+  // preview links only: the page can be looked at without signing in (agreeing still needs an account)
+  if (!me && request.method !== "POST" && url.hostname.endsWith(".workers.dev")) return hqaHtml(hqaAgreePage("/"));
   if (!me) return hqaRedirect("/login");
   if (request.method !== "POST") return hqaHtml(hqaAgreePage(url.searchParams.get("next") || "/"));
   const f = await hqaForm(request), next = String(f.get("next") || "/");
