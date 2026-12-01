@@ -2336,5 +2336,33 @@
 "{0} maçlık kombine · {1} · {2}",
 "Kupon z {0} zdarzeń · {1} u {2}",
 "{0} 项串关 · {1} · {2}"
+],
+"{#0}-leg parlay · {#1} started · open to fix": [
+"Combinada de {0} · {1} empezadas · ábrelo para corregir",
+"Múltipla de {0} · {1} começaram · abra para corrigir",
+"Combiné à {0} · {1} commencées · ouvrez pour corriger",
+"{0}er-Kombi · {1} gestartet · öffnen zum Korrigieren",
+"Multipla da {0} · {1} iniziate · apri per correggere",
+"Combinatie van {0} · {1} begonnen · open om te corrigeren",
+"{0}レッグのパーレー · {1} 件開始済み · 開いて修正",
+"تراكمي من {0} · {1} بدأت · افتح للتعديل",
+"{0}폴더 팔레이 · {1}개 시작됨 · 열어서 수정",
+"{0} maçlık kombine · {1} başladı · düzeltmek için aç",
+"Kupon z {0} zdarzeń · {1} rozpoczęte · otwórz, by poprawić",
+"{0} 项串关 · {1} 项已开始 · 打开修改"
+],
+"Single · {#0} started · open to fix": [
+"Sencilla · {0} empezadas · ábrelo para corregir",
+"Simples · {0} começaram · abra para corrigir",
+"Simple · {0} commencées · ouvrez pour corriger",
+"Einzelwette · {0} gestartet · öffnen zum Korrigieren",
+"Singola · {0} iniziate · apri per correggere",
+"Enkelvoudig · {0} begonnen · open om te corrigeren",
+"シングル · {0} 件開始済み · 開いて修正",
+"رهان فردي · {0} بدأت · افتح للتعديل",
+"싱글 · {0}개 시작됨 · 열어서 수정",
+"Tekli · {0} başladı · düzeltmek için aç",
+"Pojedynczy · {0} rozpoczęte · otwórz, by poprawić",
+"单注 · {0} 项已开始 · 打开修改"
 ]
 }
