@@ -1527,8 +1527,8 @@ function plBar(){
   // the bar sits on top and the open betslip unrolls under it, all in one box
   const head = '<button class="pl-head" id="pl-toggle" aria-expanded="'+(PLOPEN?'true':'false')+'"><span class="pl-t">Your betslip</span>'
     + '<b>'+(gone.length || !pick ? '—' : full ? gPrice(pick.price) : '<span class="pl-pt">'+gPrice(pick.price)+'</span>')+'</b>'
-    + '<span class="pl-ch">'+(gone.length ? gone.length+' leg'+(gone.length>1?"s":"")+' started · tap to fix'
-        : (PL.length>1 ? PL.length+'-leg parlay' : 'Single')+(full ? ' · ours '+gPct(m.ours)+' · book '+gPct(m.book) : '')
+    + '<span class="pl-ch">'+(PL.length>1 ? PL.length+'-leg parlay' : 'Single')+(gone.length ? ' · '+gone.length+' started · open to fix'
+        : (full ? ' · ours '+gPct(m.ours)+' · book '+gPct(m.book) : '')
           +(pick ? (full ? ' · at ' : ' · '+pick.n+' at ')+esc(BKNAME[pick.bk]||pick.bk) : ''))+'</span>'
     + '<i class="pl-grab" aria-hidden="true"></i></button>';
   el.innerHTML = '<div class="pl-box">' + head + (PLOPEN ? '<div class="pl-legs">'+PL.map(legLine).join("")
