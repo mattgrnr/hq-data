@@ -872,12 +872,9 @@ h1 .badge{background:none;color:var(--hq);font-size:1em;font-weight:800;
 #parlay:not(.open) > .pl > :not(.pl-top){display:none}
 #parlay:not(.open) .pl-top .t{font-size:19px}
 #parlay:not(.open) .pl-top .px{font-size:24px}
-#parlay .pl-top{cursor:pointer;align-items:center}
-#parlay .pl-top{display:grid;grid-template-columns:1fr auto;gap:4px 12px}
-#parlay .pl-top > div:first-child{grid-row:1 / 3}
-#parlay .pl-top .px{text-align:right;line-height:1}
-#parlay .pl-op{justify-self:end;align-self:start;font-size:12px;font-weight:600;line-height:1;font-style:normal;color:var(--open);border:1px solid rgba(74,222,128,.55);border-radius:999px;padding:5px 10px;white-space:nowrap}
-#parlay .pl-op .c,#parlay.open .pl-op .o{display:none}#parlay.open .pl-op .c{display:inline}
+#parlay .pl-top{position:relative;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding-top:10px;cursor:pointer;touch-action:none}
+#parlay .pl-top .px{text-align:right;line-height:1;align-self:start}
+#parlay .pl-grab{position:absolute;top:-4px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:rgba(255,255,255,.35)}
 body:has(#parlay > .pl){padding-bottom:110px}
 .pl.lost{box-shadow:inset 0 0 0 1px rgba(248,113,113,.5);background:linear-gradient(180deg,rgba(248,113,113,.06),rgba(248,113,113,.01))}
 .pl.lost .px{color:#f87171}
@@ -1219,6 +1216,14 @@ document.addEventListener("click", function(e){
   var top = e.target.closest && e.target.closest("#parlay .pl-top");
   if(top && !e.target.closest("a,button")) document.getElementById("parlay").classList.toggle("open");
 });
+// swipe the top of your betslip up to open it, down to close it
+var PLY0 = null;
+document.addEventListener("touchstart", function(e){ PLY0 = e.target.closest && e.target.closest("#parlay .pl-top") ? e.touches[0].clientY : null; }, { passive: true });
+document.addEventListener("touchend", function(e){
+  if(PLY0 == null) return;
+  var dy = e.changedTouches[0].clientY - PLY0, box = document.getElementById("parlay"); PLY0 = null;
+  if(Math.abs(dy) > 30 && (dy < 0) !== box.classList.contains("open")){ e.preventDefault(); box.classList.toggle("open", dy < 0); }
+});
 function renderParlay(mode){
   var share = mode === "share", L = share ? SHARED.legs : PL, BK = share ? SBK : PLBK;
   var el = document.getElementById(share ? "shared" : "parlay");
@@ -1242,7 +1247,7 @@ function renderParlay(mode){
   var tsum = tl ? [tl.hit ? tl.hit + ' hit' : '', tl.miss ? tl.miss + ' missed' : '', tl.live ? tl.live + ' live' : '', tl.todo ? tl.todo + ' to start' : ''].filter(Boolean).join(' · ') : '';
   var h = '<div class="pl' + (tl && tl.miss ? ' lost' : tl && tl.hit === L.length ? ' won' : '') + '"><div class="pl-top"><div><div class="t">'+(share ? 'Shared betslip' : 'Your betslip')+'</div><div class="pl-sub">' + (L.length > 1 ? L.length + '-leg parlay' : 'Single')
     + (tl ? ' · ' + tsum : (full ? ' · ours ' + pct(ours) + ' · book ' + pct(book) : '') + (pick ? (full ? ' · at ' : ' · ' + pick.n + ' at ') + esc(nm(pick.bk)) : '')) + '</div></div>'
-    + '<div class="px">' + (tl ? (tl.miss ? 'Lost' : tl.hit === L.length ? 'Won' : tl.hit + '/' + L.length) : full ? amer(pick.d) : pick ? '<span class="pl-pt">' + amer(pick.d) + '</span>' : '—') + '</div>' + (share ? '' : '<i class="pl-op"><span class="o">Open ▴</span><span class="c">Close ▾</span></i>') + '</div>';
+    + '<div class="px">' + (tl ? (tl.miss ? 'Lost' : tl.hit === L.length ? 'Won' : tl.hit + '/' + L.length) : full ? amer(pick.d) : pick ? '<span class="pl-pt">' + amer(pick.d) + '</span>' : '—') + '</div>' + (share ? '' : '<i class="pl-grab" aria-hidden="true"></i>') + '</div>';
   sports.forEach(function(sp){
     h += '<div class="pl-sport">' + esc(sp) + ' HQ</div>';
     L.forEach(function(l, i){

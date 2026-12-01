@@ -409,7 +409,8 @@ body{background:
 #plbar .pl-head span{font-size:13px;font-weight:600}
 #plbar .pl-head .pl-t{font-size:18px;font-weight:700;align-self:center}
 #plbar .pl-head b{grid-column:2;align-self:center;justify-self:end;font-size:22px;font-weight:800;color:#4ade80;font-variant-numeric:tabular-nums}
-#plbar .pl-head .pl-op{grid-column:2;justify-self:end;align-self:center;font-style:normal;font-size:12px;font-weight:600;color:#4ade80;border:1px solid rgba(74,222,128,.55);border-radius:999px;padding:3px 10px;white-space:nowrap}
+#plbar .pl-head{position:relative;padding-top:16px;touch-action:none}
+#plbar .pl-head .pl-grab{position:absolute;top:6px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:rgba(255,255,255,.35)}
 #plbar .pl-head .pl-ch{font-size:11.5px;font-weight:400;color:var(--faint)}
 #plbar .pl-legs{max-width:640px;margin:0 auto 8px;max-height:55vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 12px 12px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 #plbar .pl-leg{display:grid;grid-template-columns:1fr auto 28px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--ink)}
@@ -1583,13 +1584,13 @@ function plBar(){
       + (pick && PLWENT ? '<p class="pl-note"><b>Placed it?</b> Track it to follow it live in My bets on Total HQ.</p>' : '')
       + (pick && !slip ? '<p class="pl-note">'+(oneGameUrl ? 'Opens this game at '+esc(BKNAME[pick.bk]||pick.bk)+'.' : 'Opens '+esc(BKNAME[pick.bk]||pick.bk)+'; add each leg there.')+'</p>' : '')
       + '<div class="pl-acts">'+(pick ? '<button class="navbtn" id="pl-placed">Track this bet</button>' : '')+'<button class="navbtn pl-quiet" id="pl-clear">Clear betslip</button></div></div>' : '')
-    // the same bar as Total's: title and price, then legs, our chance against the book's and where it's priced, with a clear Open / Close
+    // the same bar as Total's: title and price, then legs, our chance against the book's and where it's priced; the handle on top opens it
     + '<button class="pl-head" id="pl-toggle" aria-expanded="'+(PLOPEN?'true':'false')+'"><span class="pl-t">Your betslip</span>'
     + '<b>'+(gone.length || !pick ? '—' : full ? gPrice(pick.price) : '<span class="pl-pt">'+gPrice(pick.price)+'</span>')+'</b>'
     + '<span class="pl-ch">'+(gone.length ? gone.length+' leg'+(gone.length>1?"s":"")+' started · tap to fix'
         : (PL.length>1 ? PL.length+'-leg parlay' : 'Single')+(full ? ' · ours '+gPct(m.ours)+' · book '+gPct(m.book) : '')
           +(pick ? (full ? ' · at ' : ' · '+pick.n+' at ')+esc(BKNAME[pick.bk]||pick.bk) : ''))+'</span>'
-    + '<i class="pl-op">'+(PLOPEN ? 'Close ▾' : 'Open ▴')+'</i></button>';
+    + '<i class="pl-grab" aria-hidden="true"></i></button>';
   el.querySelectorAll(".pl-bk[data-bk]").forEach(b=> b.onclick = ()=>{ PLBK = b.dataset.bk; plSave(PL); plBar(); });
   // picks are only a draft until Save: nothing on the board changes while you choose
   const myEd = document.getElementById("pl-myedit"); if(myEd) myEd.onclick = ()=>{ PLMYD = PLMY.slice(); PLMYED = true; plBar(); };
@@ -1621,7 +1622,13 @@ function plBar(){
   const sh = document.getElementById("pl-share");
   if(sh){ sharePrep(PL, pick && pick.bk); sh.onclick = ()=> shareGo(PL, pick && pick.bk, sh, "Share betslip"); }
   const pg = document.getElementById("pl-group"); if(pg) pg.onclick = ()=> postToGroup(PL, pick && pick.bk, pg);   // the link is made while the slip is open, so a tap shares at once
-  document.getElementById("pl-toggle").onclick = ()=>{ PLOPEN = !PLOPEN; plBar(); };
+  const tg = document.getElementById("pl-toggle");
+  tg.onclick = ()=>{ PLOPEN = !PLOPEN; plBar(); };
+  // swipe the bar up to open, down to close
+  let y0 = null;
+  tg.ontouchstart = e=>{ y0 = e.touches[0].clientY; };
+  tg.ontouchend = e=>{ if(y0 == null) return; const dy = e.changedTouches[0].clientY - y0; y0 = null;
+    if(Math.abs(dy) > 30 && (dy < 0) !== PLOPEN){ e.preventDefault(); PLOPEN = dy < 0; plBar(); } };
   el.querySelectorAll(".pl-x").forEach(b=> b.onclick = ()=>{ PL.splice(+b.dataset.i, 1); plSave(PL); plBar(); plSync(); });
   const c = document.getElementById("pl-clear"); if(c) c.onclick = ()=>{ plNote({ k:"undo", legs:PL }, 5000); PL = []; plSave(PL); PLOPEN = false; plBar(); plSync(); };
   plLinks();
