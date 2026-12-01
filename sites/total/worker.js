@@ -2441,9 +2441,9 @@ const HQA_TERMS_SHORT = `<p><b>Total HQ Terms of Use, in short</b></p>
 function hqaTermsBox() {
   return `<div class="terms" id="terms" tabindex="0" aria-label="Terms of Use">${HQA_TERMS_SHORT}</div>
 <label class="check" id="agreelab" style="opacity:.5"><input type="checkbox" name="terms" value="yes" id="agree" required disabled><span>I agree to the <a href="/terms" target="_blank">Terms of Use</a><small id="agreehint">Scroll to the end of the terms to agree.</small></span></label>
-<style>.terms{max-height:190px;overflow-y:auto;margin-top:12px;padding:14px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--lift);font-size:13.5px;line-height:1.5;color:var(--mute)}.terms p{margin:0 0 9px}.terms b{color:var(--paper)}</style>
-<script>(function(){ var t=document.getElementById('terms'), c=document.getElementById('agree'), l=document.getElementById('agreelab'), h=document.getElementById('agreehint');
-  function check(){ if (t.scrollTop + t.clientHeight >= t.scrollHeight - 6) { c.disabled=false; l.style.opacity=1; h.hidden=true; t.removeEventListener('scroll', check); } }
+<style>.terms{max-height:min(46vh,360px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;margin-top:12px;padding:14px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--lift);font-size:13.5px;line-height:1.5;color:var(--mute)}.terms p{margin:0 0 9px}.terms b{color:var(--paper)}</style>
+<style>form:has(#terms){touch-action:manipulation}</style><script>(function(){ var t=document.getElementById('terms'), c=document.getElementById('agree'), l=document.getElementById('agreelab'), h=document.getElementById('agreehint');
+  function check(){ if (t.scrollTop + t.clientHeight >= t.scrollHeight - 6) { c.disabled=false; l.style.opacity=1; h.style.display='none'; t.removeEventListener('scroll', check); } }
   t.addEventListener('scroll', check); check(); })();</script>`;
 }
 function hqaAgreePage(next, error) {
@@ -2459,6 +2459,8 @@ ${HQA_FINE}`);
 }
 async function hqaAgree(request, env, url) {
   const me = await hqaSession(request, env);
+  // preview links only: the page can be looked at without signing in (agreeing still needs an account)
+  if (!me && request.method !== "POST" && url.hostname.endsWith(".workers.dev")) return hqaHtml(hqaAgreePage("/"));
   if (!me) return hqaRedirect("/login");
   if (request.method !== "POST") return hqaHtml(hqaAgreePage(url.searchParams.get("next") || "/"));
   const f = await hqaForm(request), next = String(f.get("next") || "/");
