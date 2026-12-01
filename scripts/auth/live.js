@@ -82,11 +82,28 @@ async function hqlPull(env, ctx, sp, key) {
     const r = await fetch("https://api.prop-line.com/v1/sports/" + k + "/odds?" + q, { headers: { "User-Agent": "hq-live" } }).catch(() => null);
     if (!r || !r.ok) return [];
     const d = await r.json().catch(() => null);
-    return Array.isArray(d) ? d : (d && (d.events || d.data)) || [];
+    return (Array.isArray(d) ? d : (d && (d.events || d.data)) || []).map(e => ({ e, k }));
   }));
-  const events = lists.flat().filter(e => e && e.live).map(hqlSlim).filter(e => e.rows.length);
+  const events = lists.flat().filter(x => x.e && x.e.live).map(x => Object.assign(hqlSlim(x.e), { lg: x.k })).filter(e => e.rows.length);
+  await hqlScores(env, sp, events);
   const body = JSON.stringify({ at: Date.now(), events });
   await caches.default.put(key, new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } }));
   return body;
+}
+// the score and period of each game under way, from PropLine's scores feed, asked only for leagues with a live game
+async function hqlScores(env, sp, events) {
+  if (!events.length) return;
+  const keys = HQL_SPORTS[sp].length === 1 ? HQL_SPORTS[sp] : HQL_SPORTS[sp].filter(k => events.some(e => e.lg === k));
+  const feed = (await Promise.all(keys.map(async k => {
+    const r = await fetch("https://api.prop-line.com/v1/sports/" + k + "/scores?daysFrom=1&apiKey=" + encodeURIComponent(env.PROPLINE_KEY), { headers: { "User-Agent": "hq-live" } }).catch(() => null);
+    const d = r && r.ok ? await r.json().catch(() => null) : null;
+    return Array.isArray(d) ? d : (d && (d.events || d.data)) || [];
+  }))).flat();
+  for (const e of events) {
+    const x = feed.find(x => x.id === e.id) || feed.find(x => x.home_team === e.h && x.away_team === e.a);
+    if (!x || x.home_score == null) continue;
+    e.sc = [+x.away_score, +x.home_score];
+    if (x.period) e.clk = String(x.period).slice(0, 12);
+  }
 }
 // ==== /HQ LIVE LINES ====

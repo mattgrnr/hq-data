@@ -2584,6 +2584,9 @@ const HQA_LIVE = `<style>
 #hq-live .hql-t i{width:7px;height:7px;border-radius:50%;background:#FF4D3D;animation:hqlp 1.6s ease-in-out infinite}
 @keyframes hqlp{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){#hq-live .hql-t i{animation:none}}
 #hq-live button{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#e6edf3;font:600 13px system-ui,sans-serif;cursor:pointer}
+/* your betslip stays in view over the live lines, so what you add shows up right away */
+body:has(#hql-sheet) #plbar,body:has(#hql-sheet) #parlay{z-index:10000}
+body:has(#plbar.on) #hql-sheet .hql-p,body:has(#parlay > .pl) #hql-sheet .hql-p{padding-bottom:120px}
 #hql-sheet{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
 #hql-sheet .hql-p{width:100%;max-width:560px;max-height:86vh;overflow:auto;background:#0f141b;border:1px solid rgba(255,255,255,.1);border-radius:18px 18px 0 0;padding:14px 16px 28px;color:#e6edf3;font:14px/1.4 system-ui,sans-serif}
 #hql-sheet .hql-h{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-14px;background:#0f141b;padding:6px 0 10px;margin-top:-6px}
@@ -2619,6 +2622,8 @@ function mine(){try{return typeof PLMY!=="undefined"&&PLMY.length?PLMY:null;}cat
 // best price at the books you use; if none of them has this live line, the best price anywhere
 function best(r){var my=mine(),b=null,any=null;for(var k in r.p){if(!any||dec(r.p[k])>dec(r.p[any]))any=k;if(my&&my.indexOf(k)<0)continue;if(!b||dec(r.p[k])>dec(r.p[b]))b=k;}return b||any;}
 function gname(e){return (e.ak||e.a)+" @ "+(e.hk||e.h);}
+// "DEN 54 @ 50 DET" once the score is in
+function gscore(e){return e.sc?(e.ak||e.a)+" "+e.sc[0]+" – "+e.sc[1]+" "+(e.hk||e.h):gname(e);}
 function team(e,r){return r.s==="home"?(e.hk||e.h):r.s==="away"?(e.ak||e.a):r.s==="draw"?"Draw":r.n;}
 function pt(v){return v>0?"+"+v:String(v);}
 function label(e,r){
@@ -2690,7 +2695,7 @@ function sheet(){
     return "<h4>"+esc(gr[0])+"</h4>"+show.map(function(x){return row(e,x.r);}).join("")
       +(keep.length>show.length?'<button class="hql-more" data-more="'+esc(key)+'">Show all '+keep.length+'</button>':"");}).join("");
   var y=s.querySelector(".hql-p")?s.querySelector(".hql-p").scrollTop:0;
-  s.innerHTML='<div class="hql-p"><div class="hql-h"><b>'+esc(gname(e))+'<span>LIVE</span></b><button class="hql-x" aria-label="Close">✕</button></div>'
+  s.innerHTML='<div class="hql-p"><div class="hql-h"><b>'+esc(gscore(e))+'<span>'+(e.clk?esc(e.clk):'LIVE')+'</span></b><button class="hql-x" aria-label="Close">✕</button></div>'
     +'<p class="hql-n">In-game prices, updated every 30 seconds. Our 0–100 scores are for pregame, so live picks show the book’s price only.</p>'
     +(body||'<p class="hql-n">No book is taking bets on this game right now. Check back in a minute.</p>')+'</div>';
   s.querySelector(".hql-p").scrollTop=y;
@@ -2701,7 +2706,7 @@ function strip(){
   var hd=document.querySelector("header");if(!hd)return;
   if(!el){el=document.createElement("div");el.id="hq-live";el.addEventListener("click",function(ev){var b=ev.target.closest("button[data-e]");if(b){OPEN=b.dataset.e;sheet();}});}
   if(el.previousElementSibling!==hd)hd.insertAdjacentElement("afterend",el);
-  var h='<span class="hql-t"><i></i>LIVE</span>'+EV.map(function(e){return '<button data-e="'+esc(e.id)+'">'+(ALL?'<i style="font-style:normal;color:#8b949e;margin-right:6px">'+SL[e.sp]+'</i>':'')+esc(gname(e))+'</button>';}).join("");
+  var h='<span class="hql-t"><i></i>LIVE</span>'+EV.map(function(e){return '<button data-e="'+esc(e.id)+'">'+(ALL?'<i style="font-style:normal;color:#8b949e;margin-right:6px">'+SL[e.sp]+'</i>':'')+esc(gscore(e))+'</button>';}).join("");
   if(el.innerHTML!==h)el.innerHTML=h;
 }
 // on a player's card, once his game starts: his live line for the stat being viewed, with a + like before the game
