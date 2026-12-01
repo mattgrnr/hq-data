@@ -866,15 +866,16 @@ h1 .badge{background:none;color:var(--hq);font-size:1em;font-weight:800;
 .pl.won{box-shadow:inset 0 0 0 1px var(--open)}
 /* your own parlay rides at the bottom like the boards' betslip: tap the top line to open it */
 #parlay:not(:empty){position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;padding:0 12px calc(10px + env(safe-area-inset-bottom));pointer-events:none}
-#parlay > .pl{pointer-events:auto;max-width:640px;margin:0 auto;max-height:78vh;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(180deg,rgba(74,222,128,.1),rgba(74,222,128,.04)),#0b0f0d;box-shadow:inset 0 0 0 1px rgba(74,222,128,.5),0 10px 30px rgba(0,0,0,.55)}
-#parlay > .pl.lost{background:linear-gradient(180deg,rgba(248,113,113,.08),rgba(248,113,113,.02)),#0f0b0b}
+#parlay > .pl{pointer-events:auto;max-width:640px;margin:0 auto;max-height:78vh;overflow-y:auto;overscroll-behavior:contain;background:#0f1a14;border:1px solid rgba(74,222,128,.5);box-shadow:0 10px 30px rgba(0,0,0,.55)}
+#parlay > .pl.lost{background:#1a0f0f;border-color:rgba(248,113,113,.5)}
 #parlay:not(.open) > .pl{padding:11px 14px}
 #parlay:not(.open) > .pl > :not(.pl-top){display:none}
 #parlay:not(.open) .pl-top .t{font-size:19px}
 #parlay:not(.open) .pl-top .px{font-size:24px}
 #parlay .pl-top{position:relative;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding-top:10px;cursor:pointer;touch-action:none}
 #parlay .pl-top .px{text-align:right;line-height:1;align-self:start}
-#parlay.open .pl-top{position:sticky;top:-15px;z-index:2;margin:-15px -15px 0;padding:21px 15px 12px;border-radius:13px 13px 0 0;background:#0d1511;border-bottom:1px solid var(--rule)}
+#parlay.open .pl-top{position:sticky;top:-16px;z-index:2;margin:-16px -16px 0;padding:22px 16px 12px;background:#0f1a14;border-bottom:1px solid var(--rule)}
+#parlay.open > .pl.lost .pl-top{background:#1a0f0f}
 #parlay.open .pl-grab{top:8px}
 .pl-none{cursor:default}
 #parlay .pl-grab{position:absolute;top:-4px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:rgba(255,255,255,.35)}
