@@ -2322,5 +2322,19 @@
 "Kupon · Tekli · {0}",
 "Kupon · Pojedynczy · {0}",
 "投注单 · 单注 · {0}"
+],
+"{#0}-leg parlay · {#1} at {2}": [
+"Combinada de {0} · {1} en {2}",
+"Múltipla de {0} · {1} na {2}",
+"Combiné à {0} · {1} chez {2}",
+"{0}er-Kombi · {1} bei {2}",
+"Multipla da {0} · {1} su {2}",
+"Combinatie van {0} · {1} bij {2}",
+"{0}レッグのパーレー · {1} · {2}",
+"تراكمي من {0} · {1} لدى {2}",
+"{0}폴더 팔레이 · {1} · {2}",
+"{0} maçlık kombine · {1} · {2}",
+"Kupon z {0} zdarzeń · {1} u {2}",
+"{0} 项串关 · {1} · {2}"
 ]
 }
