@@ -411,6 +411,11 @@ body{background:
 #plbar .pl-head .pl-t{font-size:18px;font-weight:700;align-self:center}
 #plbar .pl-head b{grid-column:2;align-self:center;justify-self:end;font-size:22px;font-weight:800;color:#4ade80;font-variant-numeric:tabular-nums}
 #plbar .pl-head{position:relative;padding-top:16px;touch-action:none}
+#plbar .pl-box{max-width:640px;margin:0 auto;max-height:80vh;overflow-y:auto;overscroll-behavior:contain;border-radius:14px;border:1px solid rgba(74,222,128,.5);background:#0f1a14;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#plbar .pl-box .pl-head{position:sticky;top:0;z-index:2;max-width:none;border:0;border-radius:0;box-shadow:none;background:#0f1a14}
+#plbar.open .pl-box .pl-head{border-bottom:1px solid var(--line)}
+#plbar .pl-box .pl-legs{max-width:none;max-height:none;overflow:visible;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;padding:6px 14px 14px}
+#plbar .pl-none{cursor:default}
 #plbar .pl-head .pl-grab{position:absolute;top:6px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:rgba(255,255,255,.35)}
 #plbar .pl-head .pl-ch{font-size:11.5px;font-weight:400;color:var(--faint)}
 #plbar .pl-legs{max-width:640px;margin:0 auto 8px;max-height:55vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 12px 12px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
@@ -1427,8 +1432,12 @@ function plMissing(pick, slip){
 // the books priced for this parlay, sportsbooks and prediction markets each under their own heading
 const PLMKT = { KAL:1, POLY:1, NOV:1, PX:1 };
 function plWhere(all, row){
-  const grp = (h, bs)=> bs.length ? '<div class="pl-grp">'+h+'</div>'+bs.map(row).join("") : "";
-  return grp("Sportsbooks", all.filter(b=>!PLMKT[b.bk]).slice(0, 6)) + grp("Prediction markets", all.filter(b=>PLMKT[b.bk]).slice(0, 4));
+  const has = {}; all.forEach(b=>{ has[b.bk] = 1; });
+  const none = bk=>'<div class="pl-bk part pl-none"><span>'+esc(BKNAME[bk]||bk)+'<i class="pl-mx">no price for these legs</i></span><b>—</b></div>';
+  const rest = bks=> PLMY.length ? "" : bks.filter(bk=>!has[bk]).map(none).join("");
+  const grp = (h, bs, more)=> bs.length || more ? '<div class="pl-grp">'+h+'</div>'+bs.map(row).join("")+more : "";
+  return grp("Sportsbooks", all.filter(b=>!PLMKT[b.bk]), rest(["FD", "DK", "FAN", "HR", "MGM", "CZR", "B365", "BR", "CIR"]))
+    + grp("Prediction markets", all.filter(b=>PLMKT[b.bk]), rest(["KAL", "POLY", "NOV", "PX"]));
 }
 function plBar(){
   let el = document.getElementById("plbar");
@@ -1470,7 +1479,14 @@ function plBar(){
   const ready = pick ? PL.filter(l=>m.at(pick.bk)(l) != null) : [];
   const slip = pick && ready.length && !gone.length ? slipUrl(pick.bk, ready) : null;
   const placeUrl = pick ? (slip || oneGameUrl || BKHOME[pick.bk]) : null;
-  el.innerHTML = (PLOPEN ? '<div class="pl-legs">'+PL.map(legLine).join("")
+  // the bar sits on top and the open betslip unrolls under it, all in one box
+  const head = '<button class="pl-head" id="pl-toggle" aria-expanded="'+(PLOPEN?'true':'false')+'"><span class="pl-t">Your betslip</span>'
+    + '<b>'+(gone.length || !pick ? '—' : full ? gPrice(pick.price) : '<span class="pl-pt">'+gPrice(pick.price)+'</span>')+'</b>'
+    + '<span class="pl-ch">'+(gone.length ? gone.length+' leg'+(gone.length>1?"s":"")+' started · tap to fix'
+        : (PL.length>1 ? PL.length+'-leg parlay' : 'Single')+(full ? ' · ours '+gPct(m.ours)+' · book '+gPct(m.book) : '')
+          +(pick ? (full ? ' · at ' : ' · '+pick.n+' at ')+esc(BKNAME[pick.bk]||pick.bk) : ''))+'</span>'
+    + '<i class="pl-grab" aria-hidden="true"></i></button>';
+  el.innerHTML = '<div class="pl-box">' + head + (PLOPEN ? '<div class="pl-legs">'+PL.map(legLine).join("")
       + '<div class="pl-where"><div class="pl-wt">Tap a book to price your betslip there</div>'+plWhere(all, bookRow)+'</div>'
       + '<div class="pl-my"><div class="pl-wt">My books <span>Change anytime in your profile</span></div>'
       // just your books, with Edit opening the full list; nothing picked means every book is priced
@@ -1486,14 +1502,7 @@ function plBar(){
       + '<button class="navbtn" id="pl-share">Share betslip</button><button class="navbtn" id="pl-group">Post to group</button></div>'
       + (pick && PLWENT ? '<p class="pl-note"><b>Placed it?</b> Track it to follow it live in My bets on Total HQ.</p>' : '')
       + (pick && !slip ? '<p class="pl-note">'+(oneGameUrl ? 'Opens this game at '+esc(BKNAME[pick.bk]||pick.bk)+'.' : 'Opens '+esc(BKNAME[pick.bk]||pick.bk)+'; add each leg there.')+'</p>' : '')
-      + '<div class="pl-acts">'+(pick ? '<button class="navbtn" id="pl-placed">Track this bet</button>' : '')+'<button class="navbtn pl-quiet" id="pl-clear">Clear betslip</button></div></div>' : '')
-    // the same bar as Total's: title and price, then legs, our chance against the book's and where it's priced; the handle on top opens it
-    + '<button class="pl-head" id="pl-toggle" aria-expanded="'+(PLOPEN?'true':'false')+'"><span class="pl-t">Your betslip</span>'
-    + '<b>'+(gone.length || !pick ? '—' : full ? gPrice(pick.price) : '<span class="pl-pt">'+gPrice(pick.price)+'</span>')+'</b>'
-    + '<span class="pl-ch">'+(gone.length ? gone.length+' leg'+(gone.length>1?"s":"")+' started · tap to fix'
-        : (PL.length>1 ? PL.length+'-leg parlay' : 'Single')+(full ? ' · ours '+gPct(m.ours)+' · book '+gPct(m.book) : '')
-          +(pick ? (full ? ' · at ' : ' · '+pick.n+' at ')+esc(BKNAME[pick.bk]||pick.bk) : ''))+'</span>'
-    + '<i class="pl-grab" aria-hidden="true"></i></button>';
+      + '<div class="pl-acts">'+(pick ? '<button class="navbtn" id="pl-placed">Track this bet</button>' : '')+'<button class="navbtn pl-quiet" id="pl-clear">Clear betslip</button></div></div>' : '') + '</div>';
   el.querySelectorAll(".pl-bk[data-bk]").forEach(b=> b.onclick = ()=>{ PLBK = b.dataset.bk; plSave(PL); plBar(); });
   // picks are only a draft until Save: nothing on the board changes while you choose
   const myEd = document.getElementById("pl-myedit"); if(myEd) myEd.onclick = ()=>{ PLMYD = PLMY.slice(); PLMYED = true; plBar(); };

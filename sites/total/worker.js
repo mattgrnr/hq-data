@@ -874,6 +874,9 @@ h1 .badge{background:none;color:var(--hq);font-size:1em;font-weight:800;
 #parlay:not(.open) .pl-top .px{font-size:24px}
 #parlay .pl-top{position:relative;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding-top:10px;cursor:pointer;touch-action:none}
 #parlay .pl-top .px{text-align:right;line-height:1;align-self:start}
+#parlay.open .pl-top{position:sticky;top:-15px;z-index:2;margin:-15px -15px 0;padding:21px 15px 12px;border-radius:13px 13px 0 0;background:#0d1511;border-bottom:1px solid var(--rule)}
+#parlay.open .pl-grab{top:8px}
+.pl-none{cursor:default}
 #parlay .pl-grab{position:absolute;top:-4px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:rgba(255,255,255,.35)}
 body:has(#parlay > .pl){padding-bottom:110px}
 .pl.lost{box-shadow:inset 0 0 0 1px rgba(248,113,113,.5);background:linear-gradient(180deg,rgba(248,113,113,.06),rgba(248,113,113,.01))}
@@ -1277,10 +1280,14 @@ function renderParlay(mode){
   }
   // sportsbooks and prediction markets each under their own heading
   var MKT = { KAL: 1, POLY: 1, NOV: 1, PX: 1 };
-  var grp = function(t, bs){ return bs.length ? '<div class="pl-grp">' + t + '</div>' + bs.map(bkRow).join("") : ""; };
+  // every book that prices a leg, then the rest of the books we cover, greyed
+  var has = {}; books.forEach(function(b){ has[b.bk] = 1; });
+  var rest = function(bks){ return PLMY.length ? "" : bks.filter(function(bk){ return !has[bk]; }).map(function(bk){
+    return '<div class="pl-bk part pl-none"><span>' + esc(nm(bk)) + '<i class="pl-mx">no price for these legs</i></span><b>—</b></div>'; }).join(""); };
+  var grp = function(t, bs, more){ return bs.length || more ? '<div class="pl-grp">' + t + '</div>' + bs.map(bkRow).join("") + more : ""; };
   h += '<div class="pl-sport">Tap a book to price your betslip there</div>'
-    + grp("Sportsbooks", books.filter(function(b){ return !MKT[b.bk]; }).slice(0, 6))
-    + grp("Prediction markets", books.filter(function(b){ return MKT[b.bk]; }).slice(0, 4));
+    + grp("Sportsbooks", books.filter(function(b){ return !MKT[b.bk]; }), rest(["FD", "DK", "FAN", "HR", "MGM", "CZR", "B365", "BR", "CIR"]))
+    + grp("Prediction markets", books.filter(function(b){ return MKT[b.bk]; }), rest(["KAL", "POLY", "NOV", "PX"]));
   function bkRow(b){
     return '<button class="pl-bk' + (pick && b.bk === pick.bk ? ' on' : '') + (b.n < L.length ? ' part' : '') + '" data-bk="' + b.bk + '"><span>' + esc(nm(b.bk))
       + (b.n < L.length ? '<i class="pl-mx">' + (b.missing.length === 1 ? 'missing ' + esc(b.missing[0].l) : 'missing ' + b.missing.length + ' legs') + '</i>' : '') + '</span>'
