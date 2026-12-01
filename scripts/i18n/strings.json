@@ -9491,7 +9491,49 @@
 "HQ otwiera się w języku telefonu: English, Español, Português, Français, Deutsch, Italiano, Nederlands, 日本語, العربية, 한국어, Türkçe, Polski lub 简体中文. Aby zmienić, dotknij profilu i wybierz w Język i region.",
 "HQ 会以你手机的语言打开：English、Español、Português、Français、Deutsch、Italiano、Nederlands、日本語、العربية、한국어、Türkçe、Polski 或简体中文。要更改，点击你的头像，在“语言和地区”中选择。"
 ],
-"Tap a book to price your parlay there": [
+"Your betslip": [
+"Tu boleto",
+"Seu bilhete",
+"Votre ticket",
+"Dein Wettschein",
+"La tua schedina",
+"Jouw wedbriefje",
+"あなたのベットスリップ",
+"قسيمتك",
+"내 베팅 슬립",
+"Kuponun",
+"Twój kupon",
+"你的投注单"
+],
+"Shared betslip": [
+"Boleto compartido",
+"Bilhete compartilhado",
+"Ticket partagé",
+"Geteilter Wettschein",
+"Schedina condivisa",
+"Gedeeld wedbriefje",
+"共有されたベットスリップ",
+"قسيمة مشتركة",
+"공유된 베팅 슬립",
+"Paylaşılan kupon",
+"Udostępniony kupon",
+"分享的投注单"
+],
+"Single": [
+"Sencilla",
+"Simples",
+"Simple",
+"Einzelwette",
+"Singola",
+"Enkelvoudig",
+"シングル",
+"رهان فردي",
+"싱글",
+"Tekli",
+"Pojedynczy",
+"单注"
+],
+"Tap a book to price your betslip there": [
 "Toca una casa para ver el precio de tu combinada ahí",
 "Toque em uma casa para ver o preço da sua múltipla lá",
 "Touchez un bookmaker pour y voir la cote de votre combiné",
