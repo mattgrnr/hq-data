@@ -281,7 +281,7 @@ footer a:hover{color:var(--paper)}
   <div class="item">
     <h3>Every book we price</h3>
     <p>Every board puts <b>sportsbooks and prediction markets side by side</b>, so the best price always wins, wherever it is.</p>
-    <div class="demo d-list"><div><div class="hd">Sportsbooks</div><ul><li>FanDuel <i>FD</i></li><li>DraftKings <i>DK</i></li><li>Fanatics <i>FAN</i></li><li>Hard Rock <i>HR</i></li><li>BetMGM <i>MGM</i></li><li>BetRivers <i>BR</i></li></ul></div>
+    <div class="demo d-list"><div><div class="hd">Sportsbooks</div><ul><li>FanDuel <i>FD</i></li><li>DraftKings <i>DK</i></li><li>Fanatics <i>FAN</i></li><li>Hard Rock <i>HR</i></li><li>BetMGM <i>MGM</i></li><li>Caesars <i>CZR</i></li><li>bet365 <i>B365</i></li><li>BetRivers <i>BR</i></li><li>Circa <i>CIR</i></li></ul></div>
     <div><div class="hd">Prediction markets</div><ul><li>Kalshi <i>KAL</i></li><li>Polymarket <i>POLY</i></li><li>Novig <i>NOV</i></li><li>ProphetX <i>PX</i></li></ul></div></div>
   </div>
   <div class="item">
@@ -291,7 +291,7 @@ footer a:hover{color:var(--paper)}
   <div class="item">
     <h3>Pick your books</h3>
     <p>In your betslip, under <b>My books</b>, tap <b>Edit</b>. Choose the sportsbooks and prediction markets you use, then tap <b>Save</b>. Nothing changes until you save. From then on, every price on every board and in your slip comes from your books only. Pick none and every book is priced.</p>
-    <div class="demo d-my"><div class="hd">My books <span>Change anytime in your profile</span></div><div class="g">Sportsbooks</div><span class="d-chips"><span class="on">FanDuel</span><span>DraftKings</span><span>Fanatics</span><span>Hard Rock</span><span>BetMGM</span><span>BetRivers</span></span><div class="g">Prediction markets</div><span class="d-chips"><span class="on">Kalshi</span><span>Polymarket</span><span>Novig</span><span>ProphetX</span></span><div class="act"><span class="save">Save</span><span class="cx">Cancel</span></div></div>
+    <div class="demo d-my"><div class="hd">My books <span>Change anytime in your profile</span></div><div class="g">Sportsbooks</div><span class="d-chips"><span class="on">FanDuel</span><span>DraftKings</span><span>Fanatics</span><span>Hard Rock</span><span>BetMGM</span><span>Caesars</span><span>bet365</span><span>BetRivers</span><span>Circa</span></span><div class="g">Prediction markets</div><span class="d-chips"><span class="on">Kalshi</span><span>Polymarket</span><span>Novig</span><span>ProphetX</span></span><div class="act"><span class="save">Save</span><span class="cx">Cancel</span></div></div>
   </div>
   <div class="item">
     <h3>Change them anytime</h3>
