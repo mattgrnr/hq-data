@@ -2,7 +2,10 @@
 // A support form for members (signed in or locked out), one private conversation per request, and the admin's
 // Support tab. A request from a signed-in member is verified; one from an email address becomes "email confirmed"
 // once someone opens the private link sent to that inbox. Replies only ever go to that address.
-const HQS_TOPICS = { signin: "Can't sign in", twostep: "2-step sign-in", plan: "Membership or billing", bug: "Bug or problem", other: "Other" };
+const HQS_TOPICS = { signin: "Can't sign in", twostep: "2-step sign-in", plan: "Membership or billing", bug: "Bug or problem", other: "Something else" };
+// locked out, only what can stop you signing in; signed in, everything but that
+const HQS_OUT = { signin: "Can't sign in", twostep: "Lost my 2-step phone", other: "Something else" };
+const HQS_IN = { twostep: "2-step sign-in", plan: "Membership or billing", bug: "Bug or problem", other: "Something else" };
 const HQS_KEEP = 365 * 864e5;     // closed requests are erased after a year
 const HQS_OPEN_LINK = 30 * 864e5; // a private link keeps working 30 days after a request is closed
 
@@ -57,7 +60,7 @@ function hqsThread(msgs) {
 
 // ---------- members: the form, and their conversations ----------
 function hqsFormPage(me, topic, error, form) {
-  const t = HQS_TOPICS[topic] ? topic : "";
+  const list = me ? HQS_IN : HQS_OUT, t = list[topic] ? topic : "";
   return hqaPage("Contact support · Total HQ", `
 <div class="top"><a href="${me ? "/account" : "/login"}">← ${me ? "Your account" : "Sign in"}</a><span></span></div>
 <h1>CONTACT <span>SUPPORT</span></h1>
@@ -66,11 +69,11 @@ ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
 <form method="post" action="/support">
   ${me ? `<p class="fine" style="margin:0 0 8px">Sending as <b>${hqaEsc(me.email)}</b></p>` : `<label class="f" for="se">Your email</label>
   <input id="se" type="email" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" required value="${hqaEsc((form && form.email) || "")}">
-  <p class="fine" style="margin:4px 0 0">Use the email on your HQ account, if you have one. We'll only reply there.</p>`}
-  <label class="f" for="st">Topic</label>
-  <select id="st" name="topic" required><option value="">Choose one</option>${Object.entries(HQS_TOPICS).map(([k, l]) => `<option value="${k}"${k === t ? " selected" : ""}>${l}</option>`).join("")}</select>
-  <label class="f" for="sm">Message</label>
-  <textarea id="sm" name="body" rows="6" maxlength="4000" required style="width:100%">${hqaEsc((form && form.body) || "")}</textarea>
+  <p class="fine" style="margin:6px 0 0">Use the email on your HQ account. We'll only reply there.</p>`}
+  <label class="f" for="st" style="margin-top:18px">Topic</label>
+  <select id="st" name="topic" required><option value="">Choose one</option>${Object.entries(list).map(([k, l]) => `<option value="${k}"${k === t ? " selected" : ""}>${l}</option>`).join("")}</select>
+  <label class="f" for="sm" style="margin-top:18px">Message</label>
+  <textarea id="sm" name="body" rows="6" maxlength="4000" required>${hqaEsc((form && form.body) || "")}</textarea>
   <div aria-hidden="true" style="position:absolute;left:-9999px"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
   <button class="btn go" type="submit">Send</button>
 </form>
@@ -91,7 +94,7 @@ ${note ? `<p class="note ok">${hqaEsc(note)}</p>` : ""}
 ${hqsThread(msgs)}
 <form method="post" action="${action}">
   <label class="f" for="rb">Reply</label>
-  <textarea id="rb" name="body" rows="4" maxlength="4000" required style="width:100%"></textarea>
+  <textarea id="rb" name="body" rows="4" maxlength="4000" required></textarea>
   <button class="btn go" type="submit">Send reply</button>
 </form>`);
 }
@@ -108,7 +111,7 @@ async function hqsPublic(request, env, url, path) {
     const topic = String(f.get("topic") || ""), body = String(f.get("body") || "").trim().slice(0, 4000);
     const email = me ? me.email : String(f.get("email") || "").trim().toLowerCase();
     const back = err => hqaHtml(hqsFormPage(me, topic, err, { email, body }).replace(HQS_MINE, ""), 400);
-    if (!HQS_TOPICS[topic]) return back("Choose a topic.");
+    if (!(me ? HQS_IN : HQS_OUT)[topic]) return back("Choose a topic.");
     if (!body) return back("Write a message.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return back("That email address doesn't look right.");
     const thanks = hqaHtml(hqaPage("Request sent · Total HQ", `<h1>REQUEST <span>SENT</span></h1>
@@ -224,7 +227,7 @@ ${t.verified === 0 ? `<p class="note">Unverified: they haven't opened the link w
 ${hqsThread(results).replace(/>You ·/g, ">Member ·")}
 <form method="post" action="/admin/support/${t.id}/reply">
   <label class="f" for="ar">Reply (emailed from support@total-hq.com)</label>
-  <textarea id="ar" name="body" rows="5" maxlength="4000" required style="width:100%"></textarea>
+  <textarea id="ar" name="body" rows="5" maxlength="4000" required></textarea>
   <label class="check"><input type="checkbox" name="done" value="yes"><span>Mark done after sending</span></label>
   <button class="btn go" type="submit">Send reply</button>
 </form>

@@ -219,7 +219,7 @@ ${u.admin || susp ? "" : `<form method="post" action="${page}/suspend" onsubmit=
 <h2>Groups</h2>
 ${r(groups).length ? `<p class="prose" style="margin:6px 0 0">${r(groups).map(g => hqaEsc(g.name) + (g.own ? " (owner)" : "")).join(" · ")}</p>` : `<p class="fine">Not in any groups.</p>`}
 <h2>Notes</h2>
-<form method="post" action="${page}/note"><textarea name="body" rows="3" maxlength="1000" placeholder="Private. Only admins see this, e.g. Verified by email 12/1." aria-label="New note" style="width:100%"></textarea><button class="btn" type="submit">Save note</button></form>
+<form method="post" action="${page}/note"><textarea name="body" rows="3" maxlength="1000" placeholder="Private. Only admins see this, e.g. Verified by email 12/1." aria-label="New note"></textarea><button class="btn" type="submit">Save note</button></form>
 ${r(notes).map(n => `<p class="prose" style="margin:10px 0 0"><span style="color:var(--mute);font-size:13px">${hqaEsc(hqmWhen(n.at))} · ${hqaEsc(n.who || "admin")}</span><br>${hqaEsc(n.body)}</p>`).join("")}
 <h2>History</h2>
 ${r(log).length ? `<table class="log"><tbody>${r(log).map(l => `<tr><td style="white-space:nowrap;color:var(--mute)">${hqaEsc(hqmWhen(l.at))}</td><td>${hqaEsc(HQM_ACTS[l.action] || l.action)}${l.detail ? " · " + hqaEsc(l.detail) : ""} <span style="color:var(--mute)">by ${hqaEsc(l.who || "admin")}</span></td></tr>`).join("")}</tbody></table>` : `<p class="fine">No admin actions yet.</p>`}`);

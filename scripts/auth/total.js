@@ -98,6 +98,7 @@ h2{font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:28px
 label.f{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
 input[type=email],input[type=text],input[type=password]{width:100%;height:50px;border-radius:12px;border:1px solid var(--rule);background:var(--lift);color:var(--paper);
   font:500 16px 'Space Grotesk',system-ui,sans-serif;padding:0 14px}
+textarea{width:100%;min-height:110px;border-radius:12px;border:1px solid var(--rule);background:var(--lift);color:var(--paper);font:500 16px/1.45 'Space Grotesk',system-ui,sans-serif;padding:12px 14px;resize:vertical;-webkit-appearance:none;appearance:none}
 input.code{font-size:26px;letter-spacing:.35em;text-align:center}
 .pw{position:relative}
 .pw input{padding-right:48px}
