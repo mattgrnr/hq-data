@@ -688,6 +688,9 @@ async function hqaAdmin(request, env, url) {
   if (!me) return hqaRedirect("/login?next=/admin");
   if (!me.admin) return new Response("Not found", { status: 404 });
   const db = env.ACCOUNTS, now = Date.now(), today = hqaDay(now), path = url.pathname;
+  const mm = /^\/admin\/m\/([A-Za-z0-9_-]{6,40})(?:\/([a-z]+))?$/.exec(path);
+  if (mm) return hqmMember(request, env, url, me, mm[1], mm[2]);
+  if (path === "/admin/log") return hqmLogPage(env);
   let note = "", link = null;
   if (request.method === "POST" && path === "/admin/add") {
     const f = await hqaForm(request), email = String(f.get("email") || "").trim().toLowerCase();
@@ -698,6 +701,7 @@ async function hqaAdmin(request, env, url) {
         .bind(hqaToken().slice(0, 16), email, now, now, f.get("free") === "life" ? HQA_FOREVER : f.get("free") === "yes" ? now + 365 * 864e5 : null).run();
       const u = await db.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
       link = { email, url: await hqaMakeLink(env, url, u.id, 24 * 7) };
+      await hqmLog(env, me, u.id, "add", f.get("free") === "life" ? "Lifetime" : f.get("free") === "yes" ? "Free for a year" : "Basic");
     }
   }
   if (request.method === "POST" && path === "/admin/welcome") {
@@ -714,20 +718,20 @@ async function hqaAdmin(request, env, url) {
         await new Promise(r => setTimeout(r, 600));    // Resend allows two emails a second
       }
       note = "Sent " + sent + " welcome email" + (sent === 1 ? "" : "s") + (sent < waiting.length ? " · " + (waiting.length - sent) + " failed, press again to retry them" : "") + ".";
+      await hqmLog(env, me, null, "welcome", sent + " sent");
     }
   }
   if (request.method === "POST" && path === "/admin/2fa-off") {
     const u = await hqtAdminReset(env, String((await hqaForm(request)).get("id") || ""));
+    if (u) await hqmLog(env, me, u.id, "twofa");
     note = u ? "2-step sign-in is off for " + u.email + ". They've been signed out and emailed." : "That can't be done for this account.";
   }
   if (request.method === "POST" && path === "/admin/link") {
     const u = await db.prepare("SELECT id, email FROM users WHERE id = ?").bind(String((await hqaForm(request)).get("id") || "")).first();
-    if (u) link = { email: u.email, url: await hqaMakeLink(env, url, u.id, 24 * 7) };
+    if (u) { link = { email: u.email, url: await hqaMakeLink(env, url, u.id, 24 * 7) }; await hqmLog(env, me, u.id, "link"); }
   }
+  if (path !== "/admin") return hqmMembers(env, url, note, link);
   await hqtReady(env); await hqdReady(env);
-  const members = (await db.prepare("SELECT id, email, method, created_at, last_seen, free_until, welcomed, admin, pw_hash IS NOT NULL has_pw, apple_sub IS NOT NULL OR google_sub IS NOT NULL has_sso, EXISTS (SELECT 1 FROM totp t WHERE t.user_id = users.id AND t.on_at IS NOT NULL) two, (SELECT delete_at FROM leaving l WHERE l.user_id = users.id) gone FROM users ORDER BY created_at DESC LIMIT 500").all()).results;
-  const unsent = members.filter(m => !m.has_pw && !m.has_sso && !m.welcomed).length;
-  const fmt = t => t ? new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "2-digit", timeZone: "America/Chicago" }) : "";
   const since = d => hqaDay(now - d * 864e5);
   const [tot, wk, act, opt, methods, signups, daily, sites, nosetup, tomail] = await db.batch([
     db.prepare("SELECT COUNT(*) n FROM users"),
@@ -747,13 +751,9 @@ async function hqaAdmin(request, env, url) {
   const days = Array.from({ length: 14 }, (_, i) => since(i));
   const name = { "total-hq": "Total HQ", "slam-hq": "Slam", "slapshot-hq": "Slapshot", "touchdown-hq": "Touchdown", "futbol-hq": "Futbol", "moonshot-hq": "Moonshot" };
   const how = Object.fromEntries(methods.results.map(x => [x.method, x.n]));
-  return hqaHtml(hqaPage("Admin · Total HQ", `
-<div class="top"><a href="/">← Total HQ</a><span>Central time</span></div>
+  return hqmShell("Overview", "overview", `
 <h1>WHO'S <span>IN</span></h1>
-${note ? `<p class="note" role="alert">${hqaEsc(note)}</p>` : ""}
-${link ? `<div class="note ok"><b>Setup link for ${hqaEsc(link.email)}</b> (works once, for 7 days). Send it to them yourself, by text or DM:
-<input type="text" readonly value="${hqaEsc(link.url)}" onclick="this.select()" style="margin-top:8px;font-size:13px;height:40px">
-<button class="btn" type="button" onclick="navigator.clipboard.writeText(this.previousElementSibling.value);this.textContent='Copied'">Copy link</button></div>` : ""}
+<form method="get" action="/admin/members" style="margin-top:6px"><input type="search" name="q" placeholder="Find a member: email, username or name" autocapitalize="none" spellcheck="false" aria-label="Find a member"></form>
 <div class="stats">
   <div class="stat"><b>${n(tot)}</b><span>accounts</span></div>
   <div class="stat"><b>${n(wk)}</b><span>new in the last 7 days</span></div>
@@ -774,24 +774,7 @@ ${days.map(d => `<tr><td>${new Date(d + "T12:00:00Z").toLocaleDateString("en-US"
 <p class="lede" style="margin:0">${n(tomail) ? "A reminder email goes out by itself a day and a half after this launch, once to each of the " + n(tomail) + " who still haven't finished." : "Everyone who needed the reminder email has had it."}</p>
 <h2>What's new emails</h2>
 <p class="lede" style="margin:0 0 6px">Tell members about new features. Drafts wait for you to read, edit and send.</p>
-<a class="btn" href="/admin/news">Open what's new emails</a>
-${unsent ? `<h2>Welcome emails</h2>
-<p class="lede" style="margin:0 0 6px">${unsent} member${unsent === 1 ? " hasn't" : "s haven't"} signed in and haven't had a welcome email. Each gets a link to set their password, with their free time already on the account.</p>
-<form method="post" action="/admin/welcome" onsubmit="return confirm('Send ${unsent} welcome email${unsent === 1 ? "" : "s"} now?')"><button class="btn go" type="submit">Send ${unsent} welcome email${unsent === 1 ? "" : "s"}</button></form>` : ""}
-<h2>Add a member</h2>
-<form method="post" action="/admin/add">
-  <label class="f" for="nm">Email</label>
-  <input id="nm" type="email" name="email" required>
-  <label class="check"><input type="radio" name="free" value="yes" checked><span>Free for a year</span></label>
-  <label class="check"><input type="radio" name="free" value="life"><span>Free for life</span></label>
-  <label class="check"><input type="radio" name="free" value="no"><span>Regular free account</span></label>
-  <button class="btn go" type="submit">Add and make a setup link</button>
-</form>
-<h2>Members</h2>
-<table><thead><tr><th>Email</th><th>Joined</th><th>Last seen</th><th>Free until</th><th>Sign-in</th></tr></thead><tbody>
-${members.map(m => `<tr><td style="word-break:break-all">${hqaEsc(m.email)}</td><td>${fmt(m.created_at)}</td><td>${m.last_seen > m.created_at + 60e3 ? fmt(m.last_seen) : ""}</td><td>${m.free_until >= HQA_FOREVER ? "Forever" : m.free_until > now ? fmt(m.free_until) : ""}</td>
-<td>${m.has_pw || m.has_sso ? "Ready" : (m.welcomed ? "Emailed · " : "") + `<form method="post" action="/admin/link" style="display:inline"><input type="hidden" name="id" value="${hqaEsc(m.id)}"><button class="btn quiet" type="submit" style="margin:0;min-height:0;width:auto;padding:0;text-decoration:underline">Setup link</button></form>`}${m.two ? " · 2-step" + (m.admin ? "" : ` <form method="post" action="/admin/2fa-off" style="display:inline" onsubmit="return confirm('Turn off 2-step for this member? Only do this after they email support from their account address.')"><input type="hidden" name="id" value="${hqaEsc(m.id)}"><button class="btn quiet" type="submit" style="margin:0;min-height:0;width:auto;padding:0;text-decoration:underline">turn off</button></form>`) : ""}${m.gone ? " · leaving " + fmt(m.gone) : ""}</td></tr>`).join("")}
-</tbody></table>`, true));
+<a class="btn" href="/admin/news">Open what's new emails</a>`);
 }
 
 // ---------- passwords ----------
