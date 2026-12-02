@@ -2253,7 +2253,7 @@ let HQA_APPLE = false;
 function hqaLogin(url, next, error, email) {
   const n = encodeURIComponent(next || "/");
   return hqaHtml(hqaPage("Sign in · Total HQ", `
-<div class="top"><span></span><a href="/guide" style="display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border:1px solid var(--rule);border-radius:999px;background:var(--lift);color:var(--paper);font:600 13px 'Space Grotesk',system-ui,sans-serif;text-decoration:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg>How HQ works</a></div>
+<div class="top" style="margin-bottom:10px"><span></span><a href="/guide" style="display:inline-flex;align-items:center;gap:4px;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:1px 8px;color:var(--paper);font-size:12px;line-height:1.5;white-space:nowrap;text-decoration:none"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><circle cx="12" cy="17" r=".5" fill="currentColor"/></svg>How HQ works</a></div>
 <h1>TOTAL <span>HQ</span></h1>
 <p class="lede">Sign in to use the boards. New here? <b>Creating an account is free.</b></p>
 ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
