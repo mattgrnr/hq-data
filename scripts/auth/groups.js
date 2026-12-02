@@ -11,6 +11,7 @@ let HQG_READY = false;
 async function hqgSchema(env) {
   if (HQG_READY) return;
   await env.ACCOUNTS.batch([
+    env.ACCOUNTS.prepare("CREATE TABLE IF NOT EXISTS leaving (user_id TEXT PRIMARY KEY, delete_at INTEGER NOT NULL, asked_at INTEGER NOT NULL)"),
     env.ACCOUNTS.prepare("CREATE TABLE IF NOT EXISTS groups (id TEXT PRIMARY KEY, name TEXT NOT NULL, owner_id TEXT NOT NULL, invite TEXT NOT NULL UNIQUE, created_at INTEGER NOT NULL)"),
     env.ACCOUNTS.prepare("CREATE TABLE IF NOT EXISTS members (group_id TEXT NOT NULL, user_id TEXT NOT NULL, name TEXT NOT NULL, joined_at INTEGER NOT NULL, PRIMARY KEY (group_id, user_id))"),
     env.ACCOUNTS.prepare("CREATE INDEX IF NOT EXISTS members_user ON members(user_id)"),
@@ -128,7 +129,7 @@ async function hqgGradeOpen(env) {
 }
 function hqgCron(app) {
   const run = app.scheduled;
-  return { ...app, async scheduled(ev, env, ctx) { if (run) await run.call(app, ev, env, ctx); ctx.waitUntil(hqgGradeOpen(env).catch(() => {})); ctx.waitUntil(hqpSetupCron(env).catch(() => {})); ctx.waitUntil(hqnQueued(env).catch(() => {})); ctx.waitUntil(hqaWelcomeCron(env).catch(() => {})); } };
+  return { ...app, async scheduled(ev, env, ctx) { if (run) await run.call(app, ev, env, ctx); ctx.waitUntil(hqgGradeOpen(env).catch(() => {})); ctx.waitUntil(hqpSetupCron(env).catch(() => {})); ctx.waitUntil(hqnQueued(env).catch(() => {})); ctx.waitUntil(hqaWelcomeCron(env).catch(() => {})); ctx.waitUntil(hqdCron(env).catch(() => {})); } };
 }
 
 // an account being deleted: out of every group, and the groups it owns go with it
@@ -146,14 +147,14 @@ async function hqgForget(env, uid) {
 // ---------- data ----------
 async function hqgMine(env, uid) {
   const { results } = await env.ACCOUNTS.prepare(
-    "SELECT g.id, g.name, g.owner_id, (SELECT COUNT(*) FROM members m2 JOIN users u ON u.id = m2.user_id WHERE m2.group_id = g.id) n FROM members m JOIN groups g ON g.id = m.group_id WHERE m.user_id = ? ORDER BY m.joined_at"
+    "SELECT g.id, g.name, g.owner_id, (SELECT COUNT(*) FROM members m2 JOIN users u ON u.id = m2.user_id WHERE m2.group_id = g.id AND NOT EXISTS (SELECT 1 FROM leaving lv WHERE lv.user_id = m2.user_id)) n FROM members m JOIN groups g ON g.id = m.group_id WHERE m.user_id = ? ORDER BY m.joined_at"
   ).bind(uid).all();
   return results || [];
 }
 async function hqgGroup(env, gid, uid) {
   const g = await env.ACCOUNTS.prepare("SELECT * FROM groups WHERE id = ?").bind(gid).first();
   if (!g) return null;
-  const { results } = await env.ACCOUNTS.prepare("SELECT m.user_id, COALESCE(u.username, m.name) name, m.joined_at, u.photo_v FROM members m JOIN users u ON u.id = m.user_id WHERE m.group_id = ? ORDER BY m.joined_at").bind(gid).all();
+  const { results } = await env.ACCOUNTS.prepare("SELECT m.user_id, COALESCE(u.username, m.name) name, m.joined_at, u.photo_v FROM members m JOIN users u ON u.id = m.user_id WHERE m.group_id = ? AND NOT EXISTS (SELECT 1 FROM leaving lv WHERE lv.user_id = m.user_id) ORDER BY m.joined_at").bind(gid).all();
   g.members = results || [];
   g.me = g.members.find(m => m.user_id === uid) || null;
   g.owner = g.owner_id === uid;
@@ -449,7 +450,7 @@ async function hqgRoute(request, env, url) {
     const g = await env.ACCOUNTS.prepare("SELECT * FROM groups WHERE invite = ?").bind(jo[1]).first();
     if (g) {
       const own = await env.ACCOUNTS.prepare("SELECT COALESCE(u.username, m.name) name FROM members m JOIN users u ON u.id = m.user_id WHERE m.group_id = ? AND m.user_id = ?").bind(g.id, g.owner_id).first();
-      const cnt = await env.ACCOUNTS.prepare("SELECT COUNT(*) n FROM members m JOIN users u ON u.id = m.user_id WHERE m.group_id = ?").bind(g.id).first();
+      const cnt = await env.ACCOUNTS.prepare("SELECT COUNT(*) n FROM members m JOIN users u ON u.id = m.user_id WHERE m.group_id = ? AND NOT EXISTS (SELECT 1 FROM leaving lv WHERE lv.user_id = m.user_id)").bind(g.id).first();
       return hqgInvitePage(g, own && own.name, cnt.n, url);
     }
   }
@@ -500,7 +501,7 @@ async function hqgRoute(request, env, url) {
     if (!g) return back("/groups", "That invite link doesn’t work anymore. Ask the group’s owner for a new one.", true);
     const isIn = await DB.prepare("SELECT 1 FROM members WHERE group_id = ? AND user_id = ?").bind(g.id, me.id).first();
     if (isIn) return hqaRedirect("/groups/" + g.id);
-    const cnt = await DB.prepare("SELECT COUNT(*) n FROM members m JOIN users u ON u.id = m.user_id WHERE m.group_id = ?").bind(g.id).first();
+    const cnt = await DB.prepare("SELECT COUNT(*) n FROM members m JOIN users u ON u.id = m.user_id WHERE m.group_id = ? AND NOT EXISTS (SELECT 1 FROM leaving lv WHERE lv.user_id = m.user_id)").bind(g.id).first();
     if (!post) return hqgJoinPage(me, g, cnt.n);
     if (cnt.n >= HQG_MAX_MEMBERS) return hqgJoinPage(me, g, cnt.n, "This group is full.");
     const you = hqgName((await hqgForm(request)).get("you"), 24);

@@ -105,6 +105,11 @@ async function hqtFinish(env, url, userId, next, cookies) {
     await env.ACCOUNTS.prepare("INSERT INTO mfa (token_hash, user_id, next, expires_at) VALUES (?, ?, ?, ?)").bind(await hqaHash(tok), userId, next || "/", Date.now() + 10 * HQA_MIN).run();
     return hqaRedirect("/auth/2fa", [...(cookies || []), hqaCookie("hq_m", tok, 600)]);
   }
+  return hqtIn(env, url, userId, next, cookies);
+}
+// signed in for real, unless the account is waiting to be deleted: then it's keep-or-leave first
+async function hqtIn(env, url, userId, next, cookies) {
+  if (await hqdLeaving(env, userId)) return hqdHold(env, userId, next, cookies);
   return hqaContinue(env, url, userId, next, [...(cookies || []), ...await hqaStartSession(env, userId, "total-hq")]);
 }
 function hqtPromptPage(error) {
@@ -137,7 +142,7 @@ async function hqtPrompt(request, env, url) {
     return hqaHtml(hqtPromptPage("That code isn't right. Codes change every 30 seconds, so use the newest one."), 400);
   }
   await db.prepare("DELETE FROM mfa WHERE token_hash = ? OR expires_at < ?").bind(p.token_hash, now).run();
-  return hqaContinue(env, url, p.user_id, p.next, [hqaCookie("hq_m", "", 0), ...await hqaStartSession(env, p.user_id, "total-hq")]);
+  return hqtIn(env, url, p.user_id, p.next, [hqaCookie("hq_m", "", 0)]);
 }
 
 // ---------- turning it on and off (account → Security) ----------

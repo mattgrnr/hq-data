@@ -98,3 +98,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS users_username_lc ON users(lower(username));
 CREATE TABLE IF NOT EXISTS totp (user_id TEXT PRIMARY KEY, secret TEXT NOT NULL, on_at INTEGER, last_step INTEGER NOT NULL DEFAULT 0, backup TEXT, fails INTEGER NOT NULL DEFAULT 0, locked_until INTEGER NOT NULL DEFAULT 0);
 -- a sign-in waiting for its 2-step code (10 minutes, five tries)
 CREATE TABLE IF NOT EXISTS mfa (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, next TEXT, expires_at INTEGER NOT NULL, tries INTEGER NOT NULL DEFAULT 0);
+-- deleting an account (scripts/auth/leaving.js creates these itself): switched off now, erased by the daily job after 30 days
+CREATE TABLE IF NOT EXISTS leaving (user_id TEXT PRIMARY KEY, delete_at INTEGER NOT NULL, asked_at INTEGER NOT NULL);
+-- a sign-in to an account on its way out, waiting on Keep my account (15 minutes)
+CREATE TABLE IF NOT EXISTS restore (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, next TEXT, expires_at INTEGER NOT NULL);
