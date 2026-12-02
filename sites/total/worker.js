@@ -2626,9 +2626,12 @@ ${card("security", "Security", sub(me.method === "password" ? "Email and passwor
 <a class="btn" href="/account/2fa">${me.totp ? "Manage 2-step sign-in" : "Turn on 2-step sign-in"}</a>
 <h3>Sign out</h3>
 <form method="post" action="/logout"><button class="btn" type="submit">Sign out everywhere</button></form>
-<h3>Need help?</h3>
-<a class="btn" href="/support">Contact support</a>
 ${me.admin ? "" : `<p class="fine" style="margin:18px 0 0;text-align:center"><a href="/account/delete" style="color:var(--dim)">Delete account</a></p>`}
+`)}
+${card("help", "Help", sub("Contact support", "How HQ works"), `
+<p class="lede" style="margin:14px 0 6px;font-size:14px">Something not working, or a question about your membership? We reply by email.</p>
+<a class="btn" href="/support">Contact support</a>
+<a class="btn quiet" href="/guide">See how HQ works</a>
 `)}`);
 }
 // "GMT-6" for a zone, right now
