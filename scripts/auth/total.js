@@ -547,8 +547,8 @@ ${card("security", "Security", sub(me.method === "password" ? "Email and passwor
 <a class="btn" href="/account/2fa">${me.totp ? "Manage 2-step sign-in" : "Turn on 2-step sign-in"}</a>
 <h3>Sign out</h3>
 <form method="post" action="/logout"><button class="btn" type="submit">Sign out everywhere</button></form>
-`)}
-${me.admin ? "" : `<p class="fine" style="margin-top:28px;text-align:center"><a href="/account/delete" style="color:var(--dim)">Delete account</a></p>`}`);
+${me.admin ? "" : `<p class="fine" style="margin:18px 0 0;text-align:center"><a href="/account/delete" style="color:var(--dim)">Delete account</a></p>`}
+`)}`);
 }
 // "GMT-6" for a zone, right now
 function hqaOffset(z) {
