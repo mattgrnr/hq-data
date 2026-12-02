@@ -617,6 +617,7 @@ def attach_props(sport, bd):
                 if side == "yes":
                     ln["ids"].update(ids)
                 ln["ou"] = ln["ou"] or ou
+    drop_bad_feeds(lines)
     nxt = {}
     for (who, stat, k, t) in lines:
         if (who, stat, k) not in nxt or t < nxt[(who, stat, k)]:
@@ -656,6 +657,36 @@ def attach_props(sport, bd):
     used = {x[7] for st in keep.values() for rows in st.values() for x in rows}
     bd["evlinks"] = {e: evlinks[e] for e in used if evlinks.get(e)}
     return len(keep)
+
+
+def drop_bad_feeds(lines):
+    """A book that's far out of line with the others on a big share of one market is sending the wrong market (bet365's
+    first-scorer prices as anytime TD), so its prices for that market are dropped. One-off gaps stay: a single book far
+    from the pack on one line can be a real cracked price."""
+    def off(ln, bk):
+        yes = ln["yes"]
+        if bk not in yes or len(yes) < 4:
+            return None
+        others = sorted(implied(p) for b, p in yes.items() if b != bk)
+        mid = others[len(others) // 2]
+        me = implied(yes[bk])
+        return me < mid * 0.5 or (mid < 0.6 and me > max(mid * 1.6, mid + 0.15))
+    seen, bad = {}, {}
+    for (who, stat, k, t), ln in lines.items():
+        for bk in ln["yes"]:
+            o = off(ln, bk)
+            if o is None:
+                continue
+            seen[(bk, stat)] = seen.get((bk, stat), 0) + 1
+            bad[(bk, stat)] = bad.get((bk, stat), 0) + (1 if o else 0)
+    broken = {key for key, n in seen.items() if n >= 5 and bad.get(key, 0) / n >= 0.3}
+    for key in sorted(broken):
+        print(f"props: dropping {key[0]} {key[1]} ({bad[key]} of {seen[key]} lines far from the other books)")
+    for (who, stat, k, t), ln in lines.items():
+        for bk in [b for b in ln["yes"] if (b, stat) in broken]:
+            ln["yes"].pop(bk, None)
+            ln["no"].pop(bk, None)
+            ln["ids"].pop(bk, None)
 
 
 def carry_props(sport, bd, path):
