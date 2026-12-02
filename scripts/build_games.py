@@ -750,27 +750,40 @@ def over_at(sport, p, line, lam):
     return 1 - ncdf((line - p["hs"] - p["as"]) / sd)
 
 
-def save_lines(bd, path):
-    """Every soccer game line we priced, saved before kickoff so the Results Dashboard can grade them after."""
-    if path.resolve() != (ROOT / "soccer" / "board.json").resolve():
+def save_lines(bd, path, sport="soccer"):
+    """Every game line we priced, saved before kickoff so it can be graded against the final score after."""
+    if path.resolve() != (ROOT / sport / "board.json").resolve():
         return
     from zoneinfo import ZoneInfo
-    ldir = ROOT / "soccer" / "history" / "lines"
+    ldir = ROOT / sport / "history" / "lines"
     ldir.mkdir(parents=True, exist_ok=True)
     now = datetime.now(timezone.utc)
     files = {}
     for gm in bd["games"]:
         p = gm.get("proj") or {}
         b = p.get("book") or {}
-        t = datetime.fromisoformat(gm["t"].replace("Z", "+00:00"))
+        if sport == "soccer":
+            t, H, A, gid = datetime.fromisoformat(gm["t"].replace("Z", "+00:00")), gm["h"], gm["a"], str(gm["id"])
+        else:
+            # NFL games carry a day and an Eastern kickoff time but no id: key them by day and home team
+            t = (datetime.fromisoformat(gm["start"].replace("Z", "+00:00")) if gm.get("start") else
+                 datetime.fromisoformat(f"{gm['gameday']}T{gm['gametime']}").replace(tzinfo=ZoneInfo("America/New_York")))
+            H, A = gm["home"], gm["away"]
+            gid = str(gm["id"]) if gm.get("id") else f"{gm['gameday']}-{H}"
         if not b or t <= now:
             continue
-        H, A = gm["h"], gm["a"]
         rows = []
         def add(mk, side, ours, fair, q):
             if ours is not None and fair is not None and q:
                 rows.append([mk, side, round(ours, 3), round(fair, 3), q[0], q[1]])
-        if b.get("ml"):
+        if sport != "soccer":
+            if b.get("ml"):
+                add("Moneyline", H, p["win"][0], b["ml"][0], b["mlp"][0])
+                add("Moneyline", A, p["win"][1], b["ml"][1], b["mlp"][1])
+            if b.get("spread") is not None and p.get("cover_book") is not None:
+                add("Spread", f"{H} {b['spread']:+g}", p["cover_book"], b["cover"], b["spreadp"][0])
+                add("Spread", f"{A} {-b['spread']:+g}", 1 - p["cover_book"], 1 - b["cover"], b["spreadp"][1])
+        elif b.get("ml"):
             for i, lab in enumerate((H, "Draw", A)):
                 add("Result", lab, p["win"][i], b["ml"][i], b["mlp"][i])
         if b.get("dnb") is not None:
@@ -792,7 +805,8 @@ def save_lines(bd, path):
         if day not in files:
             f = ldir / f"{day}.json"
             files[day] = json.loads(f.read_text()) if f.exists() else {}
-        files[day][str(gm["id"])] = {"t": gm["t"], "h": H, "a": A, "league": gm.get("league"), "ah": b.get("ah"), "rows": rows}
+        files[day][gid] = ({"t": gm["t"], "h": H, "a": A, "league": gm.get("league"), "ah": b.get("ah"), "rows": rows} if sport == "soccer" else
+                           {"t": t.strftime("%Y-%m-%dT%H:%MZ") if gm.get("start") else t.isoformat(), "h": H, "a": A, "sp": b.get("spread"), "rows": rows})
     for day, d in files.items():
         (ldir / f"{day}.json").write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False))
 
@@ -856,6 +870,8 @@ def main():
         print("soccer: lean taken out per competition:", soccer_lean(bd))
         nb = attach_odds(sport, bd)
         save_lines(bd, path)
+    elif nb:
+        save_lines(bd, path, sport)
     print(f"{sport}: book lines on {nb} games, props for {attach_props(sport, bd)} players, kept {carry_props(sport, bd, path)} closing lines for games under way")
     kept = carry_lines(sport, bd, path)
     if kept:
