@@ -148,17 +148,18 @@ function hqtCodesPage(codes, next) {
 <pre style="font:600 18px 'IBM Plex Mono',ui-monospace,monospace;line-height:1.8;padding:16px;border:1px solid var(--rule);border-radius:12px;background:var(--lift);text-align:center">${codes.map(hqaEsc).join("\n")}</pre>
 <a class="btn go" href="${hqaEsc(next || "/account#security")}">I saved them</a>`);
 }
-function hqtSetupPage(me, key, uri, next, error, move) {
+function hqtSetupPage(me, key, next, error, move) {
   return hqaPage("2-step sign-in · Total HQ", `
 <div class="top"><a href="/account#security">← Your account</a><span></span></div>
 <h1>${move ? "NEW <span>PHONE</span>" : "2-STEP <span>SIGN-IN</span>"}</h1>
 ${move ? `<p class="lede">Add Total HQ to the authenticator app on your new phone. Until you finish, your old codes keep working.</p>`
   : `${me.admin ? `<p class="note">Admin accounts need 2-step sign-in. Set it up to open the admin page.</p>` : ""}
-<p class="lede">After your password, Google or Apple, HQ also asks for a code from an authenticator app like Microsoft Authenticator, Google Authenticator or Apple Passwords.</p>`}
+<p class="lede">After your password, Google or Apple, HQ also asks for a code from an authenticator app.</p>
+<p class="fine" style="margin:-6px 0 22px">Any of these work: Microsoft Authenticator, Google Authenticator, Apple Passwords (built into iPhone), Authy, 1Password, Bitwarden.</p>`}
 ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
-<p class="prose"><b>1.</b> Add Total HQ to your app. Copy this key, then in your app choose to add an account and enter the key by hand:</p>
-<p style="margin-top:12px;font:600 17px 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.08em;text-align:center;word-break:break-all;padding:14px;border:1px solid var(--rule);border-radius:12px;background:var(--lift);user-select:all">${hqaEsc(key.match(/.{1,4}/g).join(" "))}</p>
-<a class="btn quiet" href="${hqaEsc(uri)}" style="margin-top:6px">Or add it to this phone's default app (Apple Passwords on iPhone)</a>
+<p class="prose"><b>1.</b> Copy this key. In your app, add an account, choose to enter a key by hand, and paste it:</p>
+<p id="tkey" style="margin-top:12px;font:600 17px/1.7 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.06em;text-align:center;padding:14px;border:1px solid var(--rule);border-radius:12px;background:var(--lift);user-select:all">${key.match(/.{1,4}/g).map(g => `<span style="display:inline-block;white-space:nowrap;margin:0 .3em">${hqaEsc(g)}</span>`).join("")}</p>
+<button class="btn" type="button" onclick="navigator.clipboard.writeText('${hqaEsc(key)}').then(()=>{this.textContent='Copied'})">Copy key</button>
 <p class="prose" style="margin-top:18px"><b>2.</b> Enter the 6-digit code the app shows for Total HQ.</p>
 <form method="post" action="${move ? "/account/2fa/move/confirm" : "/account/2fa/on"}">
   <input type="hidden" name="next" value="${hqaEsc(next || "")}">
@@ -192,10 +193,6 @@ ${me.admin ? `<p class="fine">This is the admin account, so 2-step sign-in stays
   <button class="btn quiet" type="submit" style="color:var(--hq)">Turn off 2-step sign-in</button>
 </form>`}`);
 }
-function hqtUri(me, secret) {
-  return "otpauth://totp/" + encodeURIComponent("Total HQ:" + (me.username || me.email)) + "?secret=" + hqtBase32(secret).toUpperCase()
-    + "&issuer=" + encodeURIComponent("Total HQ") + "&algorithm=SHA1&digits=6&period=30";
-}
 async function hqtAccount(request, env, url, path, me) {
   await hqtReady(env);
   const db = env.ACCOUNTS, post = request.method === "POST";
@@ -217,13 +214,13 @@ async function hqtAccount(request, env, url, path, me) {
       if (r !== "ok") return hqaHtml(hqtManagePage(me, JSON.parse((await db.prepare("SELECT backup FROM totp WHERE user_id = ?").bind(me.id).first() || {}).backup || "[]").length, null, r === "locked" ? "Too many wrong codes. Try again in 15 minutes." : "That code isn't right."), 400);
       const fresh = crypto.getRandomValues(new Uint8Array(20));
       await db.prepare("INSERT OR REPLACE INTO totp_move (user_id, secret, expires_at) VALUES (?, ?, ?)").bind(me.id, await hqtSeal(env, fresh, me.id), Date.now() + 30 * HQA_MIN).run();
-      return hqaHtml(hqtSetupPage(me, hqtBase32(fresh).toUpperCase(), hqtUri(me, fresh), null, null, true));
+      return hqaHtml(hqtSetupPage(me, hqtBase32(fresh).toUpperCase(), null, null, true));
     }
     if (path === "/account/2fa/move/confirm" && post) {
       const mv = await db.prepare("SELECT secret FROM totp_move WHERE user_id = ? AND expires_at > ?").bind(me.id, Date.now()).first();
       if (!mv) return hqaHtml(hqtManagePage(me, left, null, "That took too long. Start the move again."), 400);
       const fresh = await hqtOpen(env, mv.secret, me.id), step = await hqtMatch(fresh, String(f.get("code") || "").trim(), 0);
-      if (!step) return hqaHtml(hqtSetupPage(me, hqtBase32(fresh).toUpperCase(), hqtUri(me, fresh), null, "That code isn't right. Check the new phone shows Total HQ and use the newest code.", true), 400);
+      if (!step) return hqaHtml(hqtSetupPage(me, hqtBase32(fresh).toUpperCase(), null, "That code isn't right. Check the new phone shows Total HQ and use the newest code.", true), 400);
       // the old phone's codes stop here, and any device signed in on them signs in again
       await db.batch([
         db.prepare("UPDATE totp SET secret = ?, last_step = ?, fails = 0, locked_until = 0 WHERE user_id = ?").bind(mv.secret, step, me.id),
@@ -247,10 +244,10 @@ async function hqtAccount(request, env, url, path, me) {
     secret = crypto.getRandomValues(new Uint8Array(20));
     await db.prepare("INSERT OR REPLACE INTO totp (user_id, secret) VALUES (?, ?)").bind(me.id, await hqtSeal(env, secret, me.id)).run();
   }
-  const key = hqtBase32(secret).toUpperCase(), uri = hqtUri(me, secret);
+  const key = hqtBase32(secret).toUpperCase();
   if (path === "/account/2fa/on" && post) {
     const step = await hqtMatch(secret, String(f.get("code") || "").trim(), 0);
-    if (!step) return hqaHtml(hqtSetupPage(me, key, uri, next, "That code isn't right. Check the app shows Total HQ and use the newest code."), 400);
+    if (!step) return hqaHtml(hqtSetupPage(me, key, next, "That code isn't right. Check the app shows Total HQ and use the newest code."), 400);
     const codes = hqtBackupCodes();
     // on from here: every other device signs in again, this time with a code
     await db.batch([
@@ -259,7 +256,7 @@ async function hqtAccount(request, env, url, path, me) {
     ]);
     return hqaHtml(hqtCodesPage(codes, next));
   }
-  return hqaHtml(hqtSetupPage(me, key, uri, next));
+  return hqaHtml(hqtSetupPage(me, key, next));
 }
 // support: a member who lost their phone and their backup codes, after they've proved who they are by email.
 // Never the admin account; it moves phones itself with a backup code.
