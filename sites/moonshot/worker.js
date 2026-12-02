@@ -2138,11 +2138,17 @@ function pair(e,ov,un){
   var r=ov||un;
   return '<div class="hql-r"><span>'+esc(r.d)+'<small>'+esc(r.pt+" "+W[r.m])+'</small></span><div class="hql-ou">'+(ov?chip(e,ov,"Over"):"")+(un?chip(e,un,"Under"):"")+'</div></div>';
 }
+// the score (and clock, when the feed has it) on a board's live game cards
+window.hqLiveCards=function(){gcards();};
+function gcards(){
+  document.querySelectorAll(".gc-live[data-h]").forEach(function(b){
+    var e=EV.filter(function(e){return liveSame(b.dataset.h,e.h,e.hk)&&liveSame(b.dataset.a,e.a,e.ak);})[0], el=b.previousElementSibling;
+    if(!el||!el.classList.contains("gc-sc")){el=document.createElement("div");el.className="gc-sc";b.parentNode.insertBefore(el,b);}
+    el.textContent=e&&e.sc?gscore(e)+(e.clk?" · "+e.clk:""):"";el.hidden=!(e&&e.sc);});}
+function liveSame(x,full,ab){function n(t){return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();}x=n(x);return !!x&&(x===n(ab)||x===n(full)||n(full).indexOf(x)>=0||x.indexOf(n(full))>=0);}
 // a board's game card opens its live lines here: matched by team (DET or "Detroit Pistons", accents ignored)
 window.hqLiveOpen=function(home,away){
-  function n(t){return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();}
-  function same(x,full,ab){x=n(x);return x&&(x===n(ab)||x===n(full)||n(full).indexOf(x)>=0||x.indexOf(n(full))>=0);}
-  var e=EV.filter(function(e){return same(home,e.h,e.hk)&&same(away,e.a,e.ak);})[0];
+  var e=EV.filter(function(e){return liveSame(home,e.h,e.hk)&&liveSame(away,e.a,e.ak);})[0];
   if(!e)return false;OPEN=e.id;sheet();return true;};
 function sheet(){
   var s=document.getElementById("hql-sheet");
@@ -2226,7 +2232,7 @@ function pull(){
   FEEDS.forEach(function(u){var sp=u.split("/live/")[1];fetch(u,{credentials:"omit"}).then(function(r){return r.json();}).then(function(d){
     got[sp]=((d&&d.events)||[]).map(function(e){e.sp=sp;return e;});
     EV=[].concat.apply([],FEEDS.map(function(x){var s=x.split("/live/")[1];return got[s]||EV.filter(function(e){return e.sp===s;});}));
-    strip();cards();if(OPEN!=null)sheet();
+    strip();cards();gcards();if(OPEN!=null)sheet();
     // an old copy shows the games right away; a fresh one is on its way, so ask again shortly
     if(d&&d.stale&&!RT)RT=setTimeout(function(){RT=0;pull();},4000);}).catch(function(){});});
 }

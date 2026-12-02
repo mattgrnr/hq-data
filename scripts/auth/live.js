@@ -110,10 +110,13 @@ async function hqlScoreFeed(env, keys) {
 }
 function hqlScores(events, feed) {
   for (const e of events) {
-    const x = feed.find(x => x.id === e.id) || feed.find(x => x.home_team === e.h && x.away_team === e.a);
-    if (!x || x.home_score == null) continue;
+    // same game by id, else by team names (accents and "FC"-style extras ignored, either name inside the other)
+    const same = (u, v) => { u = hqlPlain(u).replace(/\b(fc|cf|sc|afc)\b/g, "").trim(); v = hqlPlain(v).replace(/\b(fc|cf|sc|afc)\b/g, "").trim(); return !!u && !!v && (u === v || u.includes(v) || v.includes(u)); };
+    const x = feed.find(x => x.id === e.id) || feed.find(x => same(x.home_team, e.h) && same(x.away_team, e.a));
+    if (!x || x.home_score == null || x.home_score === "") continue;
     e.sc = [+x.away_score, +x.home_score];
-    if (x.period) e.clk = String(x.period).slice(0, 12);
+    const clk = x.period || x.clock || x.display_clock || x.time;
+    if (clk) e.clk = String(clk).slice(0, 12);
     // a bet the score has already decided isn't on offer any more: both teams to score once both have, a total once it's passed
     const [a, h] = e.sc, tot = a + h;
     e.rows = e.rows.filter(r => !(r.m === "both_teams_to_score" && a > 0 && h > 0) && !(r.m === "totals" && r.pt != null && tot > r.pt));
