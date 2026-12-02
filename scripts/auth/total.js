@@ -176,7 +176,7 @@ function hqaLogin(url, next, error, email) {
   const n = encodeURIComponent(next || "/");
   return hqaHtml(hqaPage("Sign in · Total HQ", `
 <h1>TOTAL <span>HQ</span></h1>
-<p class="lede">Sign in to use the boards. New here? <a href="/guide" style="color:var(--paper);white-space:nowrap">See how HQ works →</a></p>
+<p class="lede">Sign in to use the boards. New here? <a href="/guide" style="color:var(--paper);white-space:nowrap">See how HQ works<span aria-hidden="true"> →</span></a></p>
 ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
 ${HQA_APPLE ? `<a class="btn apple" href="/auth/apple?next=${n}">Continue with Apple</a>` : ""}
 <a class="btn" href="/auth/google?next=${n}">Continue with Google</a>
@@ -827,7 +827,7 @@ async function hqaPassword(request, env, url) {
 function hqaSignupPage(next, error, email) {
   return hqaPage("Create an account · Total HQ", `
 <h1>JOIN <span>HQ</span></h1>
-<p class="lede">Free account. It takes a minute.</p>
+<p class="lede">It takes a minute.</p>
 ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
 <form method="post" action="/signup">
   <input type="hidden" name="next" value="${hqaEsc(next)}">
