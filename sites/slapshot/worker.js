@@ -2674,7 +2674,8 @@ function mine(){try{return typeof PLMY!=="undefined"&&PLMY.length?PLMY:null;}cat
 function best(r){var my=mine(),b=null,any=null;for(var k in r.p){if(!any||dec(r.p[k])>dec(r.p[any]))any=k;if(my&&my.indexOf(k)<0)continue;if(!b||dec(r.p[k])>dec(r.p[b]))b=k;}return b||any;}
 function gname(e){return (e.ak||e.a)+" @ "+(e.hk||e.h);}
 // "DEN 54 @ 50 DET" once the score is in
-function gscore(e){return e.sc?(e.ak||e.a)+" "+e.sc[0]+" – "+e.sc[1]+" "+(e.hk||e.h):gname(e);}
+// soccer reads home first (Chelsea 0 – 1 Palace); US sports read away at home (DEN 54 – 50 DET)
+function gscore(e){var h=e.hk||e.h,a=e.ak||e.a;return !e.sc?gname(e):e.sp==="soccer"?h+" "+e.sc[1]+" – "+e.sc[0]+" "+a:a+" "+e.sc[0]+" – "+e.sc[1]+" "+h;}
 function team(e,r){return r.s==="home"?(e.hk||e.h):r.s==="away"?(e.ak||e.a):r.s==="draw"?"Draw":r.n;}
 function pt(v){return v>0?"+"+v:String(v);}
 function label(e,r){
@@ -2712,13 +2713,15 @@ function pair(e,ov,un){
 window.hqLiveCards=function(){gcards();};
 function gcards(){
   document.querySelectorAll(".gc-live[data-h]").forEach(function(b){
-    var e=EV.filter(function(e){return liveSame(b.dataset.h,e.h,e.hk)&&liveSame(b.dataset.a,e.a,e.ak);})[0], el=b.previousElementSibling;
+    var e=liveFind(b.dataset.h,b.dataset.a), el=b.previousElementSibling;
     if(!el||!el.classList.contains("gc-sc")){el=document.createElement("div");el.className="gc-sc";b.parentNode.insertBefore(el,b);}
     el.textContent=e&&e.sc?gscore(e)+(e.clk?" · "+e.clk:""):"";el.hidden=!(e&&e.sc);});}
+// both teams match, else one of them on the same side ("Nottm Forest" vs "Nottingham Forest"): a team only plays one game at a time
+function liveFind(h,a){return EV.filter(function(e){return liveSame(h,e.h,e.hk)&&liveSame(a,e.a,e.ak);})[0]||EV.filter(function(e){return liveSame(h,e.h,e.hk)||liveSame(a,e.a,e.ak);})[0];}
 function liveSame(x,full,ab){function n(t){return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();}x=n(x);return !!x&&(x===n(ab)||x===n(full)||n(full).indexOf(x)>=0||x.indexOf(n(full))>=0);}
 // a board's game card opens its live lines here: matched by team (DET or "Detroit Pistons", accents ignored)
 window.hqLiveOpen=function(home,away){
-  var e=EV.filter(function(e){return liveSame(home,e.h,e.hk)&&liveSame(away,e.a,e.ak);})[0];
+  var e=liveFind(home,away);
   if(!e)return false;OPEN=e.id;sheet();return true;};
 function sheet(){
   var s=document.getElementById("hql-sheet");
