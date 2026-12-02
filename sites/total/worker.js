@@ -1885,10 +1885,10 @@ function px(p){try{if(typeof gPrice==="function")return gPrice(p);}catch(e){}ret
 function mine(){try{return typeof PLMY!=="undefined"&&PLMY.length?PLMY:null;}catch(e){return null;}}
 // best price at the books you use; if none of them has this live line, the best price anywhere
 function best(r){var my=mine(),b=null,any=null;for(var k in r.p){if(!any||dec(r.p[k])>dec(r.p[any]))any=k;if(my&&my.indexOf(k)<0)continue;if(!b||dec(r.p[k])>dec(r.p[b]))b=k;}return b||any;}
-function gname(e){return (e.ak||e.a)+" @ "+(e.hk||e.h);}
+function gname(e){return e.sp==="soccer"?(e.hk||e.h)+" v "+(e.ak||e.a):(e.ak||e.a)+" @ "+(e.hk||e.h);}
 // "DEN 54 @ 50 DET" once the score is in
 // soccer reads home first (Chelsea 0 – 1 Palace); US sports read away at home (DEN 54 – 50 DET)
-function gscore(e){var h=e.hk||e.h,a=e.ak||e.a;return !e.sc?gname(e):e.sp==="soccer"?h+" "+e.sc[1]+" – "+e.sc[0]+" "+a:a+" "+e.sc[0]+" – "+e.sc[1]+" "+h;}
+function gscore(e,hn,an){var h=hn||e.hk||e.h,a=an||e.ak||e.a;return !e.sc?gname(e):e.sp==="soccer"?h+" "+e.sc[1]+" – "+e.sc[0]+" "+a:a+" "+e.sc[0]+" – "+e.sc[1]+" "+h;}
 function team(e,r){return r.s==="home"?(e.hk||e.h):r.s==="away"?(e.ak||e.a):r.s==="draw"?"Draw":r.n;}
 function pt(v){return v>0?"+"+v:String(v);}
 function label(e,r){
@@ -1926,9 +1926,13 @@ function pair(e,ov,un){
 window.hqLiveCards=function(){gcards();};
 function gcards(){
   document.querySelectorAll(".gc-live[data-h]").forEach(function(b){
-    var e=liveFind(b.dataset.h,b.dataset.a), el=b.previousElementSibling;
-    if(!el||!el.classList.contains("gc-sc")){el=document.createElement("div");el.className="gc-sc";b.parentNode.insertBefore(el,b);}
-    el.textContent=e&&e.sc?gscore(e)+(e.clk?" · "+e.clk:""):"";el.hidden=!(e&&e.sc);});}
+    var e=liveFind(b.dataset.h,b.dataset.a),on=!!(e&&e.sc),c=b.parentNode;
+    while(c&&!c.querySelector(".gc-teams"))c=c.parentNode;if(!c)return;
+    // the score takes the place of the "v" / "@" between the names, in the title's own order; the clock sits by the LIVE tag
+    var v=c.querySelector(".gc-teams span"),w=c.querySelector(".gc-when"),k=c.querySelector(".gc-clk");
+    if(v){if(v.dataset.o==null)v.dataset.o=v.textContent;
+      v.textContent=on?(e.sp==="soccer"?e.sc[1]+" – "+e.sc[0]:e.sc[0]+" – "+e.sc[1]):v.dataset.o;v.classList.toggle("gc-score",on);}
+    if(w){if(!k){k=document.createElement("span");k.className="gc-clk";w.insertBefore(k,w.firstChild);}k.textContent=on&&e.clk?e.clk:"";k.hidden=!(on&&e.clk);}});}
 // both teams match, else one of them on the same side ("Nottm Forest" vs "Nottingham Forest"): a team only plays one game at a time
 function liveFind(h,a){return EV.filter(function(e){return liveSame(h,e.h,e.hk)&&liveSame(a,e.a,e.ak);})[0]||EV.filter(function(e){return liveSame(h,e.h,e.hk)||liveSame(a,e.a,e.ak);})[0];}
 function liveSame(x,full,ab){function n(t){return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();}x=n(x);return !!x&&(x===n(ab)||x===n(full)||n(full).indexOf(x)>=0||x.indexOf(n(full))>=0);}
