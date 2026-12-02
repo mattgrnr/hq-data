@@ -80,14 +80,14 @@ def implied(a):
 def drop_outliers(prices, ids):
     """A price wildly out of line with every other book is a feed mix-up, not a bargain: bet365 sending its first-scorer
     price (+2500) as anytime, a placeholder -25000. With four or more books, drop a price whose chance is under half, or
-    well over, what the other books' middle price says."""
+    well over, what the other books' middle price says (under a third for long shots, where prices spread wider)."""
     if len(prices) < 4:
         return
     for bk in list(prices):
         others = sorted(implied(p) for b, p in prices.items() if b != bk)
         mid = others[len(others) // 2] if len(others) % 2 else (others[len(others) // 2 - 1] + others[len(others) // 2]) / 2
         me = implied(prices[bk])
-        if (mid >= 0.1 and me < mid * 0.5) or (mid < 0.6 and me > max(mid * 1.6, mid + 0.15)):
+        if me < mid * (0.5 if mid >= 0.1 else 0.33) or (mid < 0.6 and me > max(mid * 1.6, mid + 0.15)):
             del prices[bk]
             ids.pop(bk, None)
 
