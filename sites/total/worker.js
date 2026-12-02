@@ -3898,12 +3898,14 @@ function hqsBadge(t) {
 }
 async function hqsSend(env, to, subject, text, replyTo) {
   if (!env.RESEND_API_KEY) return false;
-  // alerts to our own inbox come from noreply: iCloud quietly drops mail that claims to be from the same address it's sent to
-  const from = to === "support@total-hq.com" ? "Total HQ Alerts <noreply@total-hq.com>" : "Total HQ Support <support@total-hq.com>";
+  // alerts to our own inbox come from noreply (iCloud junks mail claiming to be from the address it's sent to),
+  // and replying to one goes nowhere, so answers always go through the Support tab
+  const alert = to === "support@total-hq.com";
+  const from = alert ? "Total HQ Alerts <noreply@total-hq.com>" : "Total HQ Support <support@total-hq.com>";
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ from, to: [to], reply_to: replyTo || "support@total-hq.com", subject, text }),
+    body: JSON.stringify({ from, to: [to], ...(alert ? {} : { reply_to: replyTo || "support@total-hq.com" }), subject, text }),
   }).catch(() => null);
   return !!(r && r.ok);
 }
@@ -3999,7 +4001,7 @@ async function hqsPublic(request, env, url, path) {
       "Thanks for reaching out. We'll reply to this email address.\n\nYour message:\n" + body.replace(/^/gm, "> ") +
       (me ? "\n\nSee your request any time: " + link : "") + "\n\nIf you didn't send this, you can ignore this email.");
     await hqsSend(env, "support@total-hq.com", "New support request: " + HQS_TOPICS[topic] + (me ? "" : " (unverified)"),
-      "From: " + email + (u ? "" : " (no HQ account)") + "\n\n" + body + "\n\nOpen it: " + url.origin + "/admin/support/" + id, email);
+      "From: " + email + (u ? "" : " (no HQ account)") + "\n\n" + body + "\n\nReply from the Support tab: " + url.origin + "/admin/support/" + id);
     if (me) return hqaRedirect("/support/r/" + id + "?sent=1");
     return thanks;
   }
@@ -4031,7 +4033,7 @@ async function hqsTicketView(request, env, url, t, path, back, note) {
         db.prepare("INSERT INTO ticket_msgs (ticket_id, at, admin, body) VALUES (?, ?, 0, ?)").bind(t.id, now, body),
         db.prepare("UPDATE tickets SET status = 'open', closed_at = NULL, updated_at = ? WHERE id = ?").bind(now, t.id),
       ]);
-      await hqsSend(env, "support@total-hq.com", "New reply: " + (HQS_TOPICS[t.topic] || "Support"), "From: " + t.email + "\n\n" + body + "\n\nOpen it: " + url.origin + "/admin/support/" + t.id, t.email);
+      await hqsSend(env, "support@total-hq.com", "New reply: " + (HQS_TOPICS[t.topic] || "Support"), "From: " + t.email + "\n\n" + body + "\n\nReply from the Support tab: " + url.origin + "/admin/support/" + t.id);
       t.status = "open"; note = "Sent. We'll email you when we reply.";
     }
   }
