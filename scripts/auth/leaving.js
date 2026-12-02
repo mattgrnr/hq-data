@@ -98,7 +98,7 @@ ${proof === "code" ? `<label class="f" for="dcode" style="margin-top:12px">Code 
   <input id="dcode" class="code" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="11" required style="letter-spacing:.2em">`
   : proof === "password" ? `<label class="f" for="dpw" style="margin-top:12px">Your password</label>
   <input id="dpw" type="password" name="password" autocomplete="current-password" required>` : ""}
-  <label class="check" style="margin-top:12px"><input type="checkbox" name="sure" value="yes" required><span>Delete my account in ${HQD_DAYS} days</span></label>
+  <label class="check" style="margin-top:12px"><input type="checkbox" name="sure" value="yes" required><span>I understand my account will be deleted for good after ${HQD_DAYS} days</span></label>
   <button class="btn quiet" type="submit" style="color:var(--hq)">Delete my account</button>
 </form>`}
 </div>
