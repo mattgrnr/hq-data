@@ -22,6 +22,10 @@ const HQL_SLIP = { DK: 1, FD: 1, FAN: 1, MGM: 1, HR: 1 };
 // a spread is the same line from either side: count it by the home team's number
 function hqlPt(r) { return r.m === "spreads" && r.s === "away" ? -r.pt : r.pt; }
 // one live event: main lines only, from books still taking bets in-game, rows matched across books by side and player
+function hqlPlain(t, keepCase) {
+  const x = String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  return keepCase ? x : x.toLowerCase();
+}
 function hqlSlim(ev) {
   const rows = {}, links = {};
   for (const b of ev.bookmakers || []) {
@@ -35,8 +39,10 @@ function hqlSlim(ev) {
         let side = ["home", "away", "draw", "over", "under", "yes", "no"].includes(o.side) ? o.side : String(o.name || "").toLowerCase(), desc = o.description || "";
         // a scorer market named by player ("Alex Newhook") at one book and "Yes / Alex Newhook" at another is the same bet
         if (m.key.startsWith("player") && !["over", "under", "yes", "no"].includes(side)) { desc = desc || o.name; side = "yes"; }
-        const k = [m.key, side, desc.toLowerCase(), o.point == null ? "" : o.point].join("|");
+        // "Jon Martin" at one book and "Jon Martín" at another are the same player: match without accents, show the accented spelling
+        const k = [m.key, side, hqlPlain(desc), o.point == null ? "" : o.point].join("|");
         const r = rows[k] || (rows[k] = { m: m.key, s: side, n: o.name, d: desc, pt: o.point, p: {}, x: {} });
+        if (desc !== hqlPlain(desc, true) && r.d === hqlPlain(r.d, true)) { r.d = desc; if (r.n === hqlPlain(r.n, true)) r.n = o.name; }
         r.p[bk] = o.price === -100 ? 100 : o.price;      // even money is +100: some markets send it as -100
         let id = bk === "MGM" || bk === "HR" ? o.book_outcome_id : o.outcome_id;
         if (bk === "MGM" && id) { const fx = o.book_fixture_id || b.book_event_id; id = fx ? fx + "-" + String(id).replace(/:/g, "-") : null; }
@@ -108,6 +114,9 @@ function hqlScores(events, feed) {
     if (!x || x.home_score == null) continue;
     e.sc = [+x.away_score, +x.home_score];
     if (x.period) e.clk = String(x.period).slice(0, 12);
+    // a bet the score has already decided isn't on offer any more: both teams to score once both have, a total once it's passed
+    const [a, h] = e.sc, tot = a + h;
+    e.rows = e.rows.filter(r => !(r.m === "both_teams_to_score" && a > 0 && h > 0) && !(r.m === "totals" && r.pt != null && tot > r.pt));
   }
 }
 // ==== /HQ LIVE LINES ====
