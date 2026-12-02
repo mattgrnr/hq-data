@@ -790,12 +790,12 @@
 "Buchmacher",
 "Bookmaker",
 "Bookmaker",
-"ブックメーカー",
-"شركة المراهنات",
-"북메이커",
-"Bahis şirketi",
+"ブック",
+"المراهنات",
+"북",
+"Bahisçi",
 "Bukmacher",
-"博彩公司"
+"庄家"
 ],
 "Accuracy": [
 "Precisión",
@@ -1206,15 +1206,15 @@
 "Ours": [
 "Nuestra",
 "Nossa",
-"Nous",
-"Wir",
-"Nostra",
-"Wij",
-"当方",
-"نحن",
+"La nôtre",
+"Unsere",
+"La nostra",
+"Onze",
+"当サイト",
+"نسبتنا",
 "우리",
-"Biz",
-"Nasze",
+"Bizim",
+"Nasza",
 "我们"
 ],
 "Over rate": [
@@ -9574,5 +9574,61 @@
 "Kapat ▾",
 "Zamknij ▾",
 "关闭 ▾"
+],
+"No edge": [
+"Sin ventaja",
+"Sem vantagem",
+"Pas d’avantage",
+"Kein Vorteil",
+"Nessun vantaggio",
+"Geen voordeel",
+"優位なし",
+"لا أفضلية",
+"우위 없음",
+"Avantaj yok",
+"Brak przewagi",
+"无优势"
+],
+" is the chance the odds imply, with the sportsbook’s cut removed. ": [
+" es la probabilidad que implican las cuotas, sin el margen de la casa. ",
+" é a chance implícita nas odds, sem a margem da casa. ",
+" est la probabilité impliquée par la cote, sans la marge du bookmaker. ",
+" ist die Wahrscheinlichkeit, die die Quote ergibt, ohne die Marge des Buchmachers. ",
+" è la probabilità implicita nella quota, senza il margine del bookmaker. ",
+" is de kans die de odds aangeven, zonder de marge van de bookmaker. ",
+"は、ブックの手数料を除いたオッズが示す確率です。",
+" هي الاحتمال الذي تعنيه الأسعار بعد إزالة هامش شركة المراهنات. ",
+"은(는) 북의 마진을 뺀 배당이 의미하는 확률입니다. ",
+" bahisçinin payı çıkarıldığında oranların gösterdiği olasılıktır. ",
+" to szansa wynikająca z kursu, bez marży bukmachera. ",
+"是赔率所隐含的概率，已去掉庄家的抽成。"
+],
+" is our model’s chance.": [
+" es la probabilidad de nuestro modelo.",
+" é a chance do nosso modelo.",
+" est la probabilité de notre modèle.",
+" ist die Wahrscheinlichkeit unseres Modells.",
+" è la probabilità del nostro modello.",
+" is de kans volgens ons model.",
+"は当サイトのモデルの確率です。",
+" هي احتمال نموذجنا.",
+"은(는) 우리 모델의 확률입니다.",
+" bizim modelimizin olasılığıdır.",
+" to szansa według naszego modelu.",
+"是我们模型给出的概率。"
+],
+"When ours is higher, that’s an edge.": [
+"Cuando la nuestra es mayor, hay ventaja.",
+"Quando a nossa é maior, há vantagem.",
+"Quand la nôtre est plus haute, c’est un avantage.",
+"Ist unsere höher, ist das ein Vorteil.",
+"Quando la nostra è più alta, c’è un vantaggio.",
+"Is die van ons hoger, dan is dat een voordeel.",
+"当サイトの方が高ければ、それが優位です。",
+"عندما تكون نسبتنا أعلى، فهذه أفضلية.",
+"우리 쪽이 더 높으면 그게 우위입니다.",
+"Bizimki daha yüksekse, bu bir avantajdır.",
+"Gdy nasza jest wyższa, to przewaga.",
+"当我们的更高时，就是优势。"
 ]
 }

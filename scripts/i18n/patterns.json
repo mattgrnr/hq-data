@@ -2364,5 +2364,47 @@
 "Tekli · {0} başladı · düzeltmek için aç",
 "Pojedynczy · {0} rozpoczęte · otwórz, by poprawić",
 "单注 · {0} 项已开始 · 打开修改"
+],
+"Book {#0}% ·": [
+"Casa {0}% ·",
+"Casa {0}% ·",
+"Bookmaker {0}% ·",
+"Buchmacher {0}% ·",
+"Bookmaker {0}% ·",
+"Bookmaker {0}% ·",
+"ブック {0}% ·",
+"المراهنات {0}% ·",
+"북 {0}% ·",
+"Bahisçi {0}% ·",
+"Bukmacher {0}% ·",
+"庄家 {0}% ·"
+],
+"Ours {#0}%": [
+"Nuestra {0}%",
+"Nossa {0}%",
+"La nôtre {0}%",
+"Unsere {0}%",
+"La nostra {0}%",
+"Onze {0}%",
+"当サイト {0}%",
+"نسبتنا {0}%",
+"우리 {0}%",
+"Bizim {0}%",
+"Nasza {0}%",
+"我们 {0}%"
+],
+"+{#0}% edge": [
+"+{0}% de ventaja",
+"+{0}% de vantagem",
+"+{0} % d’avantage",
+"+{0} % Vorteil",
+"+{0}% di vantaggio",
+"+{0}% voordeel",
+"+{0}% 優位",
+"+{0}% أفضلية",
+"+{0}% 우위",
+"+%{0} avantaj",
+"+{0}% przewagi",
+"+{0}% 优势"
 ]
 }

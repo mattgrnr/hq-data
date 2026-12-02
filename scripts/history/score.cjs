@@ -66,7 +66,19 @@ async function rowsFor(cfg, bd) {
     console, Math, Date, JSON, bd };
   vm.createContext(ctx);
   vm.runInContext(code, ctx);
-  return vm.runInContext(cfg.run, ctx);
+  const out = vm.runInContext(cfg.run, ctx);
+  // the book line the board shows for each stat, as [line, book chance, price, book, our chance], so results can be held against the books too
+  try {
+    const bks = vm.runInContext(`if (typeof PRO !== "undefined" && PRO && !PRO.props) { PRO.props = bd.props; PRO.evlinks = bd.evlinks; }
+      ROWS.map(r => { const b = {};
+        for (const st of ${JSON.stringify(cfg.stats)}) {
+          try { const o = bookOf(r, st); if (o.lam == null) continue; const x = bookPick(o);
+            if (x) b[st] = [x.k, Math.round(x.book*1000)/1000, x.price, x.bk, Math.round(x.ours*1000)/1000]; } catch (e) {}
+        }
+        return b; })`, ctx);
+    out.forEach((p, i) => { if (bks[i] && Object.keys(bks[i]).length) p.bk = bks[i]; });
+  } catch (e) { console.error("book lines skipped:", e.message); }
+  return out;
 }
 
 (async () => {

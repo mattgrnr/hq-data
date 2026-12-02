@@ -222,12 +222,38 @@ a.style.top=(h.offsetTop+h.offsetHeight/2-17)+"px";h.insertAdjacentElement("afte
 put();new MutationObserver(put).observe(document.body,{childList:true,subtree:true});})();</script>`;
   let html = await res.text();
   html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + head) : head + html;
-  const all = tail + (HQA_LIVE_SPORT[site] ? HQA_LIVE : "") + (HQA_I18N_SITES[site] ? HQA_I18N() : "");
+  const all = tail + HQA_INFO + (HQA_LIVE_SPORT[site] ? HQA_LIVE : "") + (HQA_I18N_SITES[site] ? HQA_I18N() : "");
   html = html.includes("</body>") ? html.replace("</body>", () => all + "</body>") : html + all;
   const out = new Response(html, res);
   out.headers.delete("Content-Length");
   return out;
 }
+// ---------- the info button next to Book / Ours on a pick: a bubble pointing at it that says what the two numbers mean ----------
+const HQA_INFO = `<style>
+.hq-i{display:inline-flex;width:16px;height:16px;margin:0 0 0 5px;padding:0;border:0;background:none;color:var(--mute,#8b93a1);vertical-align:-3px;cursor:pointer;position:relative}
+.hq-i::after{content:"";position:absolute;inset:-10px}
+.hq-i::before{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0zm0 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z'/%3E%3Ccircle cx='8' cy='4.9' r='1.1'/%3E%3Crect x='7.1' y='7' width='1.8' height='5' rx='.9'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0zm0 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z'/%3E%3Ccircle cx='8' cy='4.9' r='1.1'/%3E%3Crect x='7.1' y='7' width='1.8' height='5' rx='.9'/%3E%3C/svg%3E") center/contain no-repeat}
+.hq-i.on{color:#f4f1ea;background:#f4f1ea;border-radius:50%}.hq-i.on::before{background:#15181d;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='4.9' r='1.1'/%3E%3Crect x='7.1' y='7' width='1.8' height='5' rx='.9'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='4.9' r='1.1'/%3E%3Crect x='7.1' y='7' width='1.8' height='5' rx='.9'/%3E%3C/svg%3E") center/contain no-repeat}
+#hq-tip{position:absolute;z-index:9990;width:270px;max-width:calc(100vw - 24px);padding:12px 14px;border-radius:14px;background:#f4f1ea;color:#15181d;font:500 13px/1.45 system-ui,sans-serif;text-align:left;box-shadow:0 12px 30px rgba(0,0,0,.55)}
+#hq-tip::before{content:"";position:absolute;top:-7px;left:var(--ax,24px);width:14px;height:14px;background:#f4f1ea;transform:rotate(45deg);border-radius:2px}
+#hq-tip.up::before{top:auto;bottom:-7px}
+#hq-tip p{margin:0}#hq-tip p+p{margin-top:6px;color:#4a515b;font-size:12px}#hq-tip b{color:#000}
+</style><script>(function(){
+var cur=null;
+function close(){var t=document.getElementById("hq-tip");if(t)t.remove();if(cur)cur.classList.remove("on");cur=null;}
+function open(b){close();cur=b;b.classList.add("on");
+  var t=document.createElement("div");t.id="hq-tip";t.setAttribute("role","tooltip");
+  t.innerHTML="<p><b>Book</b> is the chance the odds imply, with the sportsbook’s cut removed. <b>Ours</b> is our model’s chance.</p><p>When ours is higher, that’s an edge.</p>";
+  document.body.appendChild(t);
+  var r=b.getBoundingClientRect(),w=t.offsetWidth,L=Math.min(Math.max(12,r.left-26),innerWidth-w-12),up=r.bottom+12+t.offsetHeight>innerHeight-90;
+  t.style.left=(L+scrollX)+"px";t.style.top=(up?r.top-12-t.offsetHeight:r.bottom+12)+scrollY+"px";
+  t.classList.toggle("up",up);t.style.setProperty("--ax",(r.left+r.width/2-L-7)+"px");}
+// tap the button to open or close it; tap anywhere else, or scroll, to close it
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".hq-i");
+  if(b){e.preventDefault();e.stopPropagation();if(cur===b)close();else open(b);return;}
+  if(cur&&!(e.target.closest&&e.target.closest("#hq-tip")))close();},true);
+addEventListener("scroll",function(){if(cur)close();},{passive:true});
+})();</script>`;
 // ---------- live lines on the sport boards: a strip of games under way, each opening its in-game prices ----------
 const HQA_LIVE_SPORT = { "slam-hq": "nba", "slapshot-hq": "nhl", "touchdown-hq": "nfl", "futbol-hq": "soccer", "total-hq": "all" };
 const HQA_LIVE = `<style>
