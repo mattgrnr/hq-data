@@ -542,8 +542,8 @@ ${card("security", "Security", sub(me.method === "password" ? "Email and passwor
   <input id="npw2" type="password" name="again" autocomplete="new-password" minlength="10" required>
   <button class="btn" type="submit">Save password</button>
 </form>
-<h3>2-step sign-in</h3>
-<p class="lede" style="margin:0 0 6px;font-size:14px">${me.totp ? "On. Signing in also asks for a code from your authenticator app." : "Off. Turn it on to also ask for a code from an authenticator app when you sign in."}</p>
+<h3 style="display:flex;align-items:center;gap:10px">2-step sign-in <span style="font:700 12px/1 'Space Grotesk',system-ui,sans-serif;letter-spacing:.08em;padding:5px 10px;border-radius:999px;${me.totp ? "background:#163a22;color:#6EE7A0;border:1px solid #2f7a4a" : "background:var(--lift);color:var(--dim);border:1px solid var(--rule)"}">${me.totp ? "ON" : "OFF"}</span></h3>
+<p class="lede" style="margin:0 0 6px;font-size:14px">${me.totp ? "Signing in also asks for a code from your authenticator app." : "Turn it on to also ask for a code from an authenticator app when you sign in."}</p>
 <a class="btn" href="/account/2fa">${me.totp ? "Manage 2-step sign-in" : "Turn on 2-step sign-in"}</a>
 <h3>Sign out</h3>
 <form method="post" action="/logout"><button class="btn" type="submit">Sign out everywhere</button></form>

@@ -2620,8 +2620,8 @@ ${card("security", "Security", sub(me.method === "password" ? "Email and passwor
   <input id="npw2" type="password" name="again" autocomplete="new-password" minlength="10" required>
   <button class="btn" type="submit">Save password</button>
 </form>
-<h3>2-step sign-in</h3>
-<p class="lede" style="margin:0 0 6px;font-size:14px">${me.totp ? "On. Signing in also asks for a code from your authenticator app." : "Off. Turn it on to also ask for a code from an authenticator app when you sign in."}</p>
+<h3 style="display:flex;align-items:center;gap:10px">2-step sign-in <span style="font:700 12px/1 'Space Grotesk',system-ui,sans-serif;letter-spacing:.08em;padding:5px 10px;border-radius:999px;${me.totp ? "background:#163a22;color:#6EE7A0;border:1px solid #2f7a4a" : "background:var(--lift);color:var(--dim);border:1px solid var(--rule)"}">${me.totp ? "ON" : "OFF"}</span></h3>
+<p class="lede" style="margin:0 0 6px;font-size:14px">${me.totp ? "Signing in also asks for a code from your authenticator app." : "Turn it on to also ask for a code from an authenticator app when you sign in."}</p>
 <a class="btn" href="/account/2fa">${me.totp ? "Manage 2-step sign-in" : "Turn on 2-step sign-in"}</a>
 <h3>Sign out</h3>
 <form method="post" action="/logout"><button class="btn" type="submit">Sign out everywhere</button></form>
@@ -3338,11 +3338,12 @@ function hqtSetupPage(me, key, uri, next, error, move) {
 <h1>${move ? "NEW <span>PHONE</span>" : "2-STEP <span>SIGN-IN</span>"}</h1>
 ${move ? `<p class="lede">Add Total HQ to the authenticator app on your new phone. Until you finish, your old codes keep working.</p>`
   : `${me.admin ? `<p class="note">Admin accounts need 2-step sign-in. Set it up to open the admin page.</p>` : ""}
-<p class="lede">After your password, Google or Apple, HQ also asks for a code from an authenticator app like Microsoft Authenticator, Google Authenticator or Apple Passwords.</p>`}
+<p class="lede">After your password, Google or Apple, HQ also asks for a code from an authenticator app.</p>
+<p class="fine" style="margin-top:-6px">Any of these work: Microsoft Authenticator, Google Authenticator, Apple Passwords (built into iPhone), Authy, 1Password, Bitwarden.</p>`}
 ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
 <p class="prose"><b>1.</b> Add Total HQ to your app. Copy this key, then in your app choose to add an account and enter the key by hand:</p>
 <p style="margin-top:12px;font:600 17px 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.08em;text-align:center;word-break:break-all;padding:14px;border:1px solid var(--rule);border-radius:12px;background:var(--lift);user-select:all">${hqaEsc(key.match(/.{1,4}/g).join(" "))}</p>
-<a class="btn quiet" href="${hqaEsc(uri)}" style="margin-top:6px">Or add it to this phone's default app (Apple Passwords on iPhone)</a>
+<a class="btn quiet" href="${hqaEsc(uri)}" style="margin-top:6px">Using Apple Passwords? Tap to add it there</a>
 <p class="prose" style="margin-top:18px"><b>2.</b> Enter the 6-digit code the app shows for Total HQ.</p>
 <form method="post" action="${move ? "/account/2fa/move/confirm" : "/account/2fa/on"}">
   <input type="hidden" name="next" value="${hqaEsc(next || "")}">
