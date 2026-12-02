@@ -1,7 +1,8 @@
 // ==== HQ SIGN-IN (scripts/auth/total.js, Total HQ only, injected by scripts/auth/inject.py) ====
 // Sign in with Apple, Google, or an email and password (stored only as a salted PBKDF2 hash).
 // Secrets MG sets on the total-hq Worker: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, APPLE_SERVICES_ID,
-// APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY, RESEND_API_KEY. Admins are marked in the database (users.admin = 1).
+// APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY, RESEND_API_KEY, TOTP_KEY. Admins are marked in the database (users.admin = 1)
+// and need 2-step sign-in (scripts/auth/twofa.js) to open /admin once TOTP_KEY is set.
 const HQA_MIN = 60e3;
 const HQA_FOREVER = 253402300799000;   // free_until for lifetime members (the last day of 9999)
 
@@ -62,7 +63,7 @@ async function hqaSignedIn(env, url, who, next) {
       await db.batch(st);
     }
   }
-  if (user) return hqaContinue(env, url, user.id, next, await hqaStartSession(env, user.id, "total-hq"));
+  if (user) return hqtFinish(env, url, user.id, next);
   if (!email) return hqaLogin(url, next, "We couldn't get an email address from that sign-in. Try another option.");
   const tok = hqaToken();
   await db.prepare("INSERT INTO pending (token_hash, email, method, sub, next, expires_at) VALUES (?, ?, ?, ?, ?, ?)")
@@ -530,7 +531,7 @@ ${card("region", "Language & region", sub(lang || "Automatic language", tz || "A
   <select id="tz" name="tz" onchange="this.form.submit()">${[["", "Automatic · your phone's time zone"], ...HQA_TZS.map(([k, v]) => [k, v + " (" + hqaOffset(k) + ")"])]
     .map(([k, v]) => `<option value="${k}"${p.tz === k ? " selected" : ""}>${hqaEsc(v)}</option>`).join("")}</select>
 </form>`)}
-${card("security", "Security", sub(me.method === "password" ? "Email and password" : how + (me.has_pw ? " + password" : "")), `
+${card("security", "Security", sub(me.method === "password" ? "Email and password" : how + (me.has_pw ? " + password" : ""), me.totp ? "2-step on" : ""), `
 <h3>${me.has_pw ? "Change password" : "Add a password"}</h3>
 <form method="post" action="/account/password">
   <input type="email" name="email" value="${hqaEsc(me.email)}" autocomplete="username" hidden>
@@ -541,6 +542,9 @@ ${card("security", "Security", sub(me.method === "password" ? "Email and passwor
   <input id="npw2" type="password" name="again" autocomplete="new-password" minlength="10" required>
   <button class="btn" type="submit">Save password</button>
 </form>
+<h3>2-step sign-in</h3>
+<p class="lede" style="margin:0 0 6px;font-size:14px">${me.totp ? "On. Signing in also asks for a code from your authenticator app." : "Off. Turn it on to also ask for a code from an authenticator app when you sign in."}</p>
+<a class="btn" href="/account/2fa">${me.totp ? "Manage 2-step sign-in" : "Turn on 2-step sign-in"}</a>
 <h3>Sign out</h3>
 <form method="post" action="/logout"><button class="btn" type="submit">Sign out everywhere</button></form>
 <h3>Delete account</h3>
@@ -566,6 +570,8 @@ async function hqaAccount(request, env, url, path) {
   const me = await hqaSession(request, env);
   if (!me) return hqaRedirect("/login?next=" + encodeURIComponent(path));
   const db = env.ACCOUNTS;
+  me.totp = await hqtOn(env, me.id);
+  if (path === "/account/2fa" || path.startsWith("/account/2fa/")) return hqtAccount(request, env, url, path, me);
   if (path === "/account/updates" && request.method === "POST") {
     const on = (await hqaForm(request)).get("on") === "1" ? 1 : 0;
     await db.prepare("UPDATE users SET opt_in = ? WHERE id = ?").bind(on, me.id).run();
@@ -624,6 +630,8 @@ async function hqaAccount(request, env, url, path) {
       return hqaHtml(hqaAccountPage(me, null, "Type your account email exactly to delete it.", "security"), 400);
     await hqgForget(env, me.id);
     await db.batch([
+      db.prepare("DELETE FROM totp WHERE user_id = ?").bind(me.id),
+      db.prepare("DELETE FROM mfa WHERE user_id = ?").bind(me.id),
       db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(me.id),
       db.prepare("DELETE FROM visits WHERE user_id = ?").bind(me.id),
       db.prepare("DELETE FROM handoffs WHERE user_id = ?").bind(me.id),
@@ -742,11 +750,16 @@ async function hqaAdmin(request, env, url) {
       note = "Sent " + sent + " welcome email" + (sent === 1 ? "" : "s") + (sent < waiting.length ? " · " + (waiting.length - sent) + " failed, press again to retry them" : "") + ".";
     }
   }
+  if (request.method === "POST" && path === "/admin/2fa-off") {
+    const u = await hqtAdminReset(env, String((await hqaForm(request)).get("id") || ""));
+    note = u ? "2-step sign-in is off for " + u.email + ". They've been signed out and emailed." : "That can't be done for this account.";
+  }
   if (request.method === "POST" && path === "/admin/link") {
     const u = await db.prepare("SELECT id, email FROM users WHERE id = ?").bind(String((await hqaForm(request)).get("id") || "")).first();
     if (u) link = { email: u.email, url: await hqaMakeLink(env, url, u.id, 24 * 7) };
   }
-  const members = (await db.prepare("SELECT id, email, method, created_at, last_seen, free_until, welcomed, pw_hash IS NOT NULL has_pw, apple_sub IS NOT NULL OR google_sub IS NOT NULL has_sso FROM users ORDER BY created_at DESC LIMIT 500").all()).results;
+  await hqtReady(env);
+  const members = (await db.prepare("SELECT id, email, method, created_at, last_seen, free_until, welcomed, admin, pw_hash IS NOT NULL has_pw, apple_sub IS NOT NULL OR google_sub IS NOT NULL has_sso, EXISTS (SELECT 1 FROM totp t WHERE t.user_id = users.id AND t.on_at IS NOT NULL) two FROM users ORDER BY created_at DESC LIMIT 500").all()).results;
   const unsent = members.filter(m => !m.has_pw && !m.has_sso && !m.welcomed).length;
   const fmt = t => t ? new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "2-digit", timeZone: "America/Chicago" }) : "";
   const since = d => hqaDay(now - d * 864e5);
@@ -811,7 +824,7 @@ ${unsent ? `<h2>Welcome emails</h2>
 <h2>Members</h2>
 <table><thead><tr><th>Email</th><th>Joined</th><th>Last seen</th><th>Free until</th><th>Sign-in</th></tr></thead><tbody>
 ${members.map(m => `<tr><td style="word-break:break-all">${hqaEsc(m.email)}</td><td>${fmt(m.created_at)}</td><td>${m.last_seen > m.created_at + 60e3 ? fmt(m.last_seen) : ""}</td><td>${m.free_until >= HQA_FOREVER ? "Forever" : m.free_until > now ? fmt(m.free_until) : ""}</td>
-<td>${m.has_pw || m.has_sso ? "Ready" : (m.welcomed ? "Emailed · " : "") + `<form method="post" action="/admin/link" style="display:inline"><input type="hidden" name="id" value="${hqaEsc(m.id)}"><button class="btn quiet" type="submit" style="margin:0;min-height:0;width:auto;padding:0;text-decoration:underline">Setup link</button></form>`}</td></tr>`).join("")}
+<td>${m.has_pw || m.has_sso ? "Ready" : (m.welcomed ? "Emailed · " : "") + `<form method="post" action="/admin/link" style="display:inline"><input type="hidden" name="id" value="${hqaEsc(m.id)}"><button class="btn quiet" type="submit" style="margin:0;min-height:0;width:auto;padding:0;text-decoration:underline">Setup link</button></form>`}${m.two ? " · 2-step" + (m.admin ? "" : ` <form method="post" action="/admin/2fa-off" style="display:inline" onsubmit="return confirm('Turn off 2-step for this member? Only do this after they email support from their account address.')"><input type="hidden" name="id" value="${hqaEsc(m.id)}"><button class="btn quiet" type="submit" style="margin:0;min-height:0;width:auto;padding:0;text-decoration:underline">turn off</button></form>`) : ""}</td></tr>`).join("")}
 </tbody></table>`, true));
 }
 
@@ -853,7 +866,7 @@ async function hqaPassword(request, env, url) {
     return hqaLogin(url, next, /.@/.test(typed) ? "That email and password don't match." : "That username and password don't match.", typed);
   }
   await db.prepare("DELETE FROM attempts WHERE email = ?").bind(email).run();
-  return hqaContinue(env, url, u.id, next, await hqaStartSession(env, u.id, "total-hq"));
+  return hqtFinish(env, url, u.id, next);
 }
 
 function hqaSignupPage(next, error, email) {
@@ -895,7 +908,7 @@ async function hqaSignup(request, env, url) {
         .bind(await hqaPwHash(pw), f.get("updates") === "yes" ? 1 : 0, now, now, hqaPickedLang(request), had.id),
       db.prepare("DELETE FROM setup WHERE user_id = ?").bind(had.id),
     ]);
-    return hqaContinue(env, url, had.id, next, await hqaStartSession(env, had.id, "total-hq"));
+    return hqtFinish(env, url, had.id, next);
   }
   if (had) return hqaLogin(url, next, "There's already an account for this email. Sign in, or reset the password.", email);
   const id = hqaToken().slice(0, 16);
@@ -945,7 +958,8 @@ async function hqaSetup(request, env, url) {
     db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(row.id),
     db.prepare("DELETE FROM attempts WHERE email = ?").bind(row.email),
   ]);
-  return hqaContinue(env, url, row.id, "/", await hqaStartSession(env, row.id, "total-hq"));
+  // a reset link proves the inbox, not the phone: 2-step still asks for its code
+  return hqtFinish(env, url, row.id, "/");
 }
 
 async function hqaForgot(request, env, url) {
@@ -1045,6 +1059,7 @@ async function hqaAuth(request, env, ctx, url) {
   if (path === "/auth/apple") return hqaAppleStart(env, url);
   if (path === "/auth/apple/callback" && post) return hqaAppleBack(request, env, url);
   if (path === "/auth/welcome") return hqaWelcome(request, env, url);
+  if (path === "/auth/2fa") return hqtPrompt(request, env, url);
   if (path === "/auth/password" && post) return hqaPassword(request, env, url);
   if (path === "/auth/setup") return hqaSetup(request, env, url);
   if (path === "/signup") return hqaSignup(request, env, url);
@@ -1066,6 +1081,11 @@ async function hqaAuth(request, env, ctx, url) {
   if (path === "/terms") return hqaHtml(HQA_TERMS);
   if (path === "/forgot") return hqaForgot(request, env, url);
   if (path === "/account" || path.startsWith("/account/")) return hqaAccount(request, env, url, path);
+  if (env.TOTP_KEY && (path === "/admin" || path.startsWith("/admin/"))) {
+    // the admin account opens the admin pages only with 2-step sign-in on
+    const me = await hqaSession(request, env);
+    if (me && me.admin && !(await hqtOn(env, me.id))) return hqaRedirect("/account/2fa?next=" + encodeURIComponent("/admin"));
+  }
   if (path === "/admin/news" || path.startsWith("/admin/news/")) return hqnAdmin(request, env, url);
   if (path === "/unsubscribe") return hqnUnsub(request, env, url);
   if (path === "/admin" || path.startsWith("/admin/")) return hqaAdmin(request, env, url);

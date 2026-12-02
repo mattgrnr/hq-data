@@ -93,3 +93,8 @@ CREATE TABLE IF NOT EXISTS news (id TEXT PRIMARY KEY, subject TEXT NOT NULL, bod
 CREATE TABLE IF NOT EXISTS photos (user_id TEXT PRIMARY KEY, data TEXT NOT NULL, updated_at INTEGER NOT NULL);
 CREATE UNIQUE INDEX IF NOT EXISTS users_username ON users(username);
 CREATE UNIQUE INDEX IF NOT EXISTS users_username_lc ON users(lower(username));
+
+-- 2-step sign-in (scripts/auth/twofa.js creates these itself on first use): the app key sealed with TOTP_KEY, backup codes as hashes
+CREATE TABLE IF NOT EXISTS totp (user_id TEXT PRIMARY KEY, secret TEXT NOT NULL, on_at INTEGER, last_step INTEGER NOT NULL DEFAULT 0, backup TEXT, fails INTEGER NOT NULL DEFAULT 0, locked_until INTEGER NOT NULL DEFAULT 0);
+-- a sign-in waiting for its 2-step code (10 minutes, five tries)
+CREATE TABLE IF NOT EXISTS mfa (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, next TEXT, expires_at INTEGER NOT NULL, tries INTEGER NOT NULL DEFAULT 0);
