@@ -253,24 +253,29 @@ async function hqaEmailVerify(request, env, url) {
 }
 
 // ---------- Google ----------
+// PKCE ties the code Google returns to this browser; the nonce ties the ID token to this sign-in
 async function hqaGoogleStart(env, url) {
   const next = url.searchParams.get("next") || "/";
   if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return hqaLogin(url, next, "Google sign-in isn't switched on yet. Use another option for now.");
-  const state = hqaToken();
+  const state = hqaToken(), nonce = hqaToken(), verifier = hqaToken() + hqaToken();
+  const challenge = hqaB64url(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)))));
   const q = new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, redirect_uri: url.origin + "/auth/google/callback", response_type: "code",
-    scope: "openid email", state, prompt: "select_account" });
-  return hqaRedirect("https://accounts.google.com/o/oauth2/v2/auth?" + q, [hqaCookie("hq_o", state + "|" + next, 600)]);
+    scope: "openid email", state, nonce, code_challenge: challenge, code_challenge_method: "S256", prompt: "select_account" });
+  return hqaRedirect("https://accounts.google.com/o/oauth2/v2/auth?" + q, [hqaCookie("hq_o", [state, nonce, verifier, next].join("|"), 600)]);
 }
 async function hqaGoogleBack(request, env, url) {
-  const [state, ...rest] = (hqaCookies(request).hq_o || "").split("|"), next = rest.join("|") || "/";
-  if (!state || url.searchParams.get("state") !== state || !url.searchParams.get("code")) return hqaLogin(url, next, "Google sign-in didn't finish. Try again.");
+  const [state, nonce, verifier, ...rest] = (hqaCookies(request).hq_o || "").split("|"), next = rest.join("|") || "/";
+  const fail = () => { const res = hqaLogin(url, next, "Google sign-in didn't finish. Try again."); res.headers.append("Set-Cookie", hqaCookie("hq_o", "", 0)); return res; };
+  if (!state || !nonce || !verifier || url.searchParams.get("state") !== state || !url.searchParams.get("code")) return fail();
   const r = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ code: url.searchParams.get("code"), client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET,
-      redirect_uri: url.origin + "/auth/google/callback", grant_type: "authorization_code" }),
+      redirect_uri: url.origin + "/auth/google/callback", grant_type: "authorization_code", code_verifier: verifier }),
   }).catch(() => null);
   const id = r && r.ok ? hqaJwtBody((await r.json()).id_token || "") : null;
-  if (!id || !id.sub || id.email_verified === false) return hqaLogin(url, next, "Google sign-in didn't finish. Try again.");
+  // straight from Google over TLS, so its signature needn't be checked; what it says still must match this sign-in
+  if (!id || !id.sub || id.email_verified !== true || id.nonce !== nonce || id.aud !== env.GOOGLE_CLIENT_ID
+    || (id.iss !== "https://accounts.google.com" && id.iss !== "accounts.google.com") || !(id.exp * 1000 > Date.now())) return fail();
   const res = await hqaSignedIn(env, url, { method: "google", sub: id.sub, email: id.email }, next);
   res.headers.append("Set-Cookie", hqaCookie("hq_o", "", 0));
   return res;
