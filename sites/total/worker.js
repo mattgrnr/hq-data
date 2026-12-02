@@ -3526,7 +3526,7 @@ ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
 <p class="fine" style="margin:8px 0 0">Deleting doesn’t refund any time or payment left on your membership.</p>
 <h2>Not ready to leave?</h2>
 <p class="prose" style="margin:6px 0 0">Getting too many emails? <a href="/account#updates">Turn off updates</a>. Taking a break? Just <a href="/account#security">sign out</a> and come back any time.</p>
-<style>summary::-webkit-details-marker{display:none}</style>
+<style>summary::-webkit-details-marker{display:none}.danger{margin-top:12px;padding:14px;border:1px solid rgba(255,77,61,.35);border-radius:12px;background:rgba(255,77,61,.08);font-size:14px;line-height:1.45}.danger .row{display:flex;gap:10px;margin-top:12px}.danger .row .btn{min-height:44px;font-size:15px}</style>
 <details style="margin-top:26px"${error ? " open" : ""}>
 <summary class="btn quiet" style="list-style:none;cursor:pointer;color:var(--dim)">I still want to delete my account</summary>
 <div style="margin-top:10px">
@@ -3539,8 +3539,13 @@ ${proof === "code" ? `<label class="f" for="dcode" style="margin-top:12px">Code 
   : proof === "password" ? `<label class="f" for="dpw" style="margin-top:12px">Your password</label>
   <input id="dpw" type="password" name="password" autocomplete="current-password" required>` : ""}
   <label class="check" style="margin-top:12px"><input type="checkbox" name="sure" value="yes" required><span>I understand my account will be deleted for good after ${HQD_DAYS} days</span></label>
-  <button class="btn quiet" type="submit" style="color:var(--hq)">Delete my account</button>
-</form>`}
+  <button class="btn quiet" type="button" id="dgo" style="color:var(--hq)">Delete my account</button>
+  <div class="danger" id="dsure" hidden role="alertdialog" aria-labelledby="dq"><b id="dq">Are you sure?</b> Your account switches off now and is deleted for good on ${hqaEsc(hqdDay(now + HQD_DAYS * 864e5))}.
+    <div class="row"><button class="btn" type="button" id="dno">Cancel</button><button class="btn go" type="submit">Yes, delete it</button></div></div>
+</form>
+<script>(function(){ var f=document.querySelector('form[action="/account/delete"]'), go=document.getElementById('dgo'), box=document.getElementById('dsure');
+  go.onclick=function(){ if (!f.reportValidity()) return; box.hidden=false; go.hidden=true; document.getElementById('dno').focus(); };
+  document.getElementById('dno').onclick=function(){ box.hidden=true; go.hidden=false; go.focus(); }; })();</script>`}
 </div>
 </details>`);
 }
