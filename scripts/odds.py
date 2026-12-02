@@ -84,14 +84,16 @@ def drop_outliers(prices, ids):
     that's off across a whole market is caught when the board is built."""
     if len(prices) < 4:
         return
-    for bk in list(prices):
-        if abs(prices[bk]) < 10000:
+    seen = dict(prices)          # judge every price against the same set of books
+    for bk, pr in seen.items():
+        if abs(pr) < 10000:
             continue
-        others = sorted(implied(p) for b, p in prices.items() if b != bk)
-        mid = others[len(others) // 2] if len(others) % 2 else (others[len(others) // 2 - 1] + others[len(others) // 2]) / 2
-        me = implied(prices[bk])
+        others = sorted(implied(p) for b, p in seen.items() if b != bk)
+        n = len(others)
+        mid = others[n // 2] if n % 2 else (others[n // 2 - 1] + others[n // 2]) / 2
+        me = implied(pr)
         if me < mid / 3 or me > min(0.99, mid * 3):
-            del prices[bk]
+            prices.pop(bk, None)
             ids.pop(bk, None)
 
 
