@@ -22,6 +22,11 @@ async function hqmSuspended(env, uid) {
 }
 function hqmFmt(t) { return t ? new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/Chicago" }) : ""; }
 function hqmWhen(t) { return t ? new Date(t).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" }) : ""; }
+// how far Central time is behind UTC on a given day (5 or 6 hours), so a date means that day in Chicago
+function hqmCentral(t) {
+  const p = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "numeric", hour12: false }).formatToParts(new Date(t));
+  return (12 - +p.find(x => x.type === "hour").value) * 3600e3;
+}
 function hqmPlan(m) {
   return m.free_until >= HQA_FOREVER ? "Lifetime" : m.free_until > Date.now() ? "Free until " + hqmFmt(m.free_until) : "Basic";
 }
@@ -119,7 +124,7 @@ ${unsent ? `<h2>Welcome emails</h2>
 
 // ---------- one member: everything support needs ----------
 const HQM_ACTS = {
-  m1: "Added 1 month", y1: "Added 1 year", life: "Made lifetime", end: "Ended free time",
+  m1: "Added 1 month", y1: "Added 1 year", date: "Set premium end date", life: "Made lifetime", end: "Ended free time",
   link: "Made a setup link", signout: "Signed out everywhere", twofa: "Turned off 2-step",
   restore: "Cancelled deletion", reply: "Replied to support", suspend: "Suspended", unsuspend: "Unsuspended", note: "Added a note",
   add: "Added member", welcome: "Sent welcome emails",
@@ -135,12 +140,17 @@ async function hqmMember(request, env, url, me, id, act) {
     const f = await hqaForm(request);
     if (act === "time") {
       const v = String(f.get("v") || ""), base = Math.max(now, u.free_until && u.free_until < HQA_FOREVER ? u.free_until : now);
-      const to = v === "m1" ? base + 30 * 864e5 : v === "y1" ? base + 365 * 864e5 : v === "life" ? HQA_FOREVER : v === "end" ? null : undefined;
-      if (to === undefined || (u.free_until >= HQA_FOREVER && (v === "m1" || v === "y1"))) error = u.free_until >= HQA_FOREVER ? "They already have lifetime." : "Pick an option.";
+      // an exact date runs to the end of that day, Central time
+      const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(f.get("until") || ""));
+      const until = day ? Date.UTC(+day[1], +day[2] - 1, +day[3], 23, 59, 59) + hqmCentral(Date.UTC(+day[1], +day[2] - 1, +day[3], 12)) : NaN;
+      const to = v === "m1" ? base + 30 * 864e5 : v === "y1" ? base + 365 * 864e5 : v === "life" ? HQA_FOREVER : v === "end" ? null
+        : v === "date" ? (until > now && until < HQA_FOREVER ? until : undefined) : undefined;
+      if (v === "date" && to === undefined) error = "Pick a date after today.";
+      else if (to === undefined || (u.free_until >= HQA_FOREVER && (v === "m1" || v === "y1"))) error = u.free_until >= HQA_FOREVER ? "They already have lifetime." : "Pick an option.";
       else {
         await db.prepare("UPDATE users SET free_until = ? WHERE id = ?").bind(to, u.id).run();
         await hqmLog(env, me, u.id, v, to >= HQA_FOREVER ? "Lifetime" : to ? "Free until " + hqmFmt(to) : "Basic");
-        note = HQM_ACTS[v] + ".";
+        note = v === "date" ? "Premium until " + hqmFmt(to) + "." : HQM_ACTS[v] + ".";
       }
     } else if (act === "link") {
       link = { email: u.email, url: await hqaMakeLink(env, url, u.id, 24 * 7) };
@@ -205,6 +215,12 @@ ${note ? `<p class="note ok">${hqaEsc(note)}</p>` : ""}${error ? `<p class="note
   ${u.free_until >= HQA_FOREVER ? "" : btn("time", "Add 1 month", '<input type="hidden" name="v" value="m1">') + btn("time", "Add 1 year", '<input type="hidden" name="v" value="y1">') + btn("time", "Make lifetime", '<input type="hidden" name="v" value="life">', "Give this member lifetime?")}
   ${u.free_until ? btn("time", "End free time", '<input type="hidden" name="v" value="end">', "End their free time now?") : ""}
 </div>
+<form method="post" action="${page}/time" style="display:flex;gap:8px;align-items:flex-end;margin-top:10px"${u.free_until >= HQA_FOREVER ? ` onsubmit="return confirm('They have lifetime. Change it to end on this date?')"` : ""}>
+  <input type="hidden" name="v" value="date">
+  <label style="flex:1;margin:0"><span style="display:block;color:var(--mute);font-size:14px">Premium until</span>
+    <input type="date" name="until" required min="${hqaDay(now + 864e5)}" value="${u.free_until > now && u.free_until < HQA_FOREVER ? hqaDay(u.free_until) : ""}" style="-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:220px;min-width:160px;height:48px;margin:6px 0 0;padding:0 14px;border:1px solid var(--rule);border-radius:12px;background:var(--lift);color:var(--paper);font:500 16px 'Space Grotesk',system-ui,sans-serif;text-align:left;color-scheme:dark"></label>
+  <button class="btn" type="submit" style="margin:0;width:auto;min-height:48px;padding:0 18px">Set</button>
+</form>
 <h2>Access</h2>
 <div class="acts">
   ${btn("link", "Make a reset link")}
