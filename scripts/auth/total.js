@@ -189,7 +189,7 @@ ${HQA_APPLE ? `<a class="btn apple" href="/auth/apple?next=${n}">Continue with A
   <button class="btn go" type="submit">Sign in</button>
 </form>
 <a class="btn" href="/signup?next=${n}">Create an account</a>
-<p class="fine" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><a href="/forgot">Forgot your password?</a> · <a href="/guide">See how HQ works</a></span>${HQA_PICK}</p>
+<p class="fine" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><a href="/forgot">Forgot your password?</a> · <a href="/support?topic=signin">Can't sign in?</a> · <a href="/guide">See how HQ works</a></span>${HQA_PICK}</p>
 ${HQA_FINE_TEXT}`), error ? 400 : 200);
 }
 
@@ -547,6 +547,8 @@ ${card("security", "Security", sub(me.method === "password" ? "Email and passwor
 <a class="btn" href="/account/2fa">${me.totp ? "Manage 2-step sign-in" : "Turn on 2-step sign-in"}</a>
 <h3>Sign out</h3>
 <form method="post" action="/logout"><button class="btn" type="submit">Sign out everywhere</button></form>
+<h3>Need help?</h3>
+<a class="btn" href="/support">Contact support</a>
 ${me.admin ? "" : `<p class="fine" style="margin:18px 0 0;text-align:center"><a href="/account/delete" style="color:var(--dim)">Delete account</a></p>`}
 `)}`);
 }
@@ -674,6 +676,8 @@ const HQA_PRIVACY = hqaPage("Privacy · Total HQ", `
 <p>Each HQ site sets one cookie that keeps you signed in for 90 days, plus a small one that stops us counting the same visit twice in a day. Nothing else.</p>
 <h2>Emails</h2>
 <p>We email you when you ask to reset your password. We only send anything else if you asked for updates, and every update has a way to stop them.</p>
+<h2>Support requests</h2>
+<p>When you contact support we keep your email, the topic and the messages so we can help. Requests we’ve closed are deleted after a year.</p>
 <h2>Deleting your account</h2>
 <p>Delete your account from the bottom of <a href="/account">your account</a> page. It’s switched off and hidden from everyone right away, then your account, photo and visit history are erased after 30 days. Sign back in before then if you change your mind.</p>
 <h2>Age</h2>
@@ -691,6 +695,7 @@ async function hqaAdmin(request, env, url) {
   const mm = /^\/admin\/m\/([A-Za-z0-9_-]{6,40})(?:\/([a-z]+))?$/.exec(path);
   if (mm) return hqmMember(request, env, url, me, mm[1], mm[2]);
   if (path === "/admin/log") return hqmLogPage(env);
+  if (path === "/admin/support" || path.startsWith("/admin/support/")) return hqsAdmin(request, env, url, me, path);
   let note = "", link = null;
   if (request.method === "POST" && path === "/admin/add") {
     const f = await hqaForm(request), email = String(f.get("email") || "").trim().toLowerCase();
@@ -751,9 +756,9 @@ async function hqaAdmin(request, env, url) {
   const days = Array.from({ length: 14 }, (_, i) => since(i));
   const name = { "total-hq": "Total HQ", "slam-hq": "Slam", "slapshot-hq": "Slapshot", "touchdown-hq": "Touchdown", "futbol-hq": "Futbol", "moonshot-hq": "Moonshot" };
   const how = Object.fromEntries(methods.results.map(x => [x.method, x.n]));
-  return hqmShell("Overview", "overview", `
+  return hqmShell(env, "Overview", "overview", `
 <h1>WHO'S <span>IN</span></h1>
-<form method="get" action="/admin/members" style="margin-top:6px"><input type="search" name="q" placeholder="Find a member: email, username or name" autocapitalize="none" spellcheck="false" aria-label="Find a member"></form>
+<form method="get" action="/admin/members" style="margin-top:6px">${hqmSearch("", "Find a member")}</form>
 <div class="stats">
   <div class="stat"><b>${n(tot)}</b><span>accounts</span></div>
   <div class="stat"><b>${n(wk)}</b><span>new in the last 7 days</span></div>
@@ -1010,6 +1015,7 @@ async function hqaAuth(request, env, ctx, url) {
   if (path === "/auth/welcome") return hqaWelcome(request, env, url);
   if (path === "/auth/2fa") return hqtPrompt(request, env, url);
   if (path === "/auth/restore") return hqdRestore(request, env, url);
+  if (path === "/support" || path.startsWith("/support/")) { const r = await hqsPublic(request, env, url, path); if (r) return r; }
   if (path === "/auth/password" && post) return hqaPassword(request, env, url);
   if (path === "/auth/setup") return hqaSetup(request, env, url);
   if (path === "/signup") return hqaSignup(request, env, url);

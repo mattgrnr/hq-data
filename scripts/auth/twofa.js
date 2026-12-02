@@ -123,7 +123,7 @@ ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
   <input id="code" class="code" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" maxlength="11" required autofocus style="letter-spacing:.2em">
   <button class="btn go" type="submit">Sign in</button>
 </form>
-<p class="fine">Lost your phone? Enter one of your backup codes instead. No backup codes either? Email <a href="mailto:support@total-hq.com">support@total-hq.com</a> from your account's address.</p>
+<p class="fine">Lost your phone? Enter one of your backup codes instead. No backup codes either? <a href="/support?topic=twostep">Contact support</a>.</p>
 <a class="btn quiet" href="/login">Cancel</a>`);
 }
 async function hqtPrompt(request, env, url) {
