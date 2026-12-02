@@ -97,7 +97,7 @@ async function hqlPull(env, ctx, sp, key) {
   const events = lists.flat().filter(x => x.e && x.e.live).map(x => Object.assign(hqlSlim(x.e), { lg: x.k })).filter(e => e.rows.length);
   const feed = await (early || hqlScoreFeed(env, HQL_SPORTS[sp].filter(k => events.some(e => e.lg === k))));
   hqlScores(events, feed);
-  const sd = { n: feed.length, st: feed.st, keys: feed[0] ? Object.keys(feed[0]) : [], rows: feed.slice(0, 6).map(x => { const o = {}; for (const [k, v] of Object.entries(x)) if (typeof v !== "object" || v === null) o[k] = v; else o[k] = JSON.stringify(v).slice(0, 200); return o; }) };
+  const sd = { n: feed.length, st: feed.st, keys: feed[0] ? Object.keys(feed[0]) : [], rows: feed.filter(x => x.live || (x.status && x.status !== "upcoming")).slice(0, 8).map(x => { const o = {}; for (const k of ["id","home_team","away_team","commence_time","live","status","home_score","away_score","period","clock","state_updated_at"]) o[k] = x[k]; return o; }) };
   const body = JSON.stringify({ at: Date.now(), events, sd });
   await caches.default.put(key, new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } }));
   return body;
