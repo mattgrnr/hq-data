@@ -82,21 +82,27 @@ function hqdPage(me, owned, member, error) {
 ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
 <p class="lede">Your account is switched off right away and deleted for good after ${HQD_DAYS} days. Sign back in before then to keep it.</p>
 <h2>You’ll lose</h2>
-<ul class="prose">${lose.map(x => `<li>${hqaEsc(x)}</li>`).join("")}</ul>
-<p class="fine">Deleting doesn’t refund any time or payment left on your membership.</p>
-${proof === "stale" ? `<p class="prose">For your security, sign in again to delete your account.</p>
+<ul style="margin:8px 0 0;padding-left:20px;color:var(--dim);line-height:1.6">${lose.map(x => `<li>${hqaEsc(x)}</li>`).join("")}</ul>
+<p class="fine" style="margin:8px 0 0">Deleting doesn’t refund any time or payment left on your membership.</p>
+<h2>Not ready to leave?</h2>
+<p class="prose" style="margin:6px 0 0">Getting too many emails? <a href="/account#updates">Turn off updates</a>. Taking a break? Just <a href="/account#security">sign out</a> and come back any time.</p>
+<style>summary::-webkit-details-marker{display:none}</style>
+<details style="margin-top:26px"${error ? " open" : ""}>
+<summary class="btn quiet" style="list-style:none;cursor:pointer;color:var(--dim)">I still want to delete my account</summary>
+<div style="margin-top:10px">
+${proof === "stale" ? `<p class="prose" style="margin:0 0 8px">For your security, sign in again to delete your account.</p>
 <form method="post" action="/account/delete/reauth"><button class="btn" type="submit">Sign in again</button></form>` : `
 <form method="post" action="/account/delete">
-${owned.length ? `<h2>Groups you own</h2>${groups}` : ""}
-${proof === "code" ? `<label class="f" for="dcode" style="margin-top:14px">Code from your authenticator app</label>
+${owned.length ? `<h2 style="margin-top:6px">Groups you own</h2>${groups}` : ""}
+${proof === "code" ? `<label class="f" for="dcode" style="margin-top:12px">Code from your authenticator app</label>
   <input id="dcode" class="code" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="11" required style="letter-spacing:.2em">`
-  : proof === "password" ? `<label class="f" for="dpw" style="margin-top:14px">Your password</label>
+  : proof === "password" ? `<label class="f" for="dpw" style="margin-top:12px">Your password</label>
   <input id="dpw" type="password" name="password" autocomplete="current-password" required>` : ""}
-  <label class="check" style="margin-top:14px"><input type="checkbox" name="sure" value="yes" required><span>Delete my account in ${HQD_DAYS} days</span></label>
+  <label class="check" style="margin-top:12px"><input type="checkbox" name="sure" value="yes" required><span>Delete my account in ${HQD_DAYS} days</span></label>
   <button class="btn quiet" type="submit" style="color:var(--hq)">Delete my account</button>
 </form>`}
-<h2>Not ready to leave?</h2>
-<p class="prose">Getting too many emails? <a href="/account#updates">Turn off updates</a>. Taking a break? Just <a href="/account#security">sign out</a> and come back any time.</p>`);
+</div>
+</details>`);
 }
 async function hqdDelete(request, env, url, path, me) {
   await hqdReady(env); await hqgSchema(env);
