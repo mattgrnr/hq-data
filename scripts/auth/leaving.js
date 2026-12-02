@@ -85,7 +85,7 @@ ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
 <ul style="margin:8px 0 0;padding-left:20px;color:var(--dim);line-height:1.6">${lose.map(x => `<li>${hqaEsc(x)}</li>`).join("")}</ul>
 <p class="fine" style="margin:8px 0 0">Deleting doesn’t refund any time or payment left on your membership.</p>
 <h2>Not ready to leave?</h2>
-<p class="prose" style="margin:6px 0 0">Getting too many emails? <a href="/account#updates">Turn off updates</a>. Taking a break? Just <a href="/account#security">sign out</a> and come back any time.</p>
+<p class="prose" style="margin:6px 0 0">Getting too many emails? <a href="/account#updates">Turn off updates</a>. Taking a break? Just <a href="/account#security">sign out</a> and come back any time. Something not working? <a href="/support">Tell us</a>.</p>
 <style>summary::-webkit-details-marker{display:none}.danger{margin-top:12px;padding:14px;border:1px solid rgba(255,77,61,.35);border-radius:12px;background:rgba(255,77,61,.08);font-size:14px;line-height:1.45}.danger .row{display:flex;gap:10px;margin-top:12px}.danger .row .btn{min-height:44px;font-size:15px}</style>
 <details style="margin-top:26px"${error ? " open" : ""}>
 <summary class="btn quiet" style="list-style:none;cursor:pointer;color:var(--dim)">I still want to delete my account</summary>

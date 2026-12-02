@@ -29,6 +29,13 @@ const HQM_CSS = `<style>
 .tabs{display:flex;gap:6px;overflow-x:auto;margin:6px 0 22px;padding-bottom:2px}
 .tabs a{flex:none;padding:8px 14px;border:1px solid var(--rule);border-radius:999px;color:var(--mute);text-decoration:none;font:600 14px 'Space Grotesk',system-ui,sans-serif}
 .tabs a.on{background:var(--paper);color:var(--void);border-color:var(--paper)}
+.tabs .cnt{display:inline-block;min-width:18px;margin-left:4px;padding:1px 6px;border-radius:999px;background:var(--hq);color:#fff;font-size:12px;text-align:center}
+.search{position:relative;margin:4px 0 6px}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}
+.search input{-webkit-appearance:none;appearance:none;width:100%;height:48px;margin:0;padding:0 16px 0 42px;border:1px solid var(--rule);border-radius:999px;background:var(--lift);color:var(--paper);font:500 15px 'Space Grotesk',system-ui,sans-serif}
+.search input::placeholder{color:var(--mute)}
+.search input:focus{outline:none;border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.06)}
+.search input::-webkit-search-cancel-button{-webkit-appearance:none}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
 .chips a{padding:6px 12px;border:1px solid var(--rule);border-radius:999px;color:var(--mute);text-decoration:none;font-size:13px}
 .chips a.on{border-color:var(--hq);color:var(--paper)}
@@ -40,12 +47,15 @@ dl.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0 0;f
 .mrow{display:block;text-decoration:none;color:inherit}
 .log{font-size:13.5px}.log td{vertical-align:top}
 </style>`;
-function hqmNav(tab) {
-  const t = [["overview", "/admin", "Overview"], ["members", "/admin/members", "Members"], ["emails", "/admin/news", "Emails"], ["log", "/admin/log", "Activity"]];
+function hqmNav(tab, open) {
+  const t = [["overview", "/admin", "Overview"], ["members", "/admin/members", "Members"], ["support", "/admin/support", "Support" + (open ? ` <span class="cnt">${open}</span>` : "")], ["emails", "/admin/news", "Emails"], ["log", "/admin/log", "Activity"]];
   return `<div class="top"><a href="/">← Total HQ</a><span>Central time</span></div>
 <nav class="tabs">${t.map(([k, h, l]) => `<a href="${h}"${k === tab ? ' class="on"' : ""}>${l}</a>`).join("")}</nav>`;
 }
-function hqmShell(title, tab, body) { return hqaHtml(hqaPage(title + " · Admin · Total HQ", HQM_CSS + hqmNav(tab) + body, true)); }
+function hqmSearch(q, ph) {
+  return `<div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" name="q" value="${hqaEsc(q || "")}" placeholder="${ph || "Search email, username or name"}" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Search members"></div>`;
+}
+async function hqmShell(env, title, tab, body) { return hqaHtml(hqaPage(title + " · Admin · Total HQ", HQM_CSS + hqmNav(tab, await hqsOpenCount(env).catch(() => 0)) + body, true)); }
 function hqmLinkBox(link) {
   return link ? `<div class="note ok"><b>Link for ${hqaEsc(link.email)}</b> (works once, for 7 days). Send it to them yourself, by text or DM:
 <input type="text" readonly value="${hqaEsc(link.url)}" onclick="this.select()" style="margin-top:8px;font-size:13px;height:40px">
@@ -82,12 +92,10 @@ async function hqmMembers(env, url, note, link) {
     FROM users u ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY u.created_at DESC LIMIT 200`).bind(...binds).all();
   const unsent = (await db.prepare("SELECT COUNT(*) n FROM users WHERE pw_hash IS NULL AND google_sub IS NULL AND apple_sub IS NULL AND welcomed IS NULL").first()).n;
   const qs = (f) => "/admin/members?f=" + f + (q ? "&q=" + encodeURIComponent(q) : "");
-  return hqmShell("Members", "members", `
+  return hqmShell(env, "Members", "members", `
 <h1>MEM<span>BERS</span></h1>
 ${note ? `<p class="note" role="alert">${hqaEsc(note)}</p>` : ""}${hqmLinkBox(link)}
-<form method="get" action="/admin/members"><input type="hidden" name="f" value="${fk}">
-  <input type="search" name="q" value="${hqaEsc(q)}" placeholder="Search email, username or name" autocapitalize="none" spellcheck="false" aria-label="Search members">
-</form>
+<form method="get" action="/admin/members"><input type="hidden" name="f" value="${fk}">${hqmSearch(q)}</form>
 <div class="chips">${HQM_FILTERS.map(([k, l]) => `<a href="${qs(k)}"${k === fk ? ' class="on"' : ""}>${l}</a>`).join("")}</div>
 <p class="fine">${results.length}${results.length === 200 ? "+" : ""} member${results.length === 1 ? "" : "s"}. Tap one to help them.</p>
 <table><thead><tr><th>Member</th><th>Plan</th><th>Last seen</th></tr></thead><tbody>
@@ -113,14 +121,14 @@ ${unsent ? `<h2>Welcome emails</h2>
 const HQM_ACTS = {
   m1: "Added 1 month", y1: "Added 1 year", life: "Made lifetime", end: "Ended free time",
   link: "Made a setup link", signout: "Signed out everywhere", twofa: "Turned off 2-step",
-  restore: "Cancelled deletion", suspend: "Suspended", unsuspend: "Unsuspended", note: "Added a note",
+  restore: "Cancelled deletion", reply: "Replied to support", suspend: "Suspended", unsuspend: "Unsuspended", note: "Added a note",
   add: "Added member", welcome: "Sent welcome emails",
 };
 async function hqmMember(request, env, url, me, id, act) {
   await hqtReady(env); await hqdReady(env); await hqmReady(env); await hqgSchema(env);
   const db = env.ACCOUNTS, now = Date.now();
   let u = await db.prepare("SELECT * FROM users WHERE id = ?").bind(id).first();
-  if (!u) return hqmShell("Not found", "members", `<h1>NOT <span>FOUND</span></h1><p class="lede">That member doesn't exist, or their account has been erased.</p><a class="btn" href="/admin/members">Back to members</a>`);
+  if (!u) return hqmShell(env, "Not found", "members", `<h1>NOT <span>FOUND</span></h1><p class="lede">That member doesn't exist, or their account has been erased.</p><a class="btn" href="/admin/members">Back to members</a>`);
   const page = "/admin/m/" + u.id;
   let note = "", error = "", link = null;
   if (request.method === "POST" && act) {
@@ -176,7 +184,7 @@ async function hqmMember(request, env, url, me, id, act) {
   const ways = [u.google_sub ? "Google" : "", u.apple_sub ? "Apple" : "", u.pw_hash ? "Password" : ""].filter(Boolean);
   const siteName = { "total-hq": "Total HQ", "slam-hq": "Slam", "slapshot-hq": "Slapshot", "touchdown-hq": "Touchdown", "futbol-hq": "Futbol", "moonshot-hq": "Moonshot" };
   const btn = (a, label, extra, confirm) => `<form method="post" action="${page}/${a}"${confirm ? ` onsubmit="return confirm('${confirm}')"` : ""}>${extra || ""}<button class="btn" type="submit">${label}</button></form>`;
-  return hqmShell(u.username || u.email, "members", `
+  return hqmShell(env, u.username || u.email, "members", `
 <a href="/admin/members" style="color:var(--mute);font-size:14px">← All members</a>
 <h1 style="margin-top:8px;word-break:break-word">${hqaEsc((u.username || "no username").toUpperCase())}</h1>
 <div>${u.admin ? '<span class="badge">ADMIN</span>' : ""}<span class="badge${u.free_until > now ? " y" : ""}">${hqaEsc(hqmPlan(u).toUpperCase())}</span>${has2 ? '<span class="badge g">2-STEP ON</span>' : '<span class="badge">2-STEP OFF</span>'}${leaving ? `<span class="badge r">LEAVING ${hqaEsc(hqmFmt(leaving.delete_at).toUpperCase())}</span>` : ""}${susp ? '<span class="badge r">SUSPENDED</span>' : ""}</div>
@@ -211,7 +219,7 @@ ${u.admin || susp ? "" : `<form method="post" action="${page}/suspend" onsubmit=
 <h2>Groups</h2>
 ${r(groups).length ? `<p class="prose" style="margin:6px 0 0">${r(groups).map(g => hqaEsc(g.name) + (g.own ? " (owner)" : "")).join(" · ")}</p>` : `<p class="fine">Not in any groups.</p>`}
 <h2>Notes</h2>
-<form method="post" action="${page}/note"><textarea name="body" rows="3" maxlength="1000" placeholder="Private. Only admins see this, e.g. Verified by email 12/1." aria-label="New note" style="width:100%"></textarea><button class="btn" type="submit">Save note</button></form>
+<form method="post" action="${page}/note"><textarea name="body" rows="3" maxlength="1000" placeholder="Private. Only admins see this, e.g. Verified by email 12/1." aria-label="New note"></textarea><button class="btn" type="submit">Save note</button></form>
 ${r(notes).map(n => `<p class="prose" style="margin:10px 0 0"><span style="color:var(--mute);font-size:13px">${hqaEsc(hqmWhen(n.at))} · ${hqaEsc(n.who || "admin")}</span><br>${hqaEsc(n.body)}</p>`).join("")}
 <h2>History</h2>
 ${r(log).length ? `<table class="log"><tbody>${r(log).map(l => `<tr><td style="white-space:nowrap;color:var(--mute)">${hqaEsc(hqmWhen(l.at))}</td><td>${hqaEsc(HQM_ACTS[l.action] || l.action)}${l.detail ? " · " + hqaEsc(l.detail) : ""} <span style="color:var(--mute)">by ${hqaEsc(l.who || "admin")}</span></td></tr>`).join("")}</tbody></table>` : `<p class="fine">No admin actions yet.</p>`}`);
@@ -221,7 +229,7 @@ ${r(log).length ? `<table class="log"><tbody>${r(log).map(l => `<tr><td style="w
 async function hqmLogPage(env) {
   await hqmReady(env);
   const { results } = await env.ACCOUNTS.prepare("SELECT l.at, l.action, l.detail, l.user_id, COALESCE(m.username, m.email) member, COALESCE(a.username, a.email) who FROM admin_log l LEFT JOIN users m ON m.id = l.user_id LEFT JOIN users a ON a.id = l.admin_id ORDER BY l.at DESC LIMIT 200").all();
-  return hqmShell("Activity", "log", `
+  return hqmShell(env, "Activity", "log", `
 <h1>ACTI<span>VITY</span></h1>
 <p class="lede">Every admin action, newest first.</p>
 ${results.length ? `<table class="log"><thead><tr><th>When</th><th>What</th></tr></thead><tbody>${results.map(l => `<tr><td style="white-space:nowrap;color:var(--mute)">${hqaEsc(hqmWhen(l.at))}</td><td>${hqaEsc(HQM_ACTS[l.action] || l.action)}${l.member ? ` · <a href="/admin/m/${hqaEsc(l.user_id)}">${hqaEsc(l.member)}</a>` : l.user_id ? " · (erased account)" : ""}${l.detail ? " · " + hqaEsc(l.detail) : ""} <span style="color:var(--mute)">by ${hqaEsc(l.who || "admin")}</span></td></tr>`).join("")}</tbody></table>` : `<p class="fine">Nothing yet.</p>`}`);
