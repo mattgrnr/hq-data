@@ -165,7 +165,7 @@ async function hqdDelete(request, env, url, path, me) {
 async function hqdErase(env, u) {
   const db = env.ACCOUNTS;
   await hqgForget(env, u.id);
-  await hqtReady(env);
+  await hqtReady(env); await hqmReady(env);
   await db.batch([
     db.prepare("DELETE FROM totp WHERE user_id = ?").bind(u.id),
     db.prepare("DELETE FROM totp_move WHERE user_id = ?").bind(u.id),
@@ -178,6 +178,8 @@ async function hqdErase(env, u) {
     db.prepare("DELETE FROM setup WHERE user_id = ?").bind(u.id),
     db.prepare("DELETE FROM attempts WHERE email = ?").bind(u.email),
     db.prepare("DELETE FROM photos WHERE user_id = ?").bind(u.id),
+    db.prepare("DELETE FROM admin_notes WHERE user_id = ?").bind(u.id),
+    db.prepare("DELETE FROM suspended WHERE user_id = ?").bind(u.id),
     db.prepare("DELETE FROM users WHERE id = ? AND admin = 0").bind(u.id),
     db.prepare("DELETE FROM leaving WHERE user_id = ?").bind(u.id),
   ]);

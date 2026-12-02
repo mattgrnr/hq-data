@@ -109,6 +109,7 @@ async function hqtFinish(env, url, userId, next, cookies) {
 }
 // signed in for real, unless the account is waiting to be deleted: then it's keep-or-leave first
 async function hqtIn(env, url, userId, next, cookies) {
+  if (await hqmSuspended(env, userId)) return hqaLogin(url, next, "This account is suspended. Email support@total-hq.com if you think that's a mistake.");
   if (await hqdLeaving(env, userId)) return hqdHold(env, userId, next, cookies);
   return hqaContinue(env, url, userId, next, [...(cookies || []), ...await hqaStartSession(env, userId, "total-hq")]);
 }

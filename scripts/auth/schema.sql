@@ -102,3 +102,8 @@ CREATE TABLE IF NOT EXISTS mfa (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NU
 CREATE TABLE IF NOT EXISTS leaving (user_id TEXT PRIMARY KEY, delete_at INTEGER NOT NULL, asked_at INTEGER NOT NULL);
 -- a sign-in to an account on its way out, waiting on Keep my account (15 minutes)
 CREATE TABLE IF NOT EXISTS restore (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, next TEXT, expires_at INTEGER NOT NULL);
+-- admin (scripts/auth/admin.js creates these itself): every admin action, private notes per member, suspended accounts
+CREATE TABLE IF NOT EXISTS admin_log (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, admin_id TEXT NOT NULL, user_id TEXT, action TEXT NOT NULL, detail TEXT);
+CREATE INDEX IF NOT EXISTS admin_log_user ON admin_log(user_id, at);
+CREATE TABLE IF NOT EXISTS admin_notes (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL, at INTEGER NOT NULL, admin_id TEXT NOT NULL, body TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS suspended (user_id TEXT PRIMARY KEY, at INTEGER NOT NULL, reason TEXT);
