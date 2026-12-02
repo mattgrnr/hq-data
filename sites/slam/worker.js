@@ -1292,7 +1292,7 @@ function myBest(all){
   return top;
 }
 function boardData(){ return typeof BOARD !== "undefined" && BOARD && BOARD.props ? BOARD : (typeof PRO !== "undefined" && PRO && PRO.props ? PRO : null); }
-function capFirst(t){ t = String(t); return t.charAt(0).toUpperCase()+t.slice(1); }
+function capFirst(t){ t = String(t); return /^[a-z][a-z ]/.test(t) ? t.charAt(0).toUpperCase()+t.slice(1) : t; }
 function bookPick(o, kk){
   const bd = boardData(), b = bd && bd.props;
   if(!b || !o) return null;
