@@ -2138,6 +2138,12 @@ function pair(e,ov,un){
   var r=ov||un;
   return '<div class="hql-r"><span>'+esc(r.d)+'<small>'+esc(r.pt+" "+W[r.m])+'</small></span><div class="hql-ou">'+(ov?chip(e,ov,"Over"):"")+(un?chip(e,un,"Under"):"")+'</div></div>';
 }
+// a board's game card opens its live lines here: matched by team (DET or "Detroit Pistons", accents ignored)
+window.hqLiveOpen=function(home,away){
+  function n(t){return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();}
+  function same(x,full,ab){x=n(x);return x&&(x===n(ab)||x===n(full)||n(full).indexOf(x)>=0||x.indexOf(n(full))>=0);}
+  var e=EV.filter(function(e){return same(home,e.h,e.hk)&&same(away,e.a,e.ak);})[0];
+  if(!e)return false;OPEN=e.id;sheet();return true;};
 function sheet(){
   var s=document.getElementById("hql-sheet");
   if(OPEN==null){if(s)s.remove();document.body.style.overflow="";return;}

@@ -466,6 +466,9 @@ body{padding-bottom:84px}
 #app .row:has(.bk-off.fin){opacity:.55}
 #app .gcard.gc-fin{opacity:.6}
 #app .gc-closed{margin-top:8px;font-size:12px;color:var(--faint)}
+#app .gc-live{margin-top:10px;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,77,61,.55);background:rgba(255,77,61,.1);color:#ff6b5a;font:700 13px/1 inherit;cursor:pointer}
+#app .gc-live::before{content:"";width:7px;height:7px;border-radius:50%;background:#ff4d3d}
+#app .gc-livemsg{display:block;margin-top:6px;font-size:12px;color:var(--faint)} #app .gc-livemsg[hidden]{display:none}
 #plbar .pl-gone{opacity:.6}
 #plbar .pl-gone b{text-decoration:line-through}
 #plbar .pl-quiet{color:var(--faint)}
@@ -1059,7 +1062,8 @@ function gCard(g){
   const score = p.hs.toFixed(1)+' – '+p.as.toFixed(1);
   let h = '<div class="gcard'+(open?" open":"")+(st !== "pre" ? " gc-off" : "")+(st === "final" ? " gc-fin" : "")+'" data-gid="'+esc(g.id)+'">'
     + '<div class="gc-top"><div class="gc-teams">'+(GKIND === "soccer" ? esc(g.home)+' <span>v</span> '+esc(g.away) : esc(g.away)+' <span>@</span> '+esc(g.home))+'</div><div class="gc-when">'+(st !== "pre" ? gTag(st, sx) : esc(g.when||""))+'</div></div>'
-    + (st !== "pre" ? '<div class="gc-closed">Game started · these bets can\\'t be added anymore</div>' : '')
+    + (st === "live" ? '<button type="button" class="gc-live" data-h="'+esc(g.home)+'" data-a="'+esc(g.away)+'">Live odds</button><span class="gc-livemsg" hidden>No live lines for this game right now</span>'
+       : '')
     + (g.lg ? '<div class="gc-lg">'+esc(g.lg)+'</div>' : '')
     + gWinBar(g)
     + '<div class="gc-proj">Projected <b>'+(GKIND === "soccer" ? esc(g.home)+' '+score+' '+esc(g.away) : esc(g.away)+' '+p.as.toFixed(1)+' – '+p.hs.toFixed(1)+' '+esc(g.home))+'</b></div>';
@@ -1114,6 +1118,8 @@ function wireGames(){
   document.querySelectorAll(".g-days button").forEach(b=> b.onclick = ()=>{ const d = +b.dataset.day; if(d !== gDay()) gSetDay(d); });
   document.querySelectorAll(".gcard").forEach(el=> el.onclick = (e)=>{
     if(e.target.closest(".row, .gc-all, .tp")) return;
+    const lv = e.target.closest(".gc-live");
+    if(lv){ if(!(window.hqLiveOpen && hqLiveOpen(lv.dataset.h, lv.dataset.a))){ const m = lv.nextElementSibling; if(m) m.hidden = false; } return; }
     GOPEN[el.dataset.gid] = !GOPEN[el.dataset.gid]; render();
   });
   document.querySelectorAll(".gc-all").forEach(b=> b.onclick = ()=>{
@@ -2547,6 +2553,12 @@ function pair(e,ov,un){
   var r=ov||un;
   return '<div class="hql-r"><span>'+esc(r.d)+'<small>'+esc(r.pt+" "+W[r.m])+'</small></span><div class="hql-ou">'+(ov?chip(e,ov,"Over"):"")+(un?chip(e,un,"Under"):"")+'</div></div>';
 }
+// a board's game card opens its live lines here: matched by team (DET or "Detroit Pistons", accents ignored)
+window.hqLiveOpen=function(home,away){
+  function n(t){return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();}
+  function same(x,full,ab){x=n(x);return x&&(x===n(ab)||x===n(full)||n(full).indexOf(x)>=0||x.indexOf(n(full))>=0);}
+  var e=EV.filter(function(e){return same(home,e.h,e.hk)&&same(away,e.a,e.ak);})[0];
+  if(!e)return false;OPEN=e.id;sheet();return true;};
 function sheet(){
   var s=document.getElementById("hql-sheet");
   if(OPEN==null){if(s)s.remove();document.body.style.overflow="";return;}
