@@ -2625,20 +2625,8 @@ ${card("security", "Security", sub(me.method === "password" ? "Email and passwor
 <a class="btn" href="/account/2fa">${me.totp ? "Manage 2-step sign-in" : "Turn on 2-step sign-in"}</a>
 <h3>Sign out</h3>
 <form method="post" action="/logout"><button class="btn" type="submit">Sign out everywhere</button></form>
-<h3>Delete account</h3>
-${me.admin ? `<p class="lede" style="margin:0;font-size:14px">This is the admin account, so it can't be deleted.</p>` : `<p class="lede" style="margin:0 0 6px;font-size:14px">This removes your account, your photo and your visit history right away. It can't be undone.</p>
-<form method="post" action="/account/delete" id="delf"><input type="hidden" name="sure" value="">
-  <label class="f" for="delmail">Type your email to confirm</label>
-  <input id="delmail" type="email" name="confirm" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${hqaEsc(me.email)}">
-  <button class="btn quiet" type="button" id="delgo" style="color:var(--hq)" disabled>Delete my account</button>
-  <div class="danger" id="delsure" hidden role="alertdialog" aria-labelledby="delq"><b id="delq">Are you sure?</b> Your account is deleted for good. This can't be undone.
-    <div class="row"><button class="btn" type="button" id="delno">Cancel</button><button class="btn go" type="submit" id="delyes">Delete</button></div></div>
-</form>
-<script>(function(){ var f=document.getElementById('delf'), m=document.getElementById('delmail'), go=document.getElementById('delgo'), box=document.getElementById('delsure'), want=${JSON.stringify(String(me.email || "").toLowerCase()).replace(/</g, "\\u003c")};
-  m.oninput=function(){ go.disabled = m.value.trim().toLowerCase() !== want; if (go.disabled) box.hidden = true; };
-  go.onclick=function(){ box.hidden=false; go.hidden=true; document.getElementById('delno').focus(); };
-  document.getElementById('delno').onclick=function(){ box.hidden=true; go.hidden=false; go.focus(); };
-  f.onsubmit=function(){ f.sure.value='yes'; }; })();</script>`}`)}`);
+${me.admin ? "" : `<p class="fine" style="margin:18px 0 0;text-align:center"><a href="/account/delete" style="color:var(--dim)">Delete account</a></p>`}
+`)}`);
 }
 // "GMT-6" for a zone, right now
 function hqaOffset(z) {
@@ -2650,6 +2638,7 @@ async function hqaAccount(request, env, url, path) {
   const db = env.ACCOUNTS;
   me.totp = await hqtOn(env, me.id);
   if (path === "/account/2fa" || path.startsWith("/account/2fa/")) return hqtAccount(request, env, url, path, me);
+  if (path === "/account/delete" || path === "/account/delete/reauth") return hqdDelete(request, env, url, path, me);
   if (path === "/account/updates" && request.method === "POST") {
     const on = (await hqaForm(request)).get("on") === "1" ? 1 : 0;
     await db.prepare("UPDATE users SET opt_in = ? WHERE id = ?").bind(on, me.id).run();
@@ -2699,29 +2688,6 @@ async function hqaAccount(request, env, url, path) {
     await db.prepare("UPDATE users SET prefs = ? WHERE id = ?").bind(JSON.stringify(p), me.id).run();
     return hqaHtml(hqaAccountPage({ ...me, prefs: JSON.stringify(p) }, "Saved. Your settings follow you to any device you sign in on.", null, part === "region" ? "region" : "betting"));
   }
-  if (path === "/account/delete" && request.method === "POST") {
-    // the admin account runs the sites: it can't be deleted from the web, however the request is made
-    if (me.admin) return hqaHtml(hqaAccountPage(me, null, "The admin account can't be deleted.", "security"), 403);
-    // two checks: they typed their own email, then said yes to Are you sure
-    const df = await hqaForm(request);
-    if (df.get("sure") !== "yes" || String(df.get("confirm") || "").trim().toLowerCase() !== String(me.email || "").toLowerCase())
-      return hqaHtml(hqaAccountPage(me, null, "Type your account email exactly to delete it.", "security"), 400);
-    await hqgForget(env, me.id);
-    await db.batch([
-      db.prepare("DELETE FROM totp WHERE user_id = ?").bind(me.id),
-      db.prepare("DELETE FROM mfa WHERE user_id = ?").bind(me.id),
-      db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(me.id),
-      db.prepare("DELETE FROM visits WHERE user_id = ?").bind(me.id),
-      db.prepare("DELETE FROM handoffs WHERE user_id = ?").bind(me.id),
-      db.prepare("DELETE FROM codes WHERE email = ?").bind(me.email),
-      db.prepare("DELETE FROM setup WHERE user_id = ?").bind(me.id),
-      db.prepare("DELETE FROM attempts WHERE email = ?").bind(me.email),
-      db.prepare("DELETE FROM photos WHERE user_id = ?").bind(me.id),
-      db.prepare("DELETE FROM users WHERE id = ?").bind(me.id),
-    ]);
-    return hqaHtml(hqaPage("Account deleted · Total HQ", `<h1>ACCOUNT <span>DELETED</span></h1>
-<p class="lede">Your account and visit history are gone. Thanks for trying HQ.</p><a class="btn" href="/login">Back to sign-in</a>`), 200, [hqaCookie("hq_s", "", 0)]);
-  }
   return hqaHtml(hqaAccountPage(me));
 }
 
@@ -2756,7 +2722,7 @@ const HQA_TERMS = hqaPage("Terms of Use · Total HQ", `
 <h2>Changes</h2>
 <p>We may update these terms. If the change matters, we’ll ask you to agree again before you keep using HQ. The date at the top shows the latest version.</p>
 <h2>Ending your account</h2>
-<p>You can delete your account any time under Security in <a href="/account">your account</a>. See the <a href="/privacy">privacy page</a> for what we keep and what we delete.</p>
+<p>You can delete your account any time from the bottom of <a href="/account">your account</a> page. It’s switched off right away and deleted for good after 30 days; sign back in before then to keep it. See the <a href="/privacy">privacy page</a> for what we keep and what we delete.</p>
 <h2>Questions</h2>
 <p>Email <a href="mailto:support@total-hq.com">support@total-hq.com</a>.</p>
 </div>
@@ -2787,7 +2753,7 @@ const HQA_PRIVACY = hqaPage("Privacy · Total HQ", `
 <h2>Emails</h2>
 <p>We email you when you ask to reset your password. We only send anything else if you asked for updates, and every update has a way to stop them.</p>
 <h2>Deleting your account</h2>
-<p>Go to <a href="/account">your account</a> and open Security to delete it. Your account, photo and visit history are removed right away.</p>
+<p>Delete your account from the bottom of <a href="/account">your account</a> page. It’s switched off and hidden from everyone right away, then your account, photo and visit history are erased after 30 days. Sign back in before then if you change your mind.</p>
 <h2>Age</h2>
 <p>HQ is for people 21 and older. Gambling problem? Call <a href="tel:18004264537">1-800-GAMBLER</a>.</p>
 <h2>Questions</h2>
@@ -2836,8 +2802,8 @@ async function hqaAdmin(request, env, url) {
     const u = await db.prepare("SELECT id, email FROM users WHERE id = ?").bind(String((await hqaForm(request)).get("id") || "")).first();
     if (u) link = { email: u.email, url: await hqaMakeLink(env, url, u.id, 24 * 7) };
   }
-  await hqtReady(env);
-  const members = (await db.prepare("SELECT id, email, method, created_at, last_seen, free_until, welcomed, admin, pw_hash IS NOT NULL has_pw, apple_sub IS NOT NULL OR google_sub IS NOT NULL has_sso, EXISTS (SELECT 1 FROM totp t WHERE t.user_id = users.id AND t.on_at IS NOT NULL) two FROM users ORDER BY created_at DESC LIMIT 500").all()).results;
+  await hqtReady(env); await hqdReady(env);
+  const members = (await db.prepare("SELECT id, email, method, created_at, last_seen, free_until, welcomed, admin, pw_hash IS NOT NULL has_pw, apple_sub IS NOT NULL OR google_sub IS NOT NULL has_sso, EXISTS (SELECT 1 FROM totp t WHERE t.user_id = users.id AND t.on_at IS NOT NULL) two, (SELECT delete_at FROM leaving l WHERE l.user_id = users.id) gone FROM users ORDER BY created_at DESC LIMIT 500").all()).results;
   const unsent = members.filter(m => !m.has_pw && !m.has_sso && !m.welcomed).length;
   const fmt = t => t ? new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "2-digit", timeZone: "America/Chicago" }) : "";
   const since = d => hqaDay(now - d * 864e5);
@@ -2902,7 +2868,7 @@ ${unsent ? `<h2>Welcome emails</h2>
 <h2>Members</h2>
 <table><thead><tr><th>Email</th><th>Joined</th><th>Last seen</th><th>Free until</th><th>Sign-in</th></tr></thead><tbody>
 ${members.map(m => `<tr><td style="word-break:break-all">${hqaEsc(m.email)}</td><td>${fmt(m.created_at)}</td><td>${m.last_seen > m.created_at + 60e3 ? fmt(m.last_seen) : ""}</td><td>${m.free_until >= HQA_FOREVER ? "Forever" : m.free_until > now ? fmt(m.free_until) : ""}</td>
-<td>${m.has_pw || m.has_sso ? "Ready" : (m.welcomed ? "Emailed · " : "") + `<form method="post" action="/admin/link" style="display:inline"><input type="hidden" name="id" value="${hqaEsc(m.id)}"><button class="btn quiet" type="submit" style="margin:0;min-height:0;width:auto;padding:0;text-decoration:underline">Setup link</button></form>`}${m.two ? " · 2-step" + (m.admin ? "" : ` <form method="post" action="/admin/2fa-off" style="display:inline" onsubmit="return confirm('Turn off 2-step for this member? Only do this after they email support from their account address.')"><input type="hidden" name="id" value="${hqaEsc(m.id)}"><button class="btn quiet" type="submit" style="margin:0;min-height:0;width:auto;padding:0;text-decoration:underline">turn off</button></form>`) : ""}</td></tr>`).join("")}
+<td>${m.has_pw || m.has_sso ? "Ready" : (m.welcomed ? "Emailed · " : "") + `<form method="post" action="/admin/link" style="display:inline"><input type="hidden" name="id" value="${hqaEsc(m.id)}"><button class="btn quiet" type="submit" style="margin:0;min-height:0;width:auto;padding:0;text-decoration:underline">Setup link</button></form>`}${m.two ? " · 2-step" + (m.admin ? "" : ` <form method="post" action="/admin/2fa-off" style="display:inline" onsubmit="return confirm('Turn off 2-step for this member? Only do this after they email support from their account address.')"><input type="hidden" name="id" value="${hqaEsc(m.id)}"><button class="btn quiet" type="submit" style="margin:0;min-height:0;width:auto;padding:0;text-decoration:underline">turn off</button></form>`) : ""}${m.gone ? " · leaving " + fmt(m.gone) : ""}</td></tr>`).join("")}
 </tbody></table>`, true));
 }
 
@@ -3138,6 +3104,7 @@ async function hqaAuth(request, env, ctx, url) {
   if (path === "/auth/apple/callback" && post) return hqaAppleBack(request, env, url);
   if (path === "/auth/welcome") return hqaWelcome(request, env, url);
   if (path === "/auth/2fa") return hqtPrompt(request, env, url);
+  if (path === "/auth/restore") return hqdRestore(request, env, url);
   if (path === "/auth/password" && post) return hqaPassword(request, env, url);
   if (path === "/auth/setup") return hqaSetup(request, env, url);
   if (path === "/signup") return hqaSignup(request, env, url);
@@ -3289,6 +3256,11 @@ async function hqtFinish(env, url, userId, next, cookies) {
     await env.ACCOUNTS.prepare("INSERT INTO mfa (token_hash, user_id, next, expires_at) VALUES (?, ?, ?, ?)").bind(await hqaHash(tok), userId, next || "/", Date.now() + 10 * HQA_MIN).run();
     return hqaRedirect("/auth/2fa", [...(cookies || []), hqaCookie("hq_m", tok, 600)]);
   }
+  return hqtIn(env, url, userId, next, cookies);
+}
+// signed in for real, unless the account is waiting to be deleted: then it's keep-or-leave first
+async function hqtIn(env, url, userId, next, cookies) {
+  if (await hqdLeaving(env, userId)) return hqdHold(env, userId, next, cookies);
   return hqaContinue(env, url, userId, next, [...(cookies || []), ...await hqaStartSession(env, userId, "total-hq")]);
 }
 function hqtPromptPage(error) {
@@ -3321,7 +3293,7 @@ async function hqtPrompt(request, env, url) {
     return hqaHtml(hqtPromptPage("That code isn't right. Codes change every 30 seconds, so use the newest one."), 400);
   }
   await db.prepare("DELETE FROM mfa WHERE token_hash = ? OR expires_at < ?").bind(p.token_hash, now).run();
-  return hqaContinue(env, url, p.user_id, p.next, [hqaCookie("hq_m", "", 0), ...await hqaStartSession(env, p.user_id, "total-hq")]);
+  return hqtIn(env, url, p.user_id, p.next, [hqaCookie("hq_m", "", 0)]);
 }
 
 // ---------- turning it on and off (account → Security) ----------
@@ -3466,6 +3438,198 @@ async function hqtAdminReset(env, id) {
 }
 // ==== /HQ 2-STEP SIGN-IN ====
 
+// ==== HQ LEAVING (scripts/auth/leaving.js, Total HQ only, injected by scripts/auth/inject.py) ====
+// Deleting an account: proved with the 2-step code, the password or a fresh sign-in; groups they own are handed on
+// or deleted; the account is switched off at once and erased after 30 days unless they sign back in and keep it.
+const HQD_DAYS = 30;
+
+async function hqdReady(env) {
+  if (hqdReady.done) return;
+  await env.ACCOUNTS.batch([
+    env.ACCOUNTS.prepare("CREATE TABLE IF NOT EXISTS leaving (user_id TEXT PRIMARY KEY, delete_at INTEGER NOT NULL, asked_at INTEGER NOT NULL)"),
+    env.ACCOUNTS.prepare("CREATE TABLE IF NOT EXISTS restore (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, next TEXT, expires_at INTEGER NOT NULL)"),
+  ]);
+  hqdReady.done = true;
+}
+async function hqdLeaving(env, uid) {
+  await hqdReady(env);
+  return env.ACCOUNTS.prepare("SELECT delete_at FROM leaving WHERE user_id = ?").bind(uid).first();
+}
+function hqdDay(ms) { return new Date(ms).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Chicago" }); }
+async function hqdMail(env, to, subject, text) {
+  if (!env.RESEND_API_KEY) return;
+  await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: "Total HQ <noreply@total-hq.com>", to: [to], subject, text }),
+  }).catch(() => null);
+}
+
+// ---------- signing in to an account that's on its way out: keep it, or leave it be ----------
+async function hqdHold(env, userId, next, cookies) {
+  const tok = hqaToken();
+  await env.ACCOUNTS.prepare("INSERT INTO restore (token_hash, user_id, next, expires_at) VALUES (?, ?, ?, ?)").bind(await hqaHash(tok), userId, next || "/", Date.now() + 15 * HQA_MIN).run();
+  return hqaRedirect("/auth/restore", [...(cookies || []), hqaCookie("hq_r", tok, 900)]);
+}
+async function hqdRestore(request, env, url) {
+  await hqdReady(env);
+  const db = env.ACCOUNTS, tok = hqaCookies(request).hq_r, now = Date.now();
+  const r = tok ? await db.prepare("SELECT r.*, l.delete_at FROM restore r JOIN leaving l ON l.user_id = r.user_id WHERE r.token_hash = ? AND r.expires_at > ?").bind(await hqaHash(tok), now).first() : null;
+  if (!r) return hqaLogin(url, "/", "That sign-in timed out. Sign in again.");
+  if (request.method !== "POST") return hqaHtml(hqaPage("Keep your account? · Total HQ", `
+<h1>KEEP YOUR <span>ACCOUNT?</span></h1>
+<p class="lede">Your account is set to be deleted on <b>${hqaEsc(hqdDay(r.delete_at))}</b>. Keep it and everything comes back as it was.</p>
+<form method="post" action="/auth/restore"><button class="btn go" type="submit">Keep my account</button></form>
+<a class="btn quiet" href="/login">No, let it be deleted</a>
+<p class="fine">Groups you handed to someone else stay theirs. You’re still a member.</p>`));
+  await db.batch([
+    db.prepare("DELETE FROM leaving WHERE user_id = ?").bind(r.user_id),
+    db.prepare("DELETE FROM restore WHERE user_id = ? OR expires_at < ?").bind(r.user_id, now),
+  ]);
+  return hqaContinue(env, url, r.user_id, r.next, [hqaCookie("hq_r", "", 0), ...await hqaStartSession(env, r.user_id, "total-hq")]);
+}
+
+// ---------- the delete page ----------
+async function hqdOwned(env, uid) {
+  const { results } = await env.ACCOUNTS.prepare("SELECT g.id, g.name FROM groups g WHERE g.owner_id = ? ORDER BY g.created_at").bind(uid).all().catch(() => ({ results: [] }));
+  const out = [];
+  for (const g of results || []) {
+    const { results: others } = await env.ACCOUNTS.prepare(
+      "SELECT m.user_id, COALESCE(u.username, m.name) name FROM members m JOIN users u ON u.id = m.user_id WHERE m.group_id = ? AND m.user_id != ? AND NOT EXISTS (SELECT 1 FROM leaving l WHERE l.user_id = m.user_id) ORDER BY m.joined_at"
+    ).bind(g.id, uid).all();
+    out.push({ ...g, others: others || [] });
+  }
+  return out;
+}
+// what proves it's really them: the 2-step code, else the password, else a sign-in from the last 10 minutes
+function hqdProof(me) {
+  if (me.totp) return "code";
+  if (me.has_pw) return "password";
+  return Date.now() - (me.expires_at - HQA_DAYS * 864e5) < 10 * HQA_MIN ? "fresh" : "stale";
+}
+function hqdPage(me, owned, member, error) {
+  const now = Date.now(), proof = hqdProof(me);
+  const plan = me.free_until >= HQA_FOREVER ? "Your lifetime membership"
+    : me.free_until > now ? `Your membership, free until ${hqdDay(me.free_until)}` : "";
+  const lose = [plan, "Your favorites, settings and photo", member ? `Your place in ${member} group${member === 1 ? "" : "s"} and their leaderboards` : ""].filter(Boolean);
+  const groups = owned.map(g => g.others.length ? `
+  <label class="f" for="g_${g.id}">Hand <b>${hqaEsc(g.name)}</b> to</label>
+  <select id="g_${g.id}" name="g_${g.id}">${g.others.map((o, i) => `<option value="${hqaEsc(o.user_id)}"${i ? "" : " selected"}>${hqaEsc(o.name)}</option>`).join("")}<option value="delete">Nobody, delete the group</option></select>`
+    : `<p class="fine" style="margin:8px 0">${hqaEsc(g.name)} has no other members, so it will be deleted.</p>`).join("");
+  return hqaPage("Delete your account · Total HQ", `
+<div class="top"><a href="/account">← Your account</a><span></span></div>
+<h1>DELETE YOUR <span>ACCOUNT</span></h1>
+${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
+<p class="lede">Your account is switched off right away and deleted for good after ${HQD_DAYS} days. Sign back in before then to keep it.</p>
+<h2>You’ll lose</h2>
+<ul style="margin:8px 0 0;padding-left:20px;color:var(--dim);line-height:1.6">${lose.map(x => `<li>${hqaEsc(x)}</li>`).join("")}</ul>
+<p class="fine" style="margin:8px 0 0">Deleting doesn’t refund any time or payment left on your membership.</p>
+<h2>Not ready to leave?</h2>
+<p class="prose" style="margin:6px 0 0">Getting too many emails? <a href="/account#updates">Turn off updates</a>. Taking a break? Just <a href="/account#security">sign out</a> and come back any time.</p>
+<style>summary::-webkit-details-marker{display:none}.danger{margin-top:12px;padding:14px;border:1px solid rgba(255,77,61,.35);border-radius:12px;background:rgba(255,77,61,.08);font-size:14px;line-height:1.45}.danger .row{display:flex;gap:10px;margin-top:12px}.danger .row .btn{min-height:44px;font-size:15px}</style>
+<details style="margin-top:26px"${error ? " open" : ""}>
+<summary class="btn quiet" style="list-style:none;cursor:pointer;color:var(--dim)">I still want to delete my account</summary>
+<div style="margin-top:10px">
+${proof === "stale" ? `<p class="prose" style="margin:0 0 8px">For your security, sign in again to delete your account.</p>
+<form method="post" action="/account/delete/reauth"><button class="btn" type="submit">Sign in again</button></form>` : `
+<form method="post" action="/account/delete">
+${owned.length ? `<h2 style="margin-top:6px">Groups you own</h2>${groups}` : ""}
+${proof === "code" ? `<label class="f" for="dcode" style="margin-top:12px">Code from your authenticator app</label>
+  <input id="dcode" class="code" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="11" required style="letter-spacing:.2em">`
+  : proof === "password" ? `<label class="f" for="dpw" style="margin-top:12px">Your password</label>
+  <input id="dpw" type="password" name="password" autocomplete="current-password" required>` : ""}
+  <label class="check" style="margin-top:12px"><input type="checkbox" name="sure" value="yes" required><span>I understand my account will be deleted for good after ${HQD_DAYS} days</span></label>
+  <button class="btn quiet" type="button" id="dgo" style="color:var(--hq)">Delete my account</button>
+  <div class="danger" id="dsure" hidden role="alertdialog" aria-labelledby="dq"><b id="dq">Are you sure?</b> Your account switches off now and is deleted for good on ${hqaEsc(hqdDay(now + HQD_DAYS * 864e5))}.
+    <div class="row"><button class="btn" type="button" id="dno">Cancel</button><button class="btn go" type="submit">Yes, delete it</button></div></div>
+</form>
+<script>(function(){ var f=document.querySelector('form[action="/account/delete"]'), go=document.getElementById('dgo'), box=document.getElementById('dsure');
+  go.onclick=function(){ if (!f.reportValidity()) return; box.hidden=false; go.hidden=true; document.getElementById('dno').focus(); };
+  document.getElementById('dno').onclick=function(){ box.hidden=true; go.hidden=false; go.focus(); }; })();</script>`}
+</div>
+</details>`);
+}
+async function hqdDelete(request, env, url, path, me) {
+  await hqdReady(env); await hqgSchema(env);
+  const db = env.ACCOUNTS, now = Date.now();
+  if (me.admin) return hqaHtml(hqaAccountPage(me, null, "The admin account can't be deleted.", "security"), 403);
+  if (path === "/account/delete/reauth" && request.method === "POST") {
+    await db.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(me.token_hash).run();
+    return hqaRedirect("/login?next=" + encodeURIComponent("/account/delete"), [hqaCookie("hq_s", "", 0)]);
+  }
+  const owned = await hqdOwned(env, me.id);
+  const member = ((await db.prepare("SELECT COUNT(*) n FROM members WHERE user_id = ?").bind(me.id).first().catch(() => null)) || {}).n || 0;
+  if (request.method !== "POST") return hqaHtml(hqdPage(me, owned, member));
+  const f = await hqaForm(request), proof = hqdProof(me), fail = msg => hqaHtml(hqdPage(me, owned, member, msg), 400);
+  if (f.get("sure") !== "yes") return fail("Tick the box to confirm.");
+  if (proof === "stale") return hqaHtml(hqdPage(me, owned, member), 400);
+  if (proof === "code") {
+    const r = await hqtCheck(env, me.id, f.get("code"));
+    if (r !== "ok") return fail(r === "locked" ? "Too many wrong codes. Try again in 15 minutes." : "That code isn't right.");
+  }
+  if (proof === "password") {
+    const row = await db.prepare("SELECT pw_hash FROM users WHERE id = ?").bind(me.id).first();
+    if (!row || !(await hqaPwCheck(String(f.get("password") || ""), row.pw_hash))) return fail("That password isn't right.");
+  }
+  // groups first: handed to the member they picked, or deleted with everything in them
+  for (const g of owned) {
+    const to = String(f.get("g_" + g.id) || "");
+    const heir = g.others.find(o => o.user_id === to);
+    if (heir) {
+      await db.prepare("UPDATE groups SET owner_id = ? WHERE id = ? AND owner_id = ?").bind(heir.user_id, g.id, me.id).run();
+      const u = await db.prepare("SELECT email FROM users WHERE id = ?").bind(heir.user_id).first();
+      if (u) await hqdMail(env, u.email, "You now own " + g.name + " on Total HQ",
+        "The owner of " + g.name + " left Total HQ and handed the group to you. You can now invite people, remove members or reset the invite link under Manage in the group.\n\nThe leaderboard and posts carry on as before.");
+    } else {
+      await db.batch([
+        db.prepare("DELETE FROM tails WHERE post_id IN (SELECT id FROM posts WHERE group_id = ?)").bind(g.id),
+        db.prepare("DELETE FROM posts WHERE group_id = ?").bind(g.id),
+        db.prepare("DELETE FROM members WHERE group_id = ?").bind(g.id),
+        db.prepare("DELETE FROM groups WHERE id = ?").bind(g.id),
+      ]);
+    }
+  }
+  const at = now + HQD_DAYS * 864e5;
+  await db.batch([
+    db.prepare("INSERT OR REPLACE INTO leaving (user_id, delete_at, asked_at) VALUES (?, ?, ?)").bind(me.id, at, now),
+    db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(me.id),
+  ]);
+  await hqdMail(env, me.email, "Your Total HQ account will be deleted on " + hqdDay(at),
+    "You asked to delete your Total HQ account. It's switched off now and will be deleted for good on " + hqdDay(at) + ".\n\nChanged your mind? Sign in before then and choose Keep my account.\n\nIf you didn't ask for this, sign in now to keep your account and change your password, then email support@total-hq.com.");
+  return hqaHtml(hqaPage("Account deleted · Total HQ", `<h1>ACCOUNT <span>DELETED</span></h1>
+<p class="lede">Your account is switched off and will be deleted for good on <b>${hqaEsc(hqdDay(at))}</b>. Changed your mind? Sign in before then to keep it.</p>
+<a class="btn" href="/login">Back to sign-in</a>`), 200, [hqaCookie("hq_s", "", 0)]);
+}
+
+// ---------- every account past its 30 days, erased (daily) ----------
+async function hqdErase(env, u) {
+  const db = env.ACCOUNTS;
+  await hqgForget(env, u.id);
+  await hqtReady(env);
+  await db.batch([
+    db.prepare("DELETE FROM totp WHERE user_id = ?").bind(u.id),
+    db.prepare("DELETE FROM totp_move WHERE user_id = ?").bind(u.id),
+    db.prepare("DELETE FROM mfa WHERE user_id = ?").bind(u.id),
+    db.prepare("DELETE FROM restore WHERE user_id = ?").bind(u.id),
+    db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(u.id),
+    db.prepare("DELETE FROM visits WHERE user_id = ?").bind(u.id),
+    db.prepare("DELETE FROM handoffs WHERE user_id = ?").bind(u.id),
+    db.prepare("DELETE FROM codes WHERE email = ?").bind(u.email),
+    db.prepare("DELETE FROM setup WHERE user_id = ?").bind(u.id),
+    db.prepare("DELETE FROM attempts WHERE email = ?").bind(u.email),
+    db.prepare("DELETE FROM photos WHERE user_id = ?").bind(u.id),
+    db.prepare("DELETE FROM users WHERE id = ? AND admin = 0").bind(u.id),
+    db.prepare("DELETE FROM leaving WHERE user_id = ?").bind(u.id),
+  ]);
+}
+async function hqdCron(env) {
+  if (!env.ACCOUNTS) return;
+  await hqdReady(env);
+  const { results } = await env.ACCOUNTS.prepare("SELECT u.id, u.email FROM leaving l JOIN users u ON u.id = l.user_id WHERE l.delete_at < ? LIMIT 50").bind(Date.now()).all();
+  for (const u of results || []) await hqdErase(env, u);
+}
+// ==== /HQ LEAVING ====
+
 // ==== HQ GROUPS (scripts/auth/groups.js, Total HQ only; injected by scripts/auth/inject.py) ====
 // Private groups: the owner invites friends by link, members post betslips, anyone can tail one in a tap,
 // and each group keeps its own leaderboard (this week and all time). Slips are graded here from the same
@@ -3479,6 +3643,7 @@ let HQG_READY = false;
 async function hqgSchema(env) {
   if (HQG_READY) return;
   await env.ACCOUNTS.batch([
+    env.ACCOUNTS.prepare("CREATE TABLE IF NOT EXISTS leaving (user_id TEXT PRIMARY KEY, delete_at INTEGER NOT NULL, asked_at INTEGER NOT NULL)"),
     env.ACCOUNTS.prepare("CREATE TABLE IF NOT EXISTS groups (id TEXT PRIMARY KEY, name TEXT NOT NULL, owner_id TEXT NOT NULL, invite TEXT NOT NULL UNIQUE, created_at INTEGER NOT NULL)"),
     env.ACCOUNTS.prepare("CREATE TABLE IF NOT EXISTS members (group_id TEXT NOT NULL, user_id TEXT NOT NULL, name TEXT NOT NULL, joined_at INTEGER NOT NULL, PRIMARY KEY (group_id, user_id))"),
     env.ACCOUNTS.prepare("CREATE INDEX IF NOT EXISTS members_user ON members(user_id)"),
@@ -3596,7 +3761,7 @@ async function hqgGradeOpen(env) {
 }
 function hqgCron(app) {
   const run = app.scheduled;
-  return { ...app, async scheduled(ev, env, ctx) { if (run) await run.call(app, ev, env, ctx); ctx.waitUntil(hqgGradeOpen(env).catch(() => {})); ctx.waitUntil(hqpSetupCron(env).catch(() => {})); ctx.waitUntil(hqnQueued(env).catch(() => {})); ctx.waitUntil(hqaWelcomeCron(env).catch(() => {})); } };
+  return { ...app, async scheduled(ev, env, ctx) { if (run) await run.call(app, ev, env, ctx); ctx.waitUntil(hqgGradeOpen(env).catch(() => {})); ctx.waitUntil(hqpSetupCron(env).catch(() => {})); ctx.waitUntil(hqnQueued(env).catch(() => {})); ctx.waitUntil(hqaWelcomeCron(env).catch(() => {})); ctx.waitUntil(hqdCron(env).catch(() => {})); } };
 }
 
 // an account being deleted: out of every group, and the groups it owns go with it
@@ -3614,14 +3779,14 @@ async function hqgForget(env, uid) {
 // ---------- data ----------
 async function hqgMine(env, uid) {
   const { results } = await env.ACCOUNTS.prepare(
-    "SELECT g.id, g.name, g.owner_id, (SELECT COUNT(*) FROM members m2 JOIN users u ON u.id = m2.user_id WHERE m2.group_id = g.id) n FROM members m JOIN groups g ON g.id = m.group_id WHERE m.user_id = ? ORDER BY m.joined_at"
+    "SELECT g.id, g.name, g.owner_id, (SELECT COUNT(*) FROM members m2 JOIN users u ON u.id = m2.user_id WHERE m2.group_id = g.id AND NOT EXISTS (SELECT 1 FROM leaving lv WHERE lv.user_id = m2.user_id)) n FROM members m JOIN groups g ON g.id = m.group_id WHERE m.user_id = ? ORDER BY m.joined_at"
   ).bind(uid).all();
   return results || [];
 }
 async function hqgGroup(env, gid, uid) {
   const g = await env.ACCOUNTS.prepare("SELECT * FROM groups WHERE id = ?").bind(gid).first();
   if (!g) return null;
-  const { results } = await env.ACCOUNTS.prepare("SELECT m.user_id, COALESCE(u.username, m.name) name, m.joined_at, u.photo_v FROM members m JOIN users u ON u.id = m.user_id WHERE m.group_id = ? ORDER BY m.joined_at").bind(gid).all();
+  const { results } = await env.ACCOUNTS.prepare("SELECT m.user_id, COALESCE(u.username, m.name) name, m.joined_at, u.photo_v FROM members m JOIN users u ON u.id = m.user_id WHERE m.group_id = ? AND NOT EXISTS (SELECT 1 FROM leaving lv WHERE lv.user_id = m.user_id) ORDER BY m.joined_at").bind(gid).all();
   g.members = results || [];
   g.me = g.members.find(m => m.user_id === uid) || null;
   g.owner = g.owner_id === uid;
@@ -3917,7 +4082,7 @@ async function hqgRoute(request, env, url) {
     const g = await env.ACCOUNTS.prepare("SELECT * FROM groups WHERE invite = ?").bind(jo[1]).first();
     if (g) {
       const own = await env.ACCOUNTS.prepare("SELECT COALESCE(u.username, m.name) name FROM members m JOIN users u ON u.id = m.user_id WHERE m.group_id = ? AND m.user_id = ?").bind(g.id, g.owner_id).first();
-      const cnt = await env.ACCOUNTS.prepare("SELECT COUNT(*) n FROM members m JOIN users u ON u.id = m.user_id WHERE m.group_id = ?").bind(g.id).first();
+      const cnt = await env.ACCOUNTS.prepare("SELECT COUNT(*) n FROM members m JOIN users u ON u.id = m.user_id WHERE m.group_id = ? AND NOT EXISTS (SELECT 1 FROM leaving lv WHERE lv.user_id = m.user_id)").bind(g.id).first();
       return hqgInvitePage(g, own && own.name, cnt.n, url);
     }
   }
@@ -3968,7 +4133,7 @@ async function hqgRoute(request, env, url) {
     if (!g) return back("/groups", "That invite link doesn’t work anymore. Ask the group’s owner for a new one.", true);
     const isIn = await DB.prepare("SELECT 1 FROM members WHERE group_id = ? AND user_id = ?").bind(g.id, me.id).first();
     if (isIn) return hqaRedirect("/groups/" + g.id);
-    const cnt = await DB.prepare("SELECT COUNT(*) n FROM members m JOIN users u ON u.id = m.user_id WHERE m.group_id = ?").bind(g.id).first();
+    const cnt = await DB.prepare("SELECT COUNT(*) n FROM members m JOIN users u ON u.id = m.user_id WHERE m.group_id = ? AND NOT EXISTS (SELECT 1 FROM leaving lv WHERE lv.user_id = m.user_id)").bind(g.id).first();
     if (!post) return hqgJoinPage(me, g, cnt.n);
     if (cnt.n >= HQG_MAX_MEMBERS) return hqgJoinPage(me, g, cnt.n, "This group is full.");
     const you = hqgName((await hqgForm(request)).get("you"), 24);

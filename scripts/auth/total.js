@@ -547,20 +547,8 @@ ${card("security", "Security", sub(me.method === "password" ? "Email and passwor
 <a class="btn" href="/account/2fa">${me.totp ? "Manage 2-step sign-in" : "Turn on 2-step sign-in"}</a>
 <h3>Sign out</h3>
 <form method="post" action="/logout"><button class="btn" type="submit">Sign out everywhere</button></form>
-<h3>Delete account</h3>
-${me.admin ? `<p class="lede" style="margin:0;font-size:14px">This is the admin account, so it can't be deleted.</p>` : `<p class="lede" style="margin:0 0 6px;font-size:14px">This removes your account, your photo and your visit history right away. It can't be undone.</p>
-<form method="post" action="/account/delete" id="delf"><input type="hidden" name="sure" value="">
-  <label class="f" for="delmail">Type your email to confirm</label>
-  <input id="delmail" type="email" name="confirm" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${hqaEsc(me.email)}">
-  <button class="btn quiet" type="button" id="delgo" style="color:var(--hq)" disabled>Delete my account</button>
-  <div class="danger" id="delsure" hidden role="alertdialog" aria-labelledby="delq"><b id="delq">Are you sure?</b> Your account is deleted for good. This can't be undone.
-    <div class="row"><button class="btn" type="button" id="delno">Cancel</button><button class="btn go" type="submit" id="delyes">Delete</button></div></div>
-</form>
-<script>(function(){ var f=document.getElementById('delf'), m=document.getElementById('delmail'), go=document.getElementById('delgo'), box=document.getElementById('delsure'), want=${JSON.stringify(String(me.email || "").toLowerCase()).replace(/</g, "\\u003c")};
-  m.oninput=function(){ go.disabled = m.value.trim().toLowerCase() !== want; if (go.disabled) box.hidden = true; };
-  go.onclick=function(){ box.hidden=false; go.hidden=true; document.getElementById('delno').focus(); };
-  document.getElementById('delno').onclick=function(){ box.hidden=true; go.hidden=false; go.focus(); };
-  f.onsubmit=function(){ f.sure.value='yes'; }; })();</script>`}`)}`);
+${me.admin ? "" : `<p class="fine" style="margin:18px 0 0;text-align:center"><a href="/account/delete" style="color:var(--dim)">Delete account</a></p>`}
+`)}`);
 }
 // "GMT-6" for a zone, right now
 function hqaOffset(z) {
@@ -572,6 +560,7 @@ async function hqaAccount(request, env, url, path) {
   const db = env.ACCOUNTS;
   me.totp = await hqtOn(env, me.id);
   if (path === "/account/2fa" || path.startsWith("/account/2fa/")) return hqtAccount(request, env, url, path, me);
+  if (path === "/account/delete" || path === "/account/delete/reauth") return hqdDelete(request, env, url, path, me);
   if (path === "/account/updates" && request.method === "POST") {
     const on = (await hqaForm(request)).get("on") === "1" ? 1 : 0;
     await db.prepare("UPDATE users SET opt_in = ? WHERE id = ?").bind(on, me.id).run();
@@ -621,29 +610,6 @@ async function hqaAccount(request, env, url, path) {
     await db.prepare("UPDATE users SET prefs = ? WHERE id = ?").bind(JSON.stringify(p), me.id).run();
     return hqaHtml(hqaAccountPage({ ...me, prefs: JSON.stringify(p) }, "Saved. Your settings follow you to any device you sign in on.", null, part === "region" ? "region" : "betting"));
   }
-  if (path === "/account/delete" && request.method === "POST") {
-    // the admin account runs the sites: it can't be deleted from the web, however the request is made
-    if (me.admin) return hqaHtml(hqaAccountPage(me, null, "The admin account can't be deleted.", "security"), 403);
-    // two checks: they typed their own email, then said yes to Are you sure
-    const df = await hqaForm(request);
-    if (df.get("sure") !== "yes" || String(df.get("confirm") || "").trim().toLowerCase() !== String(me.email || "").toLowerCase())
-      return hqaHtml(hqaAccountPage(me, null, "Type your account email exactly to delete it.", "security"), 400);
-    await hqgForget(env, me.id);
-    await db.batch([
-      db.prepare("DELETE FROM totp WHERE user_id = ?").bind(me.id),
-      db.prepare("DELETE FROM mfa WHERE user_id = ?").bind(me.id),
-      db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(me.id),
-      db.prepare("DELETE FROM visits WHERE user_id = ?").bind(me.id),
-      db.prepare("DELETE FROM handoffs WHERE user_id = ?").bind(me.id),
-      db.prepare("DELETE FROM codes WHERE email = ?").bind(me.email),
-      db.prepare("DELETE FROM setup WHERE user_id = ?").bind(me.id),
-      db.prepare("DELETE FROM attempts WHERE email = ?").bind(me.email),
-      db.prepare("DELETE FROM photos WHERE user_id = ?").bind(me.id),
-      db.prepare("DELETE FROM users WHERE id = ?").bind(me.id),
-    ]);
-    return hqaHtml(hqaPage("Account deleted · Total HQ", `<h1>ACCOUNT <span>DELETED</span></h1>
-<p class="lede">Your account and visit history are gone. Thanks for trying HQ.</p><a class="btn" href="/login">Back to sign-in</a>`), 200, [hqaCookie("hq_s", "", 0)]);
-  }
   return hqaHtml(hqaAccountPage(me));
 }
 
@@ -678,7 +644,7 @@ const HQA_TERMS = hqaPage("Terms of Use · Total HQ", `
 <h2>Changes</h2>
 <p>We may update these terms. If the change matters, we’ll ask you to agree again before you keep using HQ. The date at the top shows the latest version.</p>
 <h2>Ending your account</h2>
-<p>You can delete your account any time under Security in <a href="/account">your account</a>. See the <a href="/privacy">privacy page</a> for what we keep and what we delete.</p>
+<p>You can delete your account any time from the bottom of <a href="/account">your account</a> page. It’s switched off right away and deleted for good after 30 days; sign back in before then to keep it. See the <a href="/privacy">privacy page</a> for what we keep and what we delete.</p>
 <h2>Questions</h2>
 <p>Email <a href="mailto:support@total-hq.com">support@total-hq.com</a>.</p>
 </div>
@@ -709,7 +675,7 @@ const HQA_PRIVACY = hqaPage("Privacy · Total HQ", `
 <h2>Emails</h2>
 <p>We email you when you ask to reset your password. We only send anything else if you asked for updates, and every update has a way to stop them.</p>
 <h2>Deleting your account</h2>
-<p>Go to <a href="/account">your account</a> and open Security to delete it. Your account, photo and visit history are removed right away.</p>
+<p>Delete your account from the bottom of <a href="/account">your account</a> page. It’s switched off and hidden from everyone right away, then your account, photo and visit history are erased after 30 days. Sign back in before then if you change your mind.</p>
 <h2>Age</h2>
 <p>HQ is for people 21 and older. Gambling problem? Call <a href="tel:18004264537">1-800-GAMBLER</a>.</p>
 <h2>Questions</h2>
@@ -758,8 +724,8 @@ async function hqaAdmin(request, env, url) {
     const u = await db.prepare("SELECT id, email FROM users WHERE id = ?").bind(String((await hqaForm(request)).get("id") || "")).first();
     if (u) link = { email: u.email, url: await hqaMakeLink(env, url, u.id, 24 * 7) };
   }
-  await hqtReady(env);
-  const members = (await db.prepare("SELECT id, email, method, created_at, last_seen, free_until, welcomed, admin, pw_hash IS NOT NULL has_pw, apple_sub IS NOT NULL OR google_sub IS NOT NULL has_sso, EXISTS (SELECT 1 FROM totp t WHERE t.user_id = users.id AND t.on_at IS NOT NULL) two FROM users ORDER BY created_at DESC LIMIT 500").all()).results;
+  await hqtReady(env); await hqdReady(env);
+  const members = (await db.prepare("SELECT id, email, method, created_at, last_seen, free_until, welcomed, admin, pw_hash IS NOT NULL has_pw, apple_sub IS NOT NULL OR google_sub IS NOT NULL has_sso, EXISTS (SELECT 1 FROM totp t WHERE t.user_id = users.id AND t.on_at IS NOT NULL) two, (SELECT delete_at FROM leaving l WHERE l.user_id = users.id) gone FROM users ORDER BY created_at DESC LIMIT 500").all()).results;
   const unsent = members.filter(m => !m.has_pw && !m.has_sso && !m.welcomed).length;
   const fmt = t => t ? new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "2-digit", timeZone: "America/Chicago" }) : "";
   const since = d => hqaDay(now - d * 864e5);
@@ -824,7 +790,7 @@ ${unsent ? `<h2>Welcome emails</h2>
 <h2>Members</h2>
 <table><thead><tr><th>Email</th><th>Joined</th><th>Last seen</th><th>Free until</th><th>Sign-in</th></tr></thead><tbody>
 ${members.map(m => `<tr><td style="word-break:break-all">${hqaEsc(m.email)}</td><td>${fmt(m.created_at)}</td><td>${m.last_seen > m.created_at + 60e3 ? fmt(m.last_seen) : ""}</td><td>${m.free_until >= HQA_FOREVER ? "Forever" : m.free_until > now ? fmt(m.free_until) : ""}</td>
-<td>${m.has_pw || m.has_sso ? "Ready" : (m.welcomed ? "Emailed · " : "") + `<form method="post" action="/admin/link" style="display:inline"><input type="hidden" name="id" value="${hqaEsc(m.id)}"><button class="btn quiet" type="submit" style="margin:0;min-height:0;width:auto;padding:0;text-decoration:underline">Setup link</button></form>`}${m.two ? " · 2-step" + (m.admin ? "" : ` <form method="post" action="/admin/2fa-off" style="display:inline" onsubmit="return confirm('Turn off 2-step for this member? Only do this after they email support from their account address.')"><input type="hidden" name="id" value="${hqaEsc(m.id)}"><button class="btn quiet" type="submit" style="margin:0;min-height:0;width:auto;padding:0;text-decoration:underline">turn off</button></form>`) : ""}</td></tr>`).join("")}
+<td>${m.has_pw || m.has_sso ? "Ready" : (m.welcomed ? "Emailed · " : "") + `<form method="post" action="/admin/link" style="display:inline"><input type="hidden" name="id" value="${hqaEsc(m.id)}"><button class="btn quiet" type="submit" style="margin:0;min-height:0;width:auto;padding:0;text-decoration:underline">Setup link</button></form>`}${m.two ? " · 2-step" + (m.admin ? "" : ` <form method="post" action="/admin/2fa-off" style="display:inline" onsubmit="return confirm('Turn off 2-step for this member? Only do this after they email support from their account address.')"><input type="hidden" name="id" value="${hqaEsc(m.id)}"><button class="btn quiet" type="submit" style="margin:0;min-height:0;width:auto;padding:0;text-decoration:underline">turn off</button></form>`) : ""}${m.gone ? " · leaving " + fmt(m.gone) : ""}</td></tr>`).join("")}
 </tbody></table>`, true));
 }
 
@@ -1060,6 +1026,7 @@ async function hqaAuth(request, env, ctx, url) {
   if (path === "/auth/apple/callback" && post) return hqaAppleBack(request, env, url);
   if (path === "/auth/welcome") return hqaWelcome(request, env, url);
   if (path === "/auth/2fa") return hqtPrompt(request, env, url);
+  if (path === "/auth/restore") return hqdRestore(request, env, url);
   if (path === "/auth/password" && post) return hqaPassword(request, env, url);
   if (path === "/auth/setup") return hqaSetup(request, env, url);
   if (path === "/signup") return hqaSignup(request, env, url);
