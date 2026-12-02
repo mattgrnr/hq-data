@@ -73,6 +73,25 @@ def get(path, **params):
     return None
 
 
+def implied(a):
+    return 100 / (a + 100) if a > 0 else -a / (100 - a)
+
+
+def drop_outliers(prices, ids):
+    """A price wildly out of line with every other book is a feed mix-up, not a bargain: bet365 sending its first-scorer
+    price (+2500) as anytime, a placeholder -25000. With four or more books, drop a price whose chance is under half, or
+    well over, what the other books' middle price says."""
+    if len(prices) < 4:
+        return
+    for bk in list(prices):
+        others = sorted(implied(p) for b, p in prices.items() if b != bk)
+        mid = others[len(others) // 2] if len(others) % 2 else (others[len(others) // 2 - 1] + others[len(others) // 2]) / 2
+        me = implied(prices[bk])
+        if (mid >= 0.1 and me < mid * 0.5) or (mid < 0.6 and me > max(mid * 1.6, mid + 0.15)):
+            del prices[bk]
+            ids.pop(bk, None)
+
+
 def slim(ev, key):
     """One event, kept to the books above: market -> [[name, player, point, {book: price}]]."""
     rows, links = {}, {}
@@ -102,6 +121,8 @@ def slim(ev, key):
                         oid = f"{fx}-" + str(oid).replace(":", "-") if fx else None
                     if oid:
                         rows[k][1][bk] = str(oid)
+    for prices, ids in rows.values():
+        drop_outliers(prices, ids)
     mk = {}
     for (m, name, desc, point), (prices, ids) in rows.items():
         mk.setdefault(m, []).append([name, desc, point, prices, ids])

@@ -635,7 +635,7 @@ def attach_props(sport, bd):
             fair = statistics.median(implied(v) for v in ln["yes"].values()) / ONE_SIDED_VIG
         out.setdefault(who, {}).setdefault(stat, []).append(
             [k, round(min(fair, 0.99), 3), best[1], best[0], len(ln["yes"]), 1 if ln["ou"] else 0, best[2], str(ln["ev"]), ln["ids"]])
-    # only our board's players; volume stats keep the books' main line, chance stats the low rungs we show
+    # only our board's players; volume stats keep their over/under lines, chance stats the low rungs we show
     ours = {pname(p.get("name") or p.get("n") or "") for p in bd.get("players", [])}
     keep = {}
     for who, st in out.items():
@@ -646,8 +646,10 @@ def attach_props(sport, bd):
             if sport == "soccer" and stat in ("T", "S"):       # soccer shots come as 1+, 2+, 3+ ladders
                 keep.setdefault(who, {})[stat] = [x for x in rows if x[0] <= 4]
             elif stat in ("PYD", "CYD", "RYD", "PTS", "REB", "AST", "PRA", "PR", "PA", "RA", "REC", "3PM", "BLK", "STL", "S"):
-                two = [x for x in rows if x[5]]
-                keep.setdefault(who, {})[stat] = [max(two, key=lambda x: x[4])] if two else sorted(rows, key=lambda x: -x[4])[:5]
+                # every over/under the books post (alternates included); the board shows the one closest to a coin flip.
+                # Keeping only the line with the most books let a heavy alternate win once more books posted alternates.
+                two = [x for x in rows if x[5] and x[4] >= 2] or [x for x in rows if x[5]]
+                keep.setdefault(who, {})[stat] = two if two else sorted(rows, key=lambda x: -x[4])[:5]
             else:
                 keep.setdefault(who, {})[stat] = [x for x in rows if x[0] <= 3]
     bd["props"] = keep
