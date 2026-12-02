@@ -210,7 +210,7 @@ ${results.length ? results.map(t => `<a href="/admin/support/${t.id}" style="dis
           db.prepare("UPDATE tickets SET updated_at = ?, status = ?, closed_at = ? WHERE id = ?").bind(now, done ? "done" : "open", done ? now : null, t.id),
         ]);
         const sent = await hqsSend(env, t.email, "Re: " + (HQS_TOPICS[t.topic] || "Your request"),
-          body + "\n\n---\nSee or reply to your request: " + await hqsLink(env, url, t.id) + "\nOr just reply to this email.");
+          "Reply here: " + await hqsLink(env, url, t.id) + "\n\n" + body + "\n\n---\nTo reply, use the link above so everything stays in one place.");
         await hqmLog(env, me, t.user_id, "reply", HQS_TOPICS[t.topic]);
         note = (sent ? "Reply sent to " + t.email : "Saved, but the email didn't go out. Check Resend.") + (done ? " and marked done." : ".");
       }
