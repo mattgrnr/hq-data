@@ -1,11 +1,13 @@
 name: probe
 on: { push: { branches: [probe/sec] } }
-permissions: { contents: read }
+permissions: { contents: write }
 jobs:
   p:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v5
+        with: { ref: probe/sec }
       - run: |
-          for u in https://email-total-hq.wehttam30.workers.dev/email-logo.png https://total-hq.com/email-logo.png https://email-total-hq.wehttam30.workers.dev/ https://email-slam-hq.wehttam30.workers.dev/; do
-            curl -s -o /tmp/x -w "$u %{http_code} %{content_type} %{size_download}\n" "$u"; done
-          curl -s https://email-total-hq.wehttam30.workers.dev/email-logo.png | sha256sum
+          mkdir -p feeds; for s in soccer nba nhl; do curl -s -o feeds/feed-$s.json https://livedupes-total-hq.wehttam30.workers.dev/live/$s; done
+          git config user.name probe; git config user.email probe@users.noreply.github.com
+          git checkout -B probe/feeds; git add feeds; git commit -qm feeds; git push -f origin probe/feeds
