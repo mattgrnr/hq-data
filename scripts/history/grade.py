@@ -414,7 +414,13 @@ def line_won(mk, side, h, a, game):
         return int(h - a + ah > 0) if side == f"{H} {ah:+g}" else int(a - h - ah > 0)
     if mk == "Total":
         k = float(side.split()[1])
-        return int(h + a > k) if side.startswith("Over") else int(h + a < k)
+        return None if h + a == k else int(h + a > k) if side.startswith("Over") else int(h + a < k)
+    if mk == "Moneyline":
+        return int(h > a) if side == H else int(a > h)
+    if mk == "Spread":
+        sp = float(side.rsplit(" ", 1)[1])
+        m = (h - a if side.startswith(H + " ") else a - h) + sp
+        return None if m == 0 else int(m > 0)
     if mk == "Both score":
         return int(h > 0 and a > 0) if side == "Yes" else int(not (h > 0 and a > 0))
     return None
@@ -459,6 +465,60 @@ def soccer_lines():
             "markets": [[m, t[0], t[1], round(t[2], 2), round(100 * t[3] / t[0], 1), round(100 * t[4] / t[0], 1)]
                         for m in order for t in [mk_tot.get(m)] if t and t[0]],
             "best": [best[0], best[1], round(best[2], 2)]}
+
+
+def final_scores(sport, days):
+    """Final scores of the NBA, NHL and NFL games we priced, keyed like the saved lines: {key: (home, away)}."""
+    out = {}
+    if sport == "nfl":
+        for g in csv.DictReader(io.StringIO(get("https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv").decode())):
+            if g["home_score"] != "" and g["gameday"] in days:
+                out[f"{g['gameday']}-{g['home_team']}"] = (int(g["home_score"]), int(g["away_score"]))
+        return out
+    for season in sorted({season_of(date.fromisoformat(d)) for d in days}):
+        if sport == "nba":
+            rows = parquet(f"{SDV}/espn_nba_schedules/nba_schedule_{season}.parquet", ["game_id", "status_type_completed", "home_score", "away_score"])
+            done = [r for r in rows if r["status_type_completed"]]
+        else:
+            rows = list(csv.DictReader(io.StringIO(get(f"{SDV}/nhl_schedules/nhl_schedule_{season}.csv").decode())))
+            done = [r for r in rows if r["game_state"] in ("OFF", "FINAL")]
+        for r in done:
+            out[str(r["game_id"])] = (int(float(r["home_score"])), int(float(r["away_score"])))
+    return out
+
+
+def game_lines(sport, days=None):
+    """Grade the game lines we priced before kickoff, per market: rows graded, Brier score ours vs the books
+    (lower is closer), and our leans (5+ points over the books) with units won at the listed price for 1 unit."""
+    ldir = ROOT / sport / "history" / "lines"
+    files = [f for f in sorted(ldir.glob("*.json")) if not days or f.stem in days]
+    if sport == "soccer":
+        score = {}
+        for f in (ROOT / "soccer" / "fixtures").glob("*.json"):
+            for ms in json.loads(f.read_text()).get("matches", {}).values():
+                for m in ms:
+                    if m.get("sc"):
+                        score[str(m["id"])] = m["sc"]
+    else:
+        score = final_scores(sport, {f.stem for f in files} | {(date.fromisoformat(f.stem) + timedelta(days=1)).isoformat() for f in files})
+    T = defaultdict(lambda: [0, 0.0, 0.0, 0, 0, 0.0])      # rows, brier ours, brier book, leans, leans won, units
+    games = 0
+    for f in files:
+        for gid, g in json.loads(f.read_text()).items():
+            sc = score.get(gid)
+            if not sc:
+                continue
+            games += 1
+            for mk, side, ours, book, price, bk in g["rows"]:
+                won = line_won(mk, side, sc[0], sc[1], g)
+                if won is None:
+                    continue
+                t = T[mk]
+                t[0] += 1; t[1] += (ours - won) ** 2; t[2] += (book - won) ** 2
+                if ours - book >= 0.05:
+                    t[3] += 1; t[4] += won; t[5] += dec(price) - 1 if won else -1
+    return {"games": games, "markets": {mk: {"rows": t[0], "brier_ours": round(t[1] / t[0], 3), "brier_book": round(t[2] / t[0], 3),
+                                             "leans": t[3], "leans_won": t[4], "units": round(t[5], 2)} for mk, t in T.items()}}
 
 
 if __name__ == "__main__":
