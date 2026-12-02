@@ -353,6 +353,8 @@ body{background:
 #app .g-days button{border:0;background:none;color:var(--faint);font:inherit;font-size:13px;font-weight:600;padding:7px 16px;border-radius:99px;cursor:pointer}
 #app .g-days button.on{background:rgba(255,255,255,.12);color:var(--ink)}
 #app .g-days button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+#app .g-sec{margin:18px 2px 8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+#app .g-sec.on{color:#ff6b5a} #app .g-sec.on::before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:#ff4d3d;vertical-align:1px}
 #app .g-intro{color:var(--faint);font-size:13px;margin:4px 2px 12px;line-height:1.45}
 #app .gcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer}
 #app .gcard.open{border-color:rgba(255,255,255,.22)}
@@ -1097,7 +1099,15 @@ function gamesHTML(){
     ? '<div class="status"><h2>No games tomorrow yet</h2><p>They show up once tomorrow\\'s slate is set. Check back later.</p></div>'
     : '<div class="status"><h2>No game projections yet</h2><p>They appear once today\\'s teams have played enough to rate.</p></div>');
   return gDayBar() + '<p class="g-intro">Every game, projected by the same model as the board. Each game shows its best bet: where our chance beats the sportsbooks\\' by the most at the best price out there. Tap a game for its top three, every market and the top player picks.</p>'
-    + list.slice().sort((a,c)=>(gState(a.t, a.fin) !== "pre") - (gState(c.t, c.fin) !== "pre")).map(gCard).join("");     // started games sink below upcoming ones
+    + gSections(list);
+}
+// live games on top (as on Total's home page), then upcoming by start time, then finished ones
+function gSections(list){
+  const st = g=>{ const sx = gScore(g), x = gState(g.t, g.fin); return sx && sx.st && x !== "pre" ? (sx.st === "final" ? "final" : "live") : x; };     // the same call each card makes
+  return [["live", "Live now"], ["pre", "Upcoming"], ["final", "Final"]].map(([k, h])=>{
+    const gs = list.filter(g=> st(g) === k);
+    return gs.length ? '<h3 class="g-sec'+(k === "live" ? " on" : "")+'">'+h+'</h3>'+gs.map(gCard).join("") : "";
+  }).join("");
 }
 
 function wireGames(){
