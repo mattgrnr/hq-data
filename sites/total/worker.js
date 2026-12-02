@@ -3890,8 +3890,8 @@ ${note ? `<p class="note ok">${hqaEsc(note)}</p>` : ""}${error ? `<p class="note
 </div>
 <form method="post" action="${page}/time" style="display:flex;gap:8px;align-items:flex-end;margin-top:10px"${u.free_until >= HQA_FOREVER ? ` onsubmit="return confirm('They have lifetime. Change it to end on this date?')"` : ""}>
   <input type="hidden" name="v" value="date">
-  <label style="flex:1;margin:0"><span class="f" style="display:block">Premium until</span>
-    <input type="date" name="until" required min="${hqaDay(now + 864e5)}" value="${u.free_until > now && u.free_until < HQA_FOREVER ? hqaDay(u.free_until) : ""}" style="margin:0;color-scheme:dark"></label>
+  <label style="flex:1;margin:0"><span style="display:block;color:var(--mute);font-size:14px">Premium until</span>
+    <input type="date" name="until" required min="${hqaDay(now + 864e5)}" value="${u.free_until > now && u.free_until < HQA_FOREVER ? hqaDay(u.free_until) : ""}" style="-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:220px;min-width:160px;height:48px;margin:6px 0 0;padding:0 14px;border:1px solid var(--rule);border-radius:12px;background:var(--lift);color:var(--paper);font:500 16px 'Space Grotesk',system-ui,sans-serif;text-align:left;color-scheme:dark"></label>
   <button class="btn" type="submit" style="margin:0;width:auto;min-height:48px;padding:0 18px">Set</button>
 </form>
 <h2>Access</h2>
