@@ -342,6 +342,8 @@ body{background:
 #app .g-days button{border:0;background:none;color:var(--faint);font:inherit;font-size:13px;font-weight:600;padding:7px 16px;border-radius:99px;cursor:pointer}
 #app .g-days button.on{background:rgba(255,255,255,.12);color:var(--ink)}
 #app .g-days button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+#app .g-sec{margin:18px 2px 8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+#app .g-sec.on{color:#ff6b5a} #app .g-sec.on::before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:#ff4d3d;vertical-align:1px}
 #app .g-intro{color:var(--faint);font-size:13px;margin:4px 2px 12px;line-height:1.45}
 #app .gcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer}
 #app .gcard.open{border-color:rgba(255,255,255,.22)}
@@ -453,6 +455,10 @@ body{padding-bottom:84px}
 #app .row:has(.bk-off.fin){opacity:.55}
 #app .gcard.gc-fin{opacity:.6}
 #app .gc-closed{margin-top:8px;font-size:12px;color:var(--faint)}
+#app .gc-teams .gc-score{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;margin:0 3px} #app .gc-clk{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;margin-right:8px} #app .gc-clk[hidden]{display:none}
+#app .gc-live{margin-top:10px;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,77,61,.55);background:rgba(255,77,61,.1);color:#ff6b5a;font:700 13px/1 inherit;cursor:pointer}
+#app .gc-live::before{content:"";width:7px;height:7px;border-radius:50%;background:#ff4d3d}
+#app .gc-livemsg{display:block;margin-top:6px;font-size:12px;color:var(--faint)} #app .gc-livemsg[hidden]{display:none}
 #plbar .pl-gone{opacity:.6}
 #plbar .pl-gone b{text-decoration:line-through}
 #plbar .pl-quiet{color:var(--faint)}
@@ -1102,7 +1108,8 @@ function gCard(g){
   const score = p.hs.toFixed(1)+' – '+p.as.toFixed(1);
   let h = '<div class="gcard'+(open?" open":"")+(st !== "pre" ? " gc-off" : "")+(st === "final" ? " gc-fin" : "")+'" data-gid="'+esc(g.id)+'">'
     + '<div class="gc-top"><div class="gc-teams">'+(GKIND === "soccer" ? esc(g.home)+' <span>v</span> '+esc(g.away) : esc(g.away)+' <span>@</span> '+esc(g.home))+'</div><div class="gc-when">'+(st !== "pre" ? gTag(st, sx) : esc(g.when||""))+'</div></div>'
-    + (st !== "pre" ? '<div class="gc-closed">Game started · these bets can\\'t be added anymore</div>' : '')
+    + (st === "live" ? '<button type="button" class="gc-live" data-h="'+esc(g.home)+'" data-a="'+esc(g.away)+'">Live odds</button><span class="gc-livemsg" hidden>No live lines for this game right now</span>'
+       : '')
     + (g.lg ? '<div class="gc-lg">'+esc(g.lg)+'</div>' : '')
     + gWinBar(g)
     + '<div class="gc-proj">Projected <b>'+(GKIND === "soccer" ? esc(g.home)+' '+score+' '+esc(g.away) : esc(g.away)+' '+p.as.toFixed(1)+' – '+p.hs.toFixed(1)+' '+esc(g.home))+'</b></div>';
@@ -1142,13 +1149,23 @@ function gamesHTML(){
     ? '<div class="status"><h2>No games tomorrow yet</h2><p>They show up once tomorrow\\'s slate is set. Check back later.</p></div>'
     : '<div class="status"><h2>No game projections yet</h2><p>They appear once today\\'s teams have played enough to rate.</p></div>');
   return gDayBar() + '<p class="g-intro">Every game, projected by the same model as the board. Each game shows its best bet: where our chance beats the sportsbooks\\' by the most at the best price out there. Tap a game for its top three, every market and the top player picks.</p>'
-    + list.slice().sort((a,c)=>(gState(a.t, a.fin) !== "pre") - (gState(c.t, c.fin) !== "pre")).map(gCard).join("");     // started games sink below upcoming ones
+    + gSections(list);
+}
+// live games on top (as on Total's home page), then upcoming by start time, then finished ones
+function gSections(list){
+  const st = g=>{ const sx = gScore(g), x = gState(g.t, g.fin); return sx && sx.st && x !== "pre" ? (sx.st === "final" ? "final" : "live") : x; };     // the same call each card makes
+  return [["live", "Live now"], ["pre", "Upcoming"], ["final", "Final"]].map(([k, h])=>{
+    const gs = list.filter(g=> st(g) === k);
+    return gs.length ? '<h3 class="g-sec'+(k === "live" ? " on" : "")+'">'+h+'</h3>'+gs.map(gCard).join("") : "";
+  }).join("");
 }
 
 function wireGames(){
   document.querySelectorAll(".g-days button").forEach(b=> b.onclick = ()=>{ const d = +b.dataset.day; if(d !== gDay()) gSetDay(d); });
   document.querySelectorAll(".gcard").forEach(el=> el.onclick = (e)=>{
     if(e.target.closest(".row, .gc-all, .tp")) return;
+    const lv = e.target.closest(".gc-live");
+    if(lv){ if(!(window.hqLiveOpen && hqLiveOpen(lv.dataset.h, lv.dataset.a))){ const m = lv.nextElementSibling; if(m) m.hidden = false; } return; }
     GOPEN[el.dataset.gid] = !GOPEN[el.dataset.gid]; render();
   });
   document.querySelectorAll(".gc-all").forEach(b=> b.onclick = ()=>{
@@ -1156,6 +1173,7 @@ function wireGames(){
     GV = false; F.game = b.dataset.all; if(k && k !== "BEST") F.stat = k; render(); scrollTo(0, 0);
   });
   if(typeof wireStars === "function") wireStars();
+  if(window.hqLiveCards) hqLiveCards();
   if(GJUMP){ const el = document.querySelector('.gcard[data-gid="'+GJUMP+'"]'); GJUMP = null; if(el) el.scrollIntoView({ block:"start" }); }
 }
 // ---------- top player picks: the model's top three for each prop in one game ----------
@@ -2654,9 +2672,10 @@ function px(p){try{if(typeof gPrice==="function")return gPrice(p);}catch(e){}ret
 function mine(){try{return typeof PLMY!=="undefined"&&PLMY.length?PLMY:null;}catch(e){return null;}}
 // best price at the books you use; if none of them has this live line, the best price anywhere
 function best(r){var my=mine(),b=null,any=null;for(var k in r.p){if(!any||dec(r.p[k])>dec(r.p[any]))any=k;if(my&&my.indexOf(k)<0)continue;if(!b||dec(r.p[k])>dec(r.p[b]))b=k;}return b||any;}
-function gname(e){return (e.ak||e.a)+" @ "+(e.hk||e.h);}
+function gname(e){return e.sp==="soccer"?(e.hk||e.h)+" v "+(e.ak||e.a):(e.ak||e.a)+" @ "+(e.hk||e.h);}
 // "DEN 54 @ 50 DET" once the score is in
-function gscore(e){return e.sc?(e.ak||e.a)+" "+e.sc[0]+" – "+e.sc[1]+" "+(e.hk||e.h):gname(e);}
+// soccer reads home first (Chelsea 0 – 1 Palace); US sports read away at home (DEN 54 – 50 DET)
+function gscore(e,hn,an){var h=hn||e.hk||e.h,a=an||e.ak||e.a;return !e.sc?gname(e):e.sp==="soccer"?h+" "+e.sc[1]+" – "+e.sc[0]+" "+a:a+" "+e.sc[0]+" – "+e.sc[1]+" "+h;}
 function team(e,r){return r.s==="home"?(e.hk||e.h):r.s==="away"?(e.ak||e.a):r.s==="draw"?"Draw":r.n;}
 function pt(v){return v>0?"+"+v:String(v);}
 function label(e,r){
@@ -2690,6 +2709,24 @@ function pair(e,ov,un){
   var r=ov||un;
   return '<div class="hql-r"><span>'+esc(r.d)+'<small>'+esc(r.pt+" "+W[r.m])+'</small></span><div class="hql-ou">'+(ov?chip(e,ov,"Over"):"")+(un?chip(e,un,"Under"):"")+'</div></div>';
 }
+// the score (and clock, when the feed has it) on a board's live game cards
+window.hqLiveCards=function(){gcards();};
+function gcards(){
+  document.querySelectorAll(".gc-live[data-h]").forEach(function(b){
+    var e=liveFind(b.dataset.h,b.dataset.a),on=!!(e&&e.sc),c=b.parentNode;
+    while(c&&!c.querySelector(".gc-teams"))c=c.parentNode;if(!c)return;
+    // the score takes the place of the "v" / "@" between the names, in the title's own order; the clock sits by the LIVE tag
+    var v=c.querySelector(".gc-teams span"),w=c.querySelector(".gc-when"),k=c.querySelector(".gc-clk");
+    if(v){if(v.dataset.o==null)v.dataset.o=v.textContent;
+      v.textContent=on?(e.sp==="soccer"?e.sc[1]+" – "+e.sc[0]:e.sc[0]+" – "+e.sc[1]):v.dataset.o;v.classList.toggle("gc-score",on);}
+    if(w){if(!k){k=document.createElement("span");k.className="gc-clk";w.insertBefore(k,w.firstChild);}k.textContent=on&&e.clk?e.clk:"";k.hidden=!(on&&e.clk);}});}
+// both teams match, else one of them on the same side ("Nottm Forest" vs "Nottingham Forest"): a team only plays one game at a time
+function liveFind(h,a){return EV.filter(function(e){return liveSame(h,e.h,e.hk)&&liveSame(a,e.a,e.ak);})[0]||EV.filter(function(e){return liveSame(h,e.h,e.hk)||liveSame(a,e.a,e.ak);})[0];}
+function liveSame(x,full,ab){function n(t){return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();}x=n(x);return !!x&&(x===n(ab)||x===n(full)||n(full).indexOf(x)>=0||x.indexOf(n(full))>=0);}
+// a board's game card opens its live lines here: matched by team (DET or "Detroit Pistons", accents ignored)
+window.hqLiveOpen=function(home,away){
+  var e=liveFind(home,away);
+  if(!e)return false;OPEN=e.id;sheet();return true;};
 function sheet(){
   var s=document.getElementById("hql-sheet");
   if(OPEN==null){if(s)s.remove();document.body.style.overflow="";return;}
@@ -2772,7 +2809,7 @@ function pull(){
   FEEDS.forEach(function(u){var sp=u.split("/live/")[1];fetch(u,{credentials:"omit"}).then(function(r){return r.json();}).then(function(d){
     got[sp]=((d&&d.events)||[]).map(function(e){e.sp=sp;return e;});
     EV=[].concat.apply([],FEEDS.map(function(x){var s=x.split("/live/")[1];return got[s]||EV.filter(function(e){return e.sp===s;});}));
-    strip();cards();if(OPEN!=null)sheet();
+    strip();cards();gcards();if(OPEN!=null)sheet();
     // an old copy shows the games right away; a fresh one is on its way, so ask again shortly
     if(d&&d.stale&&!RT)RT=setTimeout(function(){RT=0;pull();},4000);}).catch(function(){});});
 }

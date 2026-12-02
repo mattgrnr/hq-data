@@ -1885,9 +1885,10 @@ function px(p){try{if(typeof gPrice==="function")return gPrice(p);}catch(e){}ret
 function mine(){try{return typeof PLMY!=="undefined"&&PLMY.length?PLMY:null;}catch(e){return null;}}
 // best price at the books you use; if none of them has this live line, the best price anywhere
 function best(r){var my=mine(),b=null,any=null;for(var k in r.p){if(!any||dec(r.p[k])>dec(r.p[any]))any=k;if(my&&my.indexOf(k)<0)continue;if(!b||dec(r.p[k])>dec(r.p[b]))b=k;}return b||any;}
-function gname(e){return (e.ak||e.a)+" @ "+(e.hk||e.h);}
+function gname(e){return e.sp==="soccer"?(e.hk||e.h)+" v "+(e.ak||e.a):(e.ak||e.a)+" @ "+(e.hk||e.h);}
 // "DEN 54 @ 50 DET" once the score is in
-function gscore(e){return e.sc?(e.ak||e.a)+" "+e.sc[0]+" – "+e.sc[1]+" "+(e.hk||e.h):gname(e);}
+// soccer reads home first (Chelsea 0 – 1 Palace); US sports read away at home (DEN 54 – 50 DET)
+function gscore(e,hn,an){var h=hn||e.hk||e.h,a=an||e.ak||e.a;return !e.sc?gname(e):e.sp==="soccer"?h+" "+e.sc[1]+" – "+e.sc[0]+" "+a:a+" "+e.sc[0]+" – "+e.sc[1]+" "+h;}
 function team(e,r){return r.s==="home"?(e.hk||e.h):r.s==="away"?(e.ak||e.a):r.s==="draw"?"Draw":r.n;}
 function pt(v){return v>0?"+"+v:String(v);}
 function label(e,r){
@@ -1921,6 +1922,24 @@ function pair(e,ov,un){
   var r=ov||un;
   return '<div class="hql-r"><span>'+esc(r.d)+'<small>'+esc(r.pt+" "+W[r.m])+'</small></span><div class="hql-ou">'+(ov?chip(e,ov,"Over"):"")+(un?chip(e,un,"Under"):"")+'</div></div>';
 }
+// the score (and clock, when the feed has it) on a board's live game cards
+window.hqLiveCards=function(){gcards();};
+function gcards(){
+  document.querySelectorAll(".gc-live[data-h]").forEach(function(b){
+    var e=liveFind(b.dataset.h,b.dataset.a),on=!!(e&&e.sc),c=b.parentNode;
+    while(c&&!c.querySelector(".gc-teams"))c=c.parentNode;if(!c)return;
+    // the score takes the place of the "v" / "@" between the names, in the title's own order; the clock sits by the LIVE tag
+    var v=c.querySelector(".gc-teams span"),w=c.querySelector(".gc-when"),k=c.querySelector(".gc-clk");
+    if(v){if(v.dataset.o==null)v.dataset.o=v.textContent;
+      v.textContent=on?(e.sp==="soccer"?e.sc[1]+" – "+e.sc[0]:e.sc[0]+" – "+e.sc[1]):v.dataset.o;v.classList.toggle("gc-score",on);}
+    if(w){if(!k){k=document.createElement("span");k.className="gc-clk";w.insertBefore(k,w.firstChild);}k.textContent=on&&e.clk?e.clk:"";k.hidden=!(on&&e.clk);}});}
+// both teams match, else one of them on the same side ("Nottm Forest" vs "Nottingham Forest"): a team only plays one game at a time
+function liveFind(h,a){return EV.filter(function(e){return liveSame(h,e.h,e.hk)&&liveSame(a,e.a,e.ak);})[0]||EV.filter(function(e){return liveSame(h,e.h,e.hk)||liveSame(a,e.a,e.ak);})[0];}
+function liveSame(x,full,ab){function n(t){return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();}x=n(x);return !!x&&(x===n(ab)||x===n(full)||n(full).indexOf(x)>=0||x.indexOf(n(full))>=0);}
+// a board's game card opens its live lines here: matched by team (DET or "Detroit Pistons", accents ignored)
+window.hqLiveOpen=function(home,away){
+  var e=liveFind(home,away);
+  if(!e)return false;OPEN=e.id;sheet();return true;};
 function sheet(){
   var s=document.getElementById("hql-sheet");
   if(OPEN==null){if(s)s.remove();document.body.style.overflow="";return;}
@@ -2003,7 +2022,7 @@ function pull(){
   FEEDS.forEach(function(u){var sp=u.split("/live/")[1];fetch(u,{credentials:"omit"}).then(function(r){return r.json();}).then(function(d){
     got[sp]=((d&&d.events)||[]).map(function(e){e.sp=sp;return e;});
     EV=[].concat.apply([],FEEDS.map(function(x){var s=x.split("/live/")[1];return got[s]||EV.filter(function(e){return e.sp===s;});}));
-    strip();cards();if(OPEN!=null)sheet();
+    strip();cards();gcards();if(OPEN!=null)sheet();
     // an old copy shows the games right away; a fresh one is on its way, so ask again shortly
     if(d&&d.stale&&!RT)RT=setTimeout(function(){RT=0;pull();},4000);}).catch(function(){});});
 }
@@ -5103,6 +5122,10 @@ const HQL_SLIP = { DK: 1, FD: 1, FAN: 1, MGM: 1, HR: 1 };
 // a spread is the same line from either side: count it by the home team's number
 function hqlPt(r) { return r.m === "spreads" && r.s === "away" ? -r.pt : r.pt; }
 // one live event: main lines only, from books still taking bets in-game, rows matched across books by side and player
+function hqlPlain(t, keepCase) {
+  const x = String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  return keepCase ? x : x.toLowerCase();
+}
 function hqlSlim(ev) {
   const rows = {}, links = {};
   for (const b of ev.bookmakers || []) {
@@ -5115,9 +5138,11 @@ function hqlSlim(ev) {
         if (o.price == null) continue;
         let side = ["home", "away", "draw", "over", "under", "yes", "no"].includes(o.side) ? o.side : String(o.name || "").toLowerCase(), desc = o.description || "";
         // a scorer market named by player ("Alex Newhook") at one book and "Yes / Alex Newhook" at another is the same bet
-        if (m.key.startsWith("player") && !["over", "under", "yes", "no"].includes(side)) { desc = desc || o.name; side = "yes"; }
-        const k = [m.key, side, desc.toLowerCase(), o.point == null ? "" : o.point].join("|");
+        if ((m.key.startsWith("player") || m.key.includes("scorer")) && !["over", "under", "yes", "no"].includes(side)) { desc = desc || o.name; side = "yes"; }
+        // "Jon Martin" at one book and "Jon Martín" at another are the same player: match without accents, show the accented spelling
+        const k = [m.key, side, hqlPlain(desc), o.point == null ? "" : o.point].join("|");
         const r = rows[k] || (rows[k] = { m: m.key, s: side, n: o.name, d: desc, pt: o.point, p: {}, x: {} });
+        if (desc !== hqlPlain(desc, true) && r.d === hqlPlain(r.d, true)) { r.d = desc; if (r.n === hqlPlain(r.n, true)) r.n = o.name; }
         r.p[bk] = o.price === -100 ? 100 : o.price;      // even money is +100: some markets send it as -100
         let id = bk === "MGM" || bk === "HR" ? o.book_outcome_id : o.outcome_id;
         if (bk === "MGM" && id) { const fx = o.book_fixture_id || b.book_event_id; id = fx ? fx + "-" + String(id).replace(/:/g, "-") : null; }
@@ -5151,15 +5176,17 @@ async function hqlFeed(env, ctx, sp) {
     const body = await hit.text(), age = Date.now() - (JSON.parse(body).at || 0);
     // older than 3 minutes: still answer right away so the games show, marked stale so the page asks again in a few seconds
     if (age > 180000) {
-      if (!HQL_BUSY[sp]) { HQL_BUSY[sp] = 1; ctx.waitUntil(hqlPull(env, ctx, sp, key).finally(() => { HQL_BUSY[sp] = 0; })); }
+      if (!hqlBusy(sp)) { HQL_BUSY[sp] = Date.now(); ctx.waitUntil(hqlPull(env, ctx, sp, key).finally(() => { HQL_BUSY[sp] = 0; })); }
       return new Response(JSON.stringify(Object.assign(JSON.parse(body), { stale: 1 })), { headers: cors });
     }
-    if (age > 25000 && !HQL_BUSY[sp]) { HQL_BUSY[sp] = 1; ctx.waitUntil(hqlPull(env, ctx, sp, key).finally(() => { HQL_BUSY[sp] = 0; })); }
+    if (age > 25000 && !hqlBusy(sp)) { HQL_BUSY[sp] = Date.now(); ctx.waitUntil(hqlPull(env, ctx, sp, key).finally(() => { HQL_BUSY[sp] = 0; })); }
     return new Response(body, { headers: cors });
   }
   return new Response(await hqlPull(env, ctx, sp, key), { headers: cors });
 }
 const HQL_BUSY = {};
+// a refresh that has hung for a minute no longer blocks the next one
+const hqlBusy = sp => HQL_BUSY[sp] && Date.now() - HQL_BUSY[sp] < 60000;
 async function hqlPull(env, ctx, sp, key) {
   const early = HQL_SPORTS[sp].length === 1 ? hqlScoreFeed(env, HQL_SPORTS[sp]) : null;
   const lists = await Promise.all(HQL_SPORTS[sp].map(async k => {
@@ -5171,6 +5198,8 @@ async function hqlPull(env, ctx, sp, key) {
   }));
   const events = lists.flat().filter(x => x.e && x.e.live).map(x => Object.assign(hqlSlim(x.e), { lg: x.k })).filter(e => e.rows.length);
   hqlScores(events, await (early || hqlScoreFeed(env, HQL_SPORTS[sp].filter(k => events.some(e => e.lg === k)))));
+  // PropLine only fills in the score once a game is final: take the live score and clock from ESPN's scoreboard
+  hqlScores(events.filter(e => !e.sc), await hqlEspn([...new Set(events.filter(e => !e.sc).map(e => e.lg))]));
   const body = JSON.stringify({ at: Date.now(), events });
   await caches.default.put(key, new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } }));
   return body;
@@ -5183,12 +5212,37 @@ async function hqlScoreFeed(env, keys) {
     return Array.isArray(d) ? d : (d && (d.events || d.data)) || [];
   }))).flat();
 }
+const HQL_ESPN = {
+  hockey_nhl: "hockey/nhl", basketball_nba: "basketball/nba", football_nfl: "football/nfl",
+  soccer_epl: "soccer/eng.1", soccer_la_liga: "soccer/esp.1", soccer_serie_a: "soccer/ita.1", soccer_bundesliga: "soccer/ger.1",
+  soccer_ligue_1: "soccer/fra.1", soccer_uefa_champions_league: "soccer/uefa.champions", soccer_uefa_europa_league: "soccer/uefa.europa",
+  soccer_uefa_conference_league: "soccer/uefa.europa.conf", soccer_mls: "soccer/usa.1", soccer_liga_mx: "soccer/mex.1", soccer_saudi_pro: "soccer/ksa.1",
+};
+// games under way on ESPN's scoreboard, in the same shape as PropLine's scores rows
+async function hqlEspn(keys) {
+  return (await Promise.all(keys.filter(k => HQL_ESPN[k]).map(async k => {
+    const r = await fetch("https://site.api.espn.com/apis/site/v2/sports/" + HQL_ESPN[k] + "/scoreboard", { headers: { "User-Agent": "hq-live" } }).catch(() => null);
+    const d = r && r.ok ? await r.json().catch(() => null) : null;
+    return ((d && d.events) || []).filter(ev => ev.status && ev.status.type && ev.status.type.state === "in").map(ev => {
+      const c = (ev.competitions || [])[0] || {}, t = c.competitors || [];
+      const home = t.find(x => x.homeAway === "home") || {}, away = t.find(x => x.homeAway === "away") || {};
+      return { home_team: (home.team || {}).displayName, away_team: (away.team || {}).displayName,
+        home_score: home.score, away_score: away.score, clock: ev.status.type.shortDetail };
+    });
+  }))).flat();
+}
 function hqlScores(events, feed) {
   for (const e of events) {
-    const x = feed.find(x => x.id === e.id) || feed.find(x => x.home_team === e.h && x.away_team === e.a);
-    if (!x || x.home_score == null) continue;
+    // same game by id, else by team names (accents and "FC"-style extras ignored, either name inside the other)
+    const same = (u, v) => { u = hqlPlain(u).replace(/\b(fc|cf|sc|afc)\b/g, "").trim(); v = hqlPlain(v).replace(/\b(fc|cf|sc|afc)\b/g, "").trim(); return !!u && !!v && (u === v || u.includes(v) || v.includes(u)); };
+    const x = feed.find(x => x.id === e.id) || feed.find(x => same(x.home_team, e.h) && same(x.away_team, e.a));
+    if (!x || x.home_score == null || x.home_score === "") continue;
     e.sc = [+x.away_score, +x.home_score];
-    if (x.period) e.clk = String(x.period).slice(0, 12);
+    const clk = x.period || x.clock || x.display_clock || x.time;
+    if (clk) e.clk = String(clk).slice(0, 12);
+    // a bet the score has already decided isn't on offer any more: both teams to score once both have, a total once it's passed
+    const [a, h] = e.sc, tot = a + h;
+    e.rows = e.rows.filter(r => !(r.m === "both_teams_to_score" && a > 0 && h > 0) && !(r.m === "totals" && r.pt != null && tot > r.pt));
   }
 }
 // ==== /HQ LIVE LINES ====
