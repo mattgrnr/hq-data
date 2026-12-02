@@ -8,6 +8,6 @@ jobs:
       - uses: actions/checkout@v5
         with: { ref: probe/sec }
       - run: |
-          mkdir -p feeds; for s in soccer nba nhl; do curl -s -o feeds/feed-$s.json https://livedupes-total-hq.wehttam30.workers.dev/live/$s; done
+          mkdir -p feeds; for s in soccer nba nhl; do curl -s -o feeds/feed-$s.json https://livedupes-total-hq.wehttam30.workers.dev/live/$s?fresh=1; done
           git config user.name probe; git config user.email probe@users.noreply.github.com
           git checkout -B probe/feeds; git add feeds; git commit -qm feeds; git push -f origin probe/feeds
