@@ -2254,7 +2254,7 @@ function hqaLogin(url, next, error, email) {
   const n = encodeURIComponent(next || "/");
   return hqaHtml(hqaPage("Sign in · Total HQ", `
 <h1>TOTAL <span>HQ</span></h1>
-<p class="lede">Sign in to use the boards. New here? <b>Creating an account is free.</b></p>
+<p class="lede">Sign in to use the boards. New here? <a href="/guide" style="color:var(--paper);white-space:nowrap">See how HQ works →</a></p>
 ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
 ${HQA_APPLE ? `<a class="btn apple" href="/auth/apple?next=${n}">Continue with Apple</a>` : ""}
 <a class="btn" href="/auth/google?next=${n}">Continue with Google</a>
@@ -2268,7 +2268,6 @@ ${HQA_APPLE ? `<a class="btn apple" href="/auth/apple?next=${n}">Continue with A
   <button class="btn go" type="submit">Sign in</button>
 </form>
 <a class="btn" href="/signup?next=${n}">Create an account</a>
-<p style="margin:12px 0 0;text-align:center;font-size:14px"><a href="/guide" style="color:var(--mute);text-decoration:none">New to HQ? <span style="color:var(--paper)">See how it works →</span></a></p>
 <p class="fine" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><a href="/forgot">Forgot your password?</a> · <a href="/support?topic=signin">Can't sign in?</a></span>${HQA_PICK}</p>
 ${HQA_FINE_TEXT}`), error ? 400 : 200);
 }
