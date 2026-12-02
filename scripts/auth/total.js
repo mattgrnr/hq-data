@@ -175,6 +175,7 @@ let HQA_APPLE = false;
 function hqaLogin(url, next, error, email) {
   const n = encodeURIComponent(next || "/");
   return hqaHtml(hqaPage("Sign in · Total HQ", `
+<div class="top"><span></span><a href="/guide">How HQ works</a></div>
 <h1>TOTAL <span>HQ</span></h1>
 <p class="lede">Sign in to use the boards. New here? <b>Creating an account is free.</b></p>
 ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
@@ -190,7 +191,7 @@ ${HQA_APPLE ? `<a class="btn apple" href="/auth/apple?next=${n}">Continue with A
   <button class="btn go" type="submit">Sign in</button>
 </form>
 <a class="btn" href="/signup?next=${n}">Create an account</a>
-<p class="fine" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><a href="/forgot">Forgot your password?</a> · <a href="/support?topic=signin">Can't sign in?</a> · <a href="/guide">See how HQ works</a></span>${HQA_PICK}</p>
+<p class="fine" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><a href="/forgot">Forgot your password?</a> · <a href="/support?topic=signin">Can't sign in?</a></span>${HQA_PICK}</p>
 ${HQA_FINE_TEXT}`), error ? 400 : 200);
 }
 
