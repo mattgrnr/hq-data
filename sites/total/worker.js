@@ -3898,10 +3898,12 @@ function hqsBadge(t) {
 }
 async function hqsSend(env, to, subject, text, replyTo) {
   if (!env.RESEND_API_KEY) return false;
+  // alerts to our own inbox come from noreply: iCloud quietly drops mail that claims to be from the same address it's sent to
+  const from = to === "support@total-hq.com" ? "Total HQ Alerts <noreply@total-hq.com>" : "Total HQ Support <support@total-hq.com>";
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: "Total HQ Support <support@total-hq.com>", to: [to], reply_to: replyTo || "support@total-hq.com", subject, text }),
+    body: JSON.stringify({ from, to: [to], reply_to: replyTo || "support@total-hq.com", subject, text }),
   }).catch(() => null);
   return !!(r && r.ok);
 }
