@@ -95,18 +95,24 @@ async function hqlPull(env, ctx, sp, key) {
     return (Array.isArray(d) ? d : (d && (d.events || d.data)) || []).map(e => ({ e, k }));
   }));
   const events = lists.flat().filter(x => x.e && x.e.live).map(x => Object.assign(hqlSlim(x.e), { lg: x.k })).filter(e => e.rows.length);
-  hqlScores(events, await (early || hqlScoreFeed(env, HQL_SPORTS[sp].filter(k => events.some(e => e.lg === k)))));
-  const body = JSON.stringify({ at: Date.now(), events });
+  const feed = await (early || hqlScoreFeed(env, HQL_SPORTS[sp].filter(k => events.some(e => e.lg === k))));
+  hqlScores(events, feed);
+  const sd = { n: feed.length, st: feed.st, keys: feed[0] ? Object.keys(feed[0]) : [], rows: feed.slice(0, 6).map(x => { const o = {}; for (const [k, v] of Object.entries(x)) if (typeof v !== "object" || v === null) o[k] = v; else o[k] = JSON.stringify(v).slice(0, 200); return o; }) };
+  const body = JSON.stringify({ at: Date.now(), events, sd });
   await caches.default.put(key, new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } }));
   return body;
 }
 // the score and period of each game under way, from PropLine's scores feed
 async function hqlScoreFeed(env, keys) {
-  return (await Promise.all(keys.map(async k => {
+  const st = [];
+  const out = (await Promise.all(keys.map(async k => {
     const r = await fetch("https://api.prop-line.com/v1/sports/" + k + "/scores?daysFrom=1&apiKey=" + encodeURIComponent(env.PROPLINE_KEY), { headers: { "User-Agent": "hq-live" } }).catch(() => null);
     const d = r && r.ok ? await r.json().catch(() => null) : null;
+    st.push([k, r ? r.status : 0, d && !Array.isArray(d) ? Object.keys(d) : null]);
     return Array.isArray(d) ? d : (d && (d.events || d.data)) || [];
   }))).flat();
+  out.st = st;
+  return out;
 }
 function hqlScores(events, feed) {
   for (const e of events) {
