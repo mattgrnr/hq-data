@@ -76,15 +76,17 @@ async function hqlFeed(env, ctx, sp) {
     const body = await hit.text(), age = Date.now() - (JSON.parse(body).at || 0);
     // older than 3 minutes: still answer right away so the games show, marked stale so the page asks again in a few seconds
     if (age > 180000) {
-      if (!HQL_BUSY[sp]) { HQL_BUSY[sp] = 1; ctx.waitUntil(hqlPull(env, ctx, sp, key).finally(() => { HQL_BUSY[sp] = 0; })); }
+      if (!hqlBusy(sp)) { HQL_BUSY[sp] = Date.now(); ctx.waitUntil(hqlPull(env, ctx, sp, key).finally(() => { HQL_BUSY[sp] = 0; })); }
       return new Response(JSON.stringify(Object.assign(JSON.parse(body), { stale: 1 })), { headers: cors });
     }
-    if (age > 25000 && !HQL_BUSY[sp]) { HQL_BUSY[sp] = 1; ctx.waitUntil(hqlPull(env, ctx, sp, key).finally(() => { HQL_BUSY[sp] = 0; })); }
+    if (age > 25000 && !hqlBusy(sp)) { HQL_BUSY[sp] = Date.now(); ctx.waitUntil(hqlPull(env, ctx, sp, key).finally(() => { HQL_BUSY[sp] = 0; })); }
     return new Response(body, { headers: cors });
   }
   return new Response(await hqlPull(env, ctx, sp, key), { headers: cors });
 }
 const HQL_BUSY = {};
+// a refresh that has hung for a minute no longer blocks the next one
+const hqlBusy = sp => HQL_BUSY[sp] && Date.now() - HQL_BUSY[sp] < 60000;
 async function hqlPull(env, ctx, sp, key) {
   const early = HQL_SPORTS[sp].length === 1 ? hqlScoreFeed(env, HQL_SPORTS[sp]) : null;
   const lists = await Promise.all(HQL_SPORTS[sp].map(async k => {
@@ -95,24 +97,39 @@ async function hqlPull(env, ctx, sp, key) {
     return (Array.isArray(d) ? d : (d && (d.events || d.data)) || []).map(e => ({ e, k }));
   }));
   const events = lists.flat().filter(x => x.e && x.e.live).map(x => Object.assign(hqlSlim(x.e), { lg: x.k })).filter(e => e.rows.length);
-  const feed = await (early || hqlScoreFeed(env, HQL_SPORTS[sp].filter(k => events.some(e => e.lg === k))));
-  hqlScores(events, feed);
-  const sd = { n: feed.length, st: feed.st, keys: feed[0] ? Object.keys(feed[0]) : [], rows: feed.filter(x => x.live || (x.status && x.status !== "upcoming")).slice(0, 8).map(x => { const o = {}; for (const k of ["id","home_team","away_team","commence_time","live","status","home_score","away_score","period","clock","state_updated_at"]) o[k] = x[k]; return o; }) };
-  const body = JSON.stringify({ at: Date.now(), events, sd });
+  hqlScores(events, await (early || hqlScoreFeed(env, HQL_SPORTS[sp].filter(k => events.some(e => e.lg === k)))));
+  // PropLine only fills in the score once a game is final: take the live score and clock from ESPN's scoreboard
+  hqlScores(events.filter(e => !e.sc), await hqlEspn([...new Set(events.filter(e => !e.sc).map(e => e.lg))]));
+  const body = JSON.stringify({ at: Date.now(), events });
   await caches.default.put(key, new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } }));
   return body;
 }
 // the score and period of each game under way, from PropLine's scores feed
 async function hqlScoreFeed(env, keys) {
-  const st = [];
-  const out = (await Promise.all(keys.map(async k => {
+  return (await Promise.all(keys.map(async k => {
     const r = await fetch("https://api.prop-line.com/v1/sports/" + k + "/scores?daysFrom=1&apiKey=" + encodeURIComponent(env.PROPLINE_KEY), { headers: { "User-Agent": "hq-live" } }).catch(() => null);
     const d = r && r.ok ? await r.json().catch(() => null) : null;
-    st.push([k, r ? r.status : 0, d && !Array.isArray(d) ? Object.keys(d) : null]);
     return Array.isArray(d) ? d : (d && (d.events || d.data)) || [];
   }))).flat();
-  out.st = st;
-  return out;
+}
+const HQL_ESPN = {
+  hockey_nhl: "hockey/nhl", basketball_nba: "basketball/nba", football_nfl: "football/nfl",
+  soccer_epl: "soccer/eng.1", soccer_la_liga: "soccer/esp.1", soccer_serie_a: "soccer/ita.1", soccer_bundesliga: "soccer/ger.1",
+  soccer_ligue_1: "soccer/fra.1", soccer_uefa_champions_league: "soccer/uefa.champions", soccer_uefa_europa_league: "soccer/uefa.europa",
+  soccer_uefa_conference_league: "soccer/uefa.europa.conf", soccer_mls: "soccer/usa.1", soccer_liga_mx: "soccer/mex.1", soccer_saudi_pro: "soccer/ksa.1",
+};
+// games under way on ESPN's scoreboard, in the same shape as PropLine's scores rows
+async function hqlEspn(keys) {
+  return (await Promise.all(keys.filter(k => HQL_ESPN[k]).map(async k => {
+    const r = await fetch("https://site.api.espn.com/apis/site/v2/sports/" + HQL_ESPN[k] + "/scoreboard", { headers: { "User-Agent": "hq-live" } }).catch(() => null);
+    const d = r && r.ok ? await r.json().catch(() => null) : null;
+    return ((d && d.events) || []).filter(ev => ev.status && ev.status.type && ev.status.type.state === "in").map(ev => {
+      const c = (ev.competitions || [])[0] || {}, t = c.competitors || [];
+      const home = t.find(x => x.homeAway === "home") || {}, away = t.find(x => x.homeAway === "away") || {};
+      return { home_team: (home.team || {}).displayName, away_team: (away.team || {}).displayName,
+        home_score: home.score, away_score: away.score, clock: ev.status.type.shortDetail };
+    });
+  }))).flat();
 }
 function hqlScores(events, feed) {
   for (const e of events) {
