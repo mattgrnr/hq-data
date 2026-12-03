@@ -228,7 +228,7 @@ body{background:
  background:radial-gradient(circle, rgba(245,196,81,.20), transparent 68%);
  opacity:.55;transition:opacity .38s ease;pointer-events:none}
 #app .row:hover .ball::before,#app .row.open .ball::before{opacity:1}
-#app .rowtop .rank{display:flex;flex-direction:column;align-items:center;text-align:center;letter-spacing:0;font-variant-numeric:tabular-nums} #app .rowtop{position:relative} #app .rowtop > div:last-child{padding-bottom:26px} #app .rowtop .dt{position:absolute;right:12px;bottom:13.5px;display:flex;align-items:center;gap:4px;font-size:11.5px;line-height:15.5px;color:var(--faint);pointer-events:none} #app .dt .rk-ch{width:9px;height:6px;transition:transform .2s} #app .dt-c,#app .row.open .dt-o{display:none} #app .row.open .dt-c{display:inline} #app .row.open .dt .rk-ch{transform:rotate(180deg)}
+#app .rowtop .rank{display:flex;flex-direction:column;align-items:center;text-align:center;letter-spacing:0;font-variant-numeric:tabular-nums} #app .ml .bk + .bk{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.06)} #app .rowtop{position:relative} #app .rowtop > div:last-child{padding-bottom:26px} #app .rowtop .dt{position:absolute;right:12px;bottom:13.5px;display:flex;align-items:center;gap:4px;font-size:11.5px;line-height:15.5px;color:var(--faint);pointer-events:none} #app .dt .rk-ch{width:9px;height:6px;transition:transform .2s} #app .dt-c,#app .row.open .dt-o{display:none} #app .row.open .dt-c{display:inline} #app .row.open .dt .rk-ch{transform:rotate(180deg)}
 
 #app .track{height:9px;border-radius:99px;background:rgba(255,255,255,.055);
  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
@@ -928,7 +928,7 @@ function detailHTML(r){
       + bar("Matchup" + (r.rk ? " · " + ordn(r.rk.rank) : ""), i.match, i.match.toFixed(2), "Chances this defense gives up per game, adjusted for how its likely goalie has stopped them against expectation, blended with the goals it allows to "+who+". Above 1.00 = leaky.");
   return '<div class="detail">'
    + '<details class="legend"><summary>How to read this</summary><div class="legend-body">Player bars compare him to a <b>typical top-six forward</b>; matchup and game bars compare to the <b>league average</b>. The raw number is an index where <b>1.00</b> is that baseline. Each bar ranks him against <b>everyone on today’s board</b> for this stat: <b>90th</b> means he’s ahead of 90% of them, and the tick in the middle is the 50th. The small number under it is the raw figure. Tap any bar to see what it means.</div></details>'
-   + (()=>{ const m = bookHTML(r, true); return m ? '<div class="numbers" style="margin:0 0 16px;padding-bottom:13px;border-bottom:1px solid rgba(255,255,255,.08)"><h4>More lines</h4>'+m+'</div>' : ''; })()
+   + (()=>{ const m = bookHTML(r, true); return m ? '<div class="numbers ml" style="margin:0 0 16px;padding-bottom:13px;border-bottom:1px solid rgba(255,255,255,.08)"><h4>More lines</h4>'+m+'</div>' : ''; })()
    + bars
    + '<div class="numbers"><h4>'+({ G:"Goals", A:"Assists", P:"Points", S:"Shots on goal" }[F.stat])+'</h4>'
    + '<div class="frow"><span>Goals · assists ('+SEASON+')</span><b>'+(sg ? s.g+" · "+s.a : "—")+'</b></div>'
@@ -1321,11 +1321,11 @@ function bookHTML(r, more){
   const out = (more ? PEXTRA[o.stat] || [] : [0]).map(kk=>{
     const x = bookPick(o, kk); if(!x) return "";     // a rung shows only where a book prices it
     const edge = x.ours - x.book;
-    if(x.un){
-      // both sides, each addable; Book and HQ read for the over, and a tag only when HQ's chance on the over is clearly higher
-      const side = (y)=>{ const leg = legOf(shortName(o.name)+" "+lineName(o.stat, y), { ours:y.ours, book:y.book, price:y.price, bk:y.bk, all:y.all, links:y.links, ids:y.ids, game:gInfo(r), q:legQ(r, o.stat, y.k, y.u) });
-        return '<div class="bk-sd">'+plBtn(leg)+'<b>'+esc(kk || PONE[o.stat] ? capFirst(lineName(o.stat, y)) : (y.u ? "Under " : "Over ")+(y.k-0.5))+'</b> <span class="nw">· '+gPrice(y.price)+' <em>'+y.bk+'</em></span></div>'; };
-      return '<div class="bk bk-2"><div class="bk-t">'+side(x)+side(x.un)
+    if(x.un || kk){
+      // both sides (or the one a book offers, for an extra rung), each addable; Book and HQ read for the over, and a tag only when HQ's chance on the over is clearly higher
+      const side = (y)=>{ const leg = legOf(shortName(o.name)+" "+lineName(o.stat, y, y.kk), { ours:y.ours, book:y.book, price:y.price, bk:y.bk, all:y.all, links:y.links, ids:y.ids, game:gInfo(r), q:legQ(r, o.stat, y.k, y.u) });
+        return '<div class="bk-sd">'+plBtn(leg)+'<b>'+esc(kk || PONE[o.stat] ? capFirst(lineName(o.stat, y, y.kk)) : (y.u ? "Under " : "Over ")+(y.k-0.5))+'</b> <span class="nw">· '+gPrice(y.price)+' <em>'+y.bk+'</em></span></div>'; };
+      return '<div class="bk bk-2"><div class="bk-t">'+side(x)+(x.un ? side(x.un) : '')
         + '<div class="bk-l2">Book '+gPct(x.book)+(kk || PONE[o.stat] ? '' : ' over')+' · <span class="bk-us">HQ '+gPct(x.ours)+(kk || PONE[o.stat] ? '' : ' over')+'</span><button type="button" class="hq-i" aria-label="What Book and HQ mean"></button></div>'
         + (edge >= 0.05 ? '<span class="bk-v ok">+'+Math.round(100*edge)+'% edge</span>' : '')+'</div></div>';
     }
