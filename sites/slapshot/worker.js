@@ -942,26 +942,27 @@ function detailHTML(r){
   return '<div class="detail">'
    + '<details class="legend"><summary>How to read this</summary><div class="legend-body">Player bars compare him to a <b>typical top-six forward</b>; matchup and game bars compare to the <b>league average</b>. The raw number is an index where <b>1.00</b> is that baseline. Each bar ranks him against <b>everyone on today’s board</b> for this stat: <b>90th</b> means he’s ahead of 90% of them, and the tick in the middle is the 50th. The small number under it is the raw figure. Tap any bar to see what it means.</div></details>'
    + bars
-   + '<div class="numbers"><h4>The numbers</h4>'
-   + '<div class="frow"><span>Games played ('+SEASON+')</span><b>'+sg+'</b></div>'
-   + '<div class="frow"><span>Built from</span><b>'+blend+'</b></div>'
+   + '<div class="numbers"><h4>'+({ G:"Goals", A:"Assists", P:"Points", S:"Shots on goal" }[F.stat])+'</h4>'
    + '<div class="frow"><span>Goals · assists ('+SEASON+')</span><b>'+(sg ? s.g+" · "+s.a : "—")+'</b></div>'
    + '<div class="frow"><span>Points / game ('+SEASON+')</span><b>'+(sg ? ((s.g+s.a)/sg).toFixed(2) : "—")+'</b></div>'
    + '<div class="frow"><span>Power-play goals ('+SEASON+')</span><b>'+(sg ? s.ppg : "—")+'</b></div>'
    + '<div class="frow"><span>Shots / game</span><b>'+per(s.sog, 1)+'</b></div>'
    + '<div class="frow"><span>Shooting %</span><b>'+(s.sog ? (100*s.g/s.sog).toFixed(1)+"%" : "—")+'</b></div>'
-   + '<div class="frow"><span>Ice time / game</span><b>'+(sg ? Math.floor(s.toi/sg)+":"+String(Math.round((s.toi/sg % 1)*60)).padStart(2,"0") : "—")+'</b></div>'
    + '<div class="frow"><span>Expected goals / game (model)</span><b>'+(p.ixg/p.gp).toFixed(2)+'</b></div>'
    + (r.rk ? '<div class="frow"><span>'+esc(oppN)+' defense</span><b>'+ordn(r.rk.rank)+' of '+r.rk.of+' <span style="color:var(--faint)">('+rankWord(r.rk.rank, r.rk.of)+')</span></b></div>' : '')
    + (pr ? '<div class="frow"><span>'+esc(oppN)+' vs '+who+' ('+STATNAME[F.stat].toLowerCase()+')</span><b>'+ordn(pr.rank)+' of '+pr.of+' <span style="color:var(--faint)">('+rankWord(pr.rank, pr.of)+')</span></b></div>' : '')
    + (oa ? '<div class="frow"><span>'+esc(oppN)+' allows to '+who+' / game</span><b>'+(F.stat === "S" ? (oa.s != null ? oa.s.toFixed(1)+' sog' : '—') : F.stat === "A" ? oa.a.toFixed(2)+' a' : F.stat === "P" ? oa.g.toFixed(2)+' g · '+oa.a.toFixed(2)+' a' : oa.g.toFixed(2)+' g')+'</b></div>' : '')
    + '<div class="frow"><span>'+esc(oppN)+' goals allowed / game</span><b>'+op.ga.toFixed(2)+'</b></div>'
    + '<div class="frow"><span>'+esc(oppN)+' shots allowed / game</span><b>'+op.sa.toFixed(1)+'</b></div>'
-   + (gk ? '<div class="frow stack"><span>Likely goalie</span><b>'+esc(gk.name)+(gk.sv!=null ? ' · '+gk.sv.toFixed(3).replace(/^0/,"")+' sv%' : '')+(gk.b2b ? ' · '+esc(oppN)+' played yesterday' : '')+'</b></div>' : '')
-   + '<div class="frow"><span>Expected team goals</span><b>'+r.expG.toFixed(2)+' <span style="color:var(--faint)">(lg '+lg.gf.toFixed(2)+')</span></b></div>'
    + '<div class="frow"><span>Proj goals</span><b>'+r.projG.toFixed(2)+'</b></div>'
    + '<div class="frow"><span>Proj shots on goal</span><b>'+r.projS.toFixed(1)+'</b></div>'
    + (r.projP != null ? '<div class="frow"><span>Proj points</span><b>'+r.projP.toFixed(2)+'</b></div>' : '')
+   + '<h4 style="margin-top:14px">The rest</h4>'
+   + '<div class="frow"><span>Games played ('+SEASON+')</span><b>'+sg+'</b></div>'
+   + '<div class="frow"><span>Built from</span><b>'+blend+'</b></div>'
+   + '<div class="frow"><span>Ice time / game</span><b>'+(sg ? Math.floor(s.toi/sg)+":"+String(Math.round((s.toi/sg % 1)*60)).padStart(2,"0") : "—")+'</b></div>'
+   + (gk ? '<div class="frow stack"><span>Likely goalie</span><b>'+esc(gk.name)+(gk.sv!=null ? ' · '+gk.sv.toFixed(3).replace(/^0/,"")+' sv%' : '')+(gk.b2b ? ' · '+esc(oppN)+' played yesterday' : '')+'</b></div>' : '')
+   + '<div class="frow"><span>Expected team goals</span><b>'+r.expG.toFixed(2)+' <span style="color:var(--faint)">(lg '+lg.gf.toFixed(2)+')</span></b></div>'
    + '</div>'
    + logsHTML(r)
    + '</div>';

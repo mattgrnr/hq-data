@@ -955,8 +955,8 @@ function tabDetailHTML(r){
    + bar("Volume", x.vol, x.vol.toFixed(2), "Projected "+lw(t)+" this week against the top players at it. The biggest piece of the score.")
    + (t.role ? bar(t.roleWord, x.role, x.role.toFixed(2), t.roleWord+" per game against the top players \\u2014 opportunity is the steadiest predictor in football.") : '')
    + bar("Recent form", x.form, x.szn != null ? x.form.toFixed(2) : "\\u2014", "This season\\u2019s per-game number against his blended rate. Capped so one big game can\\u2019t swing it; needs three games.")
-   + bar("Matchup" + (x.rk ? " \\u00b7 " + ordn(x.rk.rank) : ""), x.match, x.match.toFixed(2), esc(oppN)+"\\u2019s defense against "+posWord+": "+lw(t)+" it gives up per game, steadied toward the league average. Above 1.00 = generous.")
    + bar("Game environment", x.env, x.env.toFixed(2), "Vegas-implied team total. More expected points usually means more plays and more yards.")
+   + bar("Matchup" + (x.rk ? " \\u00b7 " + ordn(x.rk.rank) : ""), x.match, x.match.toFixed(2), esc(oppN)+"\\u2019s defense against "+posWord+": "+lw(t)+" it gives up per game, steadied toward the league average. Above 1.00 = generous.")
    + '<div class="numbers"><h4>'+t.word+'</h4>'
    + '<div class="frow"><span>'+t.word+' / game ('+(live ? SEASON : "szn")+')</span><b>'+(x.szn != null ? fmt(x.szn) : "\\u2014")+'</b></div>'
    + '<div class="frow"><span>Model baseline / game</span><b>'+fmt(x.per)+'</b></div>'
@@ -1185,9 +1185,7 @@ function tdDetailHTML(r){
    + bar("Game environment", i.env, i.env.toFixed(2), "Vegas-implied team total \\u2014 how many points the market expects this player\\u2019s team to score. More expected points, more chances at the end zone.")
    + bar("Yardage engine", i.yds, i.yds.toFixed(2), "Scrimmage (or passing) yards per game vs. the position average \\u2014 the fuel behind the projected-yards number.")
    + bar("Matchup" + (r.rk ? " \\u00b7 " + esc(oppN) + " " + ordn(r.rk.rank) + " vs " + p.pos : ""), i.match, i.match.toFixed(2), "How this defense handles this position specifically \\u2014 touchdowns allowed to the position blended with how often they surrender a TD once an opponent reaches the red zone. Steadied toward league average so one fluky season doesn\\u2019t swing it. Above 1.00 = leaky.")
-   + '<div class="numbers"><h4>The numbers</h4>'
-   + (live ? '<div class="frow"><span>Games played ('+szn+')</span><b>'+qg+'</b></div>'
-        + '<div class="frow"><span>Built from</span><b>'+blend+'</b></div>' : '')
+   + '<div class="numbers"><h4>'+({ TD:"Touchdowns", CYD:"Receiving yards", RYD:"Rushing yards", REC:"Receptions", PYD:"Passing yards", PTD:"Passing TDs" }[F.stat] || "The numbers")+'</h4>'
    + (p.pos==="QB"
       ? '<div class="frow"><span>Pass yds / game</span><b>'+pg("pyd")+'</b></div>'
         + '<div class="frow"><span>Carries / game</span><b>'+pg("car")+'</b></div>'
@@ -1210,8 +1208,11 @@ function tdDetailHTML(r){
         + '<div class="frow"><span>Proj receiving yds</span><b>'+Math.round(r.projY*(p.cyd/Math.max(1,p.ryd+p.cyd)))+'</b></div>' : '')
    + ((p.pos==="WR"||p.pos==="TE") ? '<div class="frow"><span>Proj receiving yds</span><b>'+Math.round(r.projY*(p.cyd/Math.max(1,p.ryd+p.cyd)))+'</b></div>'
         + (p.ryd/g>=3 ? '<div class="frow"><span>Proj rush yds</span><b>'+Math.round(r.projY*(p.ryd/Math.max(1,p.ryd+p.cyd)))+'</b></div>' : '') : '')
-   + '<div class="frow"><span>Implied team total</span><b>'+r.imp+'</b></div>'
    + '<div class="frow"><span>Yards / game</span><b>'+(qg ? ((p.pos==="QB" ? q.pyd+q.ryd : q.ryd+q.cyd)/qg).toFixed(1) : '\\u2014')+'</b></div>'
+   + '<h4 style="margin-top:14px">The rest</h4>'
+   + (live ? '<div class="frow"><span>Games played ('+szn+')</span><b>'+qg+'</b></div>'
+        + '<div class="frow"><span>Built from</span><b>'+blend+'</b></div>' : '')
+   + '<div class="frow"><span>Implied team total</span><b>'+r.imp+'</b></div>'
    + '<div class="frow"><span>Weather</span><b>'+esc(r.wxNote||"\\u2014")+'</b></div>'
    + '</div>'
    + logsHTML(r)
