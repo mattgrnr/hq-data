@@ -104,6 +104,21 @@ async function hqlPull(env, ctx, sp, key) {
   await caches.default.put(key, new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } }));
   return body;
 }
+// preview-only: the link and id fields each book sends, for one game
+async function hqlDiag(env, sp) {
+  const k = HQL_SPORTS[sp][0];
+  const q = new URLSearchParams({ apiKey: env.PROPLINE_KEY, markets: HQL_MARKETS[sp], includeLinks: "true", includeBookIds: "true" });
+  const r = await fetch("https://api.prop-line.com/v1/sports/" + k + "/odds?" + q, { headers: { "User-Agent": "hq-live" } }).catch(() => null);
+  const d = r && r.ok ? await r.json().catch(() => null) : null;
+  const evs = Array.isArray(d) ? d : (d && (d.events || d.data)) || [];
+  const e = evs.find(x => !x.live) || evs[0];
+  if (!e) return { none: true };
+  const strip = o => { const c = {}; for (const [kk, v] of Object.entries(o || {})) if (v === null || typeof v !== "object") c[kk] = v; return c; };
+  return { eventKeys: Object.keys(e), event: strip(e), books: (e.bookmakers || []).map(b => {
+    const m = (b.markets || [])[0] || {}, o = (m.outcomes || [])[0] || {};
+    return { book: strip(b), market: strip(m), outcome: strip(o) };
+  }) };
+}
 // the score and period of each game under way, from PropLine's scores feed
 async function hqlScoreFeed(env, keys) {
   return (await Promise.all(keys.map(async k => {
