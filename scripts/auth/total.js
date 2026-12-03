@@ -452,7 +452,6 @@ async function hqmBoard(request, env, url, key, me) {
 // ---------- account, sign out, delete ----------
 function hqaAccountPage(me, note, error, open) {
   const p = hqaPrefs(me);
-  const how = { apple: "Apple", google: "Google", email: "Email", password: "Email and password", invite: "Invite" }[me.method] || me.method;
   const day = ms => new Date(ms).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Chicago" });
   const name = [me.first_name, me.last_name].filter(Boolean).join(" ");
   const plan = me.free_until >= HQA_FOREVER ? "Premium for life" : me.free_until > Date.now() ? "Premium until " + day(me.free_until) : "No plan yet";
@@ -541,7 +540,7 @@ ${card("region", "Language & region", sub(lang || "Automatic language", tz || "A
   <select id="tz" name="tz" onchange="this.form.submit()">${[["", "Automatic · your phone's time zone"], ...HQA_TZS.map(([k, v]) => [k, v + " (" + hqaOffset(k) + ")"])]
     .map(([k, v]) => `<option value="${k}"${p.tz === k ? " selected" : ""}>${hqaEsc(v)}</option>`).join("")}</select>
 </form>`)}
-${card("security", "Security", sub(me.method === "password" ? "Email and password" : how + (me.has_pw ? " + password" : ""), me.totp ? "2-step on" : ""), `
+${card("security", "Security", sub("Email", "Password", me.totp ? "2-step on" : "2-step off", "Sign out"), `
 ${me.email_ok ? "" : `<p class="note" style="margin:14px 0 4px">Your email isn't confirmed yet. Confirm it so the account stays yours.</p>
 <form method="post" action="/account/confirm"><button class="btn" type="submit">Send confirmation email</button></form>`}
 <h3>Email</h3>
