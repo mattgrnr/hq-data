@@ -76,6 +76,34 @@ def nhl_actuals(slate, cache={}):
     return out
 
 
+ESPN_NBA = {"points": "PTS", "rebounds": "REB", "assists": "AST", "steals": "STL", "blocks": "BLK"}
+
+
+def espn_nba(gid):
+    """One finished NBA game from ESPN's box score, for when the season file hasn't caught up: (home, away), {athlete: stats}."""
+    try:
+        b = json.loads(get(f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event={gid}"))
+    except Exception:
+        return None
+    c = ((b.get("header") or {}).get("competitions") or [{}])[0]
+    if not (((c.get("status") or {}).get("type") or {}).get("completed")):
+        return None
+    sc = {x.get("homeAway"): int(float(x.get("score") or 0)) for x in c.get("competitors") or []}
+    players = {}
+    for team in (b.get("boxscore") or {}).get("players") or []:
+        for grp in team.get("statistics") or []:
+            keys = grp.get("keys") or []
+            for a in grp.get("athletes") or []:
+                st = dict(zip(keys, a.get("stats") or []))
+                if a.get("didNotPlay") or n(st.get("minutes")) <= 0:
+                    continue
+                o = {v: n(st.get(k)) for k, v in ESPN_NBA.items()}
+                o["3PM"] = n(str(st.get("threePointFieldGoalsMade-threePointFieldGoalsAttempted", "0")).split("-")[0])
+                o.update(PRA=o["PTS"] + o["REB"] + o["AST"], PR=o["PTS"] + o["REB"], PA=o["PTS"] + o["AST"], RA=o["REB"] + o["AST"])
+                players[int(a["athlete"]["id"])] = o
+    return (sc.get("home", 0), sc.get("away", 0)), players
+
+
 def nba_actuals(slate, cache={}):
     season = season_of(date.fromisoformat(slate["key"]))
     if season not in cache:
@@ -94,6 +122,10 @@ def nba_actuals(slate, cache={}):
         out[k][int(r["athlete_id"])] = {"PTS": pts, "REB": reb, "AST": ast, "PRA": pts + reb + ast,
                                         "PR": pts + reb, "PA": pts + ast, "RA": reb + ast,
                                         "3PM": n(r["three_point_field_goals_made"]), "STL": n(r["steals"]), "BLK": n(r["blocks"])}
+    for k in keys - set(out):      # the season file runs a day behind; ESPN has last night's box scores
+        e = espn_nba(k)
+        if e:
+            out[k] = e[1]
     return out
 
 
@@ -467,7 +499,7 @@ def soccer_lines():
             "best": [best[0], best[1], round(best[2], 2)]}
 
 
-def final_scores(sport, days):
+def final_scores(sport, days, ids=()):
     """Final scores of the NBA, NHL and NFL games we priced, keyed like the saved lines: {key: (home, away)}."""
     out = {}
     if sport == "nfl":
@@ -484,6 +516,11 @@ def final_scores(sport, days):
             done = [r for r in rows if r["game_state"] in ("OFF", "FINAL")]
         for r in done:
             out[str(r["game_id"])] = (int(float(r["home_score"])), int(float(r["away_score"])))
+    if sport == "nba":
+        for k in set(ids) - set(out):
+            e = espn_nba(k)
+            if e:
+                out[k] = e[0]
     return out
 
 
@@ -500,7 +537,8 @@ def game_lines(sport, days=None):
                     if m.get("sc"):
                         score[str(m["id"])] = m["sc"]
     else:
-        score = final_scores(sport, {f.stem for f in files} | {(date.fromisoformat(f.stem) + timedelta(days=1)).isoformat() for f in files})
+        score = final_scores(sport, {f.stem for f in files} | {(date.fromisoformat(f.stem) + timedelta(days=1)).isoformat() for f in files},
+                             {gid for f in files for gid in json.loads(f.read_text())})
     T = defaultdict(lambda: [0, 0.0, 0.0, 0, 0, 0.0])      # rows, brier ours, brier book, leans, leans won, units
     games = 0
     for f in files:
