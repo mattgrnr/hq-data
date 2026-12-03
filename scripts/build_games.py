@@ -626,6 +626,8 @@ def attach_props(sport, bd):
     for (who, stat, k, t), ln in lines.items():
         if t != nxt[(who, stat, k)]:
             continue
+        # exchanges leave junk resting orders on the far side (Novig unders at -49900): not a price anyone is offering
+        ln["no"] = {bk: p for bk, p in ln["no"].items() if p > -1000}
         best = best_of(ln["yes"]) if ln["yes"] else None
         if not best:
             continue
