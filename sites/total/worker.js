@@ -4828,10 +4828,13 @@ async function hqgInviteImage(groupName, who) {
   // (the link preview's own text already says what groups are for, so the image doesn't repeat it)
   const h = 83 + 38 + 27 + 24 + cap + (lines.length - 1) * 78, logo = Math.round(361 - h / 2) + 83, inv = logo + 38 + 27, first = inv + 24 + cap;
   const tw = hqgTextW(f.l84, "TOTAL") + hqgTextW(f.l84, " ") * .6;
-  hqgStamp(px, f.l84, "TOTAL", 59, logo, 200);
-  hqgStamp(px, f.l84, "HQ", 59 + tw, logo, 215);
-  hqgStamp(px, f.s38, line, 62, inv, 185);
-  lines.forEach((s, i) => hqgStamp(px, big, s, 58, first + i * 78, 200));
+  // a short name leaves the block narrow, so it moves right to sit centred in the space beside the card
+  const bw = Math.max(tw + hqgTextW(f.l84, "HQ"), hqgTextW(f.s38, line), ...lines.map(s => hqgTextW(big, s)));
+  const dx = Math.max(0, Math.round((maxW - bw) / 2));
+  hqgStamp(px, f.l84, "TOTAL", 59 + dx, logo, 200);
+  hqgStamp(px, f.l84, "HQ", 59 + dx + tw, logo, 215);
+  hqgStamp(px, f.s38, line, 62 + dx, inv, 185);
+  lines.forEach((s, i) => hqgStamp(px, big, s, 58 + dx, first + i * 78, 200));
   const raw = new Uint8Array(H * (W + 1));
   for (let y = 0; y < H; y++) raw.set(px.subarray(y * W, y * W + W), y * (W + 1) + 1);
   const ihdr = new Uint8Array(13), dv = new DataView(ihdr.buffer);
