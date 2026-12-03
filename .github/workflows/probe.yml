@@ -9,6 +9,7 @@ jobs:
         with: { ref: probe/sec }
       - run: |
           mkdir -p feeds
-          for u in hidelines-slam-hq hidelines-slapshot-hq allsides-slam-hq; do curl -s -m 30 -o /dev/null -w "$u %{http_code} %{redirect_url}\n" https://$u.wehttam30.workers.dev/ >> feeds/hl.txt; done
+          for u in hidelines-slam-hq hidelines-slapshot-hq gametimes-total-hq; do echo "== $u" >> feeds/hl.txt; curl -s -m 30 -A "Mozilla/5.0 (iPhone)" https://$u.wehttam30.workers.dev/ | head -c 400 >> feeds/hl.txt; echo >> feeds/hl.txt; curl -s -m 30 -A "Mozilla/5.0 (iPhone)" -o /dev/null -w "%{http_code}
+" https://$u.wehttam30.workers.dev/nba-dashboard >> feeds/hl.txt; done
           git config user.name probe; git config user.email probe@users.noreply.github.com
           git checkout -B probe/feeds; git add feeds; git commit -qm feeds; git push -f origin probe/feeds
