@@ -27,17 +27,18 @@ BOOKS = {"draftkings": "DK", "fanduel": "FD", "betmgm": "MGM", "williamhill_us":
          # prediction markets and exchanges: legal in states without sportsbooks, priced in the same odds format
          "kalshi": "KAL", "polymarket_us": "POLY", "polymarket": "POLY", "novig": "NOV", "prophetx": "PX"}
 SPORTS = {
-    "nhl": (["hockey_nhl"], GAME + ["player_goals", "player_goals_2plus", "player_points", "player_points_1plus", "player_points_2plus", "player_shots_on_goal"]),
+    "nhl": (["hockey_nhl"], GAME + ["player_goals", "player_goals_2plus", "player_points", "player_points_1plus", "player_points_2plus", "player_points_3plus",
+                                     "player_goals_3plus", "player_assists", "player_shots_on_goal"]),
     "nba": (["basketball_nba"], GAME + ["player_points", "player_rebounds", "player_assists", "player_points_rebounds_assists",
                                        "player_threes", "player_blocks", "player_steals",
                                        "player_points_rebounds", "player_points_assists", "player_rebounds_assists"]),
     "nfl": (["football_nfl"], GAME + ["player_anytime_td", "player_pass_yds", "player_pass_tds", "player_rush_yds",
-                                     "player_reception_yds", "player_receptions"]),
+                                     "player_reception_yds", "player_receptions", "player_2plus_td"]),
     "soccer": (["soccer_epl", "soccer_la_liga", "soccer_serie_a", "soccer_bundesliga", "soccer_ligue_1",
                 "soccer_uefa_champions_league", "soccer_uefa_europa_league", "soccer_uefa_conference_league",
                 "soccer_mls", "soccer_liga_mx", "soccer_saudi_pro"],
                ["h2h", "totals", "both_teams_to_score", "draw_no_bet", "double_chance", "spreads",
-                "anytime_goal_scorer", "player_assists", "goal_or_assist", "player_shots_on_target", "player_shots"]),
+                "anytime_goal_scorer", "2plus_goals", "player_assists", "goal_or_assist", "player_shots_on_target", "player_shots"]),
 }
 
 

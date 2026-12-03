@@ -545,13 +545,14 @@ def attach_odds(sport, bd, lam=None):
 # ---------- player props ----------
 
 PROP_STAT = {
-    "nhl": {"player_goals": "G", "player_goals_2plus": ("G", 2), "player_points": "P", "player_points_1plus": "P", "player_points_2plus": ("P", 2), "player_shots_on_goal": "S"},
+    "nhl": {"player_goals": "G", "player_goals_2plus": ("G", 2), "player_points": "P", "player_points_1plus": "P", "player_points_2plus": ("P", 2),
+            "player_goals_3plus": ("G", 3), "player_points_3plus": ("P", 3), "player_assists": "A", "player_shots_on_goal": "S"},
     "nba": {"player_points": "PTS", "player_rebounds": "REB", "player_assists": "AST", "player_points_rebounds_assists": "PRA",
             "player_points_rebounds": "PR", "player_points_assists": "PA", "player_rebounds_assists": "RA",
             "player_threes": "3PM", "player_blocks": "BLK", "player_steals": "STL"},
     "nfl": {"player_anytime_td": "TD", "player_pass_tds": "PTD", "player_pass_yds": "PYD", "player_reception_yds": "CYD",
-            "player_rush_yds": "RYD", "player_receptions": "REC"},
-    "soccer": {"anytime_goal_scorer": "G", "player_assists": "A", "goal_or_assist": "GA",
+            "player_rush_yds": "RYD", "player_receptions": "REC", "player_2plus_td": ("TD", 2)},
+    "soccer": {"anytime_goal_scorer": "G", "2plus_goals": ("G", 2), "player_assists": "A", "goal_or_assist": "GA",
                "player_shots_on_target": "T", "player_shots": "S"},
 }
 ONE_SIDED_VIG = 1.07     # a yes-only price carries the book's margin with nothing to net it against
