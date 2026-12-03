@@ -2720,7 +2720,8 @@ html.hq-free .pl-add::after,html.hq-free .bst-add::after{content:"";display:bloc
 </style><script>(function(){
 document.documentElement.classList.add("hq-free");
 // one offer everywhere: the 7-day trial, with the founding price shown against the regular one
-var go=HQ_ME.g?HQ_ME.su:HQ_ME.a+"#plan",TRY="Start 7-day trial";
+var go=HQ_ME.g?HQ_ME.su:HQ_ME.a+"#plan",TRY=HQ_ME.g?"Sign up and start 7-day trial":"Start 7-day trial";
+var FINE={year:"Founding price for your first year, then $119.99 a year.",month:"Founding price for your first 12 months, then $14.99 a month."};
 var WHY={board:["See the whole board","Premium opens every player on every board, with our chance next to the book’s."],
 best:["See every best bet","Premium shows every edge across every sport, ready to add to your betslip."],
 card:["Player cards are Premium","Every player’s projection, matchup, recent form and prices from your books."],
@@ -2730,10 +2731,10 @@ function sheet(k){var w=WHY[k],d=document.createElement("div");d.id="hq-upsheet"
 d.innerHTML='<div class="hqu-p" role="dialog" aria-modal="true"><b></b><p></p>'
 +'<button type="button" class="pl-o on" data-p="year"><span>Yearly<span class="pl-tag">Founding price</span><small>$6.67 a month, billed yearly</small></span><span><s>$119.99</s><em>$79.99</em></span></button>'
 +'<button type="button" class="pl-o" data-p="month"><span>Monthly<small>Billed monthly</small></span><span><s>$14.99</s><em>$9.99</em></span></button>'
-+'<a class="pl-go" href="'+go+'?plan=year">'+TRY+'</a><p class="pl-fine">We’ll email you before the trial ends. The founding price stays yours as long as you’re subscribed.</p>'
++'<a class="pl-go" href="'+go+'?plan=year">'+TRY+'</a><p class="pl-fine">Cancel anytime. Cancel during the trial and you won’t be charged, and we’ll email you before it ends. <span class="pl-ren">'+FINE.year+'</span></p>'
 +'<div><button class="no" type="button" style="margin:6px auto 0">Not now</button></div></div>';
 d.querySelector("b").textContent=w[0];d.querySelector("p").textContent=w[1];
-d.onclick=function(e){var o=e.target.closest(".pl-o");if(o){d.querySelectorAll(".pl-o").forEach(function(x){x.classList.toggle("on",x===o);});d.querySelector(".pl-go").href=go+"?plan="+o.dataset.p;return;}
+d.onclick=function(e){var o=e.target.closest(".pl-o");if(o){d.querySelectorAll(".pl-o").forEach(function(x){x.classList.toggle("on",x===o);});d.querySelector(".pl-go").href=go+"?plan="+o.dataset.p;d.querySelector(".pl-ren").textContent=FINE[o.dataset.p];return;}
 if(e.target===d||e.target.closest(".no"))d.remove();};document.body.appendChild(d);}
 document.addEventListener("click",function(e){var t=e.target;if(!t.closest||t.closest("#hq-upsheet"))return;
 var u=t.closest(".hq-up a"),k=u?u.dataset.k:t.closest(".pl-add,#pl-toggle,.bst-add")?"slip":t.closest("#hq-live button")?"live":t.closest(".row[data-i] .rowtop")?"card":null;
@@ -2743,7 +2744,7 @@ function gate(rows,top,id,k,text,at){var up=null;
 rows.forEach(function(r,n){var i=at?at(r):n;r.classList.toggle("hq-lk",i>=top);r.classList.toggle("hq-hd",i>=top+3);r.classList.remove("open");if(i===top&&!up&&!r.closest(".st-list"))up=r;});
 var old=document.getElementById(id);if(up&&old&&old.nextElementSibling===up)return;if(old)old.remove();if(!up)return;
 var c=document.createElement("div");c.className="hq-up";c.id=id;
-c.innerHTML='<b></b><p></p><a href="'+go+'" data-k="'+k+'">'+TRY+'</a>';c.querySelector("b").textContent=WHY[k][0];c.querySelector("p").textContent=text;
+c.innerHTML='<b></b><p></p><a href="'+go+'" data-k="'+k+'">Start 7-day trial</a>';c.querySelector("b").textContent=WHY[k][0];c.querySelector("p").textContent=text;
 up.parentNode.insertBefore(c,up);}
 function mark(){
 gate(document.querySelectorAll(".row[data-i]"),3,"hq-up-board","board","You’re seeing the top 3 for this stat. Premium opens every player, full player cards, live odds from your books, the Betslip builder and Groups.",function(r){return +r.getAttribute("data-i");});
@@ -2751,7 +2752,7 @@ gate(document.querySelectorAll("#best .bst-r"),2,"hq-up-best","best","You’re s
 var q=0;function soon(){if(q)return;q=requestAnimationFrame(function(){q=0;mark();});}
 mark();new MutationObserver(soon).observe(document.body,{childList:true,subtree:true});})();</script>`;
 // preview links only: a pill to flip between the Premium view and the one without a plan
-const HQA_PREVIEW = (prem, guest) => `<div id="hq-as" style="position:fixed;left:0;right:0;top:0;z-index:9998;background:#FFD43B;color:#08090C;padding:5px 12px;font:600 12px/1.3 system-ui,sans-serif;text-align:center" translate="no">Preview only · viewing as ${prem ? "Premium" : "not subscribed"} · <a style="color:#08090C;text-decoration:underline" href="?as=${prem ? "guest" : "premium"}">switch to ${prem ? "not subscribed" : "Premium"}</a></div><style>body{margin-top:26px!important}</style>`;
+const HQA_PREVIEW = () => "";
 // ---------- live lines on the sport boards: a strip of games under way, each opening its in-game prices ----------
 const HQA_LIVE_SPORT = { "slam-hq": "nba", "slapshot-hq": "nhl", "touchdown-hq": "nfl", "futbol-hq": "soccer", "total-hq": "all" };
 const HQA_LIVE = `<style>
