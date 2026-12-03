@@ -873,9 +873,7 @@ function detailHTML(r){
   const lu = p.st==="starting"?"Confirmed starter":p.st==="predicted"?"Predicted starter":p.st==="likely"?"Likely starter":p.st==="last11"?"Started last match":p.st==="bench"?"On the bench":"Not out yet";
   const minB = bar("Expected minutes", p.min/90*1.6, p.min+"′", "Minutes we expect tonight from the lineup news and his recent usage. "+lu+". Every number below is scaled by this.");
   const attB = bar("Team attack", p.att, p.att.toFixed(2)+"×", team+"'s chance creation this season against the league average, adjusted for home and away. Above 1.00 = more chances to go around.");
-  // the same soft / average / tough word the row used to carry, now beside the number in the card
-  const defWord = v => v >= 1.25 ? "very soft" : v >= 1.08 ? "soft" : v <= 0.85 ? "tough" : "average";
-  const defB = (what, v) => bar(opp+" defense", v, v.toFixed(2)+"× · "+defWord(v), what+" "+opp+" gives up per match against the league average. Above 1.00 = a soft matchup.");
+  const defB = (what, v) => bar(opp+" defense", v, v.toFixed(2)+"×", what+" "+opp+" gives up per match against the league average. Above 1.00 = a soft matchup.");
   const shoot = l5Per90(p, 3);
   const formB = bar("Recent shooting", shoot != null && rt.sot > 0 ? clamp(shoot/rt.sot, 0, 2) : null, shoot != null ? shoot.toFixed(2)+" /90" : "—", "Shots on target per 90 over his last five matches, against his season rate. Needs three appearances to count; shown for context.");
   let bars = '', head = '', rows = '';
@@ -884,7 +882,7 @@ function detailHTML(r){
     bars = bar("Non-penalty xG / 90", rt.npxg/0.3, rt.npxg.toFixed(2), "Expected goals per 90 minutes from open play and set pieces, not counting penalties. The quality and number of his chances; the biggest piece of the score.")
       + bar("Shots / 90", rt.sh/2.2, rt.sh.toFixed(1), "Shots per 90 minutes. Volume is the steadiest predictor of goals.")
       + (p.pen >= 0.3 ? bar("Penalty duty", 1 + p.pen, Math.round(p.pen*100)+"%", "Share of his team's penalties he takes. A penalty is roughly a 3-in-4 chance to score.") : '')
-      + minB + defB("Chances", p.dfn) + attB + formB;
+      + minB + attB + formB + defB("Chances", p.dfn);
     rows = '<div class="frow"><span>Goals this season</span><b>'+s.g+' in '+Math.round(s.min)+'′</b></div>'
       + '<div class="frow"><span>Goals / 90 · npxG / 90</span><b>'+(s.g/n90).toFixed(2)+' · '+(s.npxg/n90).toFixed(2)+'</b></div>'
       + '<div class="frow"><span>Proj goals tonight</span><b>'+p.pg.toFixed(2)+'</b></div>'
@@ -893,7 +891,7 @@ function detailHTML(r){
     head = "Assists";
     bars = bar("xA / 90", rt.xa/0.15, rt.xa.toFixed(2), "Expected assists per 90: how likely his passes are to become goals, whatever the finisher does with them. The biggest piece of the score.")
       + bar("Assists / 90", rt.a/0.15, rt.a.toFixed(2), "Assists per 90, steadied toward his expected number so a lucky run can't swing it.")
-      + minB + defB("Chances", p.dfn) + attB;
+      + minB + attB + defB("Chances", p.dfn);
     rows = '<div class="frow"><span>Assists this season</span><b>'+s.a+' in '+Math.round(s.min)+'′</b></div>'
       + '<div class="frow"><span>Assists / 90</span><b>'+(s.a/n90).toFixed(2)+'</b></div>'
       + '<div class="frow"><span>Proj assists tonight</span><b>'+p.pa.toFixed(2)+'</b></div>'
@@ -903,7 +901,7 @@ function detailHTML(r){
     bars = bar("Non-penalty xG / 90", rt.npxg/0.3, rt.npxg.toFixed(2), "Expected goals per 90 minutes, not counting penalties.")
       + bar("xA / 90", rt.xa/0.15, rt.xa.toFixed(2), "Expected assists per 90. Together with xG, how often he's involved in a goal.")
       + (p.pen >= 0.3 ? bar("Penalty duty", 1 + p.pen, Math.round(p.pen*100)+"%", "Share of his team's penalties he takes.") : '')
-      + minB + defB("Chances", p.dfn) + attB;
+      + minB + attB + defB("Chances", p.dfn);
     rows = '<div class="frow"><span>Goals · assists this season</span><b>'+s.g+' · '+s.a+'</b></div>'
       + '<div class="frow"><span>G+A / 90</span><b>'+((s.g+s.a)/n90).toFixed(2)+'</b></div>'
       + '<div class="frow"><span>Proj goals + assists tonight</span><b>'+p.pga.toFixed(2)+'</b></div>'
@@ -913,7 +911,7 @@ function detailHTML(r){
     head = t ? "Shots on target" : "Shots";
     bars = bar((t ? "Shots on target" : "Shots")+" / 90", rt[k]/(t ? 0.85 : 2.2), rt[k].toFixed(2), (t ? "Shots on target" : "Shots")+" per 90 minutes this season, steadied toward his position. The biggest piece of the score.")
       + (t ? bar("Accuracy", rt.sh > 0 ? clamp(rt.sot/rt.sh/0.35, 0, 2) : null, rt.sh > 0 ? Math.round(rt.sot/rt.sh*100)+"%" : "—", "Share of his shots that hit the target. Around 35% is typical.") : bar("Non-penalty xG / 90", rt.npxg/0.3, rt.npxg.toFixed(2), "Expected goals per 90. Players who get into good spots shoot more."))
-      + minB + defB(t ? "Shots on target" : "Shots", t ? p.sdf : p.dfn) + attB + formB;
+      + minB + attB + formB + defB(t ? "Shots on target" : "Shots", t ? p.sdf : p.dfn);
     rows = '<div class="frow"><span>'+head+' this season</span><b>'+s[k]+' in '+Math.round(s.min)+'′</b></div>'
       + '<div class="frow"><span>'+head+' / 90</span><b>'+(s[k]/n90).toFixed(2)+'</b></div>'
       + '<div class="frow"><span>Proj '+head.toLowerCase()+' tonight</span><b>'+(t ? p.psot : p.psh).toFixed(1)+'</b></div>';
