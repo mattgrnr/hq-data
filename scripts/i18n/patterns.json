@@ -2546,5 +2546,19 @@
 "HQ {0}%",
 "HQ {0}%",
 "HQ {0}%"
+],
+"{#0} his games": [
+"{0} sus partidos",
+"{0} jogos dele",
+"{0} ses matchs",
+"{0} seine Spiele",
+"{0} sue partite",
+"{0} zijn wedstrijden",
+"{0} 本人の試合",
+"{0} مبارياته",
+"{0} 본인 경기",
+"{0} kendi maçları",
+"{0} jego mecze",
+"{0} 本人比赛"
 ]
 }
