@@ -26,6 +26,14 @@ BOOKS = {"draftkings": "DK", "fanduel": "FD", "betmgm": "MGM", "williamhill_us":
          "espnbet": "ESPN", "betrivers": "BR", "hardrock": "HR", "bovada": "BOV", "pinnacle": "PIN",
          # prediction markets and exchanges: legal in states without sportsbooks, priced in the same odds format
          "kalshi": "KAL", "polymarket_us": "POLY", "polymarket": "POLY", "novig": "NOV", "prophetx": "PX"}
+# every other player market PropLine carries: saved to history for grading before any of them has a projection or a tab
+EXTRA = {
+    "nhl": ["player_first_goal", "goalie_saves", "player_blocked_shots", "player_power_play_points"],
+    "nba": ["player_turnovers", "player_double_double", "player_triple_double", "player_first_basket"],
+    "nfl": ["player_1st_td", "player_pass_attempts", "player_pass_completions", "player_pass_interceptions",
+            "player_rush_attempts", "player_kicking_points", "player_tackles_assists"],
+    "soccer": ["first_goal_scorer", "player_2plus_assists", "player_cards", "player_tackles", "player_fouls"],
+}
 SPORTS = {
     "nhl": (["hockey_nhl"], GAME + ["player_goals", "player_goals_2plus", "player_points", "player_points_1plus", "player_points_2plus", "player_points_3plus",
                                      "player_goals_3plus", "player_assists", "player_shots_on_goal"]),
@@ -151,6 +159,7 @@ def main():
         print("PROPLINE_KEY is not set; skipped")
         return
     keys, markets = SPORTS[sport]
+    markets = markets + EXTRA[sport]
     if sport == "soccer":
         # only the leagues on today's slate: the rest would spend requests on games we don't show
         board = ROOT / "soccer" / "board.json"
