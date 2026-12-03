@@ -839,6 +839,28 @@ async function hqaPwCheck(pw, stored) {
   return diff === 0;
 }
 // sign-in limits per network, on top of the per-account ones: a few tries are normal, hundreds are a script
+// Cloudflare Turnstile on the signed-out forms that send email: most people never see it, scripts can't get past it
+let HQA_TS = "";
+function hqaTsBox() {
+  return HQA_TS ? `<div class="cf-turnstile" data-sitekey="${hqaEsc(HQA_TS)}" data-theme="dark" data-size="flexible" style="margin-top:16px;min-height:65px"></div>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>` : "";
+}
+async function hqaHuman(env, request, f, url) {
+  if (!env.TURNSTILE_SECRET || !env.TURNSTILE_SITE_KEY) return true;
+  const tok = String(f.get("cf-turnstile-response") || "");
+  if (!tok || tok.length > 2048) return false;
+  const body = new FormData();
+  body.append("secret", env.TURNSTILE_SECRET);
+  body.append("response", tok);
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (ip) body.append("remoteip", ip);
+  const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body }).catch(() => null);
+  // if Cloudflare can't be reached, the rate limits still stand, so people aren't locked out
+  if (!r || !r.ok) return true;
+  const out = await r.json().catch(() => null);
+  return !!(out && out.success && out.hostname === url.hostname);
+}
+const HQA_TS_FAIL = "We couldn't confirm you're a person. Wait for the check above the button to finish, then try again.";
 async function hqaIpOk(env, request, kind, max, mins) {
   const ip = request.headers.get("CF-Connecting-IP");
   return !ip || hqaKeyOk(env, kind + ":" + ip, max, mins);
@@ -907,6 +929,7 @@ ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
   <label class="check"><input type="checkbox" name="age" value="yes" required><span>I'm 21 or older</span></label>
   ${hqaTermsBox()}
   <label class="check"><input type="checkbox" name="updates" value="yes"><span>Send me occasional updates<small>New features and sports. No spam, and you can turn it off anytime.</small></span></label>
+  ${hqaTsBox()}
   <button class="btn go" type="submit">Create account</button>
 </form>
 <a class="btn quiet" href="/login?next=${encodeURIComponent(next)}">I already have an account</a>
@@ -917,6 +940,7 @@ async function hqaSignup(request, env, url) {
   const f = await hqaForm(request), db = env.ACCOUNTS, now = Date.now();
   const email = String(f.get("email") || "").trim().toLowerCase(), pw = String(f.get("password") || ""), next = String(f.get("next") || "/");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) return hqaHtml(hqaSignupPage(next, "That email address doesn't look right.", email), 400);
+  if (!(await hqaHuman(env, request, f, url))) return hqaHtml(hqaSignupPage(next, HQA_TS_FAIL, email), 400);
   const bad = hqaPwProblem(pw, String(f.get("again") || ""));
   if (bad) return hqaHtml(hqaSignupPage(next, bad, email), 400);
   if (f.get("age") !== "yes") return hqaHtml(hqaSignupPage(next, "You need to be 21 or older to use HQ.", email), 400);
@@ -1065,11 +1089,13 @@ async function hqaForgot(request, env, url) {
 ${msg ? `<p class="note${ok ? " ok" : ""}">${msg}</p>` : `<p class="lede">Enter your account email and we'll send you a link to set a new password.</p>`}
 ${ok ? "" : `<form method="post" action="/forgot"><label class="f" for="email">Email</label>
 <input id="email" type="email" name="email" autocomplete="email" inputmode="email" required>
+${hqaTsBox()}
 <button class="btn go" type="submit">Send reset link</button></form>`}
 <a class="btn quiet" href="/login">Back to sign-in</a>`));
   if (!env.RESEND_API_KEY) return page(`Reset emails aren't switched on yet. Email <a href="mailto:support@total-hq.com">support@total-hq.com</a> from your account's address and we'll send you a reset link. If you signed up with Apple or Google, just use that button.`);
   if (request.method !== "POST") return page();
-  const email = String((await hqaForm(request)).get("email") || "").trim().toLowerCase();
+  const f = await hqaForm(request), email = String(f.get("email") || "").trim().toLowerCase();
+  if (!(await hqaHuman(env, request, f, url))) return page(HQA_TS_FAIL);
   const u = await env.ACCOUNTS.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
   // at most 3 reset emails an hour to one address, so nobody can flood someone's inbox from this page
   if (u && await hqaKeyOk(env, "reset:" + email, 3, 60)) {
@@ -1132,6 +1158,7 @@ async function hqaWelcome1(env, url, u) {
 async function hqaAuth(request, env, ctx, url) {
   const path = url.pathname, post = request.method === "POST";
   HQA_APPLE = !!(env.APPLE_SERVICES_ID && env.APPLE_TEAM_ID && env.APPLE_KEY_ID && env.APPLE_PRIVATE_KEY);
+  HQA_TS = env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET ? env.TURNSTILE_SITE_KEY : "";
   const live = /^\/live\/(nhl|nba|nfl|soccer)$/.exec(path);
   if (live && request.method === "GET") return hqlFeed(env, ctx, live[1]);
   // forms only count when they come from this site (Apple's callback is the one cross-site post)

@@ -38,6 +38,10 @@ async function hqsSend(env, to, subject, text, replyTo) {
   const from = alert ? "Total HQ Alerts <noreply@total-hq.com>" : "Total HQ Support <support@total-hq.com>";
   return hqaMail(env, to, subject, text, from, alert ? null : replyTo || "support@total-hq.com");
 }
+async function hqsAlert(env, url, t, body, tag) {
+  return hqsSend(env, "support@total-hq.com", "New support request: " + (HQS_TOPICS[t.topic] || t.topic) + tag,
+    "From: " + t.email + (t.user_id ? "" : " (no HQ account)") + "\n\n" + body + "\n\nReply from the Support tab: " + url.origin + "/admin/support/" + t.id);
+}
 // a few requests an hour per email and per device
 async function hqsRate(env, keys) {
   const db = env.ACCOUNTS, now = Date.now();
@@ -74,6 +78,7 @@ ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
   <label class="f" for="sm" style="margin-top:18px">Message</label>
   <textarea id="sm" name="body" rows="6" maxlength="4000" required>${hqaEsc((form && form.body) || "")}</textarea>
   <div aria-hidden="true" style="position:absolute;left:-9999px"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+  ${me ? "" : hqaTsBox()}
   <button class="btn go" type="submit">Send</button>
 </form>
 ${me ? HQS_MINE : ""}`);
@@ -116,6 +121,7 @@ async function hqsPublic(request, env, url, path) {
     const thanks = hqaHtml(hqaPage("Request sent · Total HQ", `<h1>REQUEST <span>SENT</span></h1>
 <p class="lede">Thanks. Check your email for a link to your request. We'll reply there too.</p><a class="btn" href="/login">Back to sign-in</a>`));
     if (f.get("website")) return thanks;   // the field people never see: only bots fill it in
+    if (!me && !(await hqaHuman(env, request, f, url))) return back(HQA_TS_FAIL);
     const ip = request.headers.get("CF-Connecting-IP") || "";
     if (!(await hqsRate(env, ["e:" + email, ...(ip ? ["i:" + ip] : [])]))) return back("You've sent a few requests already. Give us a little time to reply, then try again.");
     const u = me || await db.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
@@ -125,13 +131,15 @@ async function hqsPublic(request, env, url, path) {
       db.prepare("INSERT INTO ticket_msgs (ticket_id, at, admin, body) VALUES (?, ?, 0, ?)").bind(id, now, body),
     ]);
     const link = await hqsLink(env, url, id);
-    await hqsSend(env, email, "We got your request: " + HQS_TOPICS[topic], { title: "We got your request",
+    // a flood of signed-out requests at once is a bot, not a crowd: keep them, but stop emailing until it calms down
+    const busy = !me && (await db.prepare("SELECT COUNT(*) n FROM tickets WHERE verified = 0 AND created_at > ?").bind(now - 3600e3).first()).n > 50;
+    if (!busy) await hqsSend(env, email, "We got your request: " + HQS_TOPICS[topic], { title: "We got your request",
       paras: [me ? "Thanks for reaching out. We'll email you here when we reply." : "Thanks for reaching out. Tap below to confirm it's you and see your request. We'll email you here when we reply."],
       quote: body, button: { label: me ? "View your request" : "Confirm and view", url: link },
       after: ["If you didn't send this, you can ignore this email."],
       foot: { text: "To add more, use the button above so everything stays in one place." } });
-    await hqsSend(env, "support@total-hq.com", "New support request: " + HQS_TOPICS[topic] + (me ? "" : " (unverified)"),
-      "From: " + email + (u ? "" : " (no HQ account)") + "\n\n" + body + "\n\nReply from the Support tab: " + url.origin + "/admin/support/" + id);
+    // signed out: the alert waits until they open the emailed link, so made-up addresses never reach the inbox
+    if (me) await hqsAlert(env, url, { id, email, topic, user_id: u ? u.id : null }, body, "");
     if (me) return hqaRedirect("/support/r/" + id + "?sent=1");
     return thanks;
   }
@@ -149,7 +157,11 @@ async function hqsPublic(request, env, url, path) {
     const t = tm[2] === await hqsTok(env, tm[1]) ? await db.prepare("SELECT * FROM tickets WHERE id = ?").bind(tm[1]).first() : null;
     if (!t || (t.status === "done" && t.closed_at < now - HQS_OPEN_LINK)) return hqaHtml(hqaPage("Link expired · Total HQ", `<h1>LINK <span>EXPIRED</span></h1>
 <p class="lede">This link doesn't work anymore. Send a new request and we'll help.</p><a class="btn" href="/support">Contact support</a>`), 404);
-    if (t.verified === 0) { await db.prepare("UPDATE tickets SET verified = 1 WHERE id = ?").bind(t.id).run(); t.verified = 1; }
+    if (t.verified === 0) {
+      await db.prepare("UPDATE tickets SET verified = 1 WHERE id = ?").bind(t.id).run(); t.verified = 1;
+      const first = await db.prepare("SELECT body FROM ticket_msgs WHERE ticket_id = ? ORDER BY at LIMIT 1").bind(t.id).first();
+      await hqsAlert(env, url, t, first ? first.body : "", " (email confirmed)");
+    }
     return hqsTicketView(request, env, url, t, path, "/", "");
   }
   return null;
@@ -174,7 +186,7 @@ async function hqsTicketView(request, env, url, t, path, back, note) {
 // ---------- admin: the Support tab ----------
 async function hqsOpenCount(env) {
   await hqsReady(env);
-  return (await env.ACCOUNTS.prepare("SELECT COUNT(*) n FROM tickets WHERE status = 'open'").first()).n;
+  return (await env.ACCOUNTS.prepare("SELECT COUNT(*) n FROM tickets WHERE status = 'open' AND verified > 0").first()).n;
 }
 async function hqsAdmin(request, env, url, me, path) {
   await hqsReady(env);
@@ -242,6 +254,9 @@ async function hqsCron(env) {
     db.prepare("DELETE FROM ticket_msgs WHERE ticket_id IN (SELECT id FROM tickets WHERE status = 'done' AND closed_at < ?)").bind(old),
     db.prepare("DELETE FROM tickets WHERE status = 'done' AND closed_at < ?").bind(old),
     db.prepare("DELETE FROM support_rate WHERE window_start < ?").bind(Date.now() - 864e5),
+    // signed-out requests nobody confirmed within a week were most likely never real
+    db.prepare("DELETE FROM ticket_msgs WHERE ticket_id IN (SELECT id FROM tickets WHERE verified = 0 AND created_at < ?)").bind(Date.now() - 7 * 864e5),
+    db.prepare("DELETE FROM tickets WHERE verified = 0 AND created_at < ?").bind(Date.now() - 7 * 864e5),
   ]);
 }
 // ==== /HQ SUPPORT ====
