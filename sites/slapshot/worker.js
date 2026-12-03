@@ -918,27 +918,27 @@ function detailHTML(r){
     ? bar("Shot volume", i.vol, i.vol.toFixed(2), "Shots on goal per game against a typical top-six forward, with this season blended against last. The biggest piece of the shots score.")
       + bar("Ice time", i.toi, i.toi.toFixed(2), "Minutes a night against a typical top-six forward. More shifts, more looks.")
       + bar("Power play", i.pp, i.pp.toFixed(2), "Expected goals he creates on the power play per game. First-unit players pile up shots with the extra man.")
-      + bar("Matchup" + (pr ? " · " + ordn(pr.rank) : ""), i.matchS, i.matchS.toFixed(2), "Shots "+esc(oppN)+" gives up per game, overall and to "+who+", against the league average. Above 1.00 = generous.")
       + bar("Team shot pace", i.shotEnv, i.shotEnv.toFixed(2), "Shots his team should put on net tonight: its own shot rate against what this opponent allows.")
+      + bar("Matchup" + (pr ? " · " + ordn(pr.rank) : ""), i.matchS, i.matchS.toFixed(2), "Shots "+esc(oppN)+" gives up per game, overall and to "+who+", against the league average. Above 1.00 = generous.")
     : F.stat === "A"
     ? bar("Assists per game", i.apg, i.apg.toFixed(2), "Assists per game against a typical top-six forward, with this season blended against last so a hot week can’t swing it. The biggest piece of the assists score.")
       + bar("Ice time", i.toi, i.toi.toFixed(2), "Minutes a night against a typical top-six forward. More time on the ice, more chances to set one up.")
       + bar("Power play", i.pp, i.pp.toFixed(2), "Expected goals he helps create on the power play per game. First-unit playmakers rack up assists with the extra man.")
-      + bar("Matchup" + (pr ? " · " + ordn(pr.rank) : ""), i.posA, i.posA.toFixed(2), "Assists "+esc(oppN)+" gives up to "+who+" per game, against the league average. Above 1.00 = generous.")
       + bar("Game environment", i.env, i.env.toFixed(2), "Goals his team should score tonight: its own scoring rate against this opponent’s goals allowed, with a small home-ice edge.")
+      + bar("Matchup" + (pr ? " · " + ordn(pr.rank) : ""), i.posA, i.posA.toFixed(2), "Assists "+esc(oppN)+" gives up to "+who+" per game, against the league average. Above 1.00 = generous.")
     : F.stat === "P"
     ? bar("Points per game", i.ppg, i.ppg.toFixed(2), "Goals plus assists per game against a typical top-six forward, with this season blended against last so a hot week can’t swing it. The biggest piece of the points score.")
       + bar("Ice time", i.toi, i.toi.toFixed(2), "Minutes a night against a typical top-six forward. More time on the ice means more chances to be on for a goal.")
       + bar("Power play", i.pp, i.pp.toFixed(2), "Expected goals he creates on the power play per game. First-unit players pile up points here.")
       + bar("Shot volume", i.vol, i.vol.toFixed(2), "Shots on goal per game. Shooters drive the play that creates goals and rebounds for linemates.")
-      + bar("Matchup" + (pr ? " · " + ordn(pr.rank) : ""), i.posP, i.posP.toFixed(2), "Goals plus assists "+esc(oppN)+" gives up to "+who+" per game, against the league average. Above 1.00 = generous.")
       + bar("Game environment", i.env, i.env.toFixed(2), "Goals his team should score tonight: its own scoring rate against this opponent’s goals allowed, with a small home-ice edge.")
+      + bar("Matchup" + (pr ? " · " + ordn(pr.rank) : ""), i.posP, i.posP.toFixed(2), "Goals plus assists "+esc(oppN)+" gives up to "+who+" per game, against the league average. Above 1.00 = generous.")
     : bar("Shot volume", i.vol, i.vol.toFixed(2), "Shots on goal per game. You can’t score without shooting, and volume is the steadiest predictor of goals in hockey.")
       + bar("Chance quality", i.qual, i.qual.toFixed(2), "Expected goals per shot attempt — how dangerous his looks are. Slot and net-front shooters rate high; point shots from distance rate low.")
       + bar("Scoring form", i.form, i.form.toFixed(2), "Goals per game, with this season blended against last so a hot week can’t swing it.")
       + bar("Power play", i.pp, i.pp.toFixed(2), "Expected goals he creates on the power play per game. First-unit players live here; it’s where a big share of goals come from.")
-      + bar("Matchup" + (r.rk ? " · " + ordn(r.rk.rank) : ""), i.match, i.match.toFixed(2), "Chances this defense gives up per game, adjusted for how its likely goalie has stopped them against expectation, blended with the goals it allows to "+who+". Above 1.00 = leaky.")
-      + bar("Game environment", i.env, i.env.toFixed(2), "Goals his team should score tonight: its own scoring rate against this opponent’s goals allowed, with a small home-ice edge.");
+      + bar("Game environment", i.env, i.env.toFixed(2), "Goals his team should score tonight: its own scoring rate against this opponent’s goals allowed, with a small home-ice edge.")
+      + bar("Matchup" + (r.rk ? " · " + ordn(r.rk.rank) : ""), i.match, i.match.toFixed(2), "Chances this defense gives up per game, adjusted for how its likely goalie has stopped them against expectation, blended with the goals it allows to "+who+". Above 1.00 = leaky.");
   return '<div class="detail">'
    + '<details class="legend"><summary>How to read this</summary><div class="legend-body">Player bars compare him to a <b>typical top-six forward</b>; matchup and game bars compare to the <b>league average</b>. The raw number is an index where <b>1.00</b> is that baseline. Each bar ranks him against <b>everyone on today’s board</b> for this stat: <b>90th</b> means he’s ahead of 90% of them, and the tick in the middle is the 50th. The small number under it is the raw figure. Tap any bar to see what it means.</div></details>'
    + bars

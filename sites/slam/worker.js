@@ -998,9 +998,9 @@ function detailHTML(r){
    + bar("Volume", r.vol[k], r.vol[k].toFixed(2), "Projected "+WORD[st].toLowerCase()+" tonight against "+(rare ? "the players who rack them up most" : "what a typical 30-minute starter puts up")+". The biggest piece of the score.")
    + bar("Minutes", r.minIdx, p.mpg.toFixed(1), "Minutes a night, blended toward this season’s role. In the NBA, opportunity starts with time on the floor.")
    + bar("Recent form", r.form[k], l5 && l5.n >= 3 ? r.form[k].toFixed(2) : "—", "His last five games per minute against his blended rate. Capped so one hot week can’t swing it; needs three games to count.")
-   + bar("Matchup" + (rk ? " · " + esc(oppN) + " " + ordn(rk.rank) : ""), r.match[k], r.match[k].toFixed(2), esc(oppN)+"’s defense against his position: "+WORD[st].toLowerCase()+" it gives up to "+({G:"guards",F:"forwards",C:"centers"}[p.pos])+" a night. Above 1.00 = generous.")
    + bar("Pace", r.paceIdx, r.paceIdx.toFixed(2), "Possessions both teams play, against the league average. More trips down the floor means more chances at everything.")
    + (boost ? bar("Teammates out", r.boost[k], "+"+Math.round((r.boost[k]-1)*100)+"%", "Ruled out tonight: "+esc(r.boost.out.join(", "))+". Their share of the "+WORD[st].toLowerCase()+" gets spread across the players who are left.") : '')
+   + bar("Matchup" + (rk ? " · " + esc(oppN) + " " + ordn(rk.rank) : ""), r.match[k], r.match[k].toFixed(2), esc(oppN)+"’s defense against his position: "+WORD[st].toLowerCase()+" it gives up to "+({G:"guards",F:"forwards",C:"centers"}[p.pos])+" a night. Above 1.00 = generous.")
    + histBar(r, k, st)
    + '<div class="numbers"><h4>'+WORD[st]+'</h4>'
    + '<div class="frow"><span>'+WORD[st]+' / game ('+SEASON+')</span><b>'+(sgVal(p, k) != null ? sgVal(p, k).toFixed(1) : "—")+'</b></div>'

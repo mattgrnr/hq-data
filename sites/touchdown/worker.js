@@ -1182,9 +1182,9 @@ function tdDetailHTML(r){
    + bar("Red-zone role", i.rz, i.rz.toFixed(2), "Trips inside the opponent\\u2019s 20 per game, with extra weight on inside-the-5 work \\u2014 the closest thing football has to a guaranteed shot at six.")
    + bar("Usage", i.use, i.use.toFixed(2), "Touches and targets per game vs. the average at this position \\u2014 carries and receiving work both count, so pass-catching backs get full credit. Volume is the most predictive stat in football.")
    + bar("Scoring form", i.form, i.form.toFixed(2), "Touchdowns per game vs. the position average, with this season blended against last so one hot week can\\u2019t swing it.")
-   + bar("Matchup" + (r.rk ? " \\u00b7 " + esc(oppN) + " " + ordn(r.rk.rank) + " vs " + p.pos : ""), i.match, i.match.toFixed(2), "How this defense handles this position specifically \\u2014 touchdowns allowed to the position blended with how often they surrender a TD once an opponent reaches the red zone. Steadied toward league average so one fluky season doesn\\u2019t swing it. Above 1.00 = leaky.")
    + bar("Game environment", i.env, i.env.toFixed(2), "Vegas-implied team total \\u2014 how many points the market expects this player\\u2019s team to score. More expected points, more chances at the end zone.")
    + bar("Yardage engine", i.yds, i.yds.toFixed(2), "Scrimmage (or passing) yards per game vs. the position average \\u2014 the fuel behind the projected-yards number.")
+   + bar("Matchup" + (r.rk ? " \\u00b7 " + esc(oppN) + " " + ordn(r.rk.rank) + " vs " + p.pos : ""), i.match, i.match.toFixed(2), "How this defense handles this position specifically \\u2014 touchdowns allowed to the position blended with how often they surrender a TD once an opponent reaches the red zone. Steadied toward league average so one fluky season doesn\\u2019t swing it. Above 1.00 = leaky.")
    + '<div class="numbers"><h4>The numbers</h4>'
    + (live ? '<div class="frow"><span>Games played ('+szn+')</span><b>'+qg+'</b></div>'
         + '<div class="frow"><span>Built from</span><b>'+blend+'</b></div>' : '')
