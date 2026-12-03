@@ -395,6 +395,7 @@ body{background:
 #app .bk-l1{color:var(--ink)} #app .bk-l1 .nw{white-space:nowrap} #app .bk-l2{white-space:nowrap} #app .bk-us{color:var(--ink);font-weight:600}
 #app .bk-v{display:inline-block;margin-top:3px;padding:0 7px;border-radius:999px;font-size:10.5px;font-weight:700;line-height:17px}
 #app .bk-v.ok{background:#4ade80;color:#06210f} #app .bk-v.no{background:rgba(255,255,255,.08);color:var(--mute)}
+#app .bk-v.hi{background:rgba(251,191,36,.14);color:#fbbf24}
 #app .bb{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px}
 #app .bb.top{border-color:rgba(74,222,128,.45);background:rgba(74,222,128,.06)}
 #app .bb-what{font-size:14px;color:var(--ink)}
@@ -1226,7 +1227,9 @@ function bookPick(o, kk, overOnly){
   else if(PONE[o.stat]) x = rows.find(e=>e[0]===PONE[o.stat] && e[5]) || rows.find(e=>e[0]===PONE[o.stat]);
   // otherwise the rung the books price closest to a coin flip, so a heavy alt line (1+ threes at -400) isn't the one shown;
   // a rung offered both ways wins a near tie
-  else x = rows.slice().sort((a,c)=>(Math.abs(a[1]-0.5)-(a[5]?0.03:0))-(Math.abs(c[1]-0.5)-(c[5]?0.03:0)))[0];
+  // a line the books also post the under for comes first, so the card can offer both sides
+  else { const two = rows.filter(e=>e[9] && Object.keys(e[9]).length);
+    x = (two.length ? two : rows).slice().sort((a,c)=>(Math.abs(a[1]-0.5)-(a[5]?0.03:0))-(Math.abs(c[1]-0.5)-(c[5]?0.03:0)))[0]; }
   if(!x) return null;
   const ours = atLeast(o.stat, o.lam, x[0]); if(ours == null) return null;
   const links = (bd.evlinks||{})[x[7]] || {}, un = x[9] || {}, ut = overOnly ? null : myBest(un);
@@ -1287,7 +1290,8 @@ function bookHTML(r){
     const leg = legOf(shortName(o.name)+" "+lineName(o.stat, x, kk), { ours:x.ours, book:x.book, price:x.price, bk:x.bk, all:x.all, links:x.links, ids:x.ids, game:gInfo(r), q:legQ(r, o.stat, x.k, x.u) });
     return '<div class="bk">'+plBtn(leg)+'<div class="bk-t"><div class="bk-l1"><b>'+esc(capFirst(lineName(o.stat, x, kk)))+'</b> <span class="nw">· '+gPrice(x.price)+' <em>'+x.bk+'</em></span></div>'
       + '<div class="bk-l2">Book '+gPct(x.book)+' · <span class="bk-us">Ours '+gPct(x.ours)+'</span><button type="button" class="hq-i" aria-label="What Book and Ours mean"></button></div>'
-      + (edge >= 0.05 ? '<span class="bk-v ok">+'+Math.round(100*edge)+'% edge</span>' : edge <= 0 ? '<span class="bk-v no">No edge</span>' : '')+'</div></div>';
+      // no book offers the under here: when the over is priced well above our chance, say so instead of a bare "No edge"
+      + (edge >= 0.05 ? '<span class="bk-v ok">+'+Math.round(100*edge)+'% edge</span>' : edge <= -0.05 && !PONE[o.stat] && !kk ? '<span class="bk-v hi">Priced high · no under offered</span>' : edge <= 0 ? '<span class="bk-v no">No edge</span>' : '')+'</div></div>';
   }).join("");
 }
 
