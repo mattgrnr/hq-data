@@ -2681,6 +2681,9 @@ ${card("region", "Language & region", sub(lang || "Automatic language", tz || "A
 ${card("security", "Security", sub(me.method === "password" ? "Email and password" : how + (me.has_pw ? " + password" : ""), me.totp ? "2-step on" : ""), `
 ${me.email_ok ? "" : `<p class="note" style="margin:14px 0 4px">Your email isn't confirmed yet. Confirm it so the account stays yours.</p>
 <form method="post" action="/account/confirm"><button class="btn" type="submit">Send confirmation email</button></form>`}
+<h3>Email</h3>
+<p class="lede" style="margin:0 0 6px;font-size:14px;word-break:break-all">${hqaEsc(me.email)}${me.email_ok ? "" : " (not confirmed)"}</p>
+<a class="btn" href="/account/email">Change email</a>
 <h3>${me.has_pw ? "Change password" : "Add a password"}</h3>
 <form method="post" action="/account/password">
   <input type="email" name="email" value="${hqaEsc(me.email)}" autocomplete="username" hidden>
@@ -2722,6 +2725,7 @@ async function hqaAccount(request, env, url, path) {
   }
   if (path === "/account/2fa" || path.startsWith("/account/2fa/")) return hqtAccount(request, env, url, path, me);
   if (path === "/account/delete" || path === "/account/delete/reauth") return hqdDelete(request, env, url, path, me);
+  if (path === "/account/email" || path === "/account/email/reauth") return hqeAccount(request, env, url, path, me);
   if (path === "/account/updates" && request.method === "POST") {
     const on = (await hqaForm(request)).get("on") === "1" ? 1 : 0;
     await db.prepare("UPDATE users SET opt_in = ? WHERE id = ?").bind(on, me.id).run();
@@ -3259,6 +3263,7 @@ async function hqaAuth(request, env, ctx, url) {
   if (path === "/auth/2fa") return hqtPrompt(request, env, url);
   if (path === "/auth/restore") return hqdRestore(request, env, url);
   if (path === "/auth/confirm") return hqaConfirm(env, url);
+  if (path === "/auth/email-change") return hqeConfirm(env, url);
   if (path === "/support" || path.startsWith("/support/")) { const r = await hqsPublic(request, env, url, path); if (r) return r; }
   if (path === "/auth/password" && post) return hqaPassword(request, env, url);
   if (path === "/auth/setup") return hqaSetup(request, env, url);
@@ -3762,7 +3767,7 @@ async function hqdErase(env, u) {
   const db = env.ACCOUNTS;
   await hqgForget(env, u.id);
   await hqtReady(env); await hqmReady(env);
-  await hqaConfirmReady(db);
+  await hqaConfirmReady(db); await hqeReady(db);
   await db.batch([
     db.prepare("DELETE FROM totp WHERE user_id = ?").bind(u.id),
     db.prepare("DELETE FROM totp_move WHERE user_id = ?").bind(u.id),
@@ -3770,6 +3775,7 @@ async function hqdErase(env, u) {
     db.prepare("DELETE FROM restore WHERE user_id = ?").bind(u.id),
     db.prepare("DELETE FROM confirms WHERE user_id = ?").bind(u.id),
     db.prepare("DELETE FROM confirm_sent WHERE user_id = ?").bind(u.id),
+    db.prepare("DELETE FROM email_changes WHERE user_id = ?").bind(u.id),
     db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(u.id),
     db.prepare("DELETE FROM visits WHERE user_id = ?").bind(u.id),
     db.prepare("DELETE FROM handoffs WHERE user_id = ?").bind(u.id),
@@ -3790,6 +3796,97 @@ async function hqdCron(env) {
   for (const u of results || []) await hqdErase(env, u);
 }
 // ==== /HQ LEAVING ====
+
+// ==== HQ CHANGE EMAIL (scripts/auth/email.js, Total HQ only, injected by scripts/auth/inject.py) ====
+// A member moves their account to a new address: the current one must be confirmed, they prove it's them
+// (2-step code, else password, else a recent sign-in), the new one is confirmed by link before anything switches,
+// and the old one is told. Google and Apple sign-in carry over: they're tied to those accounts, not the address.
+
+async function hqeReady(db) {
+  if (hqeReady.done) return;
+  await db.prepare("CREATE TABLE IF NOT EXISTS email_changes (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, new_email TEXT NOT NULL, expires_at INTEGER NOT NULL)").run();
+  hqeReady.done = true;
+}
+function hqeMask(e) { const [a, d] = e.split("@"); return a.slice(0, 1) + "•••@" + d; }
+function hqePage(me, error, sent) {
+  const proof = hqdProof(me);
+  return hqaPage("Change email · Total HQ", `
+<div class="top"><a href="/account#security">← Your account</a><span></span></div>
+<h1>CHANGE <span>EMAIL</span></h1>
+<p class="lede">Your email now is <b>${hqaEsc(me.email)}</b>.</p>
+${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
+${sent ? `<p class="note ok">We sent a link to <b>${hqaEsc(sent)}</b>. Open it to finish. Until then, nothing changes. The link works for 24 hours.</p>`
+  : !me.email_ok ? `<p class="prose">Confirm your current email first, so we know the account is yours.</p>
+<form method="post" action="/account/confirm"><button class="btn go" type="submit">Send confirmation email</button></form>`
+  : proof === "stale" ? `<p class="prose">For your security, sign in again to change your email.</p>
+<form method="post" action="/account/email/reauth"><button class="btn" type="submit">Sign in again</button></form>`
+  : `<form method="post" action="/account/email">
+  <label class="f" for="ne">New email</label>
+  <input id="ne" type="email" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" required>
+  ${proof === "code" ? `<label class="f" for="ec" style="margin-top:12px">Code from your authenticator app</label>
+  <input id="ec" class="code" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="11" required style="letter-spacing:.2em">`
+  : proof === "password" ? `<label class="f" for="ep" style="margin-top:12px">Your password</label>
+  <input id="ep" type="password" name="password" autocomplete="current-password" required>` : ""}
+  <button class="btn go" type="submit">Send link to the new email</button>
+</form>
+<p class="fine">We'll let ${hqaEsc(me.email)} know once it changes. Google and Apple sign-in keep working.</p>`}`);
+}
+async function hqeAccount(request, env, url, path, me) {
+  const db = env.ACCOUNTS;
+  await hqeReady(db);
+  if (path === "/account/email/reauth" && request.method === "POST") {
+    await db.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(me.token_hash).run();
+    return hqaRedirect("/login?next=" + encodeURIComponent("/account/email"), [hqaCookie("hq_s", "", 0)]);
+  }
+  if (request.method !== "POST") return hqaHtml(hqePage(me));
+  if (!me.email_ok || hqdProof(me) === "stale") return hqaHtml(hqePage(me), 400);
+  const f = await hqaForm(request), to = String(f.get("email") || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to) || to.length > 200) return hqaHtml(hqePage(me, "That email address doesn't look right."), 400);
+  if (to === me.email) return hqaHtml(hqePage(me, "That's already your email."), 400);
+  if (!(await hqaIpOk(env, request, "email-change", 5, 60))) return hqaHtml(hqePage(me, HQA_IP_BUSY), 429);
+  const proof = hqdProof(me);
+  if (proof === "code") {
+    const r = await hqtCheck(env, me.id, f.get("code"));
+    if (r !== "ok") return hqaHtml(hqePage(me, r === "locked" ? "Too many wrong codes. Try again in 15 minutes." : "That code isn't right."), 400);
+  } else if (proof === "password") {
+    const row = await db.prepare("SELECT pw_hash FROM users WHERE id = ?").bind(me.id).first();
+    if (!row || !(await hqaPwCheck(String(f.get("password") || ""), row.pw_hash))) return hqaHtml(hqePage(me, "That password isn't right."), 400);
+  }
+  if (await db.prepare("SELECT 1 FROM users WHERE email = ?").bind(to).first()) return hqaHtml(hqePage(me, "That email already has an HQ account. Use a different one."), 400);
+  const tok = hqaToken(), now = Date.now();
+  await db.batch([
+    db.prepare("DELETE FROM email_changes WHERE user_id = ? OR expires_at < ?").bind(me.id, now),
+    db.prepare("INSERT INTO email_changes (token_hash, user_id, new_email, expires_at) VALUES (?, ?, ?, ?)").bind(await hqaHash(tok), me.id, to, now + 864e5),
+  ]);
+  await hqaMail(env, to, "Confirm your new email for Total HQ",
+    "Tap to move your Total HQ account to this email (the link works for 24 hours):\n" + url.origin + "/auth/email-change?t=" + tok +
+    "\n\nIf you didn't ask for this, you can ignore this email and nothing changes.\n\nThis address doesn't take replies. Need help? https://total-hq.com/support");
+  return hqaHtml(hqePage(me, null, to));
+}
+// the link from the new inbox: only now does the account move
+async function hqeConfirm(env, url) {
+  const db = env.ACCOUNTS, t = url.searchParams.get("t") || "", now = Date.now();
+  await hqeReady(db);
+  const c = t ? await db.prepare("SELECT c.user_id, c.new_email, u.email old FROM email_changes c JOIN users u ON u.id = c.user_id WHERE c.token_hash = ? AND c.expires_at > ?").bind(await hqaHash(t), now).first() : null;
+  const page = (h1, msg, code) => hqaHtml(hqaPage(h1.replace(/<[^>]+>/g, "") + " · Total HQ", `<h1>${h1}</h1><p class="lede">${msg}</p><a class="btn" href="/account">Your account</a>`), code || 200);
+  if (!c) return page("LINK <span>EXPIRED</span>", "That link doesn't work anymore. Start the change again from your account.", 404);
+  if (await db.prepare("SELECT 1 FROM users WHERE email = ?").bind(c.new_email).first()) {
+    await db.prepare("DELETE FROM email_changes WHERE user_id = ?").bind(c.user_id).run();
+    return page("ALREADY <span>TAKEN</span>", "Another HQ account uses that email now, so nothing changed.", 409);
+  }
+  await db.batch([
+    db.prepare("UPDATE users SET email = ?, email_ok = 1 WHERE id = ?").bind(c.new_email, c.user_id),
+    db.prepare("DELETE FROM email_changes WHERE user_id = ?").bind(c.user_id),
+    db.prepare("DELETE FROM confirms WHERE user_id = ?").bind(c.user_id),
+    db.prepare("DELETE FROM attempts WHERE email = ?").bind(c.old),
+    db.prepare("DELETE FROM codes WHERE email = ?").bind(c.old),
+  ]);
+  await hqaMail(env, c.old, "Your Total HQ email was changed",
+    "The email on your Total HQ account was changed to " + hqeMask(c.new_email) + ". From now on, sign-in emails go there.\n\n" +
+    "Wasn't you? Contact support right away: https://total-hq.com/support?topic=signin\n\nThis address doesn't take replies.");
+  return page("EMAIL <span>CHANGED</span>", `Your account now uses <b>${hqaEsc(c.new_email)}</b>. Use it the next time you sign in with email.`);
+}
+// ==== /HQ CHANGE EMAIL ====
 
 // ==== HQ ADMIN (scripts/auth/admin.js, Total HQ only, injected by scripts/auth/inject.py) ====
 // Tabs for the admin pages, member search, one page per member with every support action, private notes,

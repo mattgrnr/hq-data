@@ -551,6 +551,9 @@ ${card("region", "Language & region", sub(lang || "Automatic language", tz || "A
 ${card("security", "Security", sub(me.method === "password" ? "Email and password" : how + (me.has_pw ? " + password" : ""), me.totp ? "2-step on" : ""), `
 ${me.email_ok ? "" : `<p class="note" style="margin:14px 0 4px">Your email isn't confirmed yet. Confirm it so the account stays yours.</p>
 <form method="post" action="/account/confirm"><button class="btn" type="submit">Send confirmation email</button></form>`}
+<h3>Email</h3>
+<p class="lede" style="margin:0 0 6px;font-size:14px;word-break:break-all">${hqaEsc(me.email)}${me.email_ok ? "" : " (not confirmed)"}</p>
+<a class="btn" href="/account/email">Change email</a>
 <h3>${me.has_pw ? "Change password" : "Add a password"}</h3>
 <form method="post" action="/account/password">
   <input type="email" name="email" value="${hqaEsc(me.email)}" autocomplete="username" hidden>
@@ -592,6 +595,7 @@ async function hqaAccount(request, env, url, path) {
   }
   if (path === "/account/2fa" || path.startsWith("/account/2fa/")) return hqtAccount(request, env, url, path, me);
   if (path === "/account/delete" || path === "/account/delete/reauth") return hqdDelete(request, env, url, path, me);
+  if (path === "/account/email" || path === "/account/email/reauth") return hqeAccount(request, env, url, path, me);
   if (path === "/account/updates" && request.method === "POST") {
     const on = (await hqaForm(request)).get("on") === "1" ? 1 : 0;
     await db.prepare("UPDATE users SET opt_in = ? WHERE id = ?").bind(on, me.id).run();
@@ -1129,6 +1133,7 @@ async function hqaAuth(request, env, ctx, url) {
   if (path === "/auth/2fa") return hqtPrompt(request, env, url);
   if (path === "/auth/restore") return hqdRestore(request, env, url);
   if (path === "/auth/confirm") return hqaConfirm(env, url);
+  if (path === "/auth/email-change") return hqeConfirm(env, url);
   if (path === "/support" || path.startsWith("/support/")) { const r = await hqsPublic(request, env, url, path); if (r) return r; }
   if (path === "/auth/password" && post) return hqaPassword(request, env, url);
   if (path === "/auth/setup") return hqaSetup(request, env, url);
