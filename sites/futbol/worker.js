@@ -237,6 +237,7 @@ body{background:
  background:radial-gradient(circle, rgba(245,196,81,.20), transparent 68%);
  opacity:.55;transition:opacity .38s ease;pointer-events:none}
 #app .row:hover .ball::before,#app .row.open .ball::before{opacity:1}
+#app .rk-ch{display:block;width:12px;height:8px;margin:8px 0 0 auto;color:var(--faint);transition:transform .2s} #app .row.open .rk-ch{transform:rotate(180deg)}
 
 #app .track{height:9px;border-radius:99px;background:rgba(255,255,255,.055);
  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
@@ -2054,9 +2055,9 @@ function rowHTML(r, n){
   const lv = p.lv || {}, tag = lv.G ? 'GOAL'+(lv.G > 1 ? ' ×'+lv.G : '') : lv.A ? 'ASSIST'+(lv.A > 1 ? ' ×'+lv.A : '') : '';
   return '<div class="row'+(liveHit(r) ? ' scored' : '')+'" data-i="'+n+'">'
     + '<div class="rowtop" onclick="this.parentNode.classList.toggle(\\'open\\')">'
-    + '<div class="rank">'+(n+1)+'</div>'
+    + '<div class="rank">'+(n+1)+'<svg class="rk-ch" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
     + '<div class="who"><div class="pname"><span class="pn">'+esc(shortName(p.n))+'</span>'+(p.pen>=0.5?'<span class="pbadge">PK</span>':'')+(tag ? '<span class="tdtag">'+tag+'</span>' : '')+'</div>'
-    + '<div class="meta">'+(POSNAME[p.pos] ? POSNAME[p.pos]+' · ' : '')+esc(r.team)+' · '+(p.home?'vs ':'@ ')+esc(r.opp)+'<span class="gametag">'+(r.gm.fin ? 'Final' : kickoff(r.gm.t))+'</span><span class="dline">'+(lu?'<b class="lu-'+p.st+'">'+lu+'</b> · ':'')+defTag(r)+'</span></div>'+bookHTML(r)+'</div>'
+    + '<div class="meta">'+(POSNAME[p.pos] ? POSNAME[p.pos]+' · ' : '')+esc(r.team)+' · '+(p.home?'vs ':'@ ')+esc(r.opp)+'<span class="gametag">'+(r.gm.fin ? 'Final' : kickoff(r.gm.t))+'</span>'+(lu?'<span class="dline"><b class="lu-'+p.st+'">'+lu+'</b></span>':'')+'</div>'+bookHTML(r)+'</div>'
     + starHTML(r.p.id, r.p.name || r.p.n)
     + projCell(r)
     + '<div><div class="ball t-'+tier+'">'+ballSVG()+'<span class="num">'+sc+'</span></div><span class="tierlabel">'+tier+'</span></div>'
