@@ -228,7 +228,7 @@ body{background:
  background:radial-gradient(circle, rgba(245,196,81,.20), transparent 68%);
  opacity:.55;transition:opacity .38s ease;pointer-events:none}
 #app .row:hover .ball::before,#app .row.open .ball::before{opacity:1}
-#app .rowtop .rank{display:flex;flex-direction:column;align-items:center;text-align:center;letter-spacing:0;font-variant-numeric:tabular-nums} #app .rowtop{position:relative} #app .rowtop .dt{position:absolute;right:12px;bottom:13.5px;display:flex;align-items:center;gap:4px;font-size:11.5px;line-height:15.5px;color:var(--faint);pointer-events:none} #app .dt .rk-ch{width:9px;height:6px;transition:transform .2s} #app .dt-c,#app .row.open .dt-o{display:none} #app .row.open .dt-c{display:inline} #app .row.open .dt .rk-ch{transform:rotate(180deg)}
+#app .rowtop .rank{display:flex;flex-direction:column;align-items:center;text-align:center;letter-spacing:0;font-variant-numeric:tabular-nums} #app .rowtop{position:relative} #app .rowtop > div:last-child{padding-bottom:26px} #app .rowtop .dt{position:absolute;right:12px;bottom:13.5px;display:flex;align-items:center;gap:4px;font-size:11.5px;line-height:15.5px;color:var(--faint);pointer-events:none} #app .dt .rk-ch{width:9px;height:6px;transition:transform .2s} #app .dt-c,#app .row.open .dt-o{display:none} #app .row.open .dt-c{display:inline} #app .row.open .dt .rk-ch{transform:rotate(180deg)}
 
 #app .track{height:9px;border-radius:99px;background:rgba(255,255,255,.055);
  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
