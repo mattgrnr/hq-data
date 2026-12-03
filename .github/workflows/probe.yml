@@ -6,19 +6,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-        with: { ref: preview/moreprops }
+        with: { ref: preview/allmarkets }
       - uses: actions/setup-python@v6
         with: { python-version: "3.12" }
       - run: |
-          pip install -q pyarrow
           mkdir -p /tmp/feeds
-          for s in nhl nfl soccer; do (python scripts/odds.py $s || true) && python scripts/build_games.py $s > /tmp/feeds/$s.log 2>&1; cp $s/board.json /tmp/feeds/$s-board.json; done
-          python - > /tmp/feeds/sum.txt <<'PY'
-          import json, collections
-          for s, st in [("nhl", ["A", "G", "P"]), ("nfl", ["TD"]), ("soccer", ["G"])]:
-              d = json.load(open(f"/tmp/feeds/{s}-board.json"))["props"]
-              for x in st:
-                  print(s, x, dict(collections.Counter(r[0] for m in d.values() for r in m.get(x, []))))
+          for s in nba nhl nfl soccer; do (python scripts/odds.py $s || true) >> /tmp/feeds/run.txt 2>&1; python scripts/history/archive_props.py $s >> /tmp/feeds/run.txt 2>&1; done
+          python - >> /tmp/feeds/run.txt <<'PY'
+          import gzip, json, glob, collections
+          for f in sorted(glob.glob("*/history/props/*.json.gz")):
+              d = json.loads(gzip.decompress(open(f, "rb").read()))
+              c = collections.Counter(k for e in d.values() for k, r in e["m"].items() for _ in r)
+              print(f, dict(c))
           PY
         env:
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
