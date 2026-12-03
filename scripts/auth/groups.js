@@ -403,8 +403,10 @@ async function hqgInviteImage(groupName, who) {
   const keep = (s, font) => [...s].filter(ch => font.g[ch]).join("").replace(/\s+/g, " ").trim();
   let line = keep((who || "A friend") + " invited you to", f.s38);
   if (hqgTextW(f.s38, line) > maxW) line = "You're invited to";
-  let name = keep(String(groupName || "").toUpperCase(), f.b120) || "THE GROUP", big = f.b70, base = 300;
-  for (const [k, b] of [["b120", 330], ["b92", 312], ["b70", 300]]) if (hqgTextW(f[k], name) <= maxW) { big = f[k]; base = b; break; }
+    // TOTAL HQ sits level with the top of the leaderboard card (it's in the background); the group's name
+  // sits on the card's last row, with who invited you just above it, whatever size the name ends up
+  let name = keep(String(groupName || "").toUpperCase(), f.b120) || "THE GROUP", big = f.b70, cap = 57;
+  for (const [k, c] of [["b120", 96], ["b92", 74], ["b70", 57]]) if (hqgTextW(f[k], name) <= maxW) { big = f[k]; cap = c; break; }
   const cut = s => { if (hqgTextW(big, s) <= maxW) return s; while (s.length > 1 && hqgTextW(big, s + "...") > maxW) s = s.slice(0, -1); return s.trim() + "..."; };
   let lines = [name];
   if (hqgTextW(big, name) > maxW) {
@@ -412,10 +414,15 @@ async function hqgInviteImage(groupName, who) {
     const words = name.split(" "); let a = "";
     while (words.length && hqgTextW(big, (a + " " + words[0]).trim()) <= maxW) a = (a + " " + words.shift()).trim();
     lines = a && words.length ? [a, cut(words.join(" "))] : [cut(name)];
-    if (lines.length === 2) base = 292;
   }
-  hqgStamp(px, f.s38, line, 62, 200, 200);
-  lines.forEach((s, i) => hqgStamp(px, big, s, 58, base + i * 78, 215));
+  // TOTAL HQ, who invited you and the group's name at fixed spacing, the block centred on the leaderboard card
+  // (the link preview's own text already says what groups are for, so the image doesn't repeat it)
+  const h = 83 + 38 + 27 + 24 + cap + (lines.length - 1) * 78, logo = Math.round(361 - h / 2) + 83, inv = logo + 38 + 27, first = inv + 24 + cap;
+  const tw = hqgTextW(f.l84, "TOTAL") + hqgTextW(f.l84, " ") * .6;
+  hqgStamp(px, f.l84, "TOTAL", 59, logo, 200);
+  hqgStamp(px, f.l84, "HQ", 59 + tw, logo, 215);
+  hqgStamp(px, f.s38, line, 62, inv, 185);
+  lines.forEach((s, i) => hqgStamp(px, big, s, 58, first + i * 78, 200));
   const raw = new Uint8Array(H * (W + 1));
   for (let y = 0; y < H; y++) raw.set(px.subarray(y * W, y * W + W), y * (W + 1) + 1);
   const ihdr = new Uint8Array(13), dv = new DataView(ihdr.buffer);

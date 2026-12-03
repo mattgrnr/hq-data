@@ -447,7 +447,9 @@ async function hqmBoard(request, env, url, key, me) {
   }
   if (!(res.headers.get("Content-Type") || "").includes("text/html")) return res;
   const h = new Headers(res.headers); h.delete("Content-Length");
-  return new Response(hqmLinks(await res.text(), "/" + key, url.origin), { status: res.status, headers: h });
+  // every board shares as Total HQ: that's where a shared board link lands
+  const html = hqmLinks(await res.text(), "/" + key, url.origin).replace(/(<meta (?:property="og:image"|name="twitter:image") content=")[^"]*"/g, "$1" + url.origin + '/og.png"');
+  return new Response(html, { status: res.status, headers: h });
 }
 // ---------- account, sign out, delete ----------
 function hqaAccountPage(me, note, error, open) {
