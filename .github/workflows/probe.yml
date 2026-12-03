@@ -8,11 +8,9 @@ jobs:
       - uses: actions/checkout@v5
         with: { ref: probe/sec }
       - run: |
-          mkdir -p feeds; : > feeds/hl.txt
-          for u in https://total-hq.com/nba https://total-hq.com/nhl https://total-hq.com/nfl https://total-hq.com/soccer https://total-hq.com/mlb https://slam-hq.wehttam30.workers.dev/ https://futbol-hq.wehttam30.workers.dev/ https://slapshot-hq.wehttam30.workers.dev/ https://moonshot-hq.wehttam30.workers.dev/; do
-            b=$(curl -sL -m 30 -A "Mozilla/5.0 (iPhone)" "$u")
-            echo "$u len=${#b} hidden=$(grep -c 'game lines card stays hidden' <<<"$b") call=$(grep -c 'h += linesHTML' <<<"$b") title=$(grep -o '<title>[^<]*' <<<"$b" | head -1)" >> feeds/hl.txt
-          done
-          curl -sI -m 30 https://total-hq.com/nba | grep -i "cache\|age" >> feeds/hl.txt
+          mkdir -p feeds
+          python probe_mk.py > feeds/mk.txt 2>&1 || true
           git config user.name probe; git config user.email probe@users.noreply.github.com
           git checkout -B probe/feeds; git add feeds; git commit -qm feeds; git push -f origin probe/feeds
+        env:
+          PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
