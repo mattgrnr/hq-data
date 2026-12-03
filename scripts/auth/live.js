@@ -31,8 +31,10 @@ function hqlSlim(ev) {
   for (const b of ev.bookmakers || []) {
     const bk = HQL_BOOKS[b.key];
     // Polymarket US is the app US players use and the one with player props; the global feed only fills in when it's missing
-    if (!bk || b.pregame_only || (b.key === "polymarket" && us)) continue;
-    if (b.link) links[bk] = b.link;
+    if (!bk || b.pregame_only) continue;
+    // the app link where a book sends one (ProphetX), else its game page; Polymarket US sends no link, so the global one fills in
+    if (!links[bk] && (b.app_link || b.link)) links[bk] = b.app_link || b.link;
+    if (b.key === "polymarket" && us) continue;
     for (const m of b.markets || []) {
       if (m.suspended_at || (m.line_type && m.line_type !== "main") || m.team || !["", null, undefined, "full_game", "ft"].includes(m.period)) continue;
       for (const o of m.outcomes || []) {

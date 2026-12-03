@@ -104,10 +104,13 @@ def slim(ev, key):
     for b in ev.get("bookmakers") or []:
         bk = BOOKS.get(b.get("key"))
         # Polymarket US is the app US players use and the one with player props; the global feed only fills in when it's missing
-        if not bk or (b.get("key") == "polymarket" and "polymarket_us" in keys):
+        if not bk:
             continue
-        if b.get("link"):
-            links[bk] = b["link"]
+        # the app link where a book sends one (ProphetX), else its game page
+        if b.get("app_link") or b.get("link"):
+            links.setdefault(bk, b.get("app_link") or b.get("link"))
+        if b.get("key") == "polymarket" and "polymarket_us" in keys:
+            continue
         for m in b.get("markets") or []:
             if m.get("period") not in (None, "", "full_game", "ft") or m.get("team"):
                 continue
