@@ -922,6 +922,8 @@ function detailHTML(r){
     + '<div class="frow"><span>Kickoff</span><b>'+kickoff(r.gm.t)+' · '+esc(r.gm.league)+'</b></div>'
     + '<div class="frow"><span>Lineup</span><b>'+lu+'</b></div>'
     + '<div class="frow"><span>Minutes this season</span><b>'+Math.round(s.min)+'</b></div>'
+    // the model leans on the position average for five full matches' worth of minutes, then less as his own minutes pile up
+    + (()=>{ const wp = Math.round(100*n90/(n90+5)); return '<div class="frow"><span>Built from</span><b>'+(wp >= 100 ? "100% his games" : wp+"% his games \u00b7 "+(100-wp)+"% position average")+'</b></div>'; })()
     + '<div class="frow"><span>Shots · on target this season</span><b>'+s.sh+' · '+s.sot+'</b></div>'
     + (p.pen >= 0.3 ? '<div class="frow"><span>Penalty duty</span><b>takes '+Math.round(p.pen*100)+'% of team pens</b></div>' : '')
     + '<div class="frow"><span>Proj G · A · SOT · shots</span><b>'+p.pg.toFixed(2)+' · '+p.pa.toFixed(2)+' · '+p.psot.toFixed(1)+' · '+p.psh.toFixed(1)+'</b></div>'
