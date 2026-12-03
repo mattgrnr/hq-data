@@ -234,29 +234,38 @@ def grade(sport):
     gdir.mkdir(parents=True, exist_ok=True)
     now = datetime.now(timezone.utc)
     for pf in sorted((hdir / "picks").glob("*.json")):
-        if (gdir / pf.name).exists():
+        gf = gdir / pf.name
+        if gf.exists() and not json.loads(gf.read_text()).get("partial"):
             continue
         slate = json.loads(pf.read_text())
-        starts = [datetime.fromisoformat(g["start"].replace("Z", "+00:00")) for g in slate["games"].values()]
-        if not starts or now < max(starts) + timedelta(hours=6):
+        start = {k: datetime.fromisoformat(g["start"].replace("Z", "+00:00")) for k, g in slate["games"].items()}
+        if not start:
+            continue
+        # an NFL week grades game by game as each one finishes; the other sports grade a day's slate once it's all in
+        weekly = sport == "nfl"
+        if now < (min if weekly else max)(start.values()) + timedelta(hours=6):
             continue
         acts = cfg["actuals"](slate)
         missing = [k for k in slate["games"] if k not in acts]
-        if missing and now < max(starts) + timedelta(days=GIVE_UP_DAYS):
+        waiting = [k for k in missing if now < start[k] + timedelta(days=GIVE_UP_DAYS)]
+        if waiting and not (weekly and len(missing) < len(slate["games"])):
             print(f"{pf.stem}: waiting on {len(missing)} of {len(slate['games'])} games")
             continue
         rows = []
         for k, plist in slate["picks"].items():
+            if k in missing:
+                continue
             for p in plist:
                 act = acts.get(k, {}).get(p["id"])
                 if act is None:
                     continue  # did not play
                 rows.append({**p, "act": {s: act[s] for s in p["pj"] if s in act}})
         games = len(slate["games"]) - len(missing)
-        (gdir / pf.name).write_text(json.dumps({"key": pf.stem, "games": games, "stats": slate["stats"], "rows": rows,
-                                                "replay": bool(slate.get("replay"))},
-                                               separators=(",", ":"), ensure_ascii=False))
-        print(f"{pf.stem}: graded {len(rows)} players in {games} games")
+        out = {"key": pf.stem, "games": games, "stats": slate["stats"], "rows": rows, "replay": bool(slate.get("replay"))}
+        if waiting:
+            out["partial"] = True
+        gf.write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False))
+        print(f"{pf.stem}: graded {len(rows)} players in {games} games" + (f", {len(waiting)} still to play" if waiting else ""))
     summarize(sport)
 
 
