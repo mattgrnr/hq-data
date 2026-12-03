@@ -2971,7 +2971,7 @@ async function hqaPwCheck(pw, stored) {
 // Cloudflare Turnstile on the signed-out forms that send email: most people never see it, scripts can't get past it
 let HQA_TS = "";
 function hqaTsBox() {
-  return HQA_TS ? `<div class="cf-turnstile" data-sitekey="${hqaEsc(HQA_TS)}" data-theme="dark" data-size="flexible" style="margin-top:16px;min-height:65px"></div>
+  return HQA_TS ? `<div class="cf-turnstile" data-sitekey="${hqaEsc(HQA_TS)}" data-theme="dark" data-size="flexible" data-appearance="interaction-only" style="margin-top:16px"></div>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>` : "";
 }
 async function hqaHuman(env, request, f, url) {
