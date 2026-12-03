@@ -329,6 +329,7 @@ body{background:
  background:radial-gradient(circle, rgba(245,196,81,.20), transparent 68%);
  opacity:.55;transition:opacity .38s ease;pointer-events:none}
 #app .row:hover .ball::before,#app .row.open .ball::before{opacity:1}
+#app .rowtop .rank{display:flex;flex-direction:column;align-items:center;text-align:center;letter-spacing:0;font-variant-numeric:tabular-nums} #app .rk-ch{display:block;flex:none;width:12px;height:8px;margin-top:8px;color:var(--faint);transition:transform .2s} #app .row.open .rk-ch{transform:rotate(180deg)}
 
 #app .track{height:9px;border-radius:99px;background:rgba(255,255,255,.055);
  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
@@ -471,9 +472,10 @@ body{background:
 #app .bk{margin-top:4px;font-size:11.5px;color:var(--faint);line-height:1.35;font-variant-numeric:tabular-nums}
 #app .bk b{color:var(--ink);font-weight:600}
 #app .bk em{font-style:normal;font-size:10.5px}
-#app .bk-l1{color:var(--ink)} #app .bk-l1 .nw{white-space:nowrap} #app .bk-l2{white-space:nowrap} #app .bk-us{color:var(--ink);font-weight:600}
+#app .bk-l1{color:var(--ink);white-space:nowrap} #app .bk-l1 .nw{white-space:nowrap} #app .bk-l2{white-space:nowrap} #app .bk-us{color:var(--ink);font-weight:600}
 #app .bk-v{display:inline-block;margin-top:3px;padding:0 7px;margin-left:-7px;border-radius:999px;font-size:10.5px;font-weight:700;line-height:17px}
 #app .bk-v.ok{background:#4ade80;color:#06210f} #app .bk-v.no{background:rgba(255,255,255,.08);color:var(--mute)}
+#app .bk-nu{color:var(--faint);white-space:nowrap} #app .bk.bk-none{padding-left:7px;min-height:0}
 #app .bb{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px}
 #app .bb.top{border-color:rgba(74,222,128,.45);background:rgba(74,222,128,.06)}
 #app .bb-what{font-size:14px;color:var(--ink)}
@@ -485,6 +487,8 @@ body{background:
 #app .bb{position:relative;padding-left:42px}
 #app .bk{position:relative;padding-left:30px;min-height:24px}
 #app .bk .pl-add{position:absolute;left:0;top:-2px}
+#app .bk.bk-2{padding-left:0} #app .bk-sd{position:relative;padding-left:30px;min-height:24px;margin-bottom:2px;color:var(--ink);white-space:nowrap} #app .bk-sd .nw{white-space:nowrap}
+#app .bk-2 .bk-l2{margin-left:30px} #app .bk-2 .bk-v{margin-left:23px} #app .bk-v{white-space:nowrap} #app .bk-nu{color:var(--faint);white-space:nowrap} #app .bk.bk-none{padding-left:7px;min-height:0}
 #app .bb .pl-add{position:absolute;left:9px;top:50%;transform:translateY(-50%)}
 .pl-add{width:24px;height:24px;border-radius:7px;border:1px solid rgba(255,255,255,.22);background:transparent;color:var(--ink);font-size:15px;line-height:1;cursor:pointer;padding:0}
 .pl-add.on{background:#4ade80;border-color:#4ade80;color:#0c1a10;font-weight:700}
@@ -1509,7 +1513,7 @@ function myBest(all){
 }
 function boardData(){ return typeof BOARD !== "undefined" && BOARD && BOARD.props ? BOARD : (typeof PRO !== "undefined" && PRO && PRO.props ? PRO : null); }
 function capFirst(t){ t = String(t); return /^[a-z][a-z ]/.test(t) ? t.charAt(0).toUpperCase()+t.slice(1) : t; }
-function bookPick(o, kk){
+function bookPick(o, kk, overOnly){
   const bd = boardData(), b = bd && bd.props;
   if(!b || !o) return null;
   const rows = (b[pName(o.name)]||{})[o.stat]; if(!rows || !rows.length) return null;
@@ -1518,13 +1522,19 @@ function bookPick(o, kk){
   else if(PONE[o.stat]) x = rows.find(e=>e[0]===PONE[o.stat] && e[5]) || rows.find(e=>e[0]===PONE[o.stat]);
   // otherwise the rung the books price closest to a coin flip, so a heavy alt line (1+ threes at -400) isn't the one shown;
   // a rung offered both ways wins a near tie
-  else x = rows.slice().sort((a,c)=>(Math.abs(a[1]-0.5)-(a[5]?0.03:0))-(Math.abs(c[1]-0.5)-(c[5]?0.03:0)))[0];
+  // a line the books also post the under for comes first, so the card can offer both sides
+  else { const two = rows.filter(e=>e[9] && Object.keys(e[9]).length);
+    x = (two.length ? two : rows).slice().sort((a,c)=>(Math.abs(a[1]-0.5)-(a[5]?0.03:0))-(Math.abs(c[1]-0.5)-(c[5]?0.03:0)))[0]; }
   if(!x) return null;
   const ours = atLeast(o.stat, o.lam, x[0]); if(ours == null) return null;
+  const links = (bd.evlinks||{})[x[7]] || {}, un = x[9] || {}, ut = overOnly ? null : myBest(un);
   const all = x[6] || { [x[3]]: x[2] }, top = myBest(all); if(!top) return null;
-  return { k:x[0], book:x[1], price:top[1], bk:top[0], n:x[4], two:!!x[5], all, links:(bd.evlinks||{})[x[7]] || {}, ids:x[8] || {}, ours };
+  const pick = { k:x[0], book:x[1], price:top[1], bk:top[0], n:x[4], two:!!x[5], all, links, ids:x[8] || {}, ours };
+  if(ut){ pick.ov = 1; pick.un = { k:x[0], book:1-x[1], price:ut[1], bk:ut[0], n:Object.keys(un).length, two:true, u:1, all:un, links, ids:{}, ours:1-ours }; }
+  return pick;
 }
 function lineName(st, x, kk){
+  if(x.u || x.ov) return (x.u ? "Under " : "Over ")+(x.k-0.5)+" "+blbl(st);
   if(kk) return kk+"+ "+(BLBL[st+kk] || BLBL[st]);
   return PONE[st] ? (st === "3PM" ? x.k+"+ threes" : BLBL[st]) : (x.two && GKIND !== "soccer" ? "o"+(x.k-0.5) : x.k+"+")+" "+blbl(st);
 }
@@ -1561,15 +1571,28 @@ function bookHTML(r){
     return '<div class="bk bk-off lv'+(st === "final" ? ' fin' : '')+'" data-lv="'+esc(k)+'">'+liveBody(r, st)+'</div>';
   }
   const o = bookOf(r);
-  return [0].concat(PEXTRA[o.stat] || []).map(kk=>{
+  const out = [0].concat(PEXTRA[o.stat] || []).map(kk=>{
     const x = bookPick(o, kk); if(!x) return "";     // a rung shows only where a book prices it
-    const lbl = kk ? '<b>'+kk+'+</b> ' : PONE[o.stat] ? "" : '<b>'+(x.two ? "o"+(x.k-0.5) : x.k+"+")+'</b> ';
     const edge = x.ours - x.book;
-    const leg = legOf(shortName(o.name)+" "+lineName(o.stat, x, kk), { ours:x.ours, book:x.book, price:x.price, bk:x.bk, all:x.all, links:x.links, ids:x.ids, game:gInfo(r), q:legQ(r, o.stat, x.k) });
-    return '<div class="bk">'+plBtn(leg)+'<div class="bk-t"><div class="bk-l1"><b>'+esc(capFirst(lineName(o.stat, x, kk)))+'</b> <span class="nw">· '+gPrice(x.price)+' <em>'+x.bk+'</em></span></div>'
-      + '<div class="bk-l2">Book '+gPct(x.book)+' · <span class="bk-us">HQ '+gPct(x.ours)+'</span><button type="button" class="hq-i" aria-label="What Book and HQ mean"></button></div>'
+    if(x.un){
+      // both sides, each addable; Book and HQ read for the over, and a tag only when HQ's chance on the over is clearly higher
+      const side = (y)=>{ const leg = legOf(shortName(o.name)+" "+lineName(o.stat, y), { ours:y.ours, book:y.book, price:y.price, bk:y.bk, all:y.all, links:y.links, ids:y.ids, game:gInfo(r), q:legQ(r, o.stat, y.k, y.u) });
+        return '<div class="bk-sd">'+plBtn(leg)+'<b>'+(y.u ? "Under " : "Over ")+(y.k-0.5)+'</b> <span class="nw">· '+gPrice(y.price)+' <em>'+y.bk+'</em></span></div>'; };
+      return '<div class="bk bk-2"><div class="bk-t">'+side(x)+side(x.un)
+        + '<div class="bk-l2">Book '+gPct(x.book)+' over · <span class="bk-us">HQ '+gPct(x.ours)+' over</span><button type="button" class="hq-i" aria-label="What Book and HQ mean"></button></div>'
+        + (edge >= 0.05 ? '<span class="bk-v ok">+'+Math.round(100*edge)+'% edge</span>' : '')+'</div></div>';
+    }
+    const leg = legOf(shortName(o.name)+" "+lineName(o.stat, x, kk), { ours:x.ours, book:x.book, price:x.price, bk:x.bk, all:x.all, links:x.links, ids:x.ids, game:gInfo(r), q:legQ(r, o.stat, x.k, x.u) });
+    const ov = !kk && !PONE[o.stat];
+    return '<div class="bk">'+plBtn(leg)+'<div class="bk-t"><div class="bk-l1"><b>'+esc(ov ? "Over "+(x.k-0.5) : capFirst(lineName(o.stat, x, kk)))+'</b> <span class="nw">· '+gPrice(x.price)+' <em>'+x.bk+'</em></span></div>'
+      + '<div class="bk-l2">Book '+gPct(x.book)+(ov ? ' over' : '')+' · <span class="bk-us">HQ '+gPct(x.ours)+(ov ? ' over' : '')+'</span><button type="button" class="hq-i" aria-label="What Book and HQ mean"></button></div>'
+      // shots lines usually come both ways; when this one doesn't, say so plainly so it doesn't look like we left the under out
+      + (ov ? '<span class="bk-v no">No under offered for this line</span>' : '')
+      // one side only: the book being higher isn't a call to fade it when there's nothing to take instead, so no yellow tag
       + (edge >= 0.05 ? '<span class="bk-v ok">+'+Math.round(100*edge)+'% edge</span>' : '')+'</div></div>';
   }).join("");
+  // no book has priced this player yet: say so, so the card doesn't look broken
+  return out || '<div class="bk bk-none"><span class="bk-v no">No lines offered yet</span></div>';
 }
 
 // ---------- best bets: every priced bet in a game on one scale ----------
@@ -1680,7 +1703,7 @@ let PLMO = null;
 try { new MutationObserver(()=>{ clearTimeout(PLMO); PLMO = setTimeout(plLinks, 50); }).observe(document.documentElement, { childList:true, subtree:true }); } catch(e) {}
 let PLOPEN = false;
 // q: what the leg needs to happen, so Total HQ can follow it live: a player stat reaching k, or a game result
-function legQ(r, st, k){ try { return Object.assign(legWho(r), { st, k }); } catch(e){ return null; } }
+function legQ(r, st, k, u){ try { return Object.assign(legWho(r), u ? { st, k, u:1 } : { st, k }); } catch(e){ return null; } }
 function gameQ(g, label){ return { sp:LEGSPORT, gid:String(g.gid || g.id), h:g.home, a:g.away, lbl:label }; }
 function legOf(label, b){
   const leg = { i: PSITE+"|"+(b.game&&b.game.n)+"|"+label, s:PSITE, g:b.game&&b.game.n, t:b.game&&b.game.t, l:label,
@@ -2322,9 +2345,9 @@ function rowHTML(r, n){
   const p = r.p, c = cur(r);
   return '<div class="row'+(liveHit(r)?' scored':'')+'" data-i="'+n+'" data-pid="'+esc(p.id)+'" data-g="'+r.gm.id+'">'
     + '<div class="rowtop" onclick="this.parentNode.classList.toggle(\\'open\\')">'
-    + '<div class="rank">'+(n+1)+'</div>'
+    + '<div class="rank">'+(n+1)+'<svg class="rk-ch" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
     + '<div class="who"><div class="pname"><span class="pn'+(shortName(p.name).length>14?' long':'')+'">'+esc(shortName(p.name))+'</span>'+(p.st?'<span class="pbadge inj-'+p.st+'">'+p.st+'</span>':'')+tdTag(p)+'</div>'
-    + '<div class="meta">'+p.pos+' \\u00b7 '+esc(p.team)+((p.newteam && WEEKNO<=4)?' <span class="pbadge" style="color:#e3b341;border-color:#5c4a1f">NEW</span>':'')+' \\u00b7 '+esc(r.gm.short)+'<span class="gametag">'+esc(r.gm.detail)+'</span>'+(c.rk?'<span class="dtag '+rankClass(c.rk.rank,c.rk.of)+'">'+esc(r.oppN)+' '+ordn(c.rk.rank)+' vs '+p.pos+'</span>':'')+'</div>'+bookHTML(r)+'</div>'
+    + '<div class="meta">'+p.pos+' \\u00b7 '+esc(p.team)+((p.newteam && WEEKNO<=4)?' <span class="pbadge" style="color:#e3b341;border-color:#5c4a1f">NEW</span>':'')+' \\u00b7 '+esc(r.gm.short)+'<span class="gametag">'+esc(r.gm.detail)+'</span>'+'</div>'+bookHTML(r)+'</div>'
     + starHTML(r.p.id, r.p.name || r.p.n)
     + (F.stat==="TD" ? '<div class="yproj">anytime td<b>'+gPct(atLeast("TD", r.projTD, 1))+'</b></div>'
        : '<div class="yproj">proj '+(F.stat==="REC" ? "rec" : F.stat==="PTD" ? "pass tds" : "yds")+'<b>'+c.proj+'</b></div>')
