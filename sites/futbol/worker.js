@@ -406,6 +406,8 @@ body{background:
 #app .bb{position:relative;padding-left:42px}
 #app .bk{position:relative;padding-left:30px;min-height:24px}
 #app .bk .pl-add{position:absolute;left:0;top:-2px}
+#app .bk.bk-2{padding-left:0} #app .bk-sd{position:relative;padding-left:30px;min-height:26px;margin-bottom:4px;color:var(--ink);white-space:nowrap} #app .bk-sd .nw{white-space:nowrap}
+#app .bk-2 .bk-l2,#app .bk-2 .bk-v{margin-left:30px} #app .bk-v{white-space:nowrap}
 #app .bb .pl-add{position:absolute;left:9px;top:50%;transform:translateY(-50%)}
 .pl-add{width:24px;height:24px;border-radius:7px;border:1px solid rgba(255,255,255,.22);background:transparent;color:var(--ink);font-size:15px;line-height:1;cursor:pointer;padding:0}
 .pl-add.on{background:#4ade80;border-color:#4ade80;color:#0c1a10;font-weight:700}
@@ -1214,7 +1216,7 @@ function myBest(all){
 }
 function boardData(){ return typeof BOARD !== "undefined" && BOARD && BOARD.props ? BOARD : (typeof PRO !== "undefined" && PRO && PRO.props ? PRO : null); }
 function capFirst(t){ t = String(t); return /^[a-z][a-z ]/.test(t) ? t.charAt(0).toUpperCase()+t.slice(1) : t; }
-// the under shows instead where the book's over is priced well above our chance and books post the under (soccer overs run high)
+// where books post the under too, it rides along so the card can offer both sides
 function bookPick(o, kk, overOnly){
   const bd = boardData(), b = bd && bd.props;
   if(!b || !o) return null;
@@ -1227,16 +1229,14 @@ function bookPick(o, kk, overOnly){
   else x = rows.slice().sort((a,c)=>(Math.abs(a[1]-0.5)-(a[5]?0.03:0))-(Math.abs(c[1]-0.5)-(c[5]?0.03:0)))[0];
   if(!x) return null;
   const ours = atLeast(o.stat, o.lam, x[0]); if(ours == null) return null;
-  const links = (bd.evlinks||{})[x[7]] || {}, un = x[9] || {};
-  if(!overOnly && Object.keys(un).length && x[1] - ours >= 0.05){
-    const ut = myBest(un);
-    if(ut) return { k:x[0], book:1-x[1], price:ut[1], bk:ut[0], n:Object.keys(un).length, two:true, u:1, all:un, links, ids:{}, ours:1-ours };
-  }
+  const links = (bd.evlinks||{})[x[7]] || {}, un = x[9] || {}, ut = overOnly ? null : myBest(un);
   const all = x[6] || { [x[3]]: x[2] }, top = myBest(all); if(!top) return null;
-  return { k:x[0], book:x[1], price:top[1], bk:top[0], n:x[4], two:!!x[5], all, links, ids:x[8] || {}, ours };
+  const pick = { k:x[0], book:x[1], price:top[1], bk:top[0], n:x[4], two:!!x[5], all, links, ids:x[8] || {}, ours };
+  if(ut){ pick.ov = 1; pick.un = { k:x[0], book:1-x[1], price:ut[1], bk:ut[0], n:Object.keys(un).length, two:true, u:1, all:un, links, ids:{}, ours:1-ours }; }
+  return pick;
 }
 function lineName(st, x, kk){
-  if(x.u) return "Under "+(x.k-0.5)+" "+blbl(st);
+  if(x.u || x.ov) return (x.u ? "Under " : "Over ")+(x.k-0.5)+" "+blbl(st);
   if(kk) return kk+"+ "+(BLBL[st+kk] || BLBL[st]);
   return PONE[st] ? (st === "3PM" ? x.k+"+ threes" : BLBL[st]) : (x.two && GKIND !== "soccer" ? "o"+(x.k-0.5) : x.k+"+")+" "+blbl(st);
 }
@@ -1275,8 +1275,15 @@ function bookHTML(r){
   const o = bookOf(r);
   return [0].concat(PEXTRA[o.stat] || []).map(kk=>{
     const x = bookPick(o, kk); if(!x) return "";     // a rung shows only where a book prices it
-    const lbl = kk ? '<b>'+kk+'+</b> ' : PONE[o.stat] ? "" : '<b>'+(x.two ? "o"+(x.k-0.5) : x.k+"+")+'</b> ';
     const edge = x.ours - x.book;
+    if(x.un){
+      // both sides, each addable; Book and Ours read for the over, and the tag names the side the numbers favor
+      const side = (y)=>{ const leg = legOf(shortName(o.name)+" "+lineName(o.stat, y), { ours:y.ours, book:y.book, price:y.price, bk:y.bk, all:y.all, links:y.links, ids:y.ids, game:gInfo(r), q:legQ(r, o.stat, y.k, y.u) });
+        return '<div class="bk-sd">'+plBtn(leg)+'<b>'+(y.u ? "Under " : "Over ")+(y.k-0.5)+'</b> <span class="nw">· '+gPrice(y.price)+' <em>'+y.bk+'</em></span></div>'; };
+      return '<div class="bk bk-2"><div class="bk-t">'+side(x)+side(x.un)
+        + '<div class="bk-l2">Book '+gPct(x.book)+' over · <span class="bk-us">Ours '+gPct(x.ours)+' over</span><button type="button" class="hq-i" aria-label="What Book and Ours mean"></button></div>'
+        + (edge >= 0.05 ? '<span class="bk-v ok">Over +'+Math.round(100*edge)+'% edge</span>' : -edge >= 0.05 ? '<span class="bk-v ok">Under +'+Math.round(-100*edge)+'% edge</span>' : '<span class="bk-v no">No edge</span>')+'</div></div>';
+    }
     const leg = legOf(shortName(o.name)+" "+lineName(o.stat, x, kk), { ours:x.ours, book:x.book, price:x.price, bk:x.bk, all:x.all, links:x.links, ids:x.ids, game:gInfo(r), q:legQ(r, o.stat, x.k, x.u) });
     return '<div class="bk">'+plBtn(leg)+'<div class="bk-t"><div class="bk-l1"><b>'+esc(capFirst(lineName(o.stat, x, kk)))+'</b> <span class="nw">· '+gPrice(x.price)+' <em>'+x.bk+'</em></span></div>'
       + '<div class="bk-l2">Book '+gPct(x.book)+' · <span class="bk-us">Ours '+gPct(x.ours)+'</span><button type="button" class="hq-i" aria-label="What Book and Ours mean"></button></div>'
@@ -1309,7 +1316,9 @@ function bestBets(g){
       // a volume line far from our projection usually means the books know about a role change we don't
       if(!kk && !PONE[st] && st !== "S" && Math.abs(o.lam - x.k) > 0.5 * Math.max(x.k, 4)) continue;
       const b = betOf(shortName(o.name), lineName(st, x, kk), x.ours, x.book, x.price, x.bk, "prop", gInfo(r), x.all, x.links, x.ids);
-      b.q = legQ(r, st, x.k, x.u); out.push(b);
+      b.q = legQ(r, st, x.k); out.push(b);
+      const y = x.un;
+      if(y && y.n >= 2){ const c = betOf(shortName(o.name), lineName(st, y), y.ours, y.book, y.price, y.bk, "prop", gInfo(r), y.all, y.links, y.ids); c.q = legQ(r, st, y.k, 1); out.push(c); }
     }
   }
   for(const v of (g.proj.value||[])){
