@@ -243,7 +243,7 @@ var cur=null;
 function close(){var t=document.getElementById("hq-tip");if(t)t.remove();if(cur)cur.classList.remove("on");cur=null;}
 function open(b){close();cur=b;b.classList.add("on");
   var t=document.createElement("div");t.id="hq-tip";t.setAttribute("role","tooltip");
-  t.innerHTML="<p><b>Book</b> is the chance the odds imply, with the sportsbook’s cut removed. <b>Ours</b> is our model’s chance.</p><p>When ours is higher by 5 points or more, we tag it as an edge.</p>"+(typeof GKIND!=="undefined"&&GKIND==="soccer"?"<p>When the book’s is higher, we say so. If a book offers the under, you’ll see it too.</p>":"");
+  t.innerHTML="<p><b>Book</b> is the chance the odds imply, with the sportsbook’s cut removed. <b>Ours</b> is our model’s chance.</p><p>When ours is higher by 5 points or more, we tag it as an edge.</p>"+(typeof GKIND!=="undefined"&&GKIND==="soccer"?"<p>When a book offers the under, you’ll see both sides, and we note when the book’s chance is higher than ours.</p>":"");
   document.body.appendChild(t);
   var r=b.getBoundingClientRect(),w=t.offsetWidth,L=Math.min(Math.max(12,r.left-26),innerWidth-w-12),up=r.bottom+12+t.offsetHeight>innerHeight-90;
   t.style.left=(L+scrollX)+"px";t.style.top=(up?r.top-12-t.offsetHeight:r.bottom+12)+scrollY+"px";

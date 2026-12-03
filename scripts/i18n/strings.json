@@ -9631,20 +9631,6 @@
 "Gdy nasza jest wyższa, to przewaga.",
 "当我们的更高时，就是优势。"
 ],
-"When the book’s is higher, we say so. If a book offers the under, you’ll see it too.": [
-"Cuando la de la casa es mayor, lo indicamos. Si una casa ofrece el under, también lo verás.",
-"Quando a da casa é maior, avisamos. Se uma casa oferece o under, você também o verá.",
-"Quand celle du bookmaker est plus haute, on l’indique. Si un bookmaker propose le under, vous le verrez aussi.",
-"Ist die des Buchmachers höher, sagen wir es. Bietet ein Buchmacher das Under an, siehst du es auch.",
-"Quando quella del bookmaker è più alta, lo diciamo. Se un bookmaker offre l’under, lo vedrai anche tu.",
-"Is die van de bookmaker hoger, dan zeggen we dat. Biedt een bookmaker de under aan, dan zie je die ook.",
-"ブックの方が高い場合はそう表示します。アンダーを出しているブックがあれば、それも表示します。",
-"عندما تكون نسبة الكتاب أعلى، نوضح ذلك. وإذا عرض كتاب رهان الأقل، ستراه أيضًا.",
-"북 쪽이 더 높으면 그렇게 표시합니다. 언더를 제공하는 북이 있으면 함께 보여 드립니다.",
-"Bahis sitesininki daha yüksekse bunu belirtiriz. Bir site alt seçeneği sunuyorsa onu da görürsünüz.",
-"Gdy szansa bukmachera jest wyższa, mówimy o tym. Jeśli bukmacher oferuje under, też go zobaczysz.",
-"当博彩公司的更高时，我们会注明。如果有博彩公司提供小盘，你也会看到。"
-],
 "Book higher than us": [
 "Casa por encima de nosotros",
 "Casa acima de nós",
@@ -9658,20 +9644,6 @@
 "Site bizden yüksek",
 "Bukmacher wyżej niż my",
 "博彩公司高于我们"
-],
-"Book higher than us · no under offered": [
-"Casa por encima de nosotros · sin under disponible",
-"Casa acima de nós · sem under disponível",
-"Bookmaker au-dessus de nous · pas de under proposé",
-"Buchmacher höher als wir · kein Under im Angebot",
-"Bookmaker sopra di noi · nessun under offerto",
-"Bookmaker hoger dan wij · geen under aangeboden",
-"ブックの方が高い · アンダーなし",
-"الكتاب أعلى منا · لا يوجد رهان أقل",
-"북이 우리보다 높음 · 언더 없음",
-"Site bizden yüksek · alt seçeneği yok",
-"Bukmacher wyżej niż my · brak undera",
-"博彩公司高于我们 · 无小盘"
 ],
 "When ours is higher by 5 points or more, we tag it as an edge.": [
 "Cuando la nuestra es al menos 5 puntos mayor, la marcamos como ventaja.",
@@ -9700,5 +9672,19 @@
 "Henüz sunulan oran yok",
 "Brak jeszcze oferowanych kursów",
 "暂无可用赔率"
+],
+"When a book offers the under, you’ll see both sides, and we note when the book’s chance is higher than ours.": [
+"Cuando una casa ofrece el under, verás ambos lados, y señalamos cuando la probabilidad de la casa es mayor que la nuestra.",
+"Quando uma casa oferece o under, você vê os dois lados, e indicamos quando a chance da casa é maior que a nossa.",
+"Quand un bookmaker propose le under, vous voyez les deux côtés, et nous signalons quand sa probabilité est plus haute que la nôtre.",
+"Bietet ein Buchmacher das Under an, siehst du beide Seiten, und wir zeigen, wenn seine Chance höher ist als unsere.",
+"Quando un bookmaker offre l’under, vedi entrambi i lati, e segnaliamo quando la sua probabilità è più alta della nostra.",
+"Biedt een bookmaker de under aan, dan zie je beide kanten, en we geven aan wanneer zijn kans hoger is dan de onze.",
+"アンダーを出しているブックがあれば両方を表示し、ブックの確率が当サイトより高い場合はそう示します。",
+"عندما يعرض كتاب رهان الأقل، سترى الجانبين، ونوضح متى تكون نسبة الكتاب أعلى من نسبتنا.",
+"언더를 제공하는 북이 있으면 양쪽을 모두 보여 주고, 북의 확률이 우리보다 높으면 표시합니다.",
+"Bir site alt seçeneği sunduğunda iki tarafı da görürsünüz ve sitenin olasılığı bizimkinden yüksekse bunu belirtiriz.",
+"Gdy bukmacher oferuje under, widzisz obie strony, a my zaznaczamy, kiedy jego szansa jest wyższa niż nasza.",
+"当有博彩公司提供小盘时，你会看到两边，我们也会注明博彩公司的概率何时高于我们。"
 ]
 }
