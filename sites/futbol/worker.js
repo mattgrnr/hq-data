@@ -394,7 +394,7 @@ body{background:
 #app .bk{margin-top:4px;font-size:11.5px;color:var(--faint);line-height:1.35;font-variant-numeric:tabular-nums}
 #app .bk b{color:var(--ink);font-weight:600}
 #app .bk em{font-style:normal;font-size:10.5px}
-#app .bk-l1{color:var(--ink)} #app .bk-l1 .nw{white-space:nowrap} #app .bk-l2{white-space:nowrap} #app .bk-us{color:var(--ink);font-weight:600}
+#app .bk-l1{color:var(--ink);white-space:nowrap} #app .bk-l1 .nw{white-space:nowrap} #app .bk-l2{white-space:nowrap} #app .bk-us{color:var(--ink);font-weight:600}
 #app .bk-v{display:inline-block;margin-top:3px;padding:0 7px;border-radius:999px;font-size:10.5px;font-weight:700;line-height:17px}
 #app .bk-v.ok{background:#4ade80;color:#06210f} #app .bk-v.no{background:rgba(255,255,255,.08);color:var(--mute)}
 #app .bk-v.hi{background:rgba(251,191,36,.14);color:#fbbf24}
@@ -409,7 +409,7 @@ body{background:
 #app .bb{position:relative;padding-left:42px}
 #app .bk{position:relative;padding-left:30px;min-height:24px}
 #app .bk .pl-add{position:absolute;left:0;top:-2px}
-#app .bk.bk-2{padding-left:0} #app .bk-sd{position:relative;padding-left:30px;min-height:26px;margin-bottom:4px;color:var(--ink);white-space:nowrap} #app .bk-sd .nw{white-space:nowrap}
+#app .bk.bk-2{padding-left:0} #app .bk-sd{position:relative;padding-left:30px;min-height:24px;margin-bottom:2px;color:var(--ink);white-space:nowrap} #app .bk-sd .nw{white-space:nowrap}
 #app .bk-2 .bk-l2,#app .bk-2 .bk-v{margin-left:30px} #app .bk-v{white-space:nowrap}
 #app .bb .pl-add{position:absolute;left:9px;top:50%;transform:translateY(-50%)}
 .pl-add{width:24px;height:24px;border-radius:7px;border:1px solid rgba(255,255,255,.22);background:transparent;color:var(--ink);font-size:15px;line-height:1;cursor:pointer;padding:0}
@@ -1287,13 +1287,14 @@ function bookHTML(r){
         return '<div class="bk-sd">'+plBtn(leg)+'<b>'+(y.u ? "Under " : "Over ")+(y.k-0.5)+'</b> <span class="nw">· '+gPrice(y.price)+' <em>'+y.bk+'</em></span></div>'; };
       return '<div class="bk bk-2"><div class="bk-t">'+side(x)+side(x.un)
         + '<div class="bk-l2">Book '+gPct(x.book)+' over · <span class="bk-us">Ours '+gPct(x.ours)+' over</span><button type="button" class="hq-i" aria-label="What Book and Ours mean"></button></div>'
-        + (edge >= 0.05 ? '<span class="bk-v ok">Over +'+Math.round(100*edge)+'% edge</span>' : -edge >= 0.05 ? '<span class="bk-v ok">Under +'+Math.round(-100*edge)+'% edge</span>' : '<span class="bk-v no">No edge</span>')+'</div></div>';
+        + (edge >= 0.05 ? '<span class="bk-v ok">+'+Math.round(100*edge)+'% edge</span>' : -edge >= 0.05 ? '<span class="bk-v hi">Book higher than us</span>' : '<span class="bk-v no">No edge</span>')+'</div></div>';
     }
     const leg = legOf(shortName(o.name)+" "+lineName(o.stat, x, kk), { ours:x.ours, book:x.book, price:x.price, bk:x.bk, all:x.all, links:x.links, ids:x.ids, game:gInfo(r), q:legQ(r, o.stat, x.k, x.u) });
-    return '<div class="bk">'+plBtn(leg)+'<div class="bk-t"><div class="bk-l1"><b>'+esc(capFirst(lineName(o.stat, x, kk)))+'</b> <span class="nw">· '+gPrice(x.price)+' <em>'+x.bk+'</em></span></div>'
-      + '<div class="bk-l2">Book '+gPct(x.book)+' · <span class="bk-us">Ours '+gPct(x.ours)+'</span><button type="button" class="hq-i" aria-label="What Book and Ours mean"></button></div>'
-      // no book offers the under here: when the over is priced well above our chance, say so instead of a bare "No edge"
-      + (edge >= 0.05 ? '<span class="bk-v ok">+'+Math.round(100*edge)+'% edge</span>' : edge <= -0.05 && !PONE[o.stat] && !kk ? '<span class="bk-v hi">Priced high · no under offered</span>' : edge <= 0 ? '<span class="bk-v no">No edge</span>' : '')+'</div></div>';
+    const ov = !kk && !PONE[o.stat];
+    return '<div class="bk">'+plBtn(leg)+'<div class="bk-t"><div class="bk-l1"><b>'+esc(ov ? "Over "+(x.k-0.5) : capFirst(lineName(o.stat, x, kk)))+'</b> <span class="nw">· '+gPrice(x.price)+' <em>'+x.bk+'</em></span></div>'
+      + '<div class="bk-l2">Book '+gPct(x.book)+(ov ? ' over' : '')+' · <span class="bk-us">Ours '+gPct(x.ours)+(ov ? ' over' : '')+'</span><button type="button" class="hq-i" aria-label="What Book and Ours mean"></button></div>'
+      // the book well above our chance: state the gap, and that there's no under to take
+      + (edge >= 0.05 ? '<span class="bk-v ok">+'+Math.round(100*edge)+'% edge</span>' : edge <= -0.05 && !PONE[o.stat] && !kk ? '<span class="bk-v hi">Book higher than us · no under offered</span>' : edge <= 0 ? '<span class="bk-v no">No edge</span>' : '')+'</div></div>';
   }).join("");
 }
 
@@ -1323,8 +1324,6 @@ function bestBets(g){
       if(!kk && !PONE[st] && st !== "S" && Math.abs(o.lam - x.k) > 0.5 * Math.max(x.k, 4)) continue;
       const b = betOf(shortName(o.name), lineName(st, x, kk), x.ours, x.book, x.price, x.bk, "prop", gInfo(r), x.all, x.links, x.ids);
       b.q = legQ(r, st, x.k); out.push(b);
-      const y = x.un;
-      if(y && y.n >= 2){ const c = betOf(shortName(o.name), lineName(st, y), y.ours, y.book, y.price, y.bk, "prop", gInfo(r), y.all, y.links, y.ids); c.q = legQ(r, st, y.k, 1); out.push(c); }
     }
   }
   for(const v of (g.proj.value||[])){
