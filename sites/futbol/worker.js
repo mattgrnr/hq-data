@@ -1152,8 +1152,8 @@ function tpRow(r, t, rank, best, open){
   if(x){
     const line = lineName(o.stat, x);
     const edge = x.ours - x.book;
-    const leg = open ? legOf(shortName(o.name)+" "+line, { ours:x.ours, book:x.book, price:x.price, bk:x.bk, all:x.all, links:x.links, ids:x.ids, game:gInfo(r), q:legQ(r, o.stat, x.k) }) : null;
-    bk = '<div class="tp-bk">'+(leg ? plBtn(leg) : '')+'<span>'+(PONE[o.stat] ? '' : '<b>'+(x.two && GKIND !== "soccer" ? "o"+(x.k-0.5) : x.k+"+")+'</b> ')+gPrice(x.price)+' <em>'+x.bk+'</em>'
+    const leg = open ? legOf(shortName(o.name)+" "+line, { ours:x.ours, book:x.book, price:x.price, bk:x.bk, all:x.all, links:x.links, ids:x.ids, game:gInfo(r), q:legQ(r, o.stat, x.k, x.u) }) : null;
+    bk = '<div class="tp-bk">'+(leg ? plBtn(leg) : '')+'<span>'+(PONE[o.stat] ? '' : '<b>'+(x.u ? "u"+(x.k-0.5) : x.two && GKIND !== "soccer" ? "o"+(x.k-0.5) : x.k+"+")+'</b> ')+gPrice(x.price)+' <em>'+x.bk+'</em>'
       + (edge >= 0.05 ? ' <span class="g-val">+'+Math.round(100*edge)+'%</span>' : '')+'</span></div>';
   } else bk = '<div class="tp-bk tp-none">No book line yet</div>';
   const team = r.team || r.p.team || "";
@@ -1214,7 +1214,8 @@ function myBest(all){
 }
 function boardData(){ return typeof BOARD !== "undefined" && BOARD && BOARD.props ? BOARD : (typeof PRO !== "undefined" && PRO && PRO.props ? PRO : null); }
 function capFirst(t){ t = String(t); return /^[a-z][a-z ]/.test(t) ? t.charAt(0).toUpperCase()+t.slice(1) : t; }
-function bookPick(o, kk){
+// the under shows instead where the book's over is priced well above our chance and books post the under (soccer overs run high)
+function bookPick(o, kk, overOnly){
   const bd = boardData(), b = bd && bd.props;
   if(!b || !o) return null;
   const rows = (b[pName(o.name)]||{})[o.stat]; if(!rows || !rows.length) return null;
@@ -1226,10 +1227,16 @@ function bookPick(o, kk){
   else x = rows.slice().sort((a,c)=>(Math.abs(a[1]-0.5)-(a[5]?0.03:0))-(Math.abs(c[1]-0.5)-(c[5]?0.03:0)))[0];
   if(!x) return null;
   const ours = atLeast(o.stat, o.lam, x[0]); if(ours == null) return null;
+  const links = (bd.evlinks||{})[x[7]] || {}, un = x[9] || {};
+  if(!overOnly && Object.keys(un).length && x[1] - ours >= 0.05){
+    const ut = myBest(un);
+    if(ut) return { k:x[0], book:1-x[1], price:ut[1], bk:ut[0], n:Object.keys(un).length, two:true, u:1, all:un, links, ids:{}, ours:1-ours };
+  }
   const all = x[6] || { [x[3]]: x[2] }, top = myBest(all); if(!top) return null;
-  return { k:x[0], book:x[1], price:top[1], bk:top[0], n:x[4], two:!!x[5], all, links:(bd.evlinks||{})[x[7]] || {}, ids:x[8] || {}, ours };
+  return { k:x[0], book:x[1], price:top[1], bk:top[0], n:x[4], two:!!x[5], all, links, ids:x[8] || {}, ours };
 }
 function lineName(st, x, kk){
+  if(x.u) return "Under "+(x.k-0.5)+" "+blbl(st);
   if(kk) return kk+"+ "+(BLBL[st+kk] || BLBL[st]);
   return PONE[st] ? (st === "3PM" ? x.k+"+ threes" : BLBL[st]) : (x.two && GKIND !== "soccer" ? "o"+(x.k-0.5) : x.k+"+")+" "+blbl(st);
 }
@@ -1270,7 +1277,7 @@ function bookHTML(r){
     const x = bookPick(o, kk); if(!x) return "";     // a rung shows only where a book prices it
     const lbl = kk ? '<b>'+kk+'+</b> ' : PONE[o.stat] ? "" : '<b>'+(x.two ? "o"+(x.k-0.5) : x.k+"+")+'</b> ';
     const edge = x.ours - x.book;
-    const leg = legOf(shortName(o.name)+" "+lineName(o.stat, x, kk), { ours:x.ours, book:x.book, price:x.price, bk:x.bk, all:x.all, links:x.links, ids:x.ids, game:gInfo(r), q:legQ(r, o.stat, x.k) });
+    const leg = legOf(shortName(o.name)+" "+lineName(o.stat, x, kk), { ours:x.ours, book:x.book, price:x.price, bk:x.bk, all:x.all, links:x.links, ids:x.ids, game:gInfo(r), q:legQ(r, o.stat, x.k, x.u) });
     return '<div class="bk">'+plBtn(leg)+'<div class="bk-t"><div class="bk-l1"><b>'+esc(capFirst(lineName(o.stat, x, kk)))+'</b> <span class="nw">· '+gPrice(x.price)+' <em>'+x.bk+'</em></span></div>'
       + '<div class="bk-l2">Book '+gPct(x.book)+' · <span class="bk-us">Ours '+gPct(x.ours)+'</span><button type="button" class="hq-i" aria-label="What Book and Ours mean"></button></div>'
       + (edge >= 0.05 ? '<span class="bk-v ok">+'+Math.round(100*edge)+'% edge</span>' : edge <= 0 ? '<span class="bk-v no">No edge</span>' : '')+'</div></div>';
@@ -1302,7 +1309,7 @@ function bestBets(g){
       // a volume line far from our projection usually means the books know about a role change we don't
       if(!kk && !PONE[st] && st !== "S" && Math.abs(o.lam - x.k) > 0.5 * Math.max(x.k, 4)) continue;
       const b = betOf(shortName(o.name), lineName(st, x, kk), x.ours, x.book, x.price, x.bk, "prop", gInfo(r), x.all, x.links, x.ids);
-      b.q = legQ(r, st, x.k); out.push(b);
+      b.q = legQ(r, st, x.k, x.u); out.push(b);
     }
   }
   for(const v of (g.proj.value||[])){
@@ -1385,7 +1392,7 @@ let PLMO = null;
 try { new MutationObserver(()=>{ clearTimeout(PLMO); PLMO = setTimeout(plLinks, 50); }).observe(document.documentElement, { childList:true, subtree:true }); } catch(e) {}
 let PLOPEN = false;
 // q: what the leg needs to happen, so Total HQ can follow it live: a player stat reaching k, or a game result
-function legQ(r, st, k){ try { return Object.assign(legWho(r), { st, k }); } catch(e){ return null; } }
+function legQ(r, st, k, u){ try { return Object.assign(legWho(r), u ? { st, k, u:1 } : { st, k }); } catch(e){ return null; } }
 function gameQ(g, label){ return { sp:LEGSPORT, gid:String(g.gid || g.id), h:g.home, a:g.away, lbl:label }; }
 function legOf(label, b){
   const leg = { i: PSITE+"|"+(b.game&&b.game.n)+"|"+label, s:PSITE, g:b.game&&b.game.n, t:b.game&&b.game.t, l:label,
@@ -1633,7 +1640,7 @@ function logDay(d, yr){
 }
 function logNum(v){ return Math.round(v*10)/10; }
 function logLine(r){
-  let x = null; try { x = bookPick(bookOf(r)); } catch(e){}
+  let x = null; try { x = bookPick(bookOf(r), 0, 1); } catch(e){}
   if(x) return { k:x.k, txt:x.two ? "o"+(x.k-0.5) : x.k+"+" };
   const one = PONE[F.stat]; return one ? { k:one, txt:one+"+" } : null;
 }

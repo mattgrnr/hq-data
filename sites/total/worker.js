@@ -493,7 +493,7 @@ async function saveSlip(request, env, url) {
     i: str(l.i, 240), s: str(l.s, 20), g: str(l.g, 80), t: num(l.t), l: str(l.l, 120), p: num(l.p), b: str(l.b, 4),
     a: map(l.a, num), u: map(l.u, v => typeof v === "string" && /^(https:\/\/|hardrock:\/\/)/.test(v) ? v.slice(0, 300) : undefined),
     x: map(l.x, v => typeof v === "string" || typeof v === "number" ? String(v).slice(0, 80) : undefined), o: num(l.o), k: num(l.k),
-    q: l.q && typeof l.q === "object" ? { sp: str(l.q.sp, 4), gid: str(l.q.gid, 40), pid: str(l.q.pid, 20), st: str(l.q.st, 4), k: num(l.q.k), wk: str(l.q.wk, 10), h: str(l.q.h, 40), a: str(l.q.a, 40), lbl: str(l.q.lbl, 80) } : undefined,
+    q: l.q && typeof l.q === "object" ? { sp: str(l.q.sp, 4), gid: str(l.q.gid, 40), pid: str(l.q.pid, 20), st: str(l.q.st, 4), k: num(l.q.k), u: l.q.u ? 1 : undefined, wk: str(l.q.wk, 10), h: str(l.q.h, 40), a: str(l.q.a, 40), lbl: str(l.q.lbl, 80) } : undefined,
   })).filter(l => l.i && l.l);
   if (!legs.length) return out({ error: "no legs" }, 400);
   const abc = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789", r = crypto.getRandomValues(new Uint8Array(7));
@@ -1414,6 +1414,8 @@ function legNow(l){
   if(q.st){
     if(r.v == null) return fin ? { cls:"miss", txt:"Didn’t play" } : null;
     var lbl = STLBL[q.st] || q.st, hit = r.v >= q.k;
+    // an under is lost once the player reaches the line, and won only at the final whistle
+    if(q.u) return hit ? { cls:"miss", txt:"✗ " + r.v + " " + lbl } : fin ? { cls:"hit", txt:"✓ " + r.v + " " + lbl } : { cls:"live", txt:r.v + " " + lbl + " · under " + (q.k - 0.5) };
     if(hit) return { cls:"hit", txt:"✓ " + r.v + " " + lbl };
     return fin ? { cls:"miss", txt:"✗ " + r.v + " " + lbl } : { cls:"live", txt:r.v + " " + lbl + " · " + (q.k - r.v) + " to go" };
   }
@@ -4483,6 +4485,7 @@ function hqgLeg(l, g) {
     const v = !x ? null : COMBO[q.st] ? COMBO[q.st].reduce((a, k) => a + (x[k] || 0), 0) : x[q.st];
     if (v == null) return fin ? { c: "miss", t: "Didn’t play" } : null;
     const lbl = (HQG_LBL[q.st] || q.st).replace(/^(goal|assist|point|shot|three)s/, (m, w) => v === 1 ? w : m);
+    if (q.u) return v >= q.k ? { c: "miss", t: v + " " + lbl } : fin ? { c: "hit", t: v + " " + lbl } : { c: "live", t: v + " " + lbl + " · under " + (q.k - 0.5) };
     if (v >= q.k) return { c: "hit", t: v + " " + lbl };
     return fin ? { c: "miss", t: v + " " + lbl } : { c: "live", t: v + " " + lbl + " · " + (q.k - v) + " to go" };
   }

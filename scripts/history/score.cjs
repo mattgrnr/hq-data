@@ -72,7 +72,7 @@ async function rowsFor(cfg, bd) {
     const bks = vm.runInContext(`if (typeof PRO !== "undefined" && PRO && !PRO.props) { PRO.props = bd.props; PRO.evlinks = bd.evlinks; }
       ROWS.map(r => { const b = {};
         for (const st of ${JSON.stringify(cfg.stats)}) {
-          try { const o = bookOf(r, st); if (o.lam == null) continue; const x = bookPick(o);
+          try { const o = bookOf(r, st); if (o.lam == null) continue; const x = bookPick(o, 0, 1);
             if (x) b[st] = [x.k, Math.round(x.book*1000)/1000, x.price, x.bk, Math.round(x.ours*1000)/1000]; } catch (e) {}
         }
         return b; })`, ctx);

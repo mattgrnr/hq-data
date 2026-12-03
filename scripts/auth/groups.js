@@ -75,6 +75,7 @@ function hqgLeg(l, g) {
     const v = !x ? null : COMBO[q.st] ? COMBO[q.st].reduce((a, k) => a + (x[k] || 0), 0) : x[q.st];
     if (v == null) return fin ? { c: "miss", t: "Didn’t play" } : null;
     const lbl = (HQG_LBL[q.st] || q.st).replace(/^(goal|assist|point|shot|three)s/, (m, w) => v === 1 ? w : m);
+    if (q.u) return v >= q.k ? { c: "miss", t: v + " " + lbl } : fin ? { c: "hit", t: v + " " + lbl } : { c: "live", t: v + " " + lbl + " · under " + (q.k - 0.5) };
     if (v >= q.k) return { c: "hit", t: v + " " + lbl };
     return fin ? { c: "miss", t: v + " " + lbl } : { c: "live", t: v + " " + lbl + " · " + (q.k - v) + " to go" };
   }

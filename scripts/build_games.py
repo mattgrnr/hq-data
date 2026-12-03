@@ -635,7 +635,8 @@ def attach_props(sport, bd):
         else:
             fair = statistics.median(implied(v) for v in ln["yes"].values()) / ONE_SIDED_VIG
         out.setdefault(who, {}).setdefault(stat, []).append(
-            [k, round(min(fair, 0.99), 3), best[1], best[0], len(ln["yes"]), 1 if ln["ou"] else 0, best[2], str(ln["ev"]), ln["ids"]])
+            [k, round(min(fair, 0.99), 3), best[1], best[0], len(ln["yes"]), 1 if ln["ou"] else 0, best[2], str(ln["ev"]), ln["ids"],
+             {bk: p for bk, p in ln["no"].items() if bk not in OFFSHORE} if ln["ou"] else {}])
     # only our board's players; volume stats keep their over/under lines, chance stats the low rungs we show
     ours = {pname(p.get("name") or p.get("n") or "") for p in bd.get("players", [])}
     keep = {}
