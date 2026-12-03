@@ -3231,7 +3231,6 @@ async function hqaAuth(request, env, ctx, url) {
   const path = url.pathname, post = request.method === "POST";
   HQA_APPLE = !!(env.APPLE_SERVICES_ID && env.APPLE_TEAM_ID && env.APPLE_KEY_ID && env.APPLE_PRIVATE_KEY);
   const live = /^\/live\/(nhl|nba|nfl|soccer)$/.exec(path);
-  if (live && request.method === "GET" && url.hostname.endsWith("workers.dev") && url.searchParams.has("diag")) return new Response(JSON.stringify(await hqlDiag(env, live[1])), { headers: { "Content-Type": "application/json" } });
   if (live && request.method === "GET") return hqlFeed(env, ctx, live[1]);
   // forms only count when they come from this site (Apple's callback is the one cross-site post)
   if (post && path !== "/auth/apple/callback" && request.headers.get("Origin") !== url.origin) {
@@ -5340,26 +5339,6 @@ async function hqlPull(env, ctx, sp, key) {
   const body = JSON.stringify({ at: Date.now(), events });
   await caches.default.put(key, new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } }));
   return body;
-}
-// preview-only: what each book sends for live scorer markets, before and after our filters
-async function hqlDiag(env, sp) {
-  const out = [];
-  for (const k of HQL_SPORTS[sp]) {
-    for (const all of [false, true]) {
-      const q = new URLSearchParams({ apiKey: env.PROPLINE_KEY, includeBookIds: "true" });
-      if (!all) q.set("markets", HQL_MARKETS[sp]);
-      const r = await fetch("https://api.prop-line.com/v1/sports/" + k + "/odds?" + q, { headers: { "User-Agent": "hq-live" } }).catch(() => null);
-      const d = r && r.ok ? await r.json().catch(() => null) : null;
-      for (const e of (Array.isArray(d) ? d : (d && (d.events || d.data)) || []).filter(e => e.live)) {
-        const kept = hqlSlim(e).rows.filter(x => /scorer/.test(x.m));
-        out.push({ lg: k, all, game: e.home_team + " v " + e.away_team, books: (e.bookmakers || []).map(b => ({
-          key: b.key, ours: HQL_BOOKS[b.key] || null, pregame_only: !!b.pregame_only, nMarkets: (b.markets || []).length,
-          scorer: (b.markets || []).filter(m => /scor|goal/.test(m.key)).map(m => ({ key: m.key, susp: !!m.suspended_at, lt: m.line_type, per: m.period, team: m.team || null, n: (m.outcomes || []).length, priced: (m.outcomes || []).filter(o => o.price != null).length })) })),
-          keptScorerRows: kept.length, keptBooks: [...new Set(kept.flatMap(x => Object.keys(x.p)))] });
-      }
-    }
-  }
-  return out;
 }
 // the score and period of each game under way, from PropLine's scores feed
 async function hqlScoreFeed(env, keys) {
