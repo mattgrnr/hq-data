@@ -36,12 +36,7 @@ async function hqsSend(env, to, subject, text, replyTo) {
   // and replying to one goes nowhere, so answers always go through the Support tab
   const alert = to === "support@total-hq.com";
   const from = alert ? "Total HQ Alerts <noreply@total-hq.com>" : "Total HQ Support <support@total-hq.com>";
-  const r = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ from, to: [to], ...(alert ? {} : { reply_to: replyTo || "support@total-hq.com" }), subject, text }),
-  }).catch(() => null);
-  return !!(r && r.ok);
+  return hqaMail(env, to, subject, text, from, alert ? null : replyTo || "support@total-hq.com");
 }
 // a few requests an hour per email and per device
 async function hqsRate(env, keys) {
@@ -130,10 +125,11 @@ async function hqsPublic(request, env, url, path) {
       db.prepare("INSERT INTO ticket_msgs (ticket_id, at, admin, body) VALUES (?, ?, 0, ?)").bind(id, now, body),
     ]);
     const link = await hqsLink(env, url, id);
-    await hqsSend(env, email, "We got your request: " + HQS_TOPICS[topic],
-      (me ? "" : "Tap this link to confirm it's you and see your request:\n" + link + "\n\n") +
-      "Thanks for reaching out. We'll reply to this email address.\n\nYour message:\n" + body.replace(/^/gm, "> ") +
-      (me ? "\n\nSee your request any time: " + link : "") + "\n\nIf you didn't send this, you can ignore this email.");
+    await hqsSend(env, email, "We got your request: " + HQS_TOPICS[topic], { title: "We got your request",
+      paras: [me ? "Thanks for reaching out. We'll email you here when we reply." : "Thanks for reaching out. Tap below to confirm it's you and see your request. We'll email you here when we reply."],
+      quote: body, button: { label: me ? "View your request" : "Confirm and view", url: link },
+      after: ["If you didn't send this, you can ignore this email."],
+      foot: { text: "To add more, use the button above so everything stays in one place." } });
     await hqsSend(env, "support@total-hq.com", "New support request: " + HQS_TOPICS[topic] + (me ? "" : " (unverified)"),
       "From: " + email + (u ? "" : " (no HQ account)") + "\n\n" + body + "\n\nReply from the Support tab: " + url.origin + "/admin/support/" + id);
     if (me) return hqaRedirect("/support/r/" + id + "?sent=1");
@@ -209,8 +205,9 @@ ${results.length ? results.map(t => `<a href="/admin/support/${t.id}" style="dis
           db.prepare("INSERT INTO ticket_msgs (ticket_id, at, admin, body) VALUES (?, ?, 1, ?)").bind(t.id, now, body),
           db.prepare("UPDATE tickets SET updated_at = ?, status = ?, closed_at = ? WHERE id = ?").bind(now, done ? "done" : "open", done ? now : null, t.id),
         ]);
-        const sent = await hqsSend(env, t.email, "Re: " + (HQS_TOPICS[t.topic] || "Your request"),
-          "Reply here: " + await hqsLink(env, url, t.id) + "\n\n" + body + "\n\n---\nTo reply, use the link above so everything stays in one place.");
+        const sent = await hqsSend(env, t.email, "Re: " + (HQS_TOPICS[t.topic] || "Your request"), { title: "Total HQ Support replied",
+          paras: [body], button: { label: "Reply here", url: await hqsLink(env, url, t.id) },
+          foot: { text: "To reply, use the button above so everything stays in one place." } });
         await hqmLog(env, me, t.user_id, "reply", HQS_TOPICS[t.topic]);
         note = (sent ? "Reply sent to " + t.email : "Saved, but the email didn't go out. Check Resend.") + (done ? " and marked done." : ".");
       }
