@@ -115,3 +115,4 @@ CREATE TABLE IF NOT EXISTS support_rate (k TEXT PRIMARY KEY, window_start INTEGE
 CREATE TABLE IF NOT EXISTS ip_limits (k TEXT PRIMARY KEY, window_start INTEGER NOT NULL, n INTEGER NOT NULL);
 -- email confirmation links (total.js creates this itself): confirming sets users.email_ok
 CREATE TABLE IF NOT EXISTS confirms (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, email TEXT NOT NULL, expires_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS confirm_sent (user_id TEXT PRIMARY KEY, at INTEGER NOT NULL);

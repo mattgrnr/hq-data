@@ -3071,16 +3071,37 @@ async function hqaMail(env, to, subject, text) {
   return !!(r && r.ok);
 }
 // confirming an email: until then, whoever later proves that inbox (Google, Apple, an email code) wins the account
+async function hqaConfirmReady(db) {
+  if (hqaConfirmReady.done) return;
+  await db.batch([
+    db.prepare("CREATE TABLE IF NOT EXISTS confirms (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, email TEXT NOT NULL, expires_at INTEGER NOT NULL)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS confirm_sent (user_id TEXT PRIMARY KEY, at INTEGER NOT NULL)"),
+  ]);
+  hqaConfirmReady.done = true;
+}
 async function hqaSendConfirm(env, url, userId, email) {
-  const db = env.ACCOUNTS, tok = hqaToken();
-  await db.prepare("CREATE TABLE IF NOT EXISTS confirms (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, email TEXT NOT NULL, expires_at INTEGER NOT NULL)").run();
-  await db.prepare("INSERT INTO confirms (token_hash, user_id, email, expires_at) VALUES (?, ?, ?, ?)").bind(await hqaHash(tok), userId, email, Date.now() + 7 * 864e5).run();
+  const db = env.ACCOUNTS, tok = hqaToken(), now = Date.now();
+  await hqaConfirmReady(db);
+  await db.batch([
+    db.prepare("INSERT INTO confirms (token_hash, user_id, email, expires_at) VALUES (?, ?, ?, ?)").bind(await hqaHash(tok), userId, email, now + 7 * 864e5),
+    db.prepare("INSERT OR REPLACE INTO confirm_sent (user_id, at) VALUES (?, ?)").bind(userId, now),
+  ]);
   return hqaMail(env, email, "Confirm your email for Total HQ",
     "Tap to confirm this is your email (the link works for 7 days):\n" + url.origin + "/auth/confirm?t=" + tok + "\n\nConfirming keeps your account yours: it's how we know you own this address.\nIf you didn't make a Total HQ account, you can ignore this email.");
 }
+// password accounts that never confirmed get one confirmation email each, at most 40 a day so other emails keep flowing
+async function hqaConfirmCron(env) {
+  if (!env.ACCOUNTS || !env.RESEND_API_KEY) return;
+  const db = env.ACCOUNTS, now = Date.now();
+  await hqaConfirmReady(db);
+  const today = (await db.prepare("SELECT COUNT(*) n FROM confirm_sent WHERE at > ?").bind(now - 864e5).first()).n;
+  if (today >= 40) return;
+  const { results } = await db.prepare("SELECT u.id, u.email FROM users u WHERE u.email_ok = 0 AND u.pw_hash IS NOT NULL AND NOT EXISTS (SELECT 1 FROM confirm_sent c WHERE c.user_id = u.id) ORDER BY u.created_at LIMIT ?").bind(40 - today).all();
+  for (const u of results || []) await hqaSendConfirm(env, new URL("https://total-hq.com"), u.id, u.email);
+}
 async function hqaConfirm(env, url) {
   const db = env.ACCOUNTS, t = url.searchParams.get("t") || "", now = Date.now();
-  await db.prepare("CREATE TABLE IF NOT EXISTS confirms (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, email TEXT NOT NULL, expires_at INTEGER NOT NULL)").run();
+  await hqaConfirmReady(db);
   const c = t ? await db.prepare("SELECT c.user_id, c.email FROM confirms c JOIN users u ON u.id = c.user_id AND u.email = c.email WHERE c.token_hash = ? AND c.expires_at > ?").bind(await hqaHash(t), now).first() : null;
   if (!c) return hqaHtml(hqaPage("Link expired · Total HQ", `<h1>LINK <span>EXPIRED</span></h1><p class="lede">That link doesn't work anymore. Sign in and send a new one from your account's Security section.</p><a class="btn" href="/login">Sign in</a>`), 404);
   await db.batch([
@@ -3741,13 +3762,14 @@ async function hqdErase(env, u) {
   const db = env.ACCOUNTS;
   await hqgForget(env, u.id);
   await hqtReady(env); await hqmReady(env);
-  await db.prepare("CREATE TABLE IF NOT EXISTS confirms (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, email TEXT NOT NULL, expires_at INTEGER NOT NULL)").run();
+  await hqaConfirmReady(db);
   await db.batch([
     db.prepare("DELETE FROM totp WHERE user_id = ?").bind(u.id),
     db.prepare("DELETE FROM totp_move WHERE user_id = ?").bind(u.id),
     db.prepare("DELETE FROM mfa WHERE user_id = ?").bind(u.id),
     db.prepare("DELETE FROM restore WHERE user_id = ?").bind(u.id),
     db.prepare("DELETE FROM confirms WHERE user_id = ?").bind(u.id),
+    db.prepare("DELETE FROM confirm_sent WHERE user_id = ?").bind(u.id),
     db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(u.id),
     db.prepare("DELETE FROM visits WHERE user_id = ?").bind(u.id),
     db.prepare("DELETE FROM handoffs WHERE user_id = ?").bind(u.id),
@@ -4405,7 +4427,7 @@ async function hqgGradeOpen(env) {
 }
 function hqgCron(app) {
   const run = app.scheduled;
-  return { ...app, async scheduled(ev, env, ctx) { if (run) await run.call(app, ev, env, ctx); ctx.waitUntil(hqgGradeOpen(env).catch(() => {})); ctx.waitUntil(hqpSetupCron(env).catch(() => {})); ctx.waitUntil(hqnQueued(env).catch(() => {})); ctx.waitUntil(hqaWelcomeCron(env).catch(() => {})); ctx.waitUntil(hqdCron(env).catch(() => {})); ctx.waitUntil(hqsCron(env).catch(() => {})); ctx.waitUntil(hqaIpCron(env).catch(() => {})); } };
+  return { ...app, async scheduled(ev, env, ctx) { if (run) await run.call(app, ev, env, ctx); ctx.waitUntil(hqgGradeOpen(env).catch(() => {})); ctx.waitUntil(hqpSetupCron(env).catch(() => {})); ctx.waitUntil(hqnQueued(env).catch(() => {})); ctx.waitUntil(hqaWelcomeCron(env).catch(() => {})); ctx.waitUntil(hqdCron(env).catch(() => {})); ctx.waitUntil(hqsCron(env).catch(() => {})); ctx.waitUntil(hqaIpCron(env).catch(() => {})); ctx.waitUntil(hqaConfirmCron(env).catch(() => {})); } };
 }
 
 // an account being deleted: out of every group, and the groups it owns go with it
