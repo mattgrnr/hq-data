@@ -42,7 +42,7 @@ jobs:
         env:
           BUDGET_MIN: ${{ inputs.budget || '40' }}
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
-        run: python scripts/build_soccer.py && (python scripts/odds.py soccer || true) && python scripts/build_games.py soccer
+        run: python scripts/build_soccer.py && (python scripts/odds.py soccer || true) && (python scripts/history/archive_props.py soccer || true) && python scripts/build_games.py soccer
 
       - name: Best bets for Total HQ
         continue-on-error: true
