@@ -166,11 +166,14 @@ async function hqdErase(env, u) {
   const db = env.ACCOUNTS;
   await hqgForget(env, u.id);
   await hqtReady(env); await hqmReady(env);
+  await hqaConfirmReady(db);
   await db.batch([
     db.prepare("DELETE FROM totp WHERE user_id = ?").bind(u.id),
     db.prepare("DELETE FROM totp_move WHERE user_id = ?").bind(u.id),
     db.prepare("DELETE FROM mfa WHERE user_id = ?").bind(u.id),
     db.prepare("DELETE FROM restore WHERE user_id = ?").bind(u.id),
+    db.prepare("DELETE FROM confirms WHERE user_id = ?").bind(u.id),
+    db.prepare("DELETE FROM confirm_sent WHERE user_id = ?").bind(u.id),
     db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(u.id),
     db.prepare("DELETE FROM visits WHERE user_id = ?").bind(u.id),
     db.prepare("DELETE FROM handoffs WHERE user_id = ?").bind(u.id),

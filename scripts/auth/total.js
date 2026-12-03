@@ -54,7 +54,12 @@ async function hqaSignedIn(env, url, who, next) {
   if (who.method === "apple") user = await db.prepare("SELECT id FROM users WHERE apple_sub = ?").bind(who.sub).first();
   if (who.method === "google") user = await db.prepare("SELECT id FROM users WHERE google_sub = ?").bind(who.sub).first();
   if (!user && email) {
-    user = await db.prepare("SELECT id, email_ok FROM users WHERE email = ?").bind(email).first();
+    user = await db.prepare("SELECT id, email_ok, apple_sub, google_sub FROM users WHERE email = ?").bind(email).first();
+    // this email's account already belongs to a different Google (or Apple) account: never swap one for the other
+    if (user && who.method !== "email" && user[who.method + "_sub"] && user[who.method + "_sub"] !== who.sub) {
+      const name = who.method === "google" ? "Google" : "Apple";
+      return hqaLogin(url, next, `The HQ account for this email is linked to a different ${name} account. Sign in with that one, or with an email code.`);
+    }
     if (user) {
       const st = [who.method === "email" ? db.prepare("UPDATE users SET email_ok = 1 WHERE id = ?").bind(user.id)
         : db.prepare("UPDATE users SET email_ok = 1, " + who.method + "_sub = ? WHERE id = ?").bind(who.sub, user.id)];
@@ -334,6 +339,12 @@ async function hqaWelcome(request, env, url) {
       db.prepare("DELETE FROM pending WHERE token_hash = ? OR expires_at < ?").bind(p.token_hash, now),
     ]);
     const user = await db.prepare("SELECT id FROM users WHERE email = ?").bind(p.email).first();
+    if (user.id !== id) {
+      // someone made an account for this email in the meantime: link through the usual checks instead of walking in
+      const res = await hqaSignedIn(env, url, { method: p.method, sub: p.sub, email: p.email }, p.next);
+      res.headers.append("Set-Cookie", hqaCookie("hq_p", "", 0));
+      return res;
+    }
     const cookies = await hqaStartSession(env, user.id, "total-hq");
     cookies.push(hqaCookie("hq_p", "", 0));
     return hqaContinue(env, url, user.id, p.next, cookies);
@@ -538,6 +549,8 @@ ${card("region", "Language & region", sub(lang || "Automatic language", tz || "A
     .map(([k, v]) => `<option value="${k}"${p.tz === k ? " selected" : ""}>${hqaEsc(v)}</option>`).join("")}</select>
 </form>`)}
 ${card("security", "Security", sub(me.method === "password" ? "Email and password" : how + (me.has_pw ? " + password" : ""), me.totp ? "2-step on" : ""), `
+${me.email_ok ? "" : `<p class="note" style="margin:14px 0 4px">Your email isn't confirmed yet. Confirm it so the account stays yours.</p>
+<form method="post" action="/account/confirm"><button class="btn" type="submit">Send confirmation email</button></form>`}
 <h3>${me.has_pw ? "Change password" : "Add a password"}</h3>
 <form method="post" action="/account/password">
   <input type="email" name="email" value="${hqaEsc(me.email)}" autocomplete="username" hidden>
@@ -570,6 +583,13 @@ async function hqaAccount(request, env, url, path) {
   if (!me) return hqaRedirect("/login?next=" + encodeURIComponent(path));
   const db = env.ACCOUNTS;
   me.totp = await hqtOn(env, me.id);
+  me.email_ok = (await db.prepare("SELECT email_ok FROM users WHERE id = ?").bind(me.id).first()).email_ok;
+  if (path === "/account/confirm" && request.method === "POST") {
+    if (me.email_ok) return hqaHtml(hqaAccountPage(me, "Your email is already confirmed.", null, "security"));
+    if (!(await hqaIpOk(env, request, "confirm", 5, 60))) return hqaHtml(hqaAccountPage(me, null, HQA_IP_BUSY, "security"), 429);
+    await hqaSendConfirm(env, url, me.id, me.email);
+    return hqaHtml(hqaAccountPage(me, "Sent. Check " + me.email + " for the link.", null, "security"));
+  }
   if (path === "/account/2fa" || path.startsWith("/account/2fa/")) return hqtAccount(request, env, url, path, me);
   if (path === "/account/delete" || path === "/account/delete/reauth") return hqdDelete(request, env, url, path, me);
   if (path === "/account/updates" && request.method === "POST") {
@@ -896,21 +916,69 @@ async function hqaSignup(request, env, url) {
   if (f.get("terms") !== "yes") return hqaHtml(hqaSignupPage(next, "Scroll through the terms and tick I agree to continue.", email), 400);
   const had = await db.prepare("SELECT id, pw_hash IS NULL AND apple_sub IS NULL AND google_sub IS NULL waiting FROM users WHERE email = ?").bind(email).first();
   if (had && had.waiting) {
-    // an account made for them ahead of time (free year and all): this sign-up claims it.
-    // Until Apple, Google or an emailed link proves the inbox, the real owner can still take it back.
-    await db.batch([
-      db.prepare("UPDATE users SET pw_hash = ?, email_ok = 0, opt_in = ?, age_ok = CASE WHEN age_ok = 0 THEN ? ELSE age_ok END, terms_at = ?, prefs = COALESCE(prefs, ?) WHERE id = ?")
-        .bind(await hqaPwHash(pw), f.get("updates") === "yes" ? 1 : 0, now, now, hqaPickedLang(request), had.id),
-      db.prepare("DELETE FROM setup WHERE user_id = ?").bind(had.id),
-    ]);
-    return hqtFinish(env, url, had.id, next);
+    // an account made for them ahead of time (free year and all): only whoever opens the emailed link can claim it
+    await db.prepare("UPDATE users SET opt_in = ?, terms_at = ?, prefs = COALESCE(prefs, ?) WHERE id = ?").bind(f.get("updates") === "yes" ? 1 : 0, now, hqaPickedLang(request), had.id).run();
+    await hqaMail(env, email, "Finish setting up your Total HQ account",
+      "An account is waiting for you on Total HQ. Open this link to set your password and sign in (it works once, for 24 hours):\n" + await hqaMakeLink(env, url, had.id, 24) + "\n\nIf you didn't ask for this, you can ignore this email.");
+    return hqaHtml(hqaPage("Check your email · Total HQ", `<h1>CHECK YOUR <span>EMAIL</span></h1>
+<p class="lede">There's already an account waiting for <b>${hqaEsc(email)}</b>. We sent a link there to finish setting it up.</p><a class="btn" href="/login">Back to sign-in</a>`));
   }
   if (had) return hqaLogin(url, next, "There's already an account for this email. Sign in, or reset the password.", email);
   const id = hqaToken().slice(0, 16);
   // nobody has proved they own this inbox yet (email_ok = 0) until Apple, Google, an admin or an emailed link does
   await db.prepare("INSERT INTO users (id, email, method, opt_in, age_ok, created_at, last_seen, pw_hash, email_ok, terms_at, prefs) VALUES (?, ?, 'password', ?, ?, ?, ?, ?, 0, ?, ?)")
     .bind(id, email, f.get("updates") === "yes" ? 1 : 0, now, now, now, await hqaPwHash(pw), now, hqaPickedLang(request)).run();
+  await hqaSendConfirm(env, url, id, email);
   return hqaContinue(env, url, id, next, await hqaStartSession(env, id, "total-hq"));
+}
+
+async function hqaMail(env, to, subject, text) {
+  if (!env.RESEND_API_KEY) return false;
+  const r = await fetch("https://api.resend.com/emails", {
+    method: "POST", headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: "Total HQ <noreply@total-hq.com>", to: [to], subject, text }),
+  }).catch(() => null);
+  return !!(r && r.ok);
+}
+// confirming an email: until then, whoever later proves that inbox (Google, Apple, an email code) wins the account
+async function hqaConfirmReady(db) {
+  if (hqaConfirmReady.done) return;
+  await db.batch([
+    db.prepare("CREATE TABLE IF NOT EXISTS confirms (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, email TEXT NOT NULL, expires_at INTEGER NOT NULL)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS confirm_sent (user_id TEXT PRIMARY KEY, at INTEGER NOT NULL)"),
+  ]);
+  hqaConfirmReady.done = true;
+}
+async function hqaSendConfirm(env, url, userId, email) {
+  const db = env.ACCOUNTS, tok = hqaToken(), now = Date.now();
+  await hqaConfirmReady(db);
+  await db.batch([
+    db.prepare("INSERT INTO confirms (token_hash, user_id, email, expires_at) VALUES (?, ?, ?, ?)").bind(await hqaHash(tok), userId, email, now + 7 * 864e5),
+    db.prepare("INSERT OR REPLACE INTO confirm_sent (user_id, at) VALUES (?, ?)").bind(userId, now),
+  ]);
+  return hqaMail(env, email, "Confirm your email for Total HQ",
+    "Tap to confirm this is your email (the link works for 7 days):\n" + url.origin + "/auth/confirm?t=" + tok + "\n\nConfirming keeps your account yours: it's how we know you own this address.\nIf you didn't make a Total HQ account, you can ignore this email.\n\nThis address doesn't take replies. Need help? https://total-hq.com/support");
+}
+// password accounts that never confirmed get one confirmation email each, at most 40 a day so other emails keep flowing
+async function hqaConfirmCron(env) {
+  if (!env.ACCOUNTS || !env.RESEND_API_KEY) return;
+  const db = env.ACCOUNTS, now = Date.now();
+  await hqaConfirmReady(db);
+  const today = (await db.prepare("SELECT COUNT(*) n FROM confirm_sent WHERE at > ?").bind(now - 864e5).first()).n;
+  if (today >= 40) return;
+  const { results } = await db.prepare("SELECT u.id, u.email FROM users u WHERE u.email_ok = 0 AND u.pw_hash IS NOT NULL AND NOT EXISTS (SELECT 1 FROM confirm_sent c WHERE c.user_id = u.id) ORDER BY u.created_at LIMIT ?").bind(40 - today).all();
+  for (const u of results || []) await hqaSendConfirm(env, new URL("https://total-hq.com"), u.id, u.email);
+}
+async function hqaConfirm(env, url) {
+  const db = env.ACCOUNTS, t = url.searchParams.get("t") || "", now = Date.now();
+  await hqaConfirmReady(db);
+  const c = t ? await db.prepare("SELECT c.user_id, c.email FROM confirms c JOIN users u ON u.id = c.user_id AND u.email = c.email WHERE c.token_hash = ? AND c.expires_at > ?").bind(await hqaHash(t), now).first() : null;
+  if (!c) return hqaHtml(hqaPage("Link expired · Total HQ", `<h1>LINK <span>EXPIRED</span></h1><p class="lede">That link doesn't work anymore. Sign in and send a new one from your account's Security section.</p><a class="btn" href="/login">Sign in</a>`), 404);
+  await db.batch([
+    db.prepare("UPDATE users SET email_ok = 1 WHERE id = ?").bind(c.user_id),
+    db.prepare("DELETE FROM confirms WHERE user_id = ? OR expires_at < ?").bind(c.user_id, now),
+  ]);
+  return hqaHtml(hqaPage("Email confirmed · Total HQ", `<h1>EMAIL <span>CONFIRMED</span></h1><p class="lede">Thanks. <b>${hqaEsc(c.email)}</b> is confirmed.</p><a class="btn go" href="/">Go to HQ</a>`));
 }
 
 // one-time links to set (or reset) a password: 7 days from the admin page, 1 hour by email
@@ -1060,6 +1128,7 @@ async function hqaAuth(request, env, ctx, url) {
   if (path === "/auth/welcome") return hqaWelcome(request, env, url);
   if (path === "/auth/2fa") return hqtPrompt(request, env, url);
   if (path === "/auth/restore") return hqdRestore(request, env, url);
+  if (path === "/auth/confirm") return hqaConfirm(env, url);
   if (path === "/support" || path.startsWith("/support/")) { const r = await hqsPublic(request, env, url, path); if (r) return r; }
   if (path === "/auth/password" && post) return hqaPassword(request, env, url);
   if (path === "/auth/setup") return hqaSetup(request, env, url);
