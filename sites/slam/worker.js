@@ -1281,6 +1281,7 @@ function tpPick(e, el){
 }
 // ---------- book prices on player rows ----------
 const PONE = { G:1, A:1, P:1, GA:1, TD:1 };           // yes/no props, shown as a chance of at least one; the rest use the books' main line
+const NOLBL = { G:"no goal", A:"no assist", P:"no point", GA:"no goal or assist", TD:"no TD" };   // the other side of a yes/no prop
 const PEXTRA = { P:[2], G:[2] };     // extra rungs shown alongside a tab's main line (2+ points in hockey, 2+ goals in hockey and soccer)
 const PSD = { PTS:x=>1.35*Math.sqrt(x), REB:x=>1.25*Math.sqrt(x), AST:x=>1.3*Math.sqrt(x), PRA:x=>1.4*Math.sqrt(x),
               PR:x=>1.35*Math.sqrt(x), PA:x=>1.35*Math.sqrt(x), RA:x=>1.3*Math.sqrt(x),
@@ -1333,10 +1334,15 @@ function bookPick(o, kk, overOnly){
   const all = x[6] || { [x[3]]: x[2] }, top = myBest(all); if(!top) return null;
   const pick = { k:x[0], book:x[1], price:top[1], bk:top[0], n:x[4], two:!!x[5], all, links, ids:x[8] || {}, ours };
   if(ut){ pick.ov = 1; pick.un = { k:x[0], book:1-x[1], price:ut[1], bk:ut[0], n:Object.keys(un).length, two:true, u:1, all:un, links, ids:{}, ours:1-ours }; }
+  if(kk){ pick.kk = kk; if(pick.un) pick.un.kk = kk; }
   return pick;
 }
 function lineName(st, x, kk){
-  if(x.u || x.ov) return (x.u ? "Under " : "Over ")+(x.k-0.5)+" "+blbl(st);
+  if(x.u || x.ov){
+    if(x.kk) return x.u ? "Under "+(x.k-0.5)+" "+(BLBL[st+x.kk] || BLBL[st]) : x.kk+"+ "+(BLBL[st+x.kk] || BLBL[st]);
+    if(PONE[st]) return x.u ? (NOLBL[st] || "No") : BLBL[st];
+    return (x.u ? "Under " : "Over ")+(x.k-0.5)+" "+blbl(st);
+  }
   if(kk) return kk+"+ "+(BLBL[st+kk] || BLBL[st]);
   return PONE[st] ? (st === "3PM" ? x.k+"+ threes" : BLBL[st]) : (x.two && GKIND !== "soccer" ? "o"+(x.k-0.5) : x.k+"+")+" "+blbl(st);
 }
@@ -1379,9 +1385,9 @@ function bookHTML(r){
     if(x.un){
       // both sides, each addable; Book and HQ read for the over, and a tag only when HQ's chance on the over is clearly higher
       const side = (y)=>{ const leg = legOf(shortName(o.name)+" "+lineName(o.stat, y), { ours:y.ours, book:y.book, price:y.price, bk:y.bk, all:y.all, links:y.links, ids:y.ids, game:gInfo(r), q:legQ(r, o.stat, y.k, y.u) });
-        return '<div class="bk-sd">'+plBtn(leg)+'<b>'+(y.u ? "Under " : "Over ")+(y.k-0.5)+'</b> <span class="nw">· '+gPrice(y.price)+' <em>'+y.bk+'</em></span></div>'; };
+        return '<div class="bk-sd">'+plBtn(leg)+'<b>'+esc(kk || PONE[o.stat] ? capFirst(lineName(o.stat, y)) : (y.u ? "Under " : "Over ")+(y.k-0.5))+'</b> <span class="nw">· '+gPrice(y.price)+' <em>'+y.bk+'</em></span></div>'; };
       return '<div class="bk bk-2"><div class="bk-t">'+side(x)+side(x.un)
-        + '<div class="bk-l2">Book '+gPct(x.book)+' over · <span class="bk-us">HQ '+gPct(x.ours)+' over</span><button type="button" class="hq-i" aria-label="What Book and HQ mean"></button></div>'
+        + '<div class="bk-l2">Book '+gPct(x.book)+(kk || PONE[o.stat] ? '' : ' over')+' · <span class="bk-us">HQ '+gPct(x.ours)+(kk || PONE[o.stat] ? '' : ' over')+'</span><button type="button" class="hq-i" aria-label="What Book and HQ mean"></button></div>'
         + (edge >= 0.05 ? '<span class="bk-v ok">+'+Math.round(100*edge)+'% edge</span>' : '')+'</div></div>';
     }
     const leg = legOf(shortName(o.name)+" "+lineName(o.stat, x, kk), { ours:x.ours, book:x.book, price:x.price, bk:x.bk, all:x.all, links:x.links, ids:x.ids, game:gInfo(r), q:legQ(r, o.stat, x.k, x.u) });
