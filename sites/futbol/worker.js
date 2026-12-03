@@ -3,8 +3,6 @@
 // Data: soccer/board.json built hourly in mattgrnr/hq-data.
 
 const BOARD_URL = "https://raw.githubusercontent.com/mattgrnr/hq-data/main/soccer/board.json";
-// PREVIEW-ONLY (remove before merging): the unders preview reads a board built with this branch's prop code
-const BOARD_URL_PREVIEW = "https://raw.githubusercontent.com/mattgrnr/hq-data/preview-data/soccer/board.json";
 const HISTORY_URL = "https://raw.githubusercontent.com/mattgrnr/hq-data/main/soccer/history/summary.json";
 
 const SITE_ORIGINS = [
@@ -2234,7 +2232,7 @@ const HQ_APP = {
 
     if (path === "/board") {
       if (!fromSite(request)) return new Response("Forbidden", { status: 403 });
-      const res = await fetch((url.hostname.startsWith("unders-") ? BOARD_URL_PREVIEW : BOARD_URL) + "?v=" + Math.floor(Date.now() / 300000), { cf: { cacheTtl: 300, cacheEverything: true } });
+      const res = await fetch(BOARD_URL + "?v=" + Math.floor(Date.now() / 300000), { cf: { cacheTtl: 300, cacheEverything: true } });
       if (!res.ok) return json({ error: "board upstream " + res.status }, 502);
       return new Response(res.body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=60" } });
     }
