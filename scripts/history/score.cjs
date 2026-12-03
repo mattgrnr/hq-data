@@ -67,13 +67,15 @@ async function rowsFor(cfg, bd) {
   vm.createContext(ctx);
   vm.runInContext(code, ctx);
   const out = vm.runInContext(cfg.run, ctx);
-  // the book line the board shows for each stat, as [line, book chance, price, book, our chance], so results can be held against the books too
+  // the book line the board shows for each stat, as [line, book chance, price, book, our chance, under price?, under book?], so results can be held against the books too
   try {
     const bks = vm.runInContext(`if (typeof PRO !== "undefined" && PRO && !PRO.props) { PRO.props = bd.props; PRO.evlinks = bd.evlinks; }
       ROWS.map(r => { const b = {};
         for (const st of ${JSON.stringify(cfg.stats)}) {
           try { const o = bookOf(r, st); if (o.lam == null) continue; const x = bookPick(o, 0, 1);
-            if (x) b[st] = [x.k, Math.round(x.book*1000)/1000, x.price, x.bk, Math.round(x.ours*1000)/1000]; } catch (e) {}
+            if (!x) continue; b[st] = [x.k, Math.round(x.book*1000)/1000, x.price, x.bk, Math.round(x.ours*1000)/1000];
+            // the under on the same line when a book offers one, so unders can be graded before they go on best bets
+            const u = (bookPick(o, 0) || {}).un; if (u && u.k === x.k) b[st].push(u.price, u.bk); } catch (e) {}
         }
         return b; })`, ctx);
     out.forEach((p, i) => { if (bks[i] && Object.keys(bks[i]).length) p.bk = bks[i]; });
