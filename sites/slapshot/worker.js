@@ -123,7 +123,7 @@ header.hero{padding:calc(env(safe-area-inset-top,0px) + 12px) 0 14px;border-bott
 .track:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#3a4250}
 .bexp{display:none;color:var(--faint);font-size:11.5px;line-height:1.45;margin-top:4px}
 .bar.show .bexp{display:block}
-.numbers{margin-top:10px}
+.numbers{margin-top:10px}.bar + .numbers{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08)}
 .numbers h4{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--faint);margin-bottom:6px}
 .frow{display:flex;justify-content:space-between;font-size:12.5px;padding:5px 0;border-bottom:1px dashed #262c35}
 .frow span{color:var(--faint)}
@@ -941,7 +941,7 @@ function detailHTML(r){
       + bar("Matchup" + (r.rk ? " · " + ordn(r.rk.rank) : ""), i.match, i.match.toFixed(2), "Chances this defense gives up per game, adjusted for how its likely goalie has stopped them against expectation, blended with the goals it allows to "+who+". Above 1.00 = leaky.");
   return '<div class="detail">'
    + '<details class="legend"><summary>How to read this</summary><div class="legend-body">Player bars compare him to a <b>typical top-six forward</b>; matchup and game bars compare to the <b>league average</b>. The raw number is an index where <b>1.00</b> is that baseline. Each bar ranks him against <b>everyone on today’s board</b> for this stat: <b>90th</b> means he’s ahead of 90% of them, and the tick in the middle is the 50th. The small number under it is the raw figure. Tap any bar to see what it means.</div></details>'
-   + (()=>{ const m = bookHTML(r, true); return m ? '<div class="numbers" style="margin-bottom:16px"><h4>More lines</h4>'+m+'</div>' : ''; })()
+   + (()=>{ const m = bookHTML(r, true); return m ? '<div class="numbers" style="margin:0 0 16px;padding-bottom:13px;border-bottom:1px solid rgba(255,255,255,.08)"><h4>More lines</h4>'+m+'</div>' : ''; })()
    + bars
    + '<div class="numbers"><h4>'+({ G:"Goals", A:"Assists", P:"Points", S:"Shots on goal" }[F.stat])+'</h4>'
    + '<div class="frow"><span>Goals · assists ('+SEASON+')</span><b>'+(sg ? s.g+" · "+s.a : "—")+'</b></div>'

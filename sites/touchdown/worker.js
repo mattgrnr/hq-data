@@ -215,7 +215,7 @@ header.hero{padding:calc(env(safe-area-inset-top,0px) + 12px) 0 14px;border-bott
 .track:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#3a4250}
 .bexp{display:none;color:var(--faint);font-size:11.5px;line-height:1.45;margin-top:4px}
 .bar.show .bexp{display:block}
-.numbers{margin-top:10px}
+.numbers{margin-top:10px}.bar + .numbers{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08)}
 .numbers h4{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--faint);margin-bottom:6px}
 .frow{display:flex;justify-content:space-between;font-size:12.5px;padding:5px 0;border-bottom:1px dashed #262c35}
 .frow span{color:var(--faint)}
@@ -1179,7 +1179,7 @@ function tdDetailHTML(r){
   const blend = wp >= 100 ? "100% his games" : wp+"% his games \u00b7 "+(100-wp)+"% position average";
   return '<div class="detail">'
    + '<details class="legend"><summary>How to read this</summary><div class="legend-body">Each bar compares this player to the <b>average at his position</b>. The raw number is an index where <b>1.00</b> is that baseline. Each bar ranks him against <b>everyone on today’s board</b> for this stat: <b>90th</b> means he’s ahead of 90% of them, and the tick in the middle is the 50th. The small number under it is the raw figure. Tap any bar to see what it means.</div></details>'
-   + (()=>{ const m = bookHTML(r, true); return m ? '<div class="numbers" style="margin-bottom:16px"><h4>More lines</h4>'+m+'</div>' : ''; })()
+   + (()=>{ const m = bookHTML(r, true); return m ? '<div class="numbers" style="margin:0 0 16px;padding-bottom:13px;border-bottom:1px solid rgba(255,255,255,.08)"><h4>More lines</h4>'+m+'</div>' : ''; })()
    + bar("Red-zone role", i.rz, i.rz.toFixed(2), "Trips inside the opponent\\u2019s 20 per game, with extra weight on inside-the-5 work \\u2014 the closest thing football has to a guaranteed shot at six.")
    + bar("Usage", i.use, i.use.toFixed(2), "Touches and targets per game vs. the average at this position \\u2014 carries and receiving work both count, so pass-catching backs get full credit. Volume is the most predictive stat in football.")
    + bar("Scoring form", i.form, i.form.toFixed(2), "Touchdowns per game vs. the position average, with this season blended against last so one hot week can\\u2019t swing it.")
