@@ -25,7 +25,7 @@ SLIP = {"DK", "FD", "FAN", "MGM", "HR"}   # books whose bet slip can be loaded b
 BOOKS = {"draftkings": "DK", "fanduel": "FD", "betmgm": "MGM", "williamhill_us": "CZR", "caesars": "CZR", "bet365": "B365", "circa": "CIR", "fanatics": "FAN",
          "espnbet": "ESPN", "betrivers": "BR", "hardrock": "HR", "bovada": "BOV", "pinnacle": "PIN",
          # prediction markets and exchanges: legal in states without sportsbooks, priced in the same odds format
-         "kalshi": "KAL", "polymarket": "POLY", "novig": "NOV", "prophetx": "PX"}
+         "kalshi": "KAL", "polymarket_us": "POLY", "polymarket": "POLY", "novig": "NOV", "prophetx": "PX"}
 SPORTS = {
     "nhl": (["hockey_nhl"], GAME + ["player_goals", "player_goals_2plus", "player_points", "player_points_1plus", "player_points_2plus", "player_shots_on_goal"]),
     "nba": (["basketball_nba"], GAME + ["player_points", "player_rebounds", "player_assists", "player_points_rebounds_assists",
@@ -100,9 +100,11 @@ def drop_outliers(prices, ids):
 def slim(ev, key):
     """One event, kept to the books above: market -> [[name, player, point, {book: price}]]."""
     rows, links = {}, {}
+    keys = {b.get("key") for b in ev.get("bookmakers") or []}
     for b in ev.get("bookmakers") or []:
         bk = BOOKS.get(b.get("key"))
-        if not bk:
+        # Polymarket US is the app US players use and the one with player props; the global feed only fills in when it's missing
+        if not bk or (b.get("key") == "polymarket" and "polymarket_us" in keys):
             continue
         if b.get("link"):
             links[bk] = b["link"]
