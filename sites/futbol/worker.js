@@ -1968,7 +1968,7 @@ function resultsHTML(){
     + (HV==="trend" ? trendSVG(days) : HV==="tiers" ? tiersHTML(days) : donutSVG(days)) + '</div>';
   h += drillHTML();
   h += calibHTML();
-  h += linesHTML();
+  // the game lines card stays hidden until those lines grade out against the books
   h += favsHTML();
   h += playersHTML();
   h += nightsHTML(days);
