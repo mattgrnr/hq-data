@@ -957,7 +957,7 @@ async function hqaSendConfirm(env, url, userId, email) {
     db.prepare("INSERT OR REPLACE INTO confirm_sent (user_id, at) VALUES (?, ?)").bind(userId, now),
   ]);
   return hqaMail(env, email, "Confirm your email for Total HQ",
-    "Tap to confirm this is your email (the link works for 7 days):\n" + url.origin + "/auth/confirm?t=" + tok + "\n\nConfirming keeps your account yours: it's how we know you own this address.\nIf you didn't make a Total HQ account, you can ignore this email.");
+    "Tap to confirm this is your email (the link works for 7 days):\n" + url.origin + "/auth/confirm?t=" + tok + "\n\nConfirming keeps your account yours: it's how we know you own this address.\nIf you didn't make a Total HQ account, you can ignore this email.\n\nThis address doesn't take replies. Need help? https://total-hq.com/support");
 }
 // password accounts that never confirmed get one confirmation email each, at most 40 a day so other emails keep flowing
 async function hqaConfirmCron(env) {
