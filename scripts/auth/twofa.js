@@ -276,14 +276,9 @@ async function hqtAdminReset(env, id) {
     db.prepare("DELETE FROM mfa WHERE user_id = ?").bind(u.id),
     db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(u.id),
   ]);
-  if (env.RESEND_API_KEY) await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: "Total HQ <noreply@total-hq.com>", to: [u.email], subject: "2-step sign-in was turned off on your Total HQ account",
-      text: "At your request, Total HQ support turned off 2-step sign-in on your account and signed you out everywhere. You can turn it back on under Account, Security.\n\nIf you didn't ask for this, reply to support@total-hq.com right away.",
-    }),
-  }).catch(() => null);
+  await hqaMail(env, u.email, "2-step sign-in was turned off on your Total HQ account", { title: "2-step sign-in is off",
+    paras: ["At your request, Total HQ support turned off 2-step sign-in on your account and signed you out everywhere. You can turn it back on under Account, Security."],
+    button: { label: "Sign in", url: "https://total-hq.com/login" }, after: ["Didn't ask for this? Contact support right away."] });
   return u;
 }
 // ==== /HQ 2-STEP SIGN-IN ====

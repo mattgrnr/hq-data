@@ -59,9 +59,9 @@ async function hqeAccount(request, env, url, path, me) {
     db.prepare("DELETE FROM email_changes WHERE user_id = ? OR expires_at < ?").bind(me.id, now),
     db.prepare("INSERT INTO email_changes (token_hash, user_id, new_email, expires_at) VALUES (?, ?, ?, ?)").bind(await hqaHash(tok), me.id, to, now + 864e5),
   ]);
-  await hqaMail(env, to, "Confirm your new email for Total HQ",
-    "Tap to move your Total HQ account to this email (the link works for 24 hours):\n" + url.origin + "/auth/email-change?t=" + tok +
-    "\n\nIf you didn't ask for this, you can ignore this email and nothing changes.\n\nThis address doesn't take replies. Need help? https://total-hq.com/support");
+  await hqaMail(env, to, "Confirm your new email for Total HQ", { title: "Confirm your new email",
+    paras: ["Tap below to move your Total HQ account to this address."], button: { label: "Confirm email", url: url.origin + "/auth/email-change?t=" + tok },
+    after: ["The link works for 24 hours. Didn't ask for this? Ignore this email and nothing changes."] });
   return hqaHtml(hqePage(me, null, to));
 }
 // the link from the new inbox: only now does the account move
@@ -82,9 +82,9 @@ async function hqeConfirm(env, url) {
     db.prepare("DELETE FROM attempts WHERE email = ?").bind(c.old),
     db.prepare("DELETE FROM codes WHERE email = ?").bind(c.old),
   ]);
-  await hqaMail(env, c.old, "Your Total HQ email was changed",
-    "The email on your Total HQ account was changed to " + hqeMask(c.new_email) + ". From now on, sign-in emails go there.\n\n" +
-    "Wasn't you? Contact support right away: https://total-hq.com/support?topic=signin\n\nThis address doesn't take replies.");
+  await hqaMail(env, c.old, "Your Total HQ email was changed", { title: "Your email was changed",
+    paras: ["The email on your Total HQ account is now " + hqeMask(c.new_email) + ". Sign-in emails go there from now on."],
+    button: { label: "This wasn't me", url: "https://total-hq.com/support?topic=signin" }, after: ["If you made this change, there's nothing else to do."] });
   return page("EMAIL <span>CHANGED</span>", `Your account now uses <b>${hqaEsc(c.new_email)}</b>. Use it the next time you sign in with email.`);
 }
 // ==== /HQ CHANGE EMAIL ====

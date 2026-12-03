@@ -16,14 +16,6 @@ async function hqdLeaving(env, uid) {
   return env.ACCOUNTS.prepare("SELECT delete_at FROM leaving WHERE user_id = ?").bind(uid).first();
 }
 function hqdDay(ms) { return new Date(ms).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Chicago" }); }
-async function hqdMail(env, to, subject, text) {
-  if (!env.RESEND_API_KEY) return;
-  await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: "Total HQ <noreply@total-hq.com>", to: [to], subject, text }),
-  }).catch(() => null);
-}
 
 // ---------- signing in to an account that's on its way out: keep it, or leave it be ----------
 async function hqdHold(env, userId, next, cookies) {
@@ -138,8 +130,9 @@ async function hqdDelete(request, env, url, path, me) {
     if (heir) {
       await db.prepare("UPDATE groups SET owner_id = ? WHERE id = ? AND owner_id = ?").bind(heir.user_id, g.id, me.id).run();
       const u = await db.prepare("SELECT email FROM users WHERE id = ?").bind(heir.user_id).first();
-      if (u) await hqdMail(env, u.email, "You now own " + g.name + " on Total HQ",
-        "The owner of " + g.name + " left Total HQ and handed the group to you. You can now invite people, remove members or reset the invite link under Manage in the group.\n\nThe leaderboard and posts carry on as before.");
+      if (u) await hqaMail(env, u.email, "You now own " + g.name + " on Total HQ", { title: "You now own " + g.name,
+        paras: ["The owner of " + g.name + " left Total HQ and handed the group to you. You can now invite people, remove members or reset the invite link under Manage in the group.", "The leaderboard and posts carry on as before."],
+        button: { label: "Open your group", url: "https://total-hq.com/groups/" + g.id } });
     } else {
       await db.batch([
         db.prepare("DELETE FROM tails WHERE post_id IN (SELECT id FROM posts WHERE group_id = ?)").bind(g.id),
@@ -154,8 +147,10 @@ async function hqdDelete(request, env, url, path, me) {
     db.prepare("INSERT OR REPLACE INTO leaving (user_id, delete_at, asked_at) VALUES (?, ?, ?)").bind(me.id, at, now),
     db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(me.id),
   ]);
-  await hqdMail(env, me.email, "Your Total HQ account will be deleted on " + hqdDay(at),
-    "You asked to delete your Total HQ account. It's switched off now and will be deleted for good on " + hqdDay(at) + ".\n\nChanged your mind? Sign in before then and choose Keep my account.\n\nIf you didn't ask for this, sign in now to keep your account and change your password, then email support@total-hq.com.");
+  await hqaMail(env, me.email, "Your Total HQ account will be deleted on " + hqdDay(at), { title: "Your account is set to be deleted",
+    paras: ["You asked to delete your Total HQ account. It's switched off now and will be deleted for good on " + hqdDay(at) + ".", "Changed your mind? Sign in before then and choose Keep my account."],
+    button: { label: "Keep my account", url: "https://total-hq.com/login" },
+    after: ["Didn't ask for this? Sign in now to keep your account, change your password, and contact support."] });
   return hqaHtml(hqaPage("Account deleted · Total HQ", `<h1>ACCOUNT <span>DELETED</span></h1>
 <p class="lede">Your account is switched off and will be deleted for good on <b>${hqaEsc(hqdDay(at))}</b>. Changed your mind? Sign in before then to keep it.</p>
 <a class="btn" href="/login">Back to sign-in</a>`), 200, [hqaCookie("hq_s", "", 0)]);
