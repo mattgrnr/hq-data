@@ -1294,7 +1294,7 @@ function bookHTML(r){
     return '<div class="bk">'+plBtn(leg)+'<div class="bk-t"><div class="bk-l1"><b>'+esc(ov ? "Over "+(x.k-0.5) : capFirst(lineName(o.stat, x, kk)))+'</b> <span class="nw">· '+gPrice(x.price)+' <em>'+x.bk+'</em></span></div>'
       + '<div class="bk-l2">Book '+gPct(x.book)+(ov ? ' over' : '')+' · <span class="bk-us">HQ '+gPct(x.ours)+(ov ? ' over' : '')+'</span><button type="button" class="hq-i" aria-label="What Book and HQ mean"></button></div>'
       // shots lines usually come both ways; when this one doesn't, say so plainly so it doesn't look like we left the under out
-      + (ov ? '<div class="bk-nu">No under offered for this line</div>' : '')
+      + (ov ? '<span class="bk-v no">No under offered for this line</span>' : '')
       // one side only: the book being higher isn't a call to fade it when there's nothing to take instead, so no yellow tag
       + (edge >= 0.05 ? '<span class="bk-v ok">+'+Math.round(100*edge)+'% edge</span>' : '')+'</div></div>';
   }).join("");
