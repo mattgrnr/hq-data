@@ -1281,7 +1281,7 @@ function lineName(st, x, kk){
     return (x.u ? "Under " : "Over ")+(x.k-0.5)+" "+blbl(st);
   }
   if(kk) return kk+"+ "+(BLBL[st+kk] || BLBL[st]);
-  return PONE[st] ? (st === "3PM" ? x.k+"+ threes" : BLBL[st]) : (x.two && GKIND !== "soccer" ? "o"+(x.k-0.5) : x.k+"+")+" "+blbl(st);
+  return PONE[st] ? (st === "3PM" ? x.k+"+ threes" : BLBL[st]) : (x.two && GKIND !== "soccer" ? "Over "+(x.k-0.5) : x.k+"+")+" "+blbl(st);
 }
 // ---------- live: once a game starts, each card shows the stat so far against the line ----------
 // each site keeps LIVEP (player -> stats so far) and gives liveVal(r, stat)
@@ -1357,6 +1357,7 @@ function betOf(name, label, ours, book, price, bk, kind, game, all, links, ids){
   // ranked by the share of a bankroll the edge is worth, so a long price alone doesn't float a bet to the top
   return { name, label, ours, book, adj, price, bk, kind, game, all, links, ids, ev, score: ev/(dec(price) - 1) };
 }
+const GAMEBEST = false;
 function bestBets(g){
   const out = [], seen = {};
   if(gState(g.t, g.fin) !== "pre") return out;
@@ -1370,7 +1371,8 @@ function bestBets(g){
       b.q = legQ(r, st, x.k); out.push(b);
     }
   }
-  for(const v of (g.proj.value||[])){
+  // game lines stay out of best bets until their grading holds up against the books
+  for(const v of (GAMEBEST ? g.proj.value||[] : [])){
     const top = myBest(v.all || { [v.bk]: v.price }); if(!top) continue;
     const what = v.mk === "Moneyline" || v.mk === "Result" ? [v.side, v.side === "Draw" ? "" : "to win"]
       : v.mk === "Draw no bet" ? [v.side, "draw no bet"]
