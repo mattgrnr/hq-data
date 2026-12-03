@@ -932,12 +932,14 @@ body:has(#parlay > .pl){padding-bottom:110px}
 .pl-acts button{background:none;border:0;padding:0;font:inherit;font-size:10px;letter-spacing:.19em;text-transform:uppercase;color:var(--mute);cursor:pointer}
 
 /* a sport opens into today's games */
-.lane .st .chev{display:inline-block;transition:transform .28s cubic-bezier(.4,0,.2,1);font-size:12px}
+.lane .st .chev{display:inline-block;width:14px;height:14px;margin-left:3px;vertical-align:-3px;transition:transform .28s cubic-bezier(.4,0,.2,1)}
 .lane.open .st .chev{transform:rotate(90deg)}
 .games{display:none;border-bottom:1px solid var(--rule);padding:4px 0 14px 70px}
 .games.open{display:block}
-.gm{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule);text-decoration:none;color:inherit}
+.gm{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule);text-decoration:none;color:inherit}
 .gm:last-of-type{border-bottom:0}
+.gm .tt{position:absolute;left:-70px;top:12px;width:60px;font-size:11.5px;line-height:1.35;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.gm .tt em{display:block;font-style:normal;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
 .gm .tm{flex:1 1 auto;min-width:0;font-size:15px;font-weight:500;color:var(--paper)}
 .gm .tm span{color:var(--dim);margin:0 4px}
 .gm .wn{margin-left:auto;font-size:12.5px;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -949,7 +951,7 @@ body:has(#parlay > .pl){padding-bottom:110px}
 .fin-row{display:flex;justify-content:space-between;width:100%;padding:11px 0;border:0;border-bottom:1px solid var(--rule);background:none;color:var(--mute);font:inherit;font-size:13px;cursor:pointer;text-align:left}
 .fin-row span{color:var(--paper);font-size:12px}
 .games .none{color:var(--dim);font-size:12.5px;padding:10px 0}
-@media (max-width:520px){ .games{padding-left:59px} }
+@media (max-width:520px){ .games{padding-left:59px} .gm .tt{left:-59px;width:54px;font-size:11px} }
 
 .soon{margin-top:18px;border-radius:14px;padding:30px 22px;text-align:center;
   background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.008));
@@ -1063,7 +1065,7 @@ function laneHTML(b, i){
     + '<span class="bar"></span>'
     + '<span class="lg">' + esc(b.league) + '</span>'
     + '<span class="nm">' + esc(b.word) + ' HQ <em>' + esc(b.off ? SEASONS[b.key].back : b.cadence) + '</em></span>'
-    + '<span class="st">' + (b.off ? 'Offseason' : nest ? 'Games <span class="chev">›</span>' : live ? 'Open <span class="arw">→</span>' : 'In build') + '</span>'
+    + '<span class="st">' + (b.off ? 'Offseason' : nest ? 'Games <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>' : live ? 'Open <span class="arw">→</span>' : 'In build') + '</span>'
     + '</' + end + '>'
     + (nest ? '<div class="games" id="games-' + b.key + '"><div class="none">Loading today\u2019s games…</div></div>' : '');
 }
@@ -1076,6 +1078,12 @@ function when(t){
   var d = new Date(t);
   return d.toLocaleDateString([], { weekday:"short" }) + " " + d.toLocaleTimeString([], { hour:"numeric", minute:"2-digit" });
 }
+// start time in the gutter beside each game; the day too once it isn't today
+function gTime(t){
+  if(!t) return "";
+  var d = new Date(t), day = { weekday:"short" }, tm = d.toLocaleTimeString([], { hour:"numeric", minute:"2-digit" });
+  return (d.toLocaleDateString() === new Date().toLocaleDateString() ? '' : '<em>' + d.toLocaleDateString([], day) + '</em>') + tm;
+}
 function gameHTML(key, url, g){
   var soc = g.win.length === 3, w = g.win;
   var first = soc ? g.h : g.a, second = soc ? g.a : g.h;
@@ -1087,6 +1095,7 @@ function gameHTML(key, url, g){
   var fin = g.st === "final", live = !fin && (g.st === "live" || (g.t && Date.now() >= Date.parse(g.t)));
   var sc = g.sc ? ' · ' + g.sc[0] + '–' + g.sc[1] : '';
   return '<a class="gm' + (fin ? ' fin' : live ? ' live' : '') + '" href="' + esc(url) + '/?game=' + encodeURIComponent(g.k) + '">'
+    + '<span class="tt">' + gTime(g.t) + '</span>'
     + '<div class="tm">' + esc(first) + '<span>' + (soc ? 'v' : '@') + '</span>' + esc(second)
     + (fin ? ' <i class="lv fn">Final' + sc + '</i>' : live ? ' <i class="lv">Live' + sc + (g.clk ? ' · ' + esc(g.clk) : '') + '</i>' : '') + '</div>'
     + '<div class="wn">' + esc(first) + ' <b>' + pct(wf) + '</b>' + (soc ? ' · draw <b>' + pct(w[1]) + '</b>' : '') + ' · ' + esc(second) + ' <b>' + pct(ws) + '</b></div>'
