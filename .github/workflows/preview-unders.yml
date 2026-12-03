@@ -1,0 +1,29 @@
+name: Preview unders data
+on:
+  push:
+    branches: [preview/unders]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Today's soccer board with this branch's prop code
+        env:
+          PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
+        run: |
+          git fetch -q origin main && git checkout origin/main -- soccer/board.json
+          python scripts/odds.py soccer && python scripts/build_games.py soccer
+      - name: Publish to preview-data
+        run: |
+          mkdir -p /tmp/out/soccer && cp soccer/board.json /tmp/out/soccer/board.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan preview-data && git rm -rfq . && rm -rf soccer && mkdir -p soccer
+          cp /tmp/out/soccer/board.json soccer/board.json && git add soccer/board.json
+          git commit -qm "Preview soccer board" && git push -f origin preview-data
