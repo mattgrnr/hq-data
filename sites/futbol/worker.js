@@ -237,7 +237,7 @@ body{background:
  background:radial-gradient(circle, rgba(245,196,81,.20), transparent 68%);
  opacity:.55;transition:opacity .38s ease;pointer-events:none}
 #app .row:hover .ball::before,#app .row.open .ball::before{opacity:1}
-#app .rk-ch{display:block;width:12px;height:8px;margin:8px 0 0 auto;color:var(--faint);transition:transform .2s} #app .row.open .rk-ch{transform:rotate(180deg)}
+#app .rowtop .rank{text-align:center} #app .rk-ch{display:block;width:12px;height:8px;margin:8px auto 0;color:var(--faint);transition:transform .2s} #app .row.open .rk-ch{transform:rotate(180deg)}
 
 #app .track{height:9px;border-radius:99px;background:rgba(255,255,255,.055);
  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
