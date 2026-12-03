@@ -410,7 +410,7 @@ body{background:
 #app .bk{position:relative;padding-left:30px;min-height:24px}
 #app .bk .pl-add{position:absolute;left:0;top:-2px}
 #app .bk.bk-2{padding-left:0} #app .bk-sd{position:relative;padding-left:30px;min-height:24px;margin-bottom:2px;color:var(--ink);white-space:nowrap} #app .bk-sd .nw{white-space:nowrap}
-#app .bk-2 .bk-l2{margin-left:30px} #app .bk-2 .bk-v{margin-left:23px} #app .bk-v{white-space:nowrap} #app .bk-nu{color:var(--faint);white-space:nowrap} #app .bk.bk-none{padding-left:0;min-height:0;color:var(--faint)}
+#app .bk-2 .bk-l2{margin-left:30px} #app .bk-2 .bk-v{margin-left:23px} #app .bk-v{white-space:nowrap} #app .bk-nu{color:var(--faint);white-space:nowrap} #app .bk.bk-none{padding-left:7px;min-height:0}
 #app .bb .pl-add{position:absolute;left:9px;top:50%;transform:translateY(-50%)}
 .pl-add{width:24px;height:24px;border-radius:7px;border:1px solid rgba(255,255,255,.22);background:transparent;color:var(--ink);font-size:15px;line-height:1;cursor:pointer;padding:0}
 .pl-add.on{background:#4ade80;border-color:#4ade80;color:#0c1a10;font-weight:700}
@@ -1299,7 +1299,7 @@ function bookHTML(r){
       + (edge >= 0.05 ? '<span class="bk-v ok">+'+Math.round(100*edge)+'% edge</span>' : '')+'</div></div>';
   }).join("");
   // no book has priced this player yet: say so, so the card doesn't look broken
-  return out || '<div class="bk bk-none">No lines offered yet</div>';
+  return out || '<div class="bk bk-none"><span class="bk-v no">No lines offered yet</span></div>';
 }
 
 // ---------- best bets: every priced bet in a game on one scale ----------
