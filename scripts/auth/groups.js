@@ -415,9 +415,15 @@ async function hqgInviteImage(groupName, who) {
     while (words.length && hqgTextW(big, (a + " " + words[0]).trim()) <= maxW) a = (a + " " + words.shift()).trim();
     lines = a && words.length ? [a, cut(words.join(" "))] : [cut(name)];
   }
-  const last = 500, first = last - (lines.length - 1) * 78;
-  hqgStamp(px, f.s38, line, 62, first - cap - 38, 200);
-  lines.forEach((s, i) => hqgStamp(px, big, s, 58, first + i * 78, 215));
+  // one block: TOTAL HQ, who invited you, the group, the tagline; centred on the leaderboard card beside it
+  const h = 67 + 40 + 27 + 24 + cap + (lines.length - 1) * 78 + 38 + 15, top = Math.round(361 - h / 2);
+  const logo = top + 67, inv = logo + 40 + 27, first = inv + 24 + cap, last = first + (lines.length - 1) * 78;
+  const tw = hqgTextW(f.l84, "TOTAL") + hqgTextW(f.l84, " ");
+  hqgStamp(px, f.l84, "TOTAL", 59, logo, 200);
+  hqgStamp(px, f.l84, "HQ", 59 + tw, logo, 215);
+  hqgStamp(px, f.s38, line, 62, inv, 185);
+  lines.forEach((s, i) => hqgStamp(px, big, s, 58, first + i * 78, 200));
+  hqgStamp(px, f.m21, "Post slips. Tail your crew. Climb the weekly board.", 62, last + 38 + 15, 230);
   const raw = new Uint8Array(H * (W + 1));
   for (let y = 0; y < H; y++) raw.set(px.subarray(y * W, y * W + W), y * (W + 1) + 1);
   const ihdr = new Uint8Array(13), dv = new DataView(ihdr.buffer);
