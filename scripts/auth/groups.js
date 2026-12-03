@@ -416,9 +416,8 @@ async function hqgInviteImage(groupName, who) {
     lines = a && words.length ? [a, cut(words.join(" "))] : [cut(name)];
   }
   // the column runs the height of the leaderboard card: TOTAL HQ level with its top, the tagline level with its
-  // bottom, and who invited you plus the group's name centred between them
-  const logo = 186 + 67, tag = 536, mid = 27 + 24 + cap + (lines.length - 1) * 78;
-  const inv = Math.round((logo + tag - 15 - mid) / 2) + 27, first = inv + 24 + cap;
+  // bottom; who invited you and the group's name follow TOTAL HQ at the same spacing whatever the name's length
+  const logo = 186 + 67, tag = 536, inv = logo + 36 + 27, first = inv + 24 + cap;
   const tw = hqgTextW(f.l84, "TOTAL") + hqgTextW(f.l84, " ");
   hqgStamp(px, f.l84, "TOTAL", 59, logo, 200);
   hqgStamp(px, f.l84, "HQ", 59 + tw, logo, 215);
