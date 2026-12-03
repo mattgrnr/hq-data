@@ -232,16 +232,9 @@ async function hqaEmailStart(request, env, url) {
   await db.prepare("INSERT OR REPLACE INTO codes (email, code_hash, expires_at, tries, sent, window_start) VALUES (?, ?, ?, 0, ?, ?)")
     .bind(email, await hqaHash(email + ":" + code), now + 10 * HQA_MIN, fresh ? 1 : prev.sent + 1, fresh ? now : prev.window_start).run();
   if (preview) return hqaCodePage(email, next, "", code);
-  const sent = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: "Total HQ <noreply@total-hq.com>", to: [email], subject: "Your Total HQ code: " + code,
-      text: "Your Total HQ sign-in code is " + code + ". It works for 10 minutes.\n\nIf you didn't ask for this, you can ignore this email.",
-      html: `<div style="font-family:system-ui,sans-serif;font-size:16px;color:#111"><p>Your Total HQ sign-in code is</p><p style="font-size:32px;font-weight:700;letter-spacing:6px">${code}</p><p>It works for 10 minutes. If you didn't ask for this, you can ignore this email.</p></div>`,
-    }),
-  }).catch(() => null);
-  if (!sent || !sent.ok) return hqaLogin(url, next, "We couldn't send the email just now. Try again in a minute, or use Apple or Google.");
+  const sent = await hqaMail(env, email, "Your Total HQ code: " + code, { title: "Your sign-in code", code,
+    after: ["It works for 10 minutes. If you didn't ask for this, you can ignore this email."] });
+  if (!sent) return hqaLogin(url, next, "We couldn't send the email just now. Try again in a minute, or use Apple or Google.");
   return hqaCodePage(email, next);
 }
 async function hqaEmailVerify(request, env, url) {
@@ -459,7 +452,6 @@ async function hqmBoard(request, env, url, key, me) {
 // ---------- account, sign out, delete ----------
 function hqaAccountPage(me, note, error, open) {
   const p = hqaPrefs(me);
-  const how = { apple: "Apple", google: "Google", email: "Email", password: "Email and password", invite: "Invite" }[me.method] || me.method;
   const day = ms => new Date(ms).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Chicago" });
   const name = [me.first_name, me.last_name].filter(Boolean).join(" ");
   const plan = me.free_until >= HQA_FOREVER ? "Premium for life" : me.free_until > Date.now() ? "Premium until " + day(me.free_until) : "No plan yet";
@@ -548,9 +540,12 @@ ${card("region", "Language & region", sub(lang || "Automatic language", tz || "A
   <select id="tz" name="tz" onchange="this.form.submit()">${[["", "Automatic · your phone's time zone"], ...HQA_TZS.map(([k, v]) => [k, v + " (" + hqaOffset(k) + ")"])]
     .map(([k, v]) => `<option value="${k}"${p.tz === k ? " selected" : ""}>${hqaEsc(v)}</option>`).join("")}</select>
 </form>`)}
-${card("security", "Security", sub(me.method === "password" ? "Email and password" : how + (me.has_pw ? " + password" : ""), me.totp ? "2-step on" : ""), `
+${card("security", "Security", sub("Email", "Password", me.totp ? "2-step on" : "2-step off", "Sign out"), `
 ${me.email_ok ? "" : `<p class="note" style="margin:14px 0 4px">Your email isn't confirmed yet. Confirm it so the account stays yours.</p>
 <form method="post" action="/account/confirm"><button class="btn" type="submit">Send confirmation email</button></form>`}
+<h3>Email</h3>
+<p class="lede" style="margin:0 0 6px;font-size:14px;word-break:break-all">${hqaEsc(me.email)}${me.email_ok ? "" : " (not confirmed)"}</p>
+<a class="btn" href="/account/email">Change email</a>
 <h3>${me.has_pw ? "Change password" : "Add a password"}</h3>
 <form method="post" action="/account/password">
   <input type="email" name="email" value="${hqaEsc(me.email)}" autocomplete="username" hidden>
@@ -592,6 +587,7 @@ async function hqaAccount(request, env, url, path) {
   }
   if (path === "/account/2fa" || path.startsWith("/account/2fa/")) return hqtAccount(request, env, url, path, me);
   if (path === "/account/delete" || path === "/account/delete/reauth") return hqdDelete(request, env, url, path, me);
+  if (path === "/account/email" || path === "/account/email/reauth") return hqeAccount(request, env, url, path, me);
   if (path === "/account/updates" && request.method === "POST") {
     const on = (await hqaForm(request)).get("on") === "1" ? 1 : 0;
     await db.prepare("UPDATE users SET opt_in = ? WHERE id = ?").bind(on, me.id).run();
@@ -918,8 +914,9 @@ async function hqaSignup(request, env, url) {
   if (had && had.waiting) {
     // an account made for them ahead of time (free year and all): only whoever opens the emailed link can claim it
     await db.prepare("UPDATE users SET opt_in = ?, terms_at = ?, prefs = COALESCE(prefs, ?) WHERE id = ?").bind(f.get("updates") === "yes" ? 1 : 0, now, hqaPickedLang(request), had.id).run();
-    await hqaMail(env, email, "Finish setting up your Total HQ account",
-      "An account is waiting for you on Total HQ. Open this link to set your password and sign in (it works once, for 24 hours):\n" + await hqaMakeLink(env, url, had.id, 24) + "\n\nIf you didn't ask for this, you can ignore this email.");
+    await hqaMail(env, email, "Finish setting up your Total HQ account", { title: "Your account is waiting",
+      paras: ["An account is ready for you on Total HQ. Set your password to sign in."], button: { label: "Set your password", url: await hqaMakeLink(env, url, had.id, 24) },
+      after: ["The link works once, for 24 hours. If you didn't ask for this, you can ignore this email."] });
     return hqaHtml(hqaPage("Check your email · Total HQ", `<h1>CHECK YOUR <span>EMAIL</span></h1>
 <p class="lede">There's already an account waiting for <b>${hqaEsc(email)}</b>. We sent a link there to finish setting it up.</p><a class="btn" href="/login">Back to sign-in</a>`));
   }
@@ -932,11 +929,34 @@ async function hqaSignup(request, env, url) {
   return hqaContinue(env, url, id, next, await hqaStartSession(env, id, "total-hq"));
 }
 
-async function hqaMail(env, to, subject, text) {
+// account emails, dark like the boards and the what's-new emails, with a plain-text twin for mail apps that want it.
+// o: { title, paras, code, quote, button: { label, url }, after, foot: { text, label, url } }
+function hqaEmailParts(o) {
+  const p = s => hqaEsc(s).replace(/\n/g, "<br>");
+  const foot = o.foot || { text: "This address doesn't take replies.", label: "Contact support", url: "https://total-hq.com/support" };
+  const text = [o.title, ...(o.paras || []), o.code || "", o.quote ? o.quote.replace(/^/gm, "> ") : "", o.button ? o.button.label + ": " + o.button.url : "",
+    ...(o.after || []), foot.text + (foot.url ? " " + foot.label + ": " + foot.url : "")].filter(Boolean).join("\n\n");
+  const html = `<!doctype html><html><head><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"></head>
+<body style="margin:0;padding:0;background:#17191E">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#17191E" style="background:#17191E"><tr><td align="center" style="padding:28px 18px 36px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px"><tr><td style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.6;color:#ECE8E0">
+<div style="text-align:center;margin:0 0 24px"><img src="https://total-hq.com/email-logo.png" width="96" alt="Total HQ" style="display:inline-block;border:0;width:96px;height:auto"></div>
+<p style="margin:0 0 10px;font-size:20px;font-weight:700;color:#ECE8E0">${p(o.title)}</p>
+${(o.paras || []).map(x => `<p style="margin:0 0 14px;color:#C9C5BD">${p(x)}</p>`).join("")}
+${o.code ? `<p style="margin:6px 0 18px;font-size:34px;font-weight:700;letter-spacing:8px;color:#ECE8E0">${p(o.code)}</p>` : ""}
+${o.quote ? `<p style="margin:0 0 16px;padding:12px 14px;border-left:3px solid #2C2E35;background:#1E2027;color:#ECE8E0">${p(o.quote)}</p>` : ""}
+${o.button ? `<p style="margin:22px 0"><a href="${hqaEsc(o.button.url)}" style="display:inline-block;background:#FF4D3D;color:#fff;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:10px">${p(o.button.label)}</a></p>` : ""}
+${(o.after || []).map(x => `<p style="margin:0 0 10px;color:#8A909A;font-size:14px">${p(x)}</p>`).join("")}
+<p style="margin:26px 0 0;padding-top:14px;border-top:1px solid #2C2E35;color:#7D7A73;font-size:12.5px">${p(foot.text)}${foot.url ? ` <a href="${hqaEsc(foot.url)}" style="color:#ECE8E0">${p(foot.label)}</a>` : ""}</p>
+</td></tr></table></td></tr></table></body></html>`;
+  return { text, html };
+}
+async function hqaMail(env, to, subject, o, from, replyTo) {
   if (!env.RESEND_API_KEY) return false;
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST", headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: "Total HQ <noreply@total-hq.com>", to: [to], subject, text }),
+    body: JSON.stringify({ from: from || "Total HQ <noreply@total-hq.com>", to: [to], ...(replyTo ? { reply_to: replyTo } : {}), subject,
+      ...(typeof o === "string" ? { text: o } : hqaEmailParts(o)) }),
   }).catch(() => null);
   return !!(r && r.ok);
 }
@@ -956,8 +976,9 @@ async function hqaSendConfirm(env, url, userId, email) {
     db.prepare("INSERT INTO confirms (token_hash, user_id, email, expires_at) VALUES (?, ?, ?, ?)").bind(await hqaHash(tok), userId, email, now + 7 * 864e5),
     db.prepare("INSERT OR REPLACE INTO confirm_sent (user_id, at) VALUES (?, ?)").bind(userId, now),
   ]);
-  return hqaMail(env, email, "Confirm your email for Total HQ",
-    "Tap to confirm this is your email (the link works for 7 days):\n" + url.origin + "/auth/confirm?t=" + tok + "\n\nConfirming keeps your account yours: it's how we know you own this address.\nIf you didn't make a Total HQ account, you can ignore this email.\n\nThis address doesn't take replies. Need help? https://total-hq.com/support");
+  return hqaMail(env, email, "Confirm your email for Total HQ", { title: "Confirm your email",
+    paras: ["Confirming keeps your Total HQ account yours: it's how we know you own this address."], button: { label: "Confirm email", url: url.origin + "/auth/confirm?t=" + tok },
+    after: ["The link works for 7 days. If you didn't make a Total HQ account, you can ignore this email."] });
 }
 // password accounts that never confirmed get one confirmation email each, at most 40 a day so other emails keep flowing
 async function hqaConfirmCron(env) {
@@ -1039,12 +1060,9 @@ ${ok ? "" : `<form method="post" action="/forgot"><label class="f" for="email">E
   const u = await env.ACCOUNTS.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
   if (u) {
     const link = await hqaMakeLink(env, url, u.id, 1);
-    await fetch("https://api.resend.com/emails", {
-      method: "POST", headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: "Total HQ <noreply@total-hq.com>", to: [email], subject: "Reset your Total HQ password",
-        text: "Set a new Total HQ password here (works for 1 hour):\n" + link + "\n\nIf you didn't ask for this, ignore this email.",
-        html: `<div style="font-family:system-ui,sans-serif;font-size:16px;color:#111"><p><a href="${link}">Set a new Total HQ password</a>. The link works for 1 hour.</p><p>If you didn't ask for this, ignore this email.</p></div>` }),
-    }).catch(() => null);
+    await hqaMail(env, email, "Reset your Total HQ password", { title: "Reset your password",
+      paras: ["Tap below to set a new Total HQ password."], button: { label: "Set a new password", url: link },
+      after: ["The link works for 1 hour. If you didn't ask for this, ignore this email and your password stays the same."] });
   }
   // the same answer either way, so this page can't be used to find out who has an account
   return page("If there's an account for that email, a reset link is on its way. Check your inbox.", true);
@@ -1129,6 +1147,7 @@ async function hqaAuth(request, env, ctx, url) {
   if (path === "/auth/2fa") return hqtPrompt(request, env, url);
   if (path === "/auth/restore") return hqdRestore(request, env, url);
   if (path === "/auth/confirm") return hqaConfirm(env, url);
+  if (path === "/auth/email-change") return hqeConfirm(env, url);
   if (path === "/support" || path.startsWith("/support/")) { const r = await hqsPublic(request, env, url, path); if (r) return r; }
   if (path === "/auth/password" && post) return hqaPassword(request, env, url);
   if (path === "/auth/setup") return hqaSetup(request, env, url);
