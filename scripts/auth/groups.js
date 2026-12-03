@@ -417,7 +417,7 @@ async function hqgInviteImage(groupName, who) {
   }
   // TOTAL HQ, who invited you and the group's name at fixed spacing, the block centred on the leaderboard card
   // (the link preview's own text already says what groups are for, so the image doesn't repeat it)
-  const h = 67 + 36 + 27 + 24 + cap + (lines.length - 1) * 78, logo = Math.round(361 - h / 2) + 67, inv = logo + 36 + 27, first = inv + 24 + cap;
+  const h = 83 + 38 + 27 + 24 + cap + (lines.length - 1) * 78, logo = Math.round(361 - h / 2) + 83, inv = logo + 38 + 27, first = inv + 24 + cap;
   const tw = hqgTextW(f.l84, "TOTAL") + hqgTextW(f.l84, " ") * .6;
   hqgStamp(px, f.l84, "TOTAL", 59, logo, 200);
   hqgStamp(px, f.l84, "HQ", 59 + tw, logo, 215);

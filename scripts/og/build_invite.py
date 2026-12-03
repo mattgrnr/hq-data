@@ -31,7 +31,7 @@ up=''.join(chr(c) for c in range(32,127) if not ('a'<=chr(c)<='z'))
 asc=''.join(chr(c) for c in range(32,127))
 for s in (120,92,70): atlas('b%d'%s, F+'big-shoulders-display/files/big-shoulders-display-latin-700-normal.woff', s, up)
 atlas('s38', F+'space-grotesk/files/space-grotesk-latin-700-normal.woff', 38, asc)
-atlas('l84', F+'big-shoulders-display/files/big-shoulders-display-latin-800-normal.woff', 84, 'TOALHQ ')
+atlas('l84', F+'big-shoulders-display/files/big-shoulders-display-latin-800-normal.woff', 104, 'TOALHQ ')
 atlas('m21', F+'ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff', 21, asc)
 out={'w':W,'h':H,'bg':base64.b64encode(zlib.compress(bytes(px),9)).decode(),'pal':base64.b64encode(bytes(pal)).decode(),'f':fonts}
 js='const OG_INV = '+json.dumps(out,separators=(',',':'))+';\n'
