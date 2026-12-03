@@ -416,7 +416,7 @@ async function hqgInviteImage(groupName, who) {
     lines = a && words.length ? [a, cut(words.join(" "))] : [cut(name)];
   }
   // one block: TOTAL HQ, who invited you, the group, the tagline; centred on the leaderboard card beside it
-  const h = 67 + 40 + 27 + 24 + cap + (lines.length - 1) * 78 + 38 + 15, top = Math.round(361 - h / 2);
+  const h = 67 + 40 + 27 + 24 + cap + (lines.length - 1) * 78 + 38 + 15, top = Math.round(315 - h / 2);
   const logo = top + 67, inv = logo + 40 + 27, first = inv + 24 + cap, last = first + (lines.length - 1) * 78;
   const tw = hqgTextW(f.l84, "TOTAL") + hqgTextW(f.l84, " ");
   hqgStamp(px, f.l84, "TOTAL", 59, logo, 200);

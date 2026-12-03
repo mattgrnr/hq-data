@@ -10,7 +10,7 @@ px=list(q.getdata())
 bgi=min(range(185), key=lambda i: sum((pal[i*3+c]-BG[c])**2 for c in range(3)))
 pal[bgi*3:bgi*3+3]=list(BG)
 W,H=im.size
-X0,Y0,X1,Y1=50,112,710,610
+X0,Y0,X1,Y1=50,20,710,610
 for y in range(Y0,Y1):
     for x in range(X0,X1): px[y*W+x]=bgi
 def ramp(col): return [round(BG[c]+(col[c]-BG[c])*k/15) for k in range(1,16) for c in range(3)]
