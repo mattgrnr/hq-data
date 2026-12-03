@@ -793,20 +793,49 @@ ${days.map(d => `<tr><td>${new Date(d + "T12:00:00Z").toLocaleDateString("en-US"
 
 // ---------- passwords ----------
 // PBKDF2-SHA256, 100,000 rounds (the most Workers allow), a fresh 16-byte salt per password
-async function hqaPwHash(pw, saltHex) {
-  const salt = saltHex ? Uint8Array.from(saltHex.match(/../g), h => parseInt(h, 16)) : crypto.getRandomValues(new Uint8Array(16));
+// passwords: Argon2id at OWASP's settings (19 MiB, 2 passes); older PBKDF2 hashes still check and are upgraded at sign-in
+const HQA_ARGON = { m: 19456, t: 2, p: 1 };
+function hqaArgon(pw, salt, o) {
+  return hqaHex(__hqArgon.argon2id(new TextEncoder().encode(pw), salt, { m: o.m, t: o.t, p: o.p, dkLen: 32 }));
+}
+async function hqaPwHash(pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  return `argon2id$m=${HQA_ARGON.m},t=${HQA_ARGON.t},p=${HQA_ARGON.p}$` + hqaHex(salt) + "$" + hqaArgon(pw, salt, HQA_ARGON);
+}
+async function hqaPbkdf2(pw, salt) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: 100000 }, key, 256);
-  return "pbkdf2$100000$" + hqaHex(salt) + "$" + hqaHex(bits);
+  return hqaHex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: 100000 }, key, 256));
 }
 async function hqaPwCheck(pw, stored) {
-  const salt = String(stored || "").split("$")[2];
-  if (!salt) return false;
-  const a = await hqaPwHash(pw, salt);
-  let diff = a.length ^ stored.length;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ stored.charCodeAt(i);
+  const [kind, params, saltHex, want] = String(stored || "").split("$");
+  if (!saltHex || !want) return false;
+  const salt = Uint8Array.from(saltHex.match(/../g), h => parseInt(h, 16));
+  let got;
+  if (kind === "argon2id") {
+    const o = Object.fromEntries(params.split(",").map(x => x.split("=")).map(([k, v]) => [k, +v]));
+    got = hqaArgon(pw, salt, o);
+  } else if (kind === "pbkdf2" && params === "100000") got = await hqaPbkdf2(pw, salt);
+  else return false;
+  let diff = got.length ^ want.length;
+  for (let i = 0; i < got.length; i++) diff |= got.charCodeAt(i) ^ want.charCodeAt(i);
   return diff === 0;
 }
+// sign-in limits per network, on top of the per-account ones: a few tries are normal, hundreds are a script
+async function hqaIpOk(env, request, kind, max, mins) {
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (!ip) return true;
+  const db = env.ACCOUNTS, now = Date.now(), k = kind + ":" + ip;
+  if (!hqaIpOk.ready) { await db.prepare("CREATE TABLE IF NOT EXISTS ip_limits (k TEXT PRIMARY KEY, window_start INTEGER NOT NULL, n INTEGER NOT NULL)").run(); hqaIpOk.ready = true; }
+  const row = await db.prepare("INSERT INTO ip_limits (k, window_start, n) VALUES (?, ?, 1) ON CONFLICT(k) DO UPDATE SET n = CASE WHEN ? - window_start >= ? THEN 1 ELSE n + 1 END, window_start = CASE WHEN ? - window_start >= ? THEN ? ELSE window_start END RETURNING n")
+    .bind(k, now, now, mins * HQA_MIN, now, mins * HQA_MIN, now).first();
+  return !row || row.n <= max;
+}
+async function hqaIpCron(env) {
+  if (!env.ACCOUNTS) return;
+  await env.ACCOUNTS.prepare("CREATE TABLE IF NOT EXISTS ip_limits (k TEXT PRIMARY KEY, window_start INTEGER NOT NULL, n INTEGER NOT NULL)").run();
+  await env.ACCOUNTS.prepare("DELETE FROM ip_limits WHERE window_start < ?").bind(Date.now() - 864e5).run();
+}
+const HQA_IP_BUSY = "Too many attempts from this network. Wait a few minutes and try again.";
 function hqaPwProblem(pw, again) {
   if (pw.length < 10) return "Use at least 10 characters.";
   if (pw.length > 200) return "That password is too long.";
@@ -823,12 +852,15 @@ async function hqaPassword(request, env, url) {
   if (lock && lock.locked_until > now) return hqaLogin(url, next, "Too many wrong passwords. Try again in 15 minutes, or reset your password.", typed);
   const u = await db.prepare("SELECT id, pw_hash FROM users WHERE email = ?").bind(email).first();
   if (u && !u.pw_hash) return hqaLogin(url, next, "This account doesn't have a password yet. Tap Create an account with this email to set one, or use Apple or Google.", typed);
+  // no such account still costs a full hash, so the reply time doesn't give away who has one
+  if (!u) await hqaPwHash(pw);
   if (!u || !(await hqaPwCheck(pw, u.pw_hash))) {
     const fails = (lock ? lock.fails : 0) + 1;
     await db.prepare("INSERT OR REPLACE INTO attempts (email, fails, locked_until) VALUES (?, ?, ?)").bind(email, fails >= 5 ? 0 : fails, fails >= 5 ? now + 15 * HQA_MIN : 0).run();
     return hqaLogin(url, next, /.@/.test(typed) ? "That email and password don't match." : "That username and password don't match.", typed);
   }
   await db.prepare("DELETE FROM attempts WHERE email = ?").bind(email).run();
+  if (!u.pw_hash.startsWith("argon2id$")) await db.prepare("UPDATE users SET pw_hash = ? WHERE id = ?").bind(await hqaPwHash(pw), u.id).run();
   return hqtFinish(env, url, u.id, next);
 }
 
@@ -1015,6 +1047,10 @@ async function hqaAuth(request, env, ctx, url) {
   if (path === "/setup") return hqpSetup(request, env, url);
   const pic = /^\/u\/([0-9a-f]{16})\.jpg$/.exec(path);
   if (pic) return hqpServePhoto(env, pic[1]);
+  if (post && (path === "/auth/password" || path === "/auth/email" || path === "/signup" || path === "/forgot" || path === "/auth/2fa")) {
+    const lim = path === "/auth/password" || path === "/auth/2fa" ? [30, 15] : path === "/auth/email" ? [10, 60] : [5, 60];
+    if (!(await hqaIpOk(env, request, path.slice(1).replace("/", "-"), lim[0], lim[1]))) return hqaLogin(url, "/", HQA_IP_BUSY);
+  }
   if (path === "/auth/email" && post) return hqaEmailStart(request, env, url);
   if (path === "/auth/email/verify" && post) return hqaEmailVerify(request, env, url);
   if (path === "/auth/google") return hqaGoogleStart(env, url);
