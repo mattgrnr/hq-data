@@ -804,7 +804,7 @@ h1 .badge{background:none;color:var(--hq);font-size:1em;font-weight:800;
 .lane.live .st{color:var(--open)}
 
 .lane.live.off .bar{background:var(--dim);opacity:.6}
-.lane.live.off .st{color:var(--dim);padding-right:26px}
+.lane.live.off .st{color:var(--dim);padding-right:2px}
 .lane.live.off .nm{color:var(--dim)}
 .lane.build .nm{color:var(--dim)}
 .lane.build .lg{color:#343941}
