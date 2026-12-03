@@ -237,7 +237,7 @@ body{background:
  background:radial-gradient(circle, rgba(245,196,81,.20), transparent 68%);
  opacity:.55;transition:opacity .38s ease;pointer-events:none}
 #app .row:hover .ball::before,#app .row.open .ball::before{opacity:1}
-#app .rowtop .rank{text-align:center} #app .rk-ch{display:block;width:12px;height:8px;margin:8px auto 0;color:var(--faint);transition:transform .2s} #app .row.open .rk-ch{transform:rotate(180deg)}
+#app .rowtop .rank{display:flex;flex-direction:column;align-items:center;text-align:center;letter-spacing:0;font-variant-numeric:tabular-nums} #app .rk-ch{display:block;flex:none;width:12px;height:8px;margin-top:8px;color:var(--faint);transition:transform .2s} #app .row.open .rk-ch{transform:rotate(180deg)}
 
 #app .track{height:9px;border-radius:99px;background:rgba(255,255,255,.055);
  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
@@ -873,7 +873,9 @@ function detailHTML(r){
   const lu = p.st==="starting"?"Confirmed starter":p.st==="predicted"?"Predicted starter":p.st==="likely"?"Likely starter":p.st==="last11"?"Started last match":p.st==="bench"?"On the bench":"Not out yet";
   const minB = bar("Expected minutes", p.min/90*1.6, p.min+"′", "Minutes we expect tonight from the lineup news and his recent usage. "+lu+". Every number below is scaled by this.");
   const attB = bar("Team attack", p.att, p.att.toFixed(2)+"×", team+"'s chance creation this season against the league average, adjusted for home and away. Above 1.00 = more chances to go around.");
-  const defB = (what, v) => bar(opp+" defense", v, v.toFixed(2)+"×", what+" "+opp+" gives up per match against the league average. Above 1.00 = a soft matchup.");
+  // the same soft / average / tough word the row used to carry, now beside the number in the card
+  const defWord = v => v >= 1.25 ? "very soft" : v >= 1.08 ? "soft" : v <= 0.85 ? "tough" : "average";
+  const defB = (what, v) => bar(opp+" defense", v, v.toFixed(2)+"× · "+defWord(v), what+" "+opp+" gives up per match against the league average. Above 1.00 = a soft matchup.");
   const shoot = l5Per90(p, 3);
   const formB = bar("Recent shooting", shoot != null && rt.sot > 0 ? clamp(shoot/rt.sot, 0, 2) : null, shoot != null ? shoot.toFixed(2)+" /90" : "—", "Shots on target per 90 over his last five matches, against his season rate. Needs three appearances to count; shown for context.");
   let bars = '', head = '', rows = '';
