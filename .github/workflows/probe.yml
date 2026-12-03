@@ -7,23 +7,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: { ref: probe/sec }
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
       - run: |
-          pip install -q pyarrow
           mkdir -p feeds
-          python - > feeds/nbagrade.txt 2>&1 <<'PY'
-          import json, sys
-          sys.argv = ["x"]
-          import probe_grade as g
-          slate = json.load(open("probe_slate.json"))
-          acts = g.nba_actuals(slate)
-          print("games with actuals", len(acts), "of", len(slate["games"]))
-          for k, pl in list(acts.items())[:2]: print(k, len(pl), list(pl.items())[:2])
-          hit = sum(1 for k, ps in slate["picks"].items() for p in ps if acts.get(k, {}).get(p["id"]) is not None)
-          print("picks matched", hit, "of", sum(len(v) for v in slate["picks"].values()))
-          print("finals", g.final_scores("nba", {"2026-12-02", "2026-12-03"}, set(slate["games"])).__len__())
-          e = g.espn_nba(list(slate["games"])[0]); print("one game score", e and e[0])
-          PY
+          for u in hidelines-slam-hq hidelines-slapshot-hq allsides-slam-hq; do curl -s -m 30 -o /dev/null -w "$u %{http_code} %{redirect_url}\n" https://$u.wehttam30.workers.dev/ >> feeds/hl.txt; done
           git config user.name probe; git config user.email probe@users.noreply.github.com
           git checkout -B probe/feeds; git add feeds; git commit -qm feeds; git push -f origin probe/feeds
