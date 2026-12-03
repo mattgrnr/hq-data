@@ -16,7 +16,7 @@ const HQL_MARKETS = {
 };
 const HQL_BOOKS = { draftkings: "DK", fanduel: "FD", betmgm: "MGM", williamhill_us: "CZR", caesars: "CZR", bet365: "B365", circa: "CIR", fanatics: "FAN",
   espnbet: "ESPN", betrivers: "BR", hardrock: "HR",
-  kalshi: "KAL", polymarket: "POLY", novig: "NOV", prophetx: "PX" };
+  kalshi: "KAL", polymarket_us: "POLY", polymarket: "POLY", novig: "NOV", prophetx: "PX" };
 const HQL_SLIP = { DK: 1, FD: 1, FAN: 1, MGM: 1, HR: 1 };
 
 // a spread is the same line from either side: count it by the home team's number
@@ -27,11 +27,14 @@ function hqlPlain(t, keepCase) {
   return keepCase ? x : x.toLowerCase();
 }
 function hqlSlim(ev) {
-  const rows = {}, links = {};
+  const rows = {}, links = {}, us = (ev.bookmakers || []).some(b => b.key === "polymarket_us");
   for (const b of ev.bookmakers || []) {
     const bk = HQL_BOOKS[b.key];
+    // Polymarket US is the app US players use and the one with player props; the global feed only fills in when it's missing
     if (!bk || b.pregame_only) continue;
-    if (b.link) links[bk] = b.link;
+    // the app link where a book sends one (ProphetX), else its game page; Polymarket US sends no link, so the global one fills in
+    if (!links[bk] && (b.app_link || b.link)) links[bk] = b.app_link || b.link;
+    if (b.key === "polymarket" && us) continue;
     for (const m of b.markets || []) {
       if (m.suspended_at || (m.line_type && m.line_type !== "main") || m.team || !["", null, undefined, "full_game", "ft"].includes(m.period)) continue;
       for (const o of m.outcomes || []) {
