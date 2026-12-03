@@ -415,15 +415,14 @@ async function hqgInviteImage(groupName, who) {
     while (words.length && hqgTextW(big, (a + " " + words[0]).trim()) <= maxW) a = (a + " " + words.shift()).trim();
     lines = a && words.length ? [a, cut(words.join(" "))] : [cut(name)];
   }
-  // the column runs the height of the leaderboard card: TOTAL HQ level with its top, the tagline level with its
-  // bottom; who invited you and the group's name follow TOTAL HQ at the same spacing whatever the name's length
-  const logo = 186 + 67, tag = 536, inv = logo + 36 + 27, first = inv + 24 + cap;
-  const tw = hqgTextW(f.l84, "TOTAL") + hqgTextW(f.l84, " ");
+  // TOTAL HQ, who invited you and the group's name at fixed spacing, the block centred on the leaderboard card
+  // (the link preview's own text already says what groups are for, so the image doesn't repeat it)
+  const h = 67 + 36 + 27 + 24 + cap + (lines.length - 1) * 78, logo = Math.round(361 - h / 2) + 67, inv = logo + 36 + 27, first = inv + 24 + cap;
+  const tw = hqgTextW(f.l84, "TOTAL") + hqgTextW(f.l84, " ") * .6;
   hqgStamp(px, f.l84, "TOTAL", 59, logo, 200);
   hqgStamp(px, f.l84, "HQ", 59 + tw, logo, 215);
   hqgStamp(px, f.s38, line, 62, inv, 185);
   lines.forEach((s, i) => hqgStamp(px, big, s, 58, first + i * 78, 200));
-  hqgStamp(px, f.m21, "Post slips. Tail your crew. Climb the weekly board.", 62, tag, 230);
   const raw = new Uint8Array(H * (W + 1));
   for (let y = 0; y < H; y++) raw.set(px.subarray(y * W, y * W + W), y * (W + 1) + 1);
   const ihdr = new Uint8Array(13), dv = new DataView(ihdr.buffer);
