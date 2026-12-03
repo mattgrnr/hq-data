@@ -2452,6 +2452,11 @@ function hqaCookies(request) {
 function hqaCookie(name, value, maxAge, sameSite) {
   return name + "=" + encodeURIComponent(value) + "; Path=/; Max-Age=" + maxAge + "; HttpOnly; Secure; SameSite=" + (sameSite || "Lax");
 }
+// Premium: a plan that's still running (lifetime included). Preview links can be switched with ?as=free / ?as=premium to compare.
+function hqaPrem(me, request, url) {
+  if (url.hostname.endsWith(".workers.dev") && ["free", "guest"].includes(hqaCookies(request).hq_as)) return false;
+  return !!me && me.free_until > Date.now();
+}
 function hqaDay(t) { return new Date(t - 6 * 3600e3).toISOString().slice(0, 10); }   // Central-ish day
 function hqaOn(url, env) { return env.GATE === "on" || url.hostname.endsWith(".workers.dev"); }
 // where Total HQ lives for this host: the matching preview link, or total-hq.com
@@ -2548,6 +2553,11 @@ function hqaGate(app, site, auth) {
       if (!env.ACCOUNTS || !hqaOn(url, env)) return app.fetch(request, env, ctx);
       // Futbol's other names (soccer-hq.com, www.) forward to futbol-hq.com first, then sign-in happens there
       if (site === "futbol-hq" && (url.hostname === "soccer-hq.com" || url.hostname.startsWith("www."))) return app.fetch(request, env, ctx);
+      const as = url.hostname.endsWith(".workers.dev") && url.searchParams.get("as");
+      if (as === "free" || as === "premium" || as === "guest") {
+        url.searchParams.delete("as");
+        return hqaRedirect(url.pathname + url.search, [hqaCookie("hq_as", as, 30 * 86400)]);
+      }
       if (url.pathname === "/auth/handoff" && site !== "total-hq") return hqaHandoff(url, env, site);
       if (url.pathname === "/auth/prefs" && request.method === "POST") return hqaSavePrefs(request, env, url);
       if (auth) {
@@ -2572,6 +2582,10 @@ function hqaGate(app, site, auth) {
         const back = site === "total-hq" ? url.pathname + url.search : url.href;
         return hqaRedirect(hqaTotal(url, site) + "/agree?next=" + encodeURIComponent(back));
       }
+      me.prem = hqaPrem(me, request, url);
+      me.preview = url.hostname.endsWith(".workers.dev");
+      // preview only: see the page as someone who hasn't signed up yet
+      me.guest = me.preview && hqaCookies(request).hq_as === "guest";
       let res = await app.fetch(request, env, ctx);
       if (res.status === 200 && (res.headers.get("Content-Type") || "").includes("text/html")) res = await hqaDecorate(res, me, url, site);
       const today = hqaDay(Date.now());
@@ -2634,7 +2648,7 @@ async function hqaDecorate(res, me, url, site) {
   const p = hqaPrefs(me), acct = hqaTotal(url, site) + "/account";
   const who = JSON.stringify({ n: (me.username || me.email || "?").trim().charAt(0).toUpperCase(), p, a: acct,
     ph: me.photo_v ? hqaTotal(url, site) + "/u/" + me.id + ".jpg?v=" + me.photo_v : "",
-    live: HQA_LIVE_SPORT[site] || "",
+    live: HQA_LIVE_SPORT[site] || "", pr: !!me.prem, g: !!me.guest, su: hqaTotal(url, site) + "/login",
     lf: (HQA_LIVE_SPORT[site] === "all" ? ["nba", "nhl", "nfl", "soccer"] : HQA_LIVE_SPORT[site] ? [HQA_LIVE_SPORT[site]] : []).map(s => hqaTotal(url, site) + "/live/" + s) }).replace(/</g, "\\u003c");
   // before the page's own scripts: the account's My books go where the boards read them, and changes there flow back
   const head = HQA_TZ_JS(p.tz) + `<script>window.HQ_ME=${who};(function(){try{var k="hq.parlay",b=HQ_ME.p.books,ls=window.localStorage,set=Storage.prototype.setItem;
@@ -2644,7 +2658,7 @@ if(m!==last){last=m;fetch("/auth/prefs",{method:"POST",headers:{"Content-Type":"
   // the badge sits at the end of each site's top bar; boards redraw that bar, so it's put back whenever it goes missing
   const tail = `<style>.hq-me{display:inline-flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;border-radius:50%;background:#EDEAE3;color:#08090C;
 font:700 15px/1 system-ui,sans-serif;text-decoration:none;margin-left:8px;align-self:center}.hq-me{overflow:hidden}.hq-me img{width:100%;height:100%;object-fit:cover;display:block}.hq-me:focus-visible{outline:2px solid #EDEAE3;outline-offset:2px}</style>
-<script>(function(){function put(){if(document.querySelector(".hq-me"))return;var a=document.createElement("a");a.className="hq-me";a.href=HQ_ME.a;if(HQ_ME.ph){var im=document.createElement("img");im.src=HQ_ME.ph;im.alt="";a.appendChild(im);}else a.textContent=HQ_ME.n;a.title="Your account";a.setAttribute("aria-label","Your account");
+<style>.hq-me.hq-su{width:auto;padding:0 14px;border-radius:999px;background:#FF4D3D;color:#fff;font:700 13px/1 system-ui,sans-serif;white-space:nowrap}</style><script>(function(){function put(){if(document.querySelector(".hq-me"))return;var a=document.createElement("a");a.className="hq-me";a.href=HQ_ME.a;if(HQ_ME.g){a.className="hq-me hq-su";a.href=HQ_ME.su;a.textContent="Sign up";}else if(HQ_ME.ph){var im=document.createElement("img");im.src=HQ_ME.ph;im.alt="";a.appendChild(im);}else a.textContent=HQ_ME.n;if(!HQ_ME.g){a.title="Your account";a.setAttribute("aria-label","Your account");}
 var t=document.getElementById("btn-refresh");if(t){t.insertAdjacentElement("afterend",a);return;}
 var r=document.querySelector("[data-hqme]");if(r){a.style.marginLeft="0";r.appendChild(a);return;}
 var h=document.querySelector("header h1");if(!h)return;h.parentNode.style.position="relative";a.style.position="absolute";a.style.right="0";
@@ -2652,7 +2666,7 @@ a.style.top=(h.offsetTop+h.offsetHeight/2-17)+"px";h.insertAdjacentElement("afte
 put();new MutationObserver(put).observe(document.body,{childList:true,subtree:true});})();</script>`;
   let html = await res.text();
   html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + head) : head + html;
-  const all = tail + HQA_INFO + (HQA_LIVE_SPORT[site] ? HQA_LIVE : "") + (HQA_I18N_SITES[site] ? HQA_I18N() : "");
+  const all = tail + HQA_INFO + (me.prem ? "" : HQA_PLAN) + (me.preview ? HQA_PREVIEW(me.prem, me.guest) : "") + (HQA_LIVE_SPORT[site] ? HQA_LIVE : "") + (HQA_I18N_SITES[site] ? HQA_I18N() : "");
   html = html.includes("</body>") ? html.replace("</body>", () => all + "</body>") : html + all;
   const out = new Response(html, res);
   out.headers.delete("Content-Length");
@@ -2684,6 +2698,52 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
   if(cur&&!(e.target.closest&&e.target.closest("#hq-tip")))close();},true);
 addEventListener("scroll",function(){if(cur)close();},{passive:true});
 })();</script>`;
+// ---------- what a member without Premium sees: the top five per stat, the scores and the results; the rest asks them to upgrade ----------
+const HQA_PLAN = `<style>
+.hq-lk{filter:blur(5px);opacity:.5;pointer-events:none;user-select:none}.hq-hd{display:none!important}
+html.hq-free .controls,html.hq-free .star,html.hq-free .favhead{display:none!important}
+.hq-up{margin:14px 0;padding:18px 16px;border-radius:14px;border:1px solid rgba(255,77,61,.4);background:rgba(255,77,61,.07);color:#e6edf3;font:15px/1.45 system-ui,sans-serif}
+.hq-up b{display:block;font-size:18px;margin-bottom:4px}.hq-up p{margin:0 0 12px;color:#aab4c0}
+.hq-up a,.hqu-p a,.hqu-p button{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#FF4D3D;color:#fff;font:700 15px system-ui,sans-serif;text-decoration:none;border:0;cursor:pointer}
+#hq-upsheet{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.hqu-p{width:100%;max-width:520px;background:#0f141b;border:1px solid rgba(255,255,255,.1);border-radius:18px 18px 0 0;padding:20px 18px 30px;color:#e6edf3;font:15px/1.45 system-ui,sans-serif}
+.hqu-p b{display:block;font-size:19px;margin-bottom:6px}.hqu-p p{margin:0 0 16px;color:#aab4c0}.hqu-p div{display:flex;gap:10px;flex-wrap:wrap}
+.hqu-p button.no{background:transparent;color:#e6edf3;border:1px solid rgba(255,255,255,.2)}
+html.hq-free .bst-more{display:none!important}
+html.hq-free .pl-add,html.hq-free .bst-add{font-size:0!important;opacity:.75}
+html.hq-free .pl-add::after,html.hq-free .bst-add::after{content:"";display:block;width:13px;height:13px;margin:auto;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z'/%3E%3C/svg%3E") center/contain no-repeat}
+</style><script>(function(){
+document.documentElement.classList.add("hq-free");
+var G=HQ_ME.g,go=G?HQ_ME.su:HQ_ME.a+"#plan",TRY=G?"Sign up free":"Start 7-day trial";
+// someone who hasn't signed up yet sees less, and each lock points them to a free account first
+var WHY=G?{card:["Sign up free to open player cards","A free account shows the top 5 on every board with our chance next to the book’s. Premium opens every player card."],
+slip:["Sign up free to start a betslip","Create a free account, then try Premium free for 7 days to build betslips and compare every book."],
+live:["Sign up free to follow live odds","Live scores stay open. Create a free account, then try Premium for live odds from your books."]}:{card:["Player cards are Premium","Every player’s projection, matchup, recent form and prices from your books."],
+slip:["The Betslip builder is Premium","Build a parlay, compare its price across sportsbooks and prediction markets, load it into your book and post it to your groups."],
+live:["Live odds are Premium","In-game prices from your books while the game is on. Live scores stay open to everyone."]};
+function sheet(k){var w=WHY[k],d=document.createElement("div");d.id="hq-upsheet";
+d.innerHTML='<div class="hqu-p" role="dialog" aria-modal="true"><b></b><p></p><div><a href="'+go+'">'+TRY+'</a><button class="no" type="button">Not now</button></div></div>';
+d.querySelector("b").textContent=w[0];d.querySelector("p").textContent=w[1];
+d.onclick=function(e){if(e.target===d||e.target.closest(".no"))d.remove();};document.body.appendChild(d);}
+document.addEventListener("click",function(e){var t=e.target;if(!t.closest||t.closest("#hq-upsheet"))return;
+var k=t.closest(".pl-add,#pl-toggle,.bst-add")?"slip":t.closest("#hq-live button")?"live":t.closest(".row[data-i] .rowtop")?"card":null;
+if(!k)return;e.preventDefault();e.stopPropagation();sheet(k);},true);
+// the first top rows stay open, the next three show blurred, the rest are hidden; one upgrade card sits where the lock starts
+function gate(rows,top,id,title,text,at){var up=null;
+rows.forEach(function(r,n){var i=at?at(r):n;r.classList.toggle("hq-lk",i>=top);r.classList.toggle("hq-hd",i>=top+3);r.classList.remove("open");if(i===top&&!up&&!r.closest(".st-list"))up=r;});
+var old=document.getElementById(id);if(up&&old&&old.nextElementSibling===up)return;if(old)old.remove();if(!up)return;
+var c=document.createElement("div");c.className="hq-up";c.id=id;
+c.innerHTML='<b></b><p></p><a href="'+go+'">'+TRY+'</a>';c.querySelector("b").textContent=title;c.querySelector("p").textContent=text;
+up.parentNode.insertBefore(c,up);}
+function mark(){
+if(G){gate(document.querySelectorAll(".row[data-i]"),2,"hq-up-board","See the top 5 free","You’re previewing the top 2. A free account shows the top 5 for every stat with our chance next to the book’s, plus the full results. Premium opens the whole board.",function(r){return +r.getAttribute("data-i");});
+gate(document.querySelectorAll("#best .bst-r"),1,"hq-up-best","See today’s best bets free","You’re previewing today’s top bet. A free account shows the top 3; Premium shows every edge across every sport.");return;}
+gate(document.querySelectorAll(".row[data-i]"),5,"hq-up-board","See the whole board","You’re seeing the top 5 for this stat. Premium opens every player, full player cards, live odds from your books, the Betslip builder and Groups.",function(r){return +r.getAttribute("data-i");});
+gate(document.querySelectorAll("#best .bst-r"),3,"hq-up-best","See every best bet","You’re seeing today’s top 3. Premium shows every edge across every sport, ready to add to the Betslip builder.");}
+var q=0;function soon(){if(q)return;q=requestAnimationFrame(function(){q=0;mark();});}
+mark();new MutationObserver(soon).observe(document.body,{childList:true,subtree:true});})();</script>`;
+// preview links only: a pill to flip between the Premium view and the one without a plan
+const HQA_PREVIEW = (prem, guest) => `<div id="hq-as" style="position:fixed;left:12px;bottom:96px;z-index:9998;background:#EDEAE3;color:#08090C;border-radius:999px;padding:8px 14px;font:600 13px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.4)" translate="no">Preview: ${guest ? "not signed up" : prem ? "Premium" : "free account"} · ${[["guest", "Not signed up"], ["free", "Free"], ["premium", "Premium"]].filter(([k]) => k !== (guest ? "guest" : prem ? "premium" : "free")).map(([k, t]) => `<a style="color:#c0261a" href="?as=${k}">${t}</a>`).join(" · ")}</div>`;
 // ---------- live lines on the sport boards: a strip of games under way, each opening its in-game prices ----------
 const HQA_LIVE_SPORT = { "slam-hq": "nba", "slapshot-hq": "nhl", "touchdown-hq": "nfl", "futbol-hq": "soccer", "total-hq": "all" };
 const HQA_LIVE = `<style>
