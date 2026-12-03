@@ -2969,8 +2969,11 @@ async function hqaPwCheck(pw, stored) {
 // sign-in limits per network, on top of the per-account ones: a few tries are normal, hundreds are a script
 async function hqaIpOk(env, request, kind, max, mins) {
   const ip = request.headers.get("CF-Connecting-IP");
-  if (!ip) return true;
-  const db = env.ACCOUNTS, now = Date.now(), k = kind + ":" + ip;
+  return !ip || hqaKeyOk(env, kind + ":" + ip, max, mins);
+}
+// the same counter for anything else worth capping, like reset emails to one address
+async function hqaKeyOk(env, k, max, mins) {
+  const db = env.ACCOUNTS, now = Date.now();
   if (!hqaIpOk.ready) { await db.prepare("CREATE TABLE IF NOT EXISTS ip_limits (k TEXT PRIMARY KEY, window_start INTEGER NOT NULL, n INTEGER NOT NULL)").run(); hqaIpOk.ready = true; }
   const row = await db.prepare("INSERT INTO ip_limits (k, window_start, n) VALUES (?, ?, 1) ON CONFLICT(k) DO UPDATE SET n = CASE WHEN ? - window_start >= ? THEN 1 ELSE n + 1 END, window_start = CASE WHEN ? - window_start >= ? THEN ? ELSE window_start END RETURNING n")
     .bind(k, now, now, mins * HQA_MIN, now, mins * HQA_MIN, now).first();
@@ -2979,7 +2982,13 @@ async function hqaIpOk(env, request, kind, max, mins) {
 async function hqaIpCron(env) {
   if (!env.ACCOUNTS) return;
   await env.ACCOUNTS.prepare("CREATE TABLE IF NOT EXISTS ip_limits (k TEXT PRIMARY KEY, window_start INTEGER NOT NULL, n INTEGER NOT NULL)").run();
-  await env.ACCOUNTS.prepare("DELETE FROM ip_limits WHERE window_start < ?").bind(Date.now() - 864e5).run();
+  const now = Date.now();
+  // expired sign-ins and links aren't any use to anyone, so they don't stay in the database
+  await env.ACCOUNTS.batch([
+    env.ACCOUNTS.prepare("DELETE FROM ip_limits WHERE window_start < ?").bind(now - 864e5),
+    env.ACCOUNTS.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(now),
+    env.ACCOUNTS.prepare("DELETE FROM setup WHERE expires_at < ?").bind(now),
+  ]);
 }
 const HQA_IP_BUSY = "Too many attempts from this network. Wait a few minutes and try again.";
 function hqaPwProblem(pw, again) {
@@ -3132,9 +3141,11 @@ async function hqaConfirm(env, url) {
   return hqaHtml(hqaPage("Email confirmed · Total HQ", `<h1>EMAIL <span>CONFIRMED</span></h1><p class="lede">Thanks. <b>${hqaEsc(c.email)}</b> is confirmed.</p><a class="btn go" href="/">Go to HQ</a>`));
 }
 
-// one-time links to set (or reset) a password: 7 days from the admin page, 1 hour by email
+// one-time links to set (or reset) a password: 7 days from the admin page, 30 minutes by email
 async function hqaMakeLink(env, url, userId, hours) {
   const tok = hqaToken();
+  // a fresh reset link replaces any older one, so only the newest email works
+  if (hours < 1) await env.ACCOUNTS.prepare("DELETE FROM setup WHERE user_id = ?").bind(userId).run();
   await env.ACCOUNTS.prepare("INSERT INTO setup (token_hash, user_id, expires_at) VALUES (?, ?, ?)").bind(await hqaHash(tok), userId, Date.now() + hours * 3600e3).run();
   return url.origin + "/auth/setup?t=" + tok;
 }
@@ -3188,11 +3199,12 @@ ${ok ? "" : `<form method="post" action="/forgot"><label class="f" for="email">E
   if (request.method !== "POST") return page();
   const email = String((await hqaForm(request)).get("email") || "").trim().toLowerCase();
   const u = await env.ACCOUNTS.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
-  if (u) {
-    const link = await hqaMakeLink(env, url, u.id, 1);
+  // at most 3 reset emails an hour to one address, so nobody can flood someone's inbox from this page
+  if (u && await hqaKeyOk(env, "reset:" + email, 3, 60)) {
+    const link = await hqaMakeLink(env, url, u.id, 0.5);
     await hqaMail(env, email, "Reset your Total HQ password", { title: "Reset your password",
       paras: ["Tap below to set a new Total HQ password."], button: { label: "Set a new password", url: link },
-      after: ["The link works for 1 hour. If you didn't ask for this, ignore this email and your password stays the same."] });
+      after: ["The link works for 30 minutes. If you didn't ask for this, ignore this email and your password stays the same."] });
   }
   // the same answer either way, so this page can't be used to find out who has an account
   return page("If there's an account for that email, a reset link is on its way. Check your inbox.", true);
