@@ -113,3 +113,5 @@ CREATE TABLE IF NOT EXISTS ticket_msgs (id INTEGER PRIMARY KEY AUTOINCREMENT, ti
 CREATE TABLE IF NOT EXISTS support_rate (k TEXT PRIMARY KEY, window_start INTEGER NOT NULL, n INTEGER NOT NULL);
 -- sign-in, sign-up, code and reset attempts per network (total.js creates this itself); rows older than a day are cleared daily
 CREATE TABLE IF NOT EXISTS ip_limits (k TEXT PRIMARY KEY, window_start INTEGER NOT NULL, n INTEGER NOT NULL);
+-- email confirmation links (total.js creates this itself): confirming sets users.email_ok
+CREATE TABLE IF NOT EXISTS confirms (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, email TEXT NOT NULL, expires_at INTEGER NOT NULL);
