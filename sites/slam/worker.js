@@ -2658,7 +2658,7 @@ if(m!==last){last=m;fetch("/auth/prefs",{method:"POST",headers:{"Content-Type":"
   // the badge sits at the end of each site's top bar; boards redraw that bar, so it's put back whenever it goes missing
   const tail = `<style>.hq-me{display:inline-flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;border-radius:50%;background:#EDEAE3;color:#08090C;
 font:700 15px/1 system-ui,sans-serif;text-decoration:none;margin-left:8px;align-self:center}.hq-me{overflow:hidden}.hq-me img{width:100%;height:100%;object-fit:cover;display:block}.hq-me:focus-visible{outline:2px solid #EDEAE3;outline-offset:2px}</style>
-<style>.hq-me.hq-su{width:auto;padding:0 14px;border-radius:999px;background:#FF4D3D;color:#fff;font:700 13px/1 system-ui,sans-serif;white-space:nowrap}</style><script>(function(){function put(){if(document.querySelector(".hq-me"))return;var a=document.createElement("a");a.className="hq-me";a.href=HQ_ME.a;if(HQ_ME.g){a.className="hq-me hq-su";a.href=HQ_ME.su;a.textContent="Sign up";}else if(HQ_ME.ph){var im=document.createElement("img");im.src=HQ_ME.ph;im.alt="";a.appendChild(im);}else a.textContent=HQ_ME.n;if(!HQ_ME.g){a.title="Your account";a.setAttribute("aria-label","Your account");}
+<style>.hq-me.hq-su{width:auto;padding:0 14px;border-radius:999px;background:#FF4D3D;color:#fff;font:700 13px/1 system-ui,sans-serif;white-space:nowrap}</style><script>(function(){function put(){if(document.querySelector(".hq-me"))return;var a=document.createElement("a");a.className="hq-me";a.href=HQ_ME.a;if(HQ_ME.g){a.className="hq-me hq-su";a.href=HQ_ME.su;a.textContent="Join";}else if(HQ_ME.ph){var im=document.createElement("img");im.src=HQ_ME.ph;im.alt="";a.appendChild(im);}else a.textContent=HQ_ME.n;if(!HQ_ME.g){a.title="Your account";a.setAttribute("aria-label","Your account");}
 var t=document.getElementById("btn-refresh");if(t){t.insertAdjacentElement("afterend",a);return;}
 var r=document.querySelector("[data-hqme]");if(r){a.style.marginLeft="0";r.appendChild(a);return;}
 var h=document.querySelector("header h1");if(!h)return;h.parentNode.style.position="relative";a.style.position="absolute";a.style.right="0";
@@ -2712,38 +2712,46 @@ html.hq-free .controls,html.hq-free .star,html.hq-free .favhead{display:none!imp
 html.hq-free .bst-more{display:none!important}
 html.hq-free .pl-add,html.hq-free .bst-add{font-size:0!important;opacity:.75}
 html.hq-free .pl-add::after,html.hq-free .bst-add::after{content:"";display:block;width:13px;height:13px;margin:auto;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z'/%3E%3C/svg%3E") center/contain no-repeat}
+.hqu-p .pl-o{display:flex;justify-content:space-between;align-items:center;width:100%;margin:0 0 10px;padding:14px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#e6edf3;font:15px/1.3 system-ui,sans-serif;text-align:left;cursor:pointer}
+.hqu-p .pl-o.on{border-color:#FF4D3D;background:rgba(255,77,61,.08)}.hqu-p .pl-o small{display:block;color:#aab4c0;font-size:13px;margin-top:2px}
+.hqu-p .pl-o s{color:#7d8794;margin-right:6px;font-size:14px}.hqu-p .pl-o em{font-style:normal;font-weight:700;font-size:17px}
+.hqu-p .pl-tag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#2ecc71;color:#08130c;font-size:11px;font-weight:700;vertical-align:2px}
+.hqu-p .pl-go{width:100%;justify-content:center;margin-top:4px}.hqu-p .pl-fine{margin:10px 0 0;font-size:12.5px;color:#7d8794;text-align:center}
 </style><script>(function(){
 document.documentElement.classList.add("hq-free");
-var G=HQ_ME.g,go=G?HQ_ME.su:HQ_ME.a+"#plan",TRY=G?"Sign up free":"Start 7-day trial";
-// someone who hasn't signed up yet sees less, and each lock points them to a free account first
-var WHY=G?{card:["Sign up free to open player cards","A free account shows the top 5 on every board with our chance next to the book’s. Premium opens every player card."],
-slip:["Sign up free to start a betslip","Create a free account, then try Premium free for 7 days to build betslips and compare every book."],
-live:["Sign up free to follow live odds","Live scores stay open. Create a free account, then try Premium for live odds from your books."]}:{card:["Player cards are Premium","Every player’s projection, matchup, recent form and prices from your books."],
-slip:["The Betslip builder is Premium","Build a parlay, compare its price across sportsbooks and prediction markets, load it into your book and post it to your groups."],
+// one offer everywhere: the 7-day trial, with the founding price shown against the regular one
+var go=HQ_ME.g?HQ_ME.su:HQ_ME.a+"#plan",TRY="Start 7-day trial";
+var WHY={board:["See the whole board","Premium opens every player on every board, with our chance next to the book’s."],
+best:["See every best bet","Premium shows every edge across every sport, ready to add to your betslip."],
+card:["Player cards are Premium","Every player’s projection, matchup, recent form and prices from your books."],
+slip:["The Betslip builder is Premium","Build a parlay, compare its price across sportsbooks and prediction markets, and load it into your book."],
 live:["Live odds are Premium","In-game prices from your books while the game is on. Live scores stay open to everyone."]};
 function sheet(k){var w=WHY[k],d=document.createElement("div");d.id="hq-upsheet";
-d.innerHTML='<div class="hqu-p" role="dialog" aria-modal="true"><b></b><p></p><div><a href="'+go+'">'+TRY+'</a><button class="no" type="button">Not now</button></div></div>';
+d.innerHTML='<div class="hqu-p" role="dialog" aria-modal="true"><b></b><p></p>'
++'<button type="button" class="pl-o on" data-p="year"><span>Yearly<span class="pl-tag">Founding price</span><small>$6.67 a month, billed yearly</small></span><span><s>$119.99</s><em>$79.99</em></span></button>'
++'<button type="button" class="pl-o" data-p="month"><span>Monthly<small>Billed monthly</small></span><span><s>$14.99</s><em>$9.99</em></span></button>'
++'<a class="pl-go" href="'+go+'?plan=year">'+TRY+'</a><p class="pl-fine">We’ll email you before the trial ends. The founding price stays yours as long as you’re subscribed.</p>'
++'<div><button class="no" type="button" style="margin:6px auto 0">Not now</button></div></div>';
 d.querySelector("b").textContent=w[0];d.querySelector("p").textContent=w[1];
-d.onclick=function(e){if(e.target===d||e.target.closest(".no"))d.remove();};document.body.appendChild(d);}
+d.onclick=function(e){var o=e.target.closest(".pl-o");if(o){d.querySelectorAll(".pl-o").forEach(function(x){x.classList.toggle("on",x===o);});d.querySelector(".pl-go").href=go+"?plan="+o.dataset.p;return;}
+if(e.target===d||e.target.closest(".no"))d.remove();};document.body.appendChild(d);}
 document.addEventListener("click",function(e){var t=e.target;if(!t.closest||t.closest("#hq-upsheet"))return;
-var k=t.closest(".pl-add,#pl-toggle,.bst-add")?"slip":t.closest("#hq-live button")?"live":t.closest(".row[data-i] .rowtop")?"card":null;
+var u=t.closest(".hq-up a"),k=u?u.dataset.k:t.closest(".pl-add,#pl-toggle,.bst-add")?"slip":t.closest("#hq-live button")?"live":t.closest(".row[data-i] .rowtop")?"card":null;
 if(!k)return;e.preventDefault();e.stopPropagation();sheet(k);},true);
-// the first top rows stay open, the next three show blurred, the rest are hidden; one upgrade card sits where the lock starts
-function gate(rows,top,id,title,text,at){var up=null;
+// the first top rows stay open, the next three show blurred, the rest are hidden; one card sits where the lock starts
+function gate(rows,top,id,k,text,at){var up=null;
 rows.forEach(function(r,n){var i=at?at(r):n;r.classList.toggle("hq-lk",i>=top);r.classList.toggle("hq-hd",i>=top+3);r.classList.remove("open");if(i===top&&!up&&!r.closest(".st-list"))up=r;});
 var old=document.getElementById(id);if(up&&old&&old.nextElementSibling===up)return;if(old)old.remove();if(!up)return;
 var c=document.createElement("div");c.className="hq-up";c.id=id;
-c.innerHTML='<b></b><p></p><a href="'+go+'">'+TRY+'</a>';c.querySelector("b").textContent=title;c.querySelector("p").textContent=text;
+c.innerHTML='<b></b><p></p><a href="'+go+'" data-k="'+k+'">'+TRY+'</a>';c.querySelector("b").textContent=WHY[k][0];c.querySelector("p").textContent=text;
 up.parentNode.insertBefore(c,up);}
 function mark(){
-if(G){gate(document.querySelectorAll(".row[data-i]"),2,"hq-up-board","See the top 5 free","You’re previewing the top 2. A free account shows the top 5 for every stat with our chance next to the book’s, plus the full results. Premium opens the whole board.",function(r){return +r.getAttribute("data-i");});
-gate(document.querySelectorAll("#best .bst-r"),1,"hq-up-best","See today’s best bets free","You’re previewing today’s top bet. A free account shows the top 3; Premium shows every edge across every sport.");return;}
-gate(document.querySelectorAll(".row[data-i]"),5,"hq-up-board","See the whole board","You’re seeing the top 5 for this stat. Premium opens every player, full player cards, live odds from your books, the Betslip builder and Groups.",function(r){return +r.getAttribute("data-i");});
-gate(document.querySelectorAll("#best .bst-r"),3,"hq-up-best","See every best bet","You’re seeing today’s top 3. Premium shows every edge across every sport, ready to add to the Betslip builder.");}
+gate(document.querySelectorAll(".row[data-i]"),3,"hq-up-board","board","You’re seeing the top 3 for this stat. Premium opens every player, full player cards, live odds from your books, the Betslip builder and Groups.",function(r){return +r.getAttribute("data-i");});
+gate(document.querySelectorAll("#best .bst-r"),2,"hq-up-best","best","You’re seeing today’s top 2. Premium shows every edge across every sport, ready to add to the Betslip builder.");}
 var q=0;function soon(){if(q)return;q=requestAnimationFrame(function(){q=0;mark();});}
 mark();new MutationObserver(soon).observe(document.body,{childList:true,subtree:true});})();</script>`;
 // preview links only: a pill to flip between the Premium view and the one without a plan
-const HQA_PREVIEW = (prem, guest) => `<div id="hq-as" style="position:fixed;left:12px;bottom:96px;z-index:9998;background:#EDEAE3;color:#08090C;border-radius:999px;padding:8px 14px;font:600 13px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.4)" translate="no">Preview: ${guest ? "not signed up" : prem ? "Premium" : "free account"} · ${[["guest", "Not signed up"], ["free", "Free"], ["premium", "Premium"]].filter(([k]) => k !== (guest ? "guest" : prem ? "premium" : "free")).map(([k, t]) => `<a style="color:#c0261a" href="?as=${k}">${t}</a>`).join(" · ")}</div>`;
+const HQA_PREVIEW = (prem, guest) => `<div id="hq-as" style="position:fixed;left:0;right:0;top:0;z-index:9998;background:#FFD43B;color:#08090C;padding:5px 12px;font:600 12px/1.3 system-ui,sans-serif;text-align:center" translate="no">Preview only · viewing as ${prem ? "Premium" : "not subscribed"} · <a style="color:#08090C;text-decoration:underline" href="?as=${prem ? "guest" : "premium"}">switch to ${prem ? "not subscribed" : "Premium"}</a></div><style>body{margin-top:26px!important}</style>`;
 // ---------- live lines on the sport boards: a strip of games under way, each opening its in-game prices ----------
 const HQA_LIVE_SPORT = { "slam-hq": "nba", "slapshot-hq": "nhl", "touchdown-hq": "nfl", "futbol-hq": "soccer", "total-hq": "all" };
 const HQA_LIVE = `<style>
