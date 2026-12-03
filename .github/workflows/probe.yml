@@ -6,21 +6,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-        with: { ref: preview/allmarkets }
-      - uses: actions/setup-python@v6
-        with: { python-version: "3.12" }
+        with: { ref: probe/sec }
       - run: |
-          mkdir -p /tmp/feeds
-          for s in nba nhl nfl soccer; do (python scripts/odds.py $s || true) >> /tmp/feeds/run.txt 2>&1; python scripts/history/archive_props.py $s >> /tmp/feeds/run.txt 2>&1; done
-          python - >> /tmp/feeds/run.txt <<'PY'
-          import gzip, json, glob, collections
-          for f in sorted(glob.glob("*/history/props/*.json.gz")):
-              d = json.loads(gzip.decompress(open(f, "rb").read()))
-              c = collections.Counter(k for e in d.values() for k, r in e["m"].items() for _ in r)
-              print(f, dict(c))
-          PY
-        env:
-          PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
+          mkdir -p /tmp/feeds; : > /tmp/feeds/og.txt
+          for u in https://total-hq.com/ https://total-hq.com/nba https://total-hq.com/nhl https://total-hq.com/nfl https://total-hq.com/soccer https://total-hq.com/mlb https://slam-hq.com/ https://touchdown-hq.com/; do
+            h=$(curl -sL -m 30 -A "facebookexternalhit/1.1" -o /tmp/p.html -w "%{http_code} %{url_effective}" "$u")
+            img=$(grep -o '<meta property="og:image" content="[^"]*"' /tmp/p.html | head -1 | sed 's/.*content="//;s/"$//')
+            sum=$(curl -sL -m 30 "$img" | md5sum | cut -c1-8)
+            echo "$u -> $h | $img | $sum" >> /tmp/feeds/og.txt
+          done
       - run: |
           git reset -q --hard && git fetch -q origin probe/sec && git checkout -q -B probe/feeds origin/probe/sec
           rm -rf feeds && mkdir feeds && cp /tmp/feeds/* feeds/
