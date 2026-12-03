@@ -8,8 +8,11 @@ jobs:
       - uses: actions/checkout@v5
         with: { ref: probe/sec }
       - run: |
-          mkdir -p feeds
-          for u in hidelines-slam-hq hidelines-slapshot-hq gametimes-total-hq; do echo "== $u" >> feeds/hl.txt; curl -s -m 30 -A "Mozilla/5.0 (iPhone)" https://$u.wehttam30.workers.dev/ | head -c 400 >> feeds/hl.txt; echo >> feeds/hl.txt; curl -s -m 30 -A "Mozilla/5.0 (iPhone)" -o /dev/null -w "%{http_code}
-" https://$u.wehttam30.workers.dev/nba-dashboard >> feeds/hl.txt; done
+          mkdir -p feeds; : > feeds/hl.txt
+          for u in hidelines-slam-hq hidelines-slapshot-hq gametimes-total-hq; do
+            echo "== $u" >> feeds/hl.txt
+            curl -s -m 30 -A "Mozilla/5.0 (iPhone)" -D - https://$u.wehttam30.workers.dev/ | head -c 700 >> feeds/hl.txt
+            echo >> feeds/hl.txt
+          done
           git config user.name probe; git config user.email probe@users.noreply.github.com
           git checkout -B probe/feeds; git add feeds; git commit -qm feeds; git push -f origin probe/feeds
