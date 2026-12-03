@@ -9659,20 +9659,6 @@
 "Bukmacher wyżej niż my",
 "博彩公司高于我们"
 ],
-"No book lines yet": [
-"Aún no hay líneas",
-"Ainda sem linhas",
-"Pas encore de cotes",
-"Noch keine Quoten",
-"Ancora nessuna quota",
-"Nog geen lijnen",
-"まだオッズがありません",
-"لا توجد خطوط بعد",
-"아직 배당이 없습니다",
-"Henüz oran yok",
-"Brak jeszcze kursów",
-"暂无赔率"
-],
 "Book higher than us · no under offered": [
 "Casa por encima de nosotros · sin under disponible",
 "Casa acima de nós · sem under disponível",
@@ -9700,5 +9686,19 @@
 "Bizimki en az 5 puan daha yüksekse bunu avantaj olarak işaretleriz.",
 "Gdy nasza jest wyższa o co najmniej 5 punktów, oznaczamy to jako przewagę.",
 "当我们的高出5个百分点或更多时，我们会标为优势。"
+],
+"No lines offered yet": [
+"Aún no hay líneas ofrecidas",
+"Ainda sem linhas oferecidas",
+"Pas encore de cotes proposées",
+"Noch keine Quoten angeboten",
+"Nessuna quota offerta per ora",
+"Nog geen lijnen aangeboden",
+"まだオッズの提供はありません",
+"لا توجد خطوط معروضة بعد",
+"아직 제공된 배당이 없습니다",
+"Henüz sunulan oran yok",
+"Brak jeszcze oferowanych kursów",
+"暂无可用赔率"
 ]
 }
