@@ -9715,34 +9715,6 @@
 "Gdy szansa HQ jest wyższa o co najmniej 5 punktów, oznaczamy to jako przewagę.",
 "当HQ的高出5个百分点或更多时，我们会标为优势。"
 ],
-"When a book offers the under, you’ll see both sides, and we note when the book’s chance is higher than HQ’s.": [
-"Cuando una casa ofrece el under, verás ambos lados, y señalamos cuando la probabilidad de la casa es mayor que la de HQ.",
-"Quando uma casa oferece o under, você vê os dois lados, e indicamos quando a chance da casa é maior que a da HQ.",
-"Quand un bookmaker propose le under, vous voyez les deux côtés, et nous signalons quand sa probabilité est plus haute que celle de HQ.",
-"Bietet ein Buchmacher das Under an, siehst du beide Seiten, und wir zeigen, wenn seine Chance höher ist als die von HQ.",
-"Quando un bookmaker offre l’under, vedi entrambi i lati, e segnaliamo quando la sua probabilità è più alta di quella di HQ.",
-"Biedt een bookmaker de under aan, dan zie je beide kanten, en we geven aan wanneer zijn kans hoger is dan die van HQ.",
-"アンダーを出しているブックがあれば両方を表示し、ブックの確率がHQより高い場合はそう示します。",
-"عندما يعرض كتاب رهان الأقل، سترى الجانبين، ونوضح متى تكون نسبة الكتاب أعلى من نسبة HQ.",
-"언더를 제공하는 북이 있으면 양쪽을 모두 보여 주고, 북의 확률이 HQ보다 높으면 표시합니다.",
-"Bir site alt seçeneği sunduğunda iki tarafı da görürsünüz ve sitenin olasılığı HQ’nunkinden yüksekse bunu belirtiriz.",
-"Gdy bukmacher oferuje under, widzisz obie strony, a my zaznaczamy, kiedy jego szansa jest wyższa niż HQ.",
-"当有博彩公司提供小盘时，你会看到两边，我们也会注明博彩公司的概率何时高于HQ。"
-],
-"Book higher than HQ": [
-"Casa por encima de HQ",
-"Casa acima da HQ",
-"Bookmaker au-dessus de HQ",
-"Buchmacher höher als HQ",
-"Bookmaker sopra HQ",
-"Bookmaker hoger dan HQ",
-"ブックがHQより高い",
-"الكتاب أعلى من HQ",
-"북이 HQ보다 높음",
-"Site HQ’dan yüksek",
-"Bukmacher wyżej niż HQ",
-"博彩公司高于HQ"
-],
 "No under offered for this line": [
 "No se ofrece under para esta línea",
 "Sem under oferecido para esta linha",
@@ -9756,5 +9728,19 @@
 "Bu çizgi için alt seçeneği yok",
 "Brak undera dla tej linii",
 "此盘口无小盘"
+],
+"When a book offers the under, you’ll see both sides.": [
+"Cuando una casa ofrece el under, verás ambos lados.",
+"Quando uma casa oferece o under, você vê os dois lados.",
+"Quand un bookmaker propose le under, vous voyez les deux côtés.",
+"Bietet ein Buchmacher das Under an, siehst du beide Seiten.",
+"Quando un bookmaker offre l’under, vedi entrambi i lati.",
+"Biedt een bookmaker de under aan, dan zie je beide kanten.",
+"アンダーを出しているブックがあれば、両方を表示します。",
+"عندما يعرض كتاب رهان الأقل، سترى الجانبين.",
+"언더를 제공하는 북이 있으면 양쪽을 모두 보여 드립니다.",
+"Bir site alt seçeneği sunduğunda iki tarafı da görürsünüz.",
+"Gdy bukmacher oferuje under, widzisz obie strony.",
+"当有博彩公司提供小盘时，你会看到两边。"
 ]
 }
