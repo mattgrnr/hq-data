@@ -1293,8 +1293,8 @@ function bookHTML(r){
     const ov = !kk && !PONE[o.stat];
     return '<div class="bk">'+plBtn(leg)+'<div class="bk-t"><div class="bk-l1"><b>'+esc(ov ? "Over "+(x.k-0.5) : capFirst(lineName(o.stat, x, kk)))+'</b> <span class="nw">· '+gPrice(x.price)+' <em>'+x.bk+'</em></span></div>'
       + '<div class="bk-l2">Book '+gPct(x.book)+(ov ? ' over' : '')+' · <span class="bk-us">Ours '+gPct(x.ours)+(ov ? ' over' : '')+'</span><button type="button" class="hq-i" aria-label="What Book and Ours mean"></button></div>'
-      // the book well above our chance: state the gap, and that there's no under to take
-      + (edge >= 0.05 ? '<span class="bk-v ok">+'+Math.round(100*edge)+'% edge</span>' : edge <= -0.05 ? '<span class="bk-v hi">Book higher than us'+(!PONE[o.stat] && !kk ? ' · no under offered' : '')+'</span>' : '')+'</div></div>';
+      // one side only: the book being higher isn't a call to fade it when there's nothing to take instead, so no yellow tag
+      + (edge >= 0.05 ? '<span class="bk-v ok">+'+Math.round(100*edge)+'% edge</span>' : '')+'</div></div>';
   }).join("");
   // no book has priced this player yet: say so, so the card doesn't look broken
   return out || '<div class="bk bk-none">No lines offered yet</div>';
