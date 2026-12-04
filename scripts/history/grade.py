@@ -156,7 +156,7 @@ def soccer_actuals(slate, cache={}):
             with gzip.open(f, "rt", newline="") as fh:
                 for r in csv.DictReader(fh):
                     idx[r["mid"]][int(r["pid"])] = {"G": n(r["g"]), "A": n(r["a"]), "T": n(r["sot"]), "S": n(r["sh"]),
-                                                     "GA": n(r["g"]) + n(r["a"])}
+                                                     "GA": n(r["g"]) + n(r["a"]), "start": int(n(r["start"]))}
         cache["rows"] = idx
     return {k: cache["rows"][k] for k in slate["games"] if k in cache["rows"]}
 
@@ -259,7 +259,10 @@ def grade(sport):
                 act = acts.get(k, {}).get(p["id"])
                 if act is None:
                     continue  # did not play
-                rows.append({**p, "act": {s: act[s] for s in p["pj"] if s in act}})
+                row = {**p, "act": {s: act[s] for s in p["pj"] if s in act}}
+                if "start" in act:
+                    row["st"] = act["start"]      # came off the bench: graded, but left out of the results
+                rows.append(row)
         games = len(slate["games"]) - len(missing)
         out = {"key": pf.stem, "games": games, "stats": slate["stats"], "rows": rows, "replay": bool(slate.get("replay"))}
         if waiting:
@@ -343,6 +346,10 @@ def summarize(sport):
             keep = {k for k, g in games.items() if g.get("league") in COVERED}
             d["rows"] = [r for r in d["rows"] if r["g"] in keep]
             d["games"] = len({r["g"] for r in d["rows"]})
+            # only players who started: a projection made for a full match says little about twenty minutes off the bench,
+            # and several books (bet365, BetRivers) void a non-starter's bets anyway
+            d["bench"] = sum(1 for r in d["rows"] if r.get("st") == 0)
+            d["rows"] = [r for r in d["rows"] if r.get("st") != 0]
     days = [d for d in days if d["rows"]]
     if not days:
         return
@@ -392,6 +399,8 @@ def summarize(sport):
         entry = {"date": day["key"], "label": label_of(day["key"]), "games": day["games"], "stats": {}}
         if day.get("replay"):
             entry["replay"] = True
+        if day.get("bench"):
+            entry["bench"] = day["bench"]
         for stat in stats:
             g = graded(day, stat)
             tiers = {}
