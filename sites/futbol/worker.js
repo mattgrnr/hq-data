@@ -499,10 +499,10 @@ body{padding-bottom:84px}
 #app .tp-bk em{font-style:normal;font-size:11px}
 #app .tp-bk .pl-add{transform:scale(.85);transform-origin:left center;margin:0}
 /* live line */
-#app .bk.lv{display:flex;align-items:flex-start;column-gap:6px} #app .bk.lv .g-tag{flex:none} #app .bk.lv .lv-tx{min-width:0;display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:4px} #app .bk.lv .lv-chip{white-space:nowrap;font-size:11px;font-weight:700;line-height:1;padding:3px 6px;border-radius:5px;color:var(--faint);background:rgba(255,255,255,.06)} #app .bk.lv .lv-chip.hit{color:#4ade80;background:rgba(74,222,128,.12)} #app .bk.lv .lv-chip.miss{color:#f87171;background:rgba(248,113,113,.12)} #app .bk.lv .lv-chip.void{color:var(--ink);background:rgba(255,255,255,.1);letter-spacing:.04em} #app .bk.lv .lv-tx.void .lv-v{text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.55}
+#app .bk.lv{display:flex;align-items:flex-start;column-gap:6px} #app .bk.lv .g-tag{flex:none} #app .bk.lv .lv-tx{min-width:0;display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:4px} #app .bk.lv .lv-chip{white-space:nowrap;font-size:11px;font-weight:700;line-height:1;padding:3px 6px;border-radius:5px;color:var(--faint);background:rgba(255,255,255,.06)} #app .bk.lv .lv-chip.hit{color:#4ade80;background:rgba(74,222,128,.12)} #app .bk.lv .lv-chip.miss{color:#f87171;background:rgba(248,113,113,.12)} #app .bk.lv .lv-v.miss,#app .bk.lv .lv-v.miss b{color:#f87171} #app .bk.lv .lv-ic{font-weight:700;font-size:13px} #app .bk.lv .lv-ic.hit{color:#4ade80} #app .bk.lv .lv-ic.miss{color:#f87171} #app .bk.lv .lv-chip.void{color:var(--ink);background:rgba(255,255,255,.1);letter-spacing:.04em} #app .bk.lv .lv-tx.void .lv-v{text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.55}
 #app .bk.lv .lv-v b{color:var(--ink);font-weight:700}
 #app .bk.lv .lv-v.hit,#app .bk.lv .lv-v.hit b{color:#4ade80}
-#app .bk.lv .lv-v.miss{opacity:.7}
+
 /* game logs */
 #app .glog{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08)}
 #app .lg-tabs{display:flex;gap:6px;margin-bottom:10px}
@@ -1266,13 +1266,12 @@ function liveLine(r){
   if(v == null) return "";
   const line = logLine(r), t = ((PTABS.find(x=>x[0]===st) || [st, st])[1]), gi = gInfo(r), fin = rState(gi) === "final";
   // didn't start: several books void a non-starter's props and our results leave him out, so his line is crossed out, never a hit
-  if(r.p.st === "bench" && line) return '<span class="lv-tx void" title="Did not start · void"><span class="lv-v"><b>'+logNum(v)+'</b> '+esc(/^[A-Z0-9+]{2,4}$/.test(String(t)) ? String(t) : String(t).toLowerCase())+'</span><span class="lv-chip void">VOID</span></span>';
+  if(r.p.st === "bench" && line) return '<span class="lv-tx void" title="Did not start · void"><span class="lv-v"><b>'+logNum(v)+'/'+logNum(line.k)+'</b> '+esc(/^[A-Z0-9+]{2,4}$/.test(String(t)) ? String(t) : String(t).toLowerCase())+'</span><span class="lv-chip void">VOID</span></span>';
   const hit = line ? v >= line.k : false;
-  // the count, then a chip for the line: plain while it's live, green ✓ once it's cleared, faded ✗ if the game ended short
-  const need = line ? logNum(line.k)+'+' : "";      // every line as "N+", so o0.5 reads 1+ like the goal lines
-  const chip = !line ? "" : hit ? '<span class="lv-chip hit">✓ '+need+'</span>' : fin ? '<span class="lv-chip miss">✗ '+need+'</span>'
-    : '<span class="lv-chip" title="'+logNum(line.k - v)+' more for '+need+'">'+need+'</span>';
-  return '<span class="lv-tx"><span class="lv-v'+(hit ? ' hit' : fin && line ? ' miss' : '')+'"><b>'+logNum(v)+'</b> '+esc(/^[A-Z0-9+]{2,4}$/.test(String(t)) ? String(t) : String(t).toLowerCase())+'</span>'+chip+'</span>';
+  // what he has against what the line needs, "2/3 shots": green with ✓ once it's cleared, red with ✗ if the game ended short
+  const lab = esc(/^[A-Z0-9+]{2,4}$/.test(String(t)) ? String(t) : String(t).toLowerCase());
+  const of = line ? '/'+logNum(line.k) : '', cls = hit ? ' hit' : fin && line ? ' miss' : '';
+  return '<span class="lv-tx"><span class="lv-v'+cls+'"><b>'+logNum(v)+of+'</b> '+lab+'</span>'+(hit ? '<span class="lv-ic hit">✓</span>' : cls ? '<span class="lv-ic miss">✗</span>' : '')+'</span>';
 }
 // a row turns green when the player has cleared the line for the tab being viewed (a goal on Goals, an assist on Assists...)
 function liveHit(r){
