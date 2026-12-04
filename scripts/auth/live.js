@@ -38,7 +38,8 @@ function hqlSlim(ev) {
     for (const m of b.markets || []) {
       if (m.suspended_at || (m.line_type && m.line_type !== "main") || m.team || !["", null, undefined, "full_game", "ft"].includes(m.period)) continue;
       for (const o of m.outcomes || []) {
-        if (o.price == null) continue;
+        // placeholder prices (+9900 on a line that's already settled in-game, -1000 and shorter) aren't bets anyone can make: same rule as the pregame unders
+        if (o.price == null || o.price >= 5000 || o.price <= -1000) continue;
         let side = ["home", "away", "draw", "over", "under", "yes", "no"].includes(o.side) ? o.side : String(o.name || "").toLowerCase(), desc = o.description || "";
         // a scorer market named by player ("Alex Newhook") at one book and "Yes / Alex Newhook" at another is the same bet
         if ((m.key.startsWith("player") || m.key.includes("scorer")) && !["over", "under", "yes", "no"].includes(side)) { desc = desc || o.name; side = "yes"; }
@@ -54,16 +55,20 @@ function hqlSlim(ev) {
     }
   }
   const abbr = u => { const m = /\/([a-z]+)\.png/.exec(u || ""); return m ? m[1].toUpperCase() : null; };
+  // one spelling per player across every market and line, the accented one where any book sends it
+  const spell = {};
+  for (const r of Object.values(rows)) { const k = hqlPlain(r.d); if (!spell[k] || r.d !== hqlPlain(r.d, true)) spell[k] = r.d; }
+  for (const r of Object.values(rows)) { const k = hqlPlain(r.d); if (r.d !== spell[k]) { if (r.n === r.d) r.n = spell[k]; r.d = spell[k]; } }
   // books disagree on the live number (o18.5 at one, o19.5 at another): keep, per player and market, the number most books offer
   const all = Object.values(rows), pick = {};
   for (const r of all) {
     if (r.pt == null) continue;
-    const g = r.m + "|" + r.d.toLowerCase(), n = hqlPt(r), c = pick[g] || (pick[g] = {});
+    const g = r.m + "|" + hqlPlain(r.d), n = hqlPt(r), c = pick[g] || (pick[g] = {});
     c[n] = (c[n] || 0) + Object.keys(r.p).length;
   }
   const best = {};
   for (const [g, c] of Object.entries(pick)) best[g] = +Object.entries(c).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0];
-  const kept = all.filter(r => r.pt == null || hqlPt(r) === best[r.m + "|" + r.d.toLowerCase()]);
+  const kept = all.filter(r => r.pt == null || hqlPt(r) === best[r.m + "|" + hqlPlain(r.d)]);
   return { id: ev.id, h: ev.home_team, a: ev.away_team, hk: abbr(ev.home_team_logo_url), ak: abbr(ev.away_team_logo_url),
     t: ev.commence_time, lk: links, rows: kept };
 }
