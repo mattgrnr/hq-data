@@ -894,6 +894,41 @@ ODDS_KEYS = ("book", "value", "links", "dnb", "dc", "ah_book", "cover_book", "ov
 STALE_OK = timedelta(hours=3)
 
 
+def carry_game_lines(sport, bd, path):
+    """Games under way keep the last build's game lines, marked pregame.
+
+    The books pull a game's pregame lines at kickoff, so without this the Book column and the edges vanish the moment it starts.
+    """
+    import subprocess
+    try:
+        rel = path.resolve().relative_to(ROOT.resolve())
+        old = json.loads(subprocess.run(["git", "show", f"HEAD:{rel}"], cwd=ROOT, capture_output=True, check=True).stdout)
+    except Exception:
+        return 0
+    now = datetime.now(timezone.utc)
+    def started(g):
+        try:
+            if sport == "nfl":
+                return bool(g.get("ko")) and g["ko"] <= now.timestamp()
+            t = g["t"] if sport == "soccer" else g["start"].replace("Z", ":00Z")
+            return datetime.fromisoformat(str(t).replace("Z", "+00:00")) <= now
+        except (KeyError, ValueError, TypeError, AttributeError):
+            return False
+    key = (lambda g: (g.get("away"), g.get("home"))) if sport == "nfl" else (lambda g: g.get("id"))
+    olds = {key(g): g for g in old.get("games", [])}
+    n = 0
+    for g in bd["games"]:
+        p, op = g.get("proj"), (olds.get(key(g)) or {}).get("proj") or {}
+        if not p or not started(g) or (p.get("book") and not p["book"].get("src")) or not op.get("book") or op["book"].get("src"):
+            continue
+        for k in ODDS_KEYS:
+            if k in op:
+                p[k] = op[k]
+        p["pre"] = 1
+        n += 1
+    return n
+
+
 def carry_lines(sport, bd, path):
     """When the odds feed failed this run, games keep the last build's lines and props for up to 3 hours.
 
@@ -952,6 +987,9 @@ def main():
     elif nb:
         save_lines(bd, path, sport)
     print(f"{sport}: book lines on {nb} games, props for {attach_props(sport, bd)} players, kept {carry_props(sport, bd, path)} closing lines for games under way")
+    pre = carry_game_lines(sport, bd, path)
+    if pre:
+        print(f"{sport}: kept pregame lines on {pre} games under way")
     kept = carry_lines(sport, bd, path)
     if kept:
         print(f"{sport}: odds feed failed; kept the last lines on {kept} games (from {bd['odds_at']})")
