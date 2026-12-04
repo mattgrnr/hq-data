@@ -1557,9 +1557,10 @@ function liveLine(r){
   const line = logLine(r), t = ((PTABS.find(x=>x[0]===st) || [st, st])[1]), gi = gInfo(r), fin = rState(gi) === "final";
   const hit = line ? v >= line.k : false;
   // the count, then a chip for the line: plain while it's live, green ✓ once it's cleared, faded ✗ if the game ended short
-  const chip = !line ? "" : hit ? '<span class="lv-chip hit">✓ '+line.txt+'</span>' : fin ? '<span class="lv-chip miss">✗ '+line.txt+'</span>'
-    : '<span class="lv-chip" title="'+logNum(line.k - v)+' more for '+line.txt+'">'+line.txt+'</span>';
-  return '<span class="lv-tx"><span class="lv-v'+(hit ? ' hit' : fin && line ? ' miss' : '')+'"><b>'+logNum(v)+'</b> '+esc(String(t).toLowerCase())+'</span>'+chip+'</span>';
+  const need = line ? logNum(line.k)+'+' : "";      // every line as "N+", so o0.5 reads 1+ like the goal lines
+  const chip = !line ? "" : hit ? '<span class="lv-chip hit">✓ '+need+'</span>' : fin ? '<span class="lv-chip miss">✗ '+need+'</span>'
+    : '<span class="lv-chip" title="'+logNum(line.k - v)+' more for '+need+'">'+need+'</span>';
+  return '<span class="lv-tx"><span class="lv-v'+(hit ? ' hit' : fin && line ? ' miss' : '')+'"><b>'+logNum(v)+'</b> '+esc(/^[A-Z0-9+]{2,4}$/.test(String(t)) ? String(t) : String(t).toLowerCase())+'</span>'+chip+'</span>';
 }
 // a row turns green when the player has cleared the line for the tab being viewed (a goal on Goals, an assist on Assists...)
 function liveHit(r){
