@@ -2560,5 +2560,33 @@
 "{0} kendi maçları",
 "{0} jego mecze",
 "{0} 本人比赛"
+],
+"{#0} edge · top: {1} {#2}": [
+"{0} ventaja · la mejor: {1} {2}",
+"{0} vantagem · a melhor: {1} {2}",
+"{0} avantage · le meilleur : {1} {2}",
+"{0} Vorteil · Top: {1} {2}",
+"{0} vantaggio · il migliore: {1} {2}",
+"{0} voordeel · beste: {1} {2}",
+"エッジ{0}件 · トップ：{1} {2}",
+"{0} أفضلية · الأبرز: {1} {2}",
+"엣지 {0}개 · 최고: {1} {2}",
+"{0} avantaj · en iyisi: {1} {2}",
+"Przewagi: {0} · najlepsza: {1} {2}",
+"{0} 个优势 · 最佳：{1} {2}"
+],
+"{#0} edges · top: {1} {#2}": [
+"{0} ventajas · la mejor: {1} {2}",
+"{0} vantagens · a melhor: {1} {2}",
+"{0} avantages · le meilleur : {1} {2}",
+"{0} Vorteile · Top: {1} {2}",
+"{0} vantaggi · il migliore: {1} {2}",
+"{0} voordelen · beste: {1} {2}",
+"エッジ{0}件 · トップ：{1} {2}",
+"{0} أفضلية · الأبرز: {1} {2}",
+"엣지 {0}개 · 최고: {1} {2}",
+"{0} avantaj · en iyisi: {1} {2}",
+"Przewagi: {0} · najlepsza: {1} {2}",
+"{0} 个优势 · 最佳：{1} {2}"
 ]
 }
