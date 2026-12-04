@@ -239,7 +239,7 @@ NFL_NICK = {"ARI": "Cardinals", "ATL": "Falcons", "BAL": "Ravens", "BUF": "Bills
             "NYJ": "Jets", "PHI": "Eagles", "PIT": "Steelers", "SEA": "Seahawks", "SF": "49ers", "TB": "Buccaneers",
             "TEN": "Titans", "WAS": "Commanders"}
 VALUE = 0.05     # our chance beats the book's fair chance by this much
-OFFSHORE = {"PIN", "BOV"}   # sharp enough to set the fair price, but not where most US bettors can place a bet
+OFFSHORE = {"PIN"}   # sharp enough to set the fair price, but not where most US bettors can place a bet
 
 
 def placeable(prices):
@@ -265,7 +265,7 @@ SHORT = {"spurs": "tottenham", "wolves": "wolverhampton", "nottm forest": "notti
 
 def norm(name):
     import unicodedata
-    n = re.sub(r"\[.*?\]|\(.*?\)", "", (name or "").lower()).replace("'", "").replace("’", "").strip()     # "Al-Ahli [KSA]", Bovada's "Cristiano Ronaldo (NSR)", "M'gladbach"
+    n = re.sub(r"\[.*?\]|\(.*?\)", "", (name or "").lower()).replace("'", "").replace("’", "").strip()     # "Al-Ahli [KSA]", a team tag "Cristiano Ronaldo (NSR)", "M'gladbach"
     n = SHORT.get(n, n)
     # the two Manchester clubs, however a feed spells them, kept apart before " city" / " united" are dropped
     n = re.sub(r"\bman(chester|\.)?\s*(city)\b.*", "mancity", n)

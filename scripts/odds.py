@@ -23,7 +23,7 @@ GAME = ["h2h", "spreads", "totals"]
 # US books people actually bet at, the prediction markets, plus Pinnacle as the sharp reference
 SLIP = {"DK", "FD", "FAN", "MGM", "HR"}   # books whose bet slip can be loaded by link; DK/FD/FAN keep PropLine's outcome id, BetMGM and Hard Rock their own
 BOOKS = {"draftkings": "DK", "fanduel": "FD", "betmgm": "MGM", "williamhill_us": "CZR", "caesars": "CZR", "bet365": "B365", "circa": "CIR", "fanatics": "FAN",
-         "espnbet": "ESPN", "betrivers": "BR", "hardrock": "HR", "bovada": "BOV", "pinnacle": "PIN",
+         "espnbet": "ESPN", "betrivers": "BR", "hardrock": "HR", "pinnacle": "PIN",
          # prediction markets and exchanges: legal in states without sportsbooks, priced in the same odds format
          "kalshi": "KAL", "polymarket_us": "POLY", "polymarket": "POLY", "novig": "NOV", "prophetx": "PX"}
 # every other player market PropLine carries: saved to history for grading before any of them has a projection or a tab
