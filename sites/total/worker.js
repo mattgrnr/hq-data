@@ -1964,6 +1964,9 @@ function sheet(){
       var pp={},order=[];
       rs.forEach(function(r){if(r.s!=="over"&&r.s!=="under")return;var k=r.d.toLowerCase()+"|"+r.pt,c=pp[k]||(pp[k]={},order.push(k),pp[k]),bk=best(r);if(!bk)return;
         var cur=c[r.s];if(!cur||dec(r.p[bk])>dec(cur.p[best(cur)]))c[r.s]=r;});
+      // most likely first: by the over's best price, or what the under implies for the over when only the under is up
+      var ov=function(c){if(c.over)return dec(c.over.p[best(c.over)]);var u=c.under&&dec(c.under.p[best(c.under)]);return u>1?1/(1-1/u):99;};
+      order.sort(function(a,b){return ov(pp[a])-ov(pp[b]);});
       var keyp=e.id+"|"+gr[0],allp=MORE[keyp],showp=allp?order:order.slice(0,6);
       if(!order.length)return "";
       return "<h4>"+esc(gr[0])+"</h4>"+showp.map(function(k){return pair(e,pp[k].over,pp[k].under);}).join("")
@@ -1973,6 +1976,7 @@ function sheet(){
     rs.forEach(function(r){var lb=label(e,r),bk=lb&&best(r);if(!bk)return;var k=lb.toLowerCase();
       if(seen[k]!=null){if(dec(r.p[bk])>dec(keep[seen[k]].r.p[best(keep[seen[k]].r)]))keep[seen[k]]={r:r};return;}seen[k]=keep.length;keep.push({r:r});});
     if(!keep.length)return "";
+    keep.sort(function(a,b){return dec(a.r.p[best(a.r)])-dec(b.r.p[best(b.r)]);});
     var key=e.id+"|"+gr[0],all=MORE[key]||gr[0]==="Game lines",show=all?keep:keep.slice(0,6);
     return "<h4>"+esc(gr[0])+"</h4>"+show.map(function(x){return row(e,x.r);}).join("")
       +(keep.length>show.length?'<button class="hql-more" data-more="'+esc(key)+'">Show all '+keep.length+'</button>':"");}).join("");
@@ -5436,13 +5440,24 @@ function hqlSlim(ev) {
     for (const m of b.markets || []) {
       if (m.suspended_at || (m.line_type && m.line_type !== "main") || m.team || !["", null, undefined, "full_game", "ft"].includes(m.period)) continue;
       for (const o of m.outcomes || []) {
-        if (o.price == null) continue;
+        // placeholder prices (+9900/-9900 on a line that's already settled in-game) aren't bets anyone can make; player props also
+        // drop -1000 and shorter, the same rule as the pregame unders, while a big live favourite's moneyline stays
+        const prop = m.key.startsWith("player") || m.key.includes("scorer");
+        if (o.price == null || o.price >= 5000 || o.price <= (prop ? -1000 : -5000)) continue;
         let side = ["home", "away", "draw", "over", "under", "yes", "no"].includes(o.side) ? o.side : String(o.name || "").toLowerCase(), desc = o.description || "";
         // a scorer market named by player ("Alex Newhook") at one book and "Yes / Alex Newhook" at another is the same bet
         if ((m.key.startsWith("player") || m.key.includes("scorer")) && !["over", "under", "yes", "no"].includes(side)) { desc = desc || o.name; side = "yes"; }
+        // "Jacob Trouba +2000" at FanDuel and "Over 0.5" at Kalshi are the same bet in a goals or points market: one row, so the
+        // books compete on one price (only the true scorer markets, anytime goal or TD, stay yes/no)
+        let pt = o.point;
+        if (prop && !m.key.includes("scorer") && !m.key.includes("anytime") && pt == null && (side === "yes" || side === "no")) { side = side === "yes" ? "over" : "under"; pt = 0.5; }
+        // an under at +1000 or longer means the over is all but settled in-game (he's already scored): not a live bet worth showing
+        if (prop && (side === "under" || side === "no") && o.price >= 1000) continue;
+        // the same in reverse for "at least one" bets (anytime scorer, 0.5 lines): an over at -300 or shorter means he's already got it
+        if (prop && (side === "yes" || (side === "over" && pt === 0.5)) && o.price <= -300) continue;
         // "Jon Martin" at one book and "Jon Martín" at another are the same player: match without accents, show the accented spelling
-        const k = [m.key, side, hqlPlain(desc), o.point == null ? "" : o.point].join("|");
-        const r = rows[k] || (rows[k] = { m: m.key, s: side, n: o.name, d: desc, pt: o.point, p: {}, x: {} });
+        const k = [m.key, side, hqlPlain(desc), pt == null ? "" : pt].join("|");
+        const r = rows[k] || (rows[k] = { m: m.key, s: side, n: o.name, d: desc, pt, p: {}, x: {} });
         if (desc !== hqlPlain(desc, true) && r.d === hqlPlain(r.d, true)) { r.d = desc; if (r.n === hqlPlain(r.n, true)) r.n = o.name; }
         r.p[bk] = o.price === -100 ? 100 : o.price;      // even money is +100: some markets send it as -100
         let id = bk === "MGM" || bk === "HR" ? o.book_outcome_id : o.outcome_id;
@@ -5452,16 +5467,20 @@ function hqlSlim(ev) {
     }
   }
   const abbr = u => { const m = /\/([a-z]+)\.png/.exec(u || ""); return m ? m[1].toUpperCase() : null; };
+  // one spelling per player across every market and line, the accented one where any book sends it
+  const spell = {};
+  for (const r of Object.values(rows)) { const k = hqlPlain(r.d); if (!spell[k] || r.d !== hqlPlain(r.d, true)) spell[k] = r.d; }
+  for (const r of Object.values(rows)) { const k = hqlPlain(r.d); if (r.d !== spell[k]) { if (r.n === r.d) r.n = spell[k]; r.d = spell[k]; } }
   // books disagree on the live number (o18.5 at one, o19.5 at another): keep, per player and market, the number most books offer
   const all = Object.values(rows), pick = {};
   for (const r of all) {
     if (r.pt == null) continue;
-    const g = r.m + "|" + r.d.toLowerCase(), n = hqlPt(r), c = pick[g] || (pick[g] = {});
+    const g = r.m + "|" + hqlPlain(r.d), n = hqlPt(r), c = pick[g] || (pick[g] = {});
     c[n] = (c[n] || 0) + Object.keys(r.p).length;
   }
   const best = {};
   for (const [g, c] of Object.entries(pick)) best[g] = +Object.entries(c).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0];
-  const kept = all.filter(r => r.pt == null || hqlPt(r) === best[r.m + "|" + r.d.toLowerCase()]);
+  const kept = all.filter(r => r.pt == null || hqlPt(r) === best[r.m + "|" + hqlPlain(r.d)]);
   return { id: ev.id, h: ev.home_team, a: ev.away_team, hk: abbr(ev.home_team_logo_url), ak: abbr(ev.away_team_logo_url),
     t: ev.commence_time, lk: links, rows: kept };
 }
