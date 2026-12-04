@@ -905,7 +905,7 @@ body:has(#parlay > .pl){padding-bottom:110px}
 .bst-h{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;list-style:none}
 .bst-h::-webkit-details-marker{display:none}
 .bst:not([open]){padding-bottom:14px}
-.bst-h .t{font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:24px;letter-spacing:.02em}
+.bst-h .t{font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:21px;letter-spacing:.02em}
 .bst-s{font-size:12px;color:var(--mute);margin:2px 0 6px}
 .bst-r{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
 .bst-r:last-of-type{border-bottom:0}
@@ -963,7 +963,7 @@ body:has(#parlay > .pl){padding-bottom:110px}
 
 footer p{margin:0 0 8px}
 .ft-sites{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px;font-size:12px;letter-spacing:.06em}
-.ft-sites a,.ft-rg a{color:var(--mute);text-decoration:none}
+.ft-sites a,.ft-rg a,.ft-legal a{color:var(--mute);text-decoration:none}
 .ft-sites a:hover{color:var(--paper)}
 .ft-rg{color:var(--dim)}
 footer{margin-top:32px;padding-top:18px;border-top:1px solid var(--rule);
@@ -1019,8 +1019,8 @@ footer{margin-top:32px;padding-top:18px;border-top:1px solid var(--rule);
   <footer>
     <div class="ft-sites"><a href="https://touchdown-hq.com">Touchdown</a><a href="https://slapshot-hq.com">Slapshot</a><a href="https://slam-hq.com">Slam</a><a href="https://futbol-hq.com">Futbol</a><a href="https://moonshot-hq.com">Moonshot</a></div>
     <p>Each board reads the same way: one score, five tiers, every input shown. Projections are estimates, not guarantees, and book prices move.</p>
-    <p class="ft-legal"><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p>
     <p>Prices from licensed US sportsbooks and regulated prediction markets only. For information, not betting advice. Check that betting is legal where you are.</p><p class="ft-rg">21+ only. Bet with what you can afford to lose. Gambling problem? Call <a href="tel:18004264537">1-800-GAMBLER</a>.</p>
+    <p class="ft-legal"><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p>
   </footer>
 
   
