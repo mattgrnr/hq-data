@@ -1179,10 +1179,17 @@ const PEXTRA = { P:[2], G:[2] };     // extra rungs shown alongside a tab's main
 const PSD = { PTS:x=>1.35*Math.sqrt(x), REB:x=>1.25*Math.sqrt(x), AST:x=>1.3*Math.sqrt(x), PRA:x=>1.4*Math.sqrt(x),
               PR:x=>1.35*Math.sqrt(x), PA:x=>1.35*Math.sqrt(x), RA:x=>1.3*Math.sqrt(x),
               CYD:x=>0.55*x+8, RYD:x=>0.55*x+8, PYD:x=>0.25*x+30 };            // spread of volume stats; the rest are counts
+// the same key scripts/build_games.py gives a player's prices (pname/norm there): whole words only, so "Lucas" keeps its
+// "as" and "Isaac" its "ac", apostrophes dropped (Ja'Marr), and the few letters accents don't cover spelled out (Ødegaard)
+const PN_CITY = {chi:"chicago",hou:"houston",sj:"san jose",phi:"philadelphia",ne:"new england",por:"portland",saint:"st",atl:"atlanta",clb:"columbus",col:"colorado",mia:"miami",min:"minnesota",mtl:"montreal",nsh:"nashville",orl:"orlando",sea:"seattle",skc:"sporting kansas",stl:"st louis",tor:"toronto",van:"vancouver",aus:"austin",clt:"charlotte",dal:"dallas",sd:"san diego",cin:"cincinnati"};
+const PN_CH = {"ø":"o","æ":"ae","ß":"ss","đ":"d","ł":"l","ı":"i","/":" "};
 function pName(n){
-  n = String(n||"").normalize("NFKD").replace(/[̀-ͯ]/g,"").toLowerCase();
-  [" fc","fc "," cf"," afc"," city"," united"," club","1. ","ac "," calcio","as ","ssc ","rc "].forEach(w=>{ n = n.split(w).join(" "); });
-  return n.replace(/[.\\-]/g," ").split(/\\s+/).filter(w=>w && !["jr","sr","ii","iii","iv"].includes(w)).join(" ");
+  n = String(n||"").toLowerCase().replace(/\\[.*?\\]/g,"").replace(/['’]/g,"").trim().replace(/[øæßđłı\\/]/g, c=>PN_CH[c]);
+  n = n.normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^\\x00-\\x7f]/g,"");
+  const w = n.split("1. ").join(" ").replace(/[.\\-]/g," ").split(/\\s+/).filter(x=>x)
+    .filter((x,i)=>!["fc","cf","afc","city","united","ac","calcio","as","ssc","rc"].includes(x) && !(x==="club" && i));
+  if(w.length && PN_CITY[w[0]]) w[0] = PN_CITY[w[0]];
+  return w.filter(x=>!["jr","sr","ii","iii","iv"].includes(x)).join(" ");
 }
 function erfc1(x){ const t = 1/(1+0.3275911*Math.abs(x)), y = t*(0.254829592+t*(-0.284496736+t*(1.421413741+t*(-1.453152027+t*1.061405429))))*Math.exp(-x*x); return x >= 0 ? y : 2-y; }
 // our raw chance, corrected by how chances like it have actually held up this season (see the Results Dashboard)
