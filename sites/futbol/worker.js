@@ -400,7 +400,7 @@ body{background:
 #app .bk{position:relative;padding-left:30px;min-height:24px}
 #app .bk .pl-add{position:absolute;left:0;top:-2px}
 #app .bk.bk-2{padding-left:0} #app .bk-sd{position:relative;padding-left:30px;min-height:24px;margin-bottom:2px;color:var(--ink);white-space:nowrap} #app .bk-sd .nw{white-space:nowrap}
-#app .bk-2 .bk-l2{margin-left:30px} #app .bk-2 .bk-v{margin-left:23px} #app .bk-v{white-space:nowrap} #app .bk-nu{color:var(--faint);white-space:nowrap} #app .bk.bk-none{padding-left:7px;min-height:0} #app .bk-alt{font-size:11px;color:var(--faint);margin:2px 0 -2px}
+#app .bk-2 .bk-l2{margin-left:30px} #app .bk-2 .bk-v{margin-left:23px} #app .bk-v{white-space:nowrap} #app .bk-nu{color:var(--faint);white-space:nowrap} #app .bk.bk-none{padding-left:7px;min-height:0}
 #app .bb .pl-add{position:absolute;left:9px;top:50%;transform:translateY(-50%)}
 .pl-add{width:24px;height:24px;border-radius:7px;border:1px solid rgba(255,255,255,.22);background:transparent;color:var(--ink);font-size:15px;line-height:1;cursor:pointer;padding:0}
 .pl-add.on{background:#4ade80;border-color:#4ade80;color:#0c1a10;font-weight:700}
@@ -1276,14 +1276,14 @@ function liveRepaint(){
   });
 }
 // the row carries the main line; extra rungs (2+ goals, 2+ points) sit in the player card so the row stays readable
-function bookHTML(r, more, alt){
+function bookHTML(r, more){
   const gi = gInfo(r), st = rState(gi);
   if(st !== "pre"){
     const k = String(r.p.id != null ? r.p.id : (r.p.name || r.p.n)); LVROW[k] = r;
     if(more) return "";
     return '<div class="bk bk-off lv'+(st === "final" ? ' fin' : '')+'" data-lv="'+esc(k)+'">'+liveBody(r, st)+'</div>';
   }
-  const o = bookOf(r, alt);
+  const o = bookOf(r);
   const out = (more ? PEXTRA[o.stat] || [] : [0]).map(kk=>{
     const x = bookPick(o, kk); if(!x) return "";     // a rung shows only where a book prices it
     const edge = x.ours - x.book;
@@ -1305,11 +1305,6 @@ function bookHTML(r, more, alt){
       + (edge >= 0.05 ? '<span class="bk-v ok">+'+Math.round(100*edge)+'% edge</span>' : '')+'</div></div>';
   }).join("");
   // no book has priced this player yet: say so, so the card doesn't look broken
-  // the sorted market isn't offered (Saudi books post scorers, little else): show his scorer line rather than none at all
-  if(!out && !more && !alt && o.stat !== "G" && GKIND === "soccer"){
-    const g = bookHTML(r, 0, "G");
-    if(g.indexOf("bk-none") < 0) return '<div class="bk-alt">No '+({ GA:"goal or assist", A:"assist", T:"shots on target", S:"shots" }[o.stat] || "")+' line yet</div>'+g;
-  }
   return out || (more ? '' : '<div class="bk bk-none"><span class="bk-v no">No lines offered yet</span></div>');
 }
 
