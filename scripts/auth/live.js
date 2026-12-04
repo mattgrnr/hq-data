@@ -117,7 +117,10 @@ async function hqlPull(env, ctx, sp, key) {
   const events = lists.flat().filter(x => x.e && x.e.live).map(x => Object.assign(hqlSlim(x.e), { lg: x.k })).filter(e => e.rows.length);
   hqlScores(events, await (early || hqlScoreFeed(env, HQL_SPORTS[sp].filter(k => events.some(e => e.lg === k)))));
   // PropLine only fills in the score once a game is final: take the live score and clock from ESPN's scoreboard
-  hqlScores(events.filter(e => !e.sc), await hqlEspn([...new Set(events.filter(e => !e.sc).map(e => e.lg))]));
+  // and who has scored, so a settled scorer bet comes off
+  const espn = await hqlEspn([...new Set(events.filter(e => !e.sc || e.lg.startsWith("soccer")).map(e => e.lg))]);
+  hqlScores(events.filter(e => !e.sc), espn);
+  hqlScorers(events, espn);
   const body = JSON.stringify({ at: Date.now(), events });
   await caches.default.put(key, new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } }));
   return body;
@@ -144,16 +147,36 @@ async function hqlEspn(keys) {
     return ((d && d.events) || []).filter(ev => ev.status && ev.status.type && ev.status.type.state === "in").map(ev => {
       const c = (ev.competitions || [])[0] || {}, t = c.competitors || [];
       const home = t.find(x => x.homeAway === "home") || {}, away = t.find(x => x.homeAway === "away") || {};
+      // who has scored (own goals credit nobody's scorer bet)
+      const scorers = (c.details || []).filter(x => x.scoringPlay && !x.ownGoal).flatMap(x => (x.athletesInvolved || []).slice(0, 1).map(a => a.displayName)).filter(Boolean);
       return { home_team: (home.team || {}).displayName, away_team: (away.team || {}).displayName,
-        home_score: home.score, away_score: away.score, clock: ev.status.type.shortDetail };
+        home_score: home.score, away_score: away.score, clock: ev.status.type.shortDetail, scorers };
     });
   }))).flat();
 }
+// same game by id, else by team names (accents and "FC"-style extras ignored, either name inside the other)
+function hqlSameTeam(u, v) { u = hqlPlain(u).replace(/\b(fc|cf|sc|afc|club)\b/g, "").trim(); v = hqlPlain(v).replace(/\b(fc|cf|sc|afc|club)\b/g, "").trim(); return !!u && !!v && (u === v || u.includes(v) || v.includes(u)); }
+function hqlGame(feed, e) { return feed.find(x => x.id === e.id) || feed.find(x => hqlSameTeam(x.home_team, e.h) && hqlSameTeam(x.away_team, e.a)); }
+// one player under two spellings (Julián Domínguez / Julien Domingues): same surname outline, same first initial
+function hqlSamePlayer(a, b) {
+  const w = s => hqlPlain(s).replace(/[^a-z ]/g, " ").split(/\s+/).filter(x => x && !["al", "el", "jr", "sr"].includes(x));
+  const sk = s => s[0] + s.slice(1).replace(/z/g, "s").replace(/[aeiouy]/g, "").replace(/(.)\1+/g, "$1");
+  const x = w(a), y = w(b);
+  if (!x.length || !y.length) return false;
+  if (x.join(" ") === y.join(" ")) return true;
+  return sk(x[x.length - 1]) === sk(y[y.length - 1]) && x[0][0] === y[0][0];
+}
+// a scorer bet on someone who has already scored is settled, even while a book still shows a price for it
+function hqlScorers(events, feed) {
+  for (const e of events) {
+    const x = hqlGame(feed, e), sc = (x && x.scorers) || [];
+    if (!sc.length) continue;
+    e.rows = e.rows.filter(r => !((r.m.includes("scorer") || r.m === "player_anytime_td") && (r.s === "yes" || r.s === "over") && sc.some(n => hqlSamePlayer(n, r.d))));
+  }
+}
 function hqlScores(events, feed) {
   for (const e of events) {
-    // same game by id, else by team names (accents and "FC"-style extras ignored, either name inside the other)
-    const same = (u, v) => { u = hqlPlain(u).replace(/\b(fc|cf|sc|afc)\b/g, "").trim(); v = hqlPlain(v).replace(/\b(fc|cf|sc|afc)\b/g, "").trim(); return !!u && !!v && (u === v || u.includes(v) || v.includes(u)); };
-    const x = feed.find(x => x.id === e.id) || feed.find(x => same(x.home_team, e.h) && same(x.away_team, e.a));
+    const x = hqlGame(feed, e);
     if (!x || x.home_score == null || x.home_score === "") continue;
     e.sc = [+x.away_score, +x.home_score];
     const clk = x.period || x.clock || x.display_clock || x.time;
