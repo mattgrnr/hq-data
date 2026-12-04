@@ -365,7 +365,7 @@ body{background:
 #app .gc-proj b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 #app .gc-mk{margin-top:6px}
 #app .g-val{display:inline-block;margin-left:4px;padding:0 6px;border-radius:5px;font-size:11.5px;font-weight:600;color:#0c1a10;background:#4ade80}
-#app .gm-t{margin:14px 0 6px;font-size:12px;color:var(--faint);font-weight:600}
+#app .gm-t{margin:14px 0 6px;font-size:12px;color:var(--faint);font-weight:600} #app .gm-pre{font-weight:500}
 #app .gm-t i{font-style:normal;font-weight:400;margin-left:6px}
 #app .gm-tbl{display:grid;font-size:13px}
 #app .gm-h,#app .gm-r{display:grid;grid-template-columns:1fr 48px 48px 92px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -1092,7 +1092,8 @@ function gEdge(g, mk, side){
 // one market: [label html, our chance, book chance, [best price, book, every book's price, slip ids], what the bet slip calls it]
 function gTable(title, sides, g){
   const pre = g && gState(g.t, g.fin) === "pre";
-  return '<div class="gm-t">'+title+'</div><div class="gm-tbl"><div class="gm-h"><span></span><span>HQ</span><span>Book</span><span>Best price</span></div>'
+  // a game under way shows the lines it closed at: the books pull them at kickoff
+  return '<div class="gm-t">'+title+(g && !pre && g.proj && g.proj.pre ? ' <span class="gm-pre">· pregame lines</span>' : '')+'</div><div class="gm-tbl"><div class="gm-h"><span></span><span>HQ</span><span>Book</span><span>Best price</span></div>'
     + sides.map(x=>{
       const q = x[3], all = q && q[2], top = all ? myBest(all) : (q ? [q[1], q[0]] : null);
       const leg = pre && top && x[4] && x[1] != null && x[2] != null
