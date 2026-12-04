@@ -458,7 +458,6 @@ body{padding-bottom:84px}
 #plbar .g-tag{display:inline-block;padding:1px 7px;border-radius:5px;font-size:10.5px;font-weight:700;text-transform:uppercase}
 #app .bk-off{padding-left:0;color:var(--faint)}
 /* finished games dim; live ones stay bright so their stat lines and scores are easy to follow */
-#app .row:has(.bk-off.fin){opacity:.55}
 #app .gcard.gc-fin{opacity:.6}
 #app .gc-closed{margin-top:8px;font-size:12px;color:var(--faint)}
 #app .gc-teams .gc-score{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;margin:0 3px} #app .gc-clk{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;margin-right:8px} #app .gc-clk[hidden]{display:none}
