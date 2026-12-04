@@ -8,13 +8,9 @@ jobs:
       - uses: actions/checkout@v5
         with: { ref: probe/sec }
       - run: |
-          mkdir -p /tmp/feeds; : > /tmp/feeds/og.txt
-          for u in https://total-hq.com/ https://total-hq.com/nba https://total-hq.com/nhl https://total-hq.com/nfl https://total-hq.com/soccer https://total-hq.com/mlb https://slam-hq.com/ https://touchdown-hq.com/; do
-            h=$(curl -sL -m 30 -A "facebookexternalhit/1.1" -o /tmp/p.html -w "%{http_code} %{url_effective}" "$u")
-            img=$(grep -o '<meta property="og:image" content="[^"]*"' /tmp/p.html | head -1 | sed 's/.*content="//;s/"$//')
-            sum=$(curl -sL -m 30 "$img" | md5sum | cut -c1-8)
-            echo "$u -> $h | $img | $sum" >> /tmp/feeds/og.txt
-          done
+          mkdir -p /tmp/feeds
+          for u in favicon.png favicon.ico apple-touch-icon.png "favicon.png?v=hq2"; do curl -s -m 30 -D /tmp/h.txt -o /tmp/feeds/$(echo $u | tr '?=' '__') "https://total-hq.com/$u"; echo "$u $(md5sum < /tmp/feeds/$(echo $u | tr '?=' '__') | cut -c1-8) $(grep -i 'cf-cache-status\|cache-control\|age:' /tmp/h.txt | tr -d '\r' | tr '\n' ' ')" >> /tmp/feeds/fav.txt; done
+          curl -s -m 30 https://total-hq.com/login | grep -o '<link rel="[a-z -]*icon"[^>]*>' >> /tmp/feeds/fav.txt
       - run: |
           git reset -q --hard && git fetch -q origin probe/sec && git checkout -q -B probe/feeds origin/probe/sec
           rm -rf feeds && mkdir feeds && cp /tmp/feeds/* feeds/
