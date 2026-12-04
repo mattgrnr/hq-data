@@ -773,6 +773,7 @@ function buildRows(){
     const g = GAMES[p.g];
     return { p:p, gm:g, team: p.home ? g.h : g.a, opp: p.home ? g.a : g.h, sc: scoreRow(p) };
   });
+  if(LIVEM) liveApplyM();     // a reloaded board keeps the live numbers it already had
 }
 function dayRows(){ return ROWS.filter(r=>r.gm.day===F.day); }
 function dayGames(){ return GAMES.filter(g=>g.day===F.day); }
@@ -2189,6 +2190,51 @@ function wire(){
   if(more) more.onclick = ()=>{ SHOWN += PAGE; render(); };
 }
 
+// live player lines for matches under way, every 30 seconds (the board itself only rebuilds hourly): ESPN's numbers,
+// matched to our players by name within each match
+var LIVEM = {};
+function liveSkel(w){ return w[0] + w.slice(1).replace(/z/g,"s").replace(/[aeiouy]/g,"").replace(/(.)\\1+/g,"$1"); }
+function liveSame(a, b){
+  const w = s=>pName(s).split(" ").filter(x=>x && x !== "al" && x !== "el");
+  const x = w(a), y = w(b);
+  if(!x.length || !y.length) return false;
+  if(x.join(" ") === y.join(" ")) return true;
+  if(x.length === 1 || y.length === 1){ const one = x.length === 1 ? x : y, many = x.length === 1 ? y : x; return many.indexOf(one[0]) >= 0; }
+  return liveSkel(x[x.length-1]) === liveSkel(y[y.length-1]) && x[0][0] === y[0][0];
+}
+function liveApplyM(){
+  let changed = false;
+  const byG = {};
+  ROWS.forEach(r=>{ (byG[String(r.gm.id)] = byG[String(r.gm.id)] || []).push(r); });
+  for(const gid in (LIVEM || {})){
+    const ps = (LIVEM[gid] || {}).p || [];
+    (byG[gid] || []).forEach(r=>{
+      const hit = ps.filter(x=>liveSame(r.p.n, x.n));
+      if(hit.length !== 1) return;
+      const x = hit[0], lv = { G:x.G, A:x.A, GA:x.G + x.A, T:x.T, S:x.S }, old = r.p.lv || {};
+      if(["G","A","T","S"].some(k=>old[k] !== lv[k])){ r.p.lv = lv; changed = true; }
+    });
+  }
+  return changed;
+}
+function liveFetch(){
+  if(document.hidden || !BOARD || QUIET) return;
+  const now = Date.now(), want = (BOARD.games || []).filter(g=>{ const t = Date.parse(g.t); return now >= t - 60000 && now < t + 4 * 3600e3; })
+    .slice(0, 30).map(g=>[String(g.id), g.h, g.a, g.t]);
+  if(!want.length) return;
+  fetchJSON("/live?m=" + encodeURIComponent(JSON.stringify(want))).then(function(d){
+    if(!d || !d.m) return;
+    LIVEM = d.m;
+    if(!liveApplyM()) return;
+    var open = [].map.call(document.querySelectorAll(".row.open"), function(r){ return r.dataset.pid; }), y = scrollY;
+    render();
+    open.forEach(function(p){ var r = document.querySelector('.row[data-pid="'+p+'"]'); if(r) r.classList.add("open"); });
+    scrollTo(0, y);
+  }).catch(function(){});
+}
+setTimeout(liveFetch, 2500);
+setInterval(liveFetch, 30000);
+document.addEventListener("visibilitychange", function(){ if(!document.hidden) liveFetch(); });
 // a newer board loads in place when the tab comes back or every 10 minutes, keeping open cards and the scroll spot
 var QUIET = false, BUILT = null;
 function boardCheck(){
@@ -2259,6 +2305,45 @@ const HQ_APP = {
       const res = await fetch(src, { cf: { cacheTtl: 600, cacheEverything: true } });
       if (!res.ok) return new Response(JSON.stringify({ error: "history upstream " + res.status }), { status: 502, headers: { "Content-Type": "application/json" } });
       return new Response(res.body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=300" } });
+    }
+
+    // live player lines for matches under way, from ESPN: goals, assists, shots on target, shots. The page sends its
+    // started matches as [id, home, away, kickoff]; each is found on ESPN's scoreboard by kickoff time and team name
+    if (path === "/live") {
+      if (!fromSite(request)) return new Response("Forbidden", { status: 403 });
+      let want; try { want = JSON.parse(url.searchParams.get("m") || "[]"); } catch (e) { want = null; }
+      if (!Array.isArray(want)) return new Response("Bad request", { status: 400 });
+      want = want.slice(0, 30).filter(w => Array.isArray(w) && w.length >= 4);
+      const words = s => String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").split(" ")
+        .filter(w => w.length >= 4 && !["club", "city", "united", "sporting", "athletic", "calcio", "saint", "deportivo", "football"].includes(w));
+      const same = (a, b) => { const x = words(a), y = words(b); return x.some(w => y.some(v => v === w || (w.length >= 5 && v.length >= 5 && v.slice(0, 5) === w.slice(0, 5)))); };
+      const day = t => new Date(t).toLocaleDateString("en-CA", { timeZone: "America/New_York" }).replace(/-/g, "");
+      const boards = {};
+      await Promise.all([...new Set(want.map(w => day(Date.parse(w[3]))))].map(async d => {
+        try { boards[d] = (await (await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=" + d, { cf: { cacheTtl: 30, cacheEverything: true } })).json()).events || []; } catch (e) { boards[d] = []; }
+      }));
+      const m = {};
+      await Promise.all(want.map(async ([gid, h, a, ko]) => {
+        const t = Date.parse(ko);
+        const ev = (boards[day(t)] || []).find(e => {
+          const c = (e.competitions || [])[0] || {}, side = k => ((c.competitors || []).find(x => x.homeAway === k) || {}).team || {};
+          const eh = side("home").displayName, ea = side("away").displayName;
+          return Math.abs(Date.parse(e.date) - t) <= 20 * 60e3 && (same(h, eh) || same(a, ea) || same(h, ea) || same(a, eh));
+        });
+        const st = ev && (((ev.status || {}).type) || {}).state;
+        if (!ev || st === "pre") return;
+        try {
+          const s = await (await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/all/summary?event=" + ev.id, { cf: { cacheTtl: 20, cacheEverything: true } })).json();
+          const out = [];
+          for (const team of s.rosters || []) for (const r of team.roster || []) {
+            const v = {}; for (const x of r.stats || []) v[x.name] = x.value || 0;
+            if (!r.starter && !r.subbedIn && !v.appearances) continue;
+            out.push({ n: (r.athlete || {}).displayName || "", G: v.totalGoals || 0, A: v.goalAssists || 0, T: v.shotsOnTarget || 0, S: v.totalShots || 0 });
+          }
+          m[gid] = { st, p: out };
+        } catch (e) {}
+      }));
+      return new Response(JSON.stringify({ m }), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=15" } });
     }
 
     if (path === "/board") {
