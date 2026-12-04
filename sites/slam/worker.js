@@ -1357,10 +1357,10 @@ function liveLine(r){
   if(v == null) return "";
   const line = logLine(r), t = ((PTABS.find(x=>x[0]===st) || [st, st])[1]), gi = gInfo(r), fin = rState(gi) === "final";
   const hit = line ? v >= line.k : false;
-  // what he has against what the line needs, "2/3 shots": green with ✓ once it's cleared, red with ✗ if the game ended short
+  // what he has against what the line needs, "2/3 shots": green with ✓ once it's cleared, red if the game ended short
   const lab = esc(/^[A-Z0-9+]{2,4}$/.test(String(t)) ? String(t) : String(t).toLowerCase());
   const of = line ? '/'+logNum(line.k) : '', cls = hit ? ' hit' : fin && line ? ' miss' : '';
-  return '<span class="lv-tx"><span class="lv-v'+cls+'"><b>'+logNum(v)+of+'</b> '+lab+'</span>'+(hit ? '<span class="lv-ic hit">✓</span>' : cls ? '<span class="lv-ic miss">✗</span>' : '')+'</span>';
+  return '<span class="lv-tx"><span class="lv-v'+cls+'"><b>'+logNum(v)+of+'</b> '+lab+'</span>'+(hit ? '<span class="lv-ic hit">✓</span>' : '')+'</span>';
 }
 // a row turns green when the player has cleared the line for the tab being viewed (a goal on Goals, an assist on Assists...)
 function liveHit(r){
