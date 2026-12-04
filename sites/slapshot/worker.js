@@ -826,7 +826,7 @@ function parseSlate(bd){
   return (bd.games||[]).map(function(g,ix){ return {
     proj: g.proj,
     id: "g"+ix, gid: g.id,
-    short: g.away + " @ " + g.home,
+    short: g.away + " @ " + g.home, ev: g.ev,
     home: g.home, away: g.away,
     start: Date.parse(g.start.replace("Z", ":00Z")) || null,
     detail: g.final ? "Final" : (Date.parse(g.start.replace("Z", ":00Z")) ? localTime(Date.parse(g.start.replace("Z", ":00Z"))) : (g.gametime ? g.gametime + " ET" : "")),
@@ -1263,7 +1263,8 @@ function capFirst(t){ t = String(t); return /^[a-z][a-z ]/.test(t) ? t.charAt(0)
 function bookPick(o, kk, overOnly){
   const bd = boardData(), b = bd && bd.props;
   if(!b || !o) return null;
-  const rows = (b[pName(o.name)]||{})[o.stat]; if(!rows || !rows.length) return null;
+  // only prices from his own game: another player with his name (two Sebastian Ahos) can't stand in
+  const rows = ((b[pName(o.name)]||{})[o.stat]||[]).filter(e=>!o.ev || e[7]===o.ev); if(!rows.length) return null;
   let x;
   if(kk) x = rows.find(e=>e[0]===kk && e[5]) || rows.find(e=>e[0]===kk);
   else if(PONE[o.stat]) x = rows.find(e=>e[0]===PONE[o.stat] && e[5]) || rows.find(e=>e[0]===PONE[o.stat]);
@@ -1765,7 +1766,7 @@ const GKIND = "hockey", PSITE = "Slapshot";
 function gDay(){ return DAYSEL; } function gSetDay(d){ DAYSEL = d; F.game = "all"; boot(true); }
 function gList(){ return GAMES.map(g=>({ id:g.id, gid:g.gid, home:g.home, away:g.away, when:g.detail, t:g.start, fin:g.final, proj:g.proj })); }
 function gInfo(r){ return { n:r.gm.short, t:r.gm.start, f:r.gm.final, k:r.gm.home }; }
-function bookOf(r, st){ st = st || F.stat; return { name:r.p.name, stat:st, lam:{ G:r.projG, A:r.projA, P:r.projP, S:r.projS }[st] }; }
+function bookOf(r, st){ st = st || F.stat; return { name:r.p.name, ev:r.gm && r.gm.ev, stat:st, lam:{ G:r.projG, A:r.projA, P:r.projP, S:r.projS }[st] }; }
 const BSTATS = ["G","A","P","S"]; function hurt(r){ return false; }
 function gRows(id){ return sortedRows().filter(r=>String(r.gm.id)===String(id)); }
 /* ===== end games view ===== */

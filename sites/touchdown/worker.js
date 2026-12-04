@@ -1083,7 +1083,7 @@ function parseSlate(sl){
   return (sl.games||[]).map(function(g,ix){ return {
     proj: g.proj,
     id: "g"+ix,
-    short: g.away + " @ " + g.home,
+    short: g.away + " @ " + g.home, ev: g.ev,
     home: g.home, away: g.away,
     detail: g.final ? (g.statsIn ? "Final" : "Final \\u00b7 updating") : (g.ko ? localDay(g.ko*1000) : dayLabel(g.gameday, g.gametime)),
     final: !!g.final,
@@ -1513,7 +1513,8 @@ function capFirst(t){ t = String(t); return /^[a-z][a-z ]/.test(t) ? t.charAt(0)
 function bookPick(o, kk, overOnly){
   const bd = boardData(), b = bd && bd.props;
   if(!b || !o) return null;
-  const rows = (b[pName(o.name)]||{})[o.stat]; if(!rows || !rows.length) return null;
+  // only prices from his own game: another player with his name (two Sebastian Ahos) can't stand in
+  const rows = ((b[pName(o.name)]||{})[o.stat]||[]).filter(e=>!o.ev || e[7]===o.ev); if(!rows.length) return null;
   let x;
   if(kk) x = rows.find(e=>e[0]===kk && e[5]) || rows.find(e=>e[0]===kk);
   else if(PONE[o.stat]) x = rows.find(e=>e[0]===PONE[o.stat] && e[5]) || rows.find(e=>e[0]===PONE[o.stat]);
@@ -2015,7 +2016,7 @@ function logCols(r){ return r.p.pos === "QB" ? [["PYD",s=>s.pyd,"PYD"],["PTD",s=
 const GKIND = "points", PSITE = "Touchdown";
 function gList(){ return GAMES.map(g=>({ id:g.id, gid:g.gid, home:g.home, away:g.away, when:g.detail, t:g.ko ? g.ko*1000 : null, fin:g.final, proj:g.proj })); }
 function gInfo(r){ return { n:r.gm.short, t:r.gm.ko ? r.gm.ko*1000 : null, f:r.gm.final, k:r.gm.home }; }
-function bookOf(r, st){ st = st || F.stat; const x = r.tab && r.tab[st]; return { name:r.p.name, stat:st, lam:st==="TD" ? r.projTD : x && x.proj }; }
+function bookOf(r, st){ st = st || F.stat; const x = r.tab && r.tab[st]; return { name:r.p.name, ev:r.gm && r.gm.ev, stat:st, lam:st==="TD" ? r.projTD : x && x.proj }; }
 const BSTATS = ["TD","CYD","RYD","REC","PYD","PTD"]; function hurt(r){ return !!r.p.st; }
 function gRows(id){ return tabRows().filter(r=>String(r.gm.id)===String(id)); }
 /* ===== end games view ===== */
