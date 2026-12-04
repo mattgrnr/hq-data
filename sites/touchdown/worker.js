@@ -33,8 +33,9 @@ function pngResponse(b64data) {
 }
 function serveAsset(path) {
   if (path === "/og.png") return pngResponse(OG_PNG);
-  if (path === "/apple-touch-icon.png") return pngResponse(TOUCH_ICON);
-  if (path === "/favicon.png" || path === "/favicon.ico") return pngResponse(FAVICON);
+  // iPhones also ask for -precomposed and sized versions (-120x120 and so on); every one gets the HQ icon, never a page
+  if (/^\/apple-touch-icon(-\d+x\d+)?(-precomposed)?\.png$/.test(path)) return pngResponse(TOUCH_ICON);
+  if (/^\/favicon(-\d+x\d+)?\.(png|ico)$/.test(path)) return pngResponse(FAVICON);
   return null;
 }
 
@@ -2625,7 +2626,7 @@ boot(false);
 // D1 database (binding ACCOUNTS). The lock is on for preview links, and on the real domains once GATE = "on".
 const HQA_SITES = ["total-hq", "slam-hq", "slapshot-hq", "touchdown-hq", "futbol-hq", "moonshot-hq"];
 const HQA_DAYS = 90;
-const HQA_OPEN = /^\/(guide|privacy|terms|agree|login|signup|forgot|logout|unsubscribe|auth\/.*|og[^/]*\.png|favicon\.(png|ico)|apple-touch-icon\.png|email-logo\.png|robots\.txt|registry\.json)$/;
+const HQA_OPEN = /^\/(guide|privacy|terms|agree|login|signup|forgot|logout|unsubscribe|auth\/.*|og[^/]*\.png|favicon(-\d+x\d+)?\.(png|ico)|apple-touch-icon(-\d+x\d+)?(-precomposed)?\.png|email-logo\.png|robots\.txt|registry\.json)$/;
 // link previews (X, iMessage, Slack, Discord...) still see each page's title and image
 const HQA_BOTS = /bot\b|crawler|spider|facebookexternalhit|twitterbot|slackbot|discordbot|whatsapp|telegrambot|linkedinbot|embedly|pinterest|skypeuripreview/i;
 
