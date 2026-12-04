@@ -1228,7 +1228,7 @@ const PSD = { PTS:x=>1.35*Math.sqrt(x), REB:x=>1.25*Math.sqrt(x), AST:x=>1.3*Mat
 const PN_CITY = {chi:"chicago",hou:"houston",sj:"san jose",phi:"philadelphia",ne:"new england",por:"portland",saint:"st",atl:"atlanta",clb:"columbus",col:"colorado",mia:"miami",min:"minnesota",mtl:"montreal",nsh:"nashville",orl:"orlando",sea:"seattle",skc:"sporting kansas",stl:"st louis",tor:"toronto",van:"vancouver",aus:"austin",clt:"charlotte",dal:"dallas",sd:"san diego",cin:"cincinnati"};
 const PN_CH = {"ø":"o","æ":"ae","ß":"ss","đ":"d","ł":"l","ı":"i","/":" "};
 function pName(n){
-  n = String(n||"").toLowerCase().replace(/\\[.*?\\]/g,"").replace(/['’]/g,"").trim().replace(/[øæßđłı\\/]/g, c=>PN_CH[c]);
+  n = String(n||"").toLowerCase().replace(/\\[.*?\\]|\\(.*?\\)/g,"").replace(/['’]/g,"").trim().replace(/[øæßđłı\\/]/g, c=>PN_CH[c]);
   n = n.normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^\\x00-\\x7f]/g,"");
   const w = n.split("1. ").join(" ").replace(/[.\\-]/g," ").split(/\\s+/).filter(x=>x)
     .filter((x,i)=>!["fc","cf","afc","city","united","ac","calcio","as","ssc","rc"].includes(x) && !(x==="club" && i));
