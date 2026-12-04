@@ -9,24 +9,8 @@ jobs:
         with: { ref: probe/sec }
       - run: |
           mkdir -p /tmp/feeds
-          for k in soccer_saudi_pro soccer_la_liga; do
-            curl -s -m 60 -A hq-live "https://api.prop-line.com/v1/sports/$k/odds?apiKey=${PROPLINE_KEY}&markets=h2h,totals,both_teams_to_score,anytime_goal_scorer,player_shots_on_target&includeLinks=true&includeBookIds=true" > /tmp/raw-$k.json
-            python3 - "$k" <<'PY' >> /tmp/feeds/sum.txt 2>&1
-          import json,sys
-          k=sys.argv[1]; d=json.load(open('/tmp/raw-'+k+'.json')); ev=d if isinstance(d,list) else (d.get('events') or d.get('data') or [])
-          live=[e for e in ev if e.get('live')]
-          print(k, len(ev), 'events', len(live), 'live')
-          for e in live:
-              print(' ', e.get('away_team'), '@', e.get('home_team'))
-              for b in e.get('bookmakers') or []:
-                  ms=[]
-                  for m in b.get('markets') or []:
-                      n=len(m.get('outcomes') or [])
-                      ms.append(f"{m.get('key')}[{n}{' susp' if m.get('suspended_at') else ''}{' '+str(m.get('line_type')) if m.get('line_type') not in (None,'main') else ''}{' p='+str(m.get('period')) if m.get('period') not in (None,'','full_game','ft') else ''}]")
-                  print('    ', b.get('key'), 'pregame_only' if b.get('pregame_only') else '', b.get('last_update') or '', ' '.join(ms))
-              json.dump(e, open('/tmp/feeds/'+k+'-'+str(e.get('id'))+'.json','w'))
-          PY
-          done
+          curl -s -m 30 "https://site.api.espn.com/apis/site/v2/sports/soccer/ksa.1/scoreboard" > /tmp/feeds/ksa.json
+          curl -s -m 30 "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261203" > /tmp/feeds/nhl.json
         env:
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
       - run: |
