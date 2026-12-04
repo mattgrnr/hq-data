@@ -38,8 +38,10 @@ function hqlSlim(ev) {
     for (const m of b.markets || []) {
       if (m.suspended_at || (m.line_type && m.line_type !== "main") || m.team || !["", null, undefined, "full_game", "ft"].includes(m.period)) continue;
       for (const o of m.outcomes || []) {
-        // placeholder prices (+9900 on a line that's already settled in-game, -1000 and shorter) aren't bets anyone can make: same rule as the pregame unders
-        if (o.price == null || o.price >= 5000 || o.price <= -1000) continue;
+        // placeholder prices (+9900/-9900 on a line that's already settled in-game) aren't bets anyone can make; player props also
+        // drop -1000 and shorter, the same rule as the pregame unders, while a big live favourite's moneyline stays
+        const prop = m.key.startsWith("player") || m.key.includes("scorer");
+        if (o.price == null || o.price >= 5000 || o.price <= (prop ? -1000 : -5000)) continue;
         let side = ["home", "away", "draw", "over", "under", "yes", "no"].includes(o.side) ? o.side : String(o.name || "").toLowerCase(), desc = o.description || "";
         // a scorer market named by player ("Alex Newhook") at one book and "Yes / Alex Newhook" at another is the same bet
         if ((m.key.startsWith("player") || m.key.includes("scorer")) && !["over", "under", "yes", "no"].includes(side)) { desc = desc || o.name; side = "yes"; }
