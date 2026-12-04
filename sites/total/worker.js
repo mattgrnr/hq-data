@@ -115,8 +115,8 @@ const GUIDE = `<!doctype html>
 <title>How HQ works</title>
 <meta name="description" content="Everything you can do across the HQ boards: read the numbers, build and share a parlay, track your bets and see how we've done.">
 <meta name="theme-color" content="#08090C">
-<link rel="icon" type="image/png" href="/favicon.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/favicon.png?v=hq2">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=hq2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
@@ -717,8 +717,8 @@ const HTML = `<!doctype html>
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="__ORIGIN__/og.png">
 <meta name="theme-color" content="#08090C">
-<link rel="icon" type="image/png" href="/favicon.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/favicon.png?v=hq2">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=hq2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
@@ -2272,7 +2272,7 @@ function hqaPage(title, body, wide, head) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${hqaEsc(title)}</title><meta name="theme-color" content="#08090C"><meta name="robots" content="noindex">
-<link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/favicon.png?v=hq2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=hq2">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>${HQA_CSS}</style>${head || ""}</head><body><main class="wrap${wide ? " wide" : ""}">${body}</main>${HQA_EYE}${HQA_I18N()}</body></html>`;
