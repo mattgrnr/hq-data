@@ -9,8 +9,9 @@ jobs:
         with: { ref: probe/sec }
       - run: |
           mkdir -p /tmp/feeds
-          curl -s -m 30 "https://site.api.espn.com/apis/site/v2/sports/soccer/ksa.1/scoreboard" > /tmp/feeds/ksa.json
-          curl -s -m 30 "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261203" > /tmp/feeds/nhl.json
+          curl -s -m 30 "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261203" > /tmp/sb.json
+          id=$(python3 -c "import json;d=json.load(open('/tmp/sb.json'));print([e['id'] for e in d['events'] if 'Chiefs' in e['name']][0])")
+          curl -s -m 30 "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=$id" > /tmp/feeds/kcla.json
         env:
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
       - run: |
