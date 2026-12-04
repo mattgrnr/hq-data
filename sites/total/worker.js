@@ -3340,7 +3340,7 @@ async function hqaAuth(request, env, ctx, url) {
     // the same checks Total's own pages get: signed in, set up, terms agreed
     const page = (request.method === "GET" || request.method === "HEAD") && (request.headers.get("Accept") || "").includes("text/html");
     const me = await hqaSession(request, env);
-    if (page && !HQA_BOTS.test(request.headers.get("User-Agent") || "")) {
+    if (page && !HQA_OPEN.test(path) && !HQA_BOTS.test(request.headers.get("User-Agent") || "")) {
       if (!me) return hqaRedirect("/login?next=" + encodeURIComponent(path + url.search));
       if (!me.first_name || !me.last_name || !me.username) return hqaRedirect("/setup?next=" + encodeURIComponent(path + url.search));
       if (!me.terms_at) return hqaRedirect("/agree?next=" + encodeURIComponent(path + url.search));
