@@ -1167,7 +1167,7 @@ function price(a){
   if(ODEC) return (a > 0 ? 1 + a/100 : 1 + 100/-a).toFixed(2);
   return a > 0 ? "+" + a : String(a);
 }
-var BKNAME = { DK:"DraftKings", FD:"FanDuel", MGM:"BetMGM", CZR:"Caesars",B365:"bet365",CIR:"Circa", FAN:"Fanatics", ESPN:"ESPN Bet", BR:"BetRivers", HR:"Hard Rock", KAL:"Kalshi", POLY:"Polymarket", NOV:"Novig", PX:"ProphetX", BOV:"Bovada", PIN:"Pinnacle" };
+var BKNAME = { DK:"DraftKings", FD:"FanDuel", MGM:"BetMGM", CZR:"Caesars",B365:"bet365",CIR:"Circa", FAN:"Fanatics", ESPN:"ESPN Bet", BR:"BetRivers", HR:"Hard Rock", KAL:"Kalshi", POLY:"Polymarket", NOV:"Novig", PX:"ProphetX" };
 function legPrices(l){ if(l.a) return l.a; var o = {}; o[l.b] = l.p; return o; }
 // a parlay is placed at one book, so it is priced book by book from that book's own prices
 // when My books can't take every leg: name the leg, and the books of ours that do have it

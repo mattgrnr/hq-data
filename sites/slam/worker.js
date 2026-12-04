@@ -1555,7 +1555,7 @@ function slipUrl(bk, legs){
   return null;
 }
 const MYBOOKS = ["FD", "DK", "FAN", "HR", "MGM", "CZR", "B365", "BR", "CIR", "KAL", "POLY", "NOV", "PX"];
-const BKNAME = { DK:"DraftKings", FD:"FanDuel", MGM:"BetMGM", CZR:"Caesars",B365:"bet365",CIR:"Circa", FAN:"Fanatics", ESPN:"ESPN Bet", BR:"BetRivers", HR:"Hard Rock", KAL:"Kalshi", POLY:"Polymarket", NOV:"Novig", PX:"ProphetX", BOV:"Bovada", PIN:"Pinnacle" };
+const BKNAME = { DK:"DraftKings", FD:"FanDuel", MGM:"BetMGM", CZR:"Caesars",B365:"bet365",CIR:"Circa", FAN:"Fanatics", ESPN:"ESPN Bet", BR:"BetRivers", HR:"Hard Rock", KAL:"Kalshi", POLY:"Polymarket", NOV:"Novig", PX:"ProphetX" };
 function amer(d){ return d >= 2 ? Math.round((d-1)*100) : Math.round(-100/(d-1)); }
 // a parlay is placed at one book, so it is priced book by book from that book's own prices
 function plMath(legs){

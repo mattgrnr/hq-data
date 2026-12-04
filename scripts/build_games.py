@@ -239,7 +239,7 @@ NFL_NICK = {"ARI": "Cardinals", "ATL": "Falcons", "BAL": "Ravens", "BUF": "Bills
             "NYJ": "Jets", "PHI": "Eagles", "PIT": "Steelers", "SEA": "Seahawks", "SF": "49ers", "TB": "Buccaneers",
             "TEN": "Titans", "WAS": "Commanders"}
 VALUE = 0.05     # our chance beats the book's fair chance by this much
-OFFSHORE = {"PIN"}   # sharp enough to set the fair price, but not where most US bettors can place a bet
+OFFSHORE = set()   # offshore books (Bovada, Pinnacle) are left out of the feed entirely; kept so a book can be priced but not shown
 
 
 def placeable(prices):

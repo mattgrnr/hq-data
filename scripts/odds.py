@@ -20,10 +20,10 @@ ROOT = Path(__file__).resolve().parent.parent
 API = "https://api.prop-line.com/v1"
 
 GAME = ["h2h", "spreads", "totals"]
-# US books people actually bet at, the prediction markets, plus Pinnacle as the sharp reference
+# licensed US books and regulated prediction markets only: no offshore books, shown or behind the scenes
 SLIP = {"DK", "FD", "FAN", "MGM", "HR"}   # books whose bet slip can be loaded by link; DK/FD/FAN keep PropLine's outcome id, BetMGM and Hard Rock their own
 BOOKS = {"draftkings": "DK", "fanduel": "FD", "betmgm": "MGM", "williamhill_us": "CZR", "caesars": "CZR", "bet365": "B365", "circa": "CIR", "fanatics": "FAN",
-         "espnbet": "ESPN", "betrivers": "BR", "hardrock": "HR", "pinnacle": "PIN",
+         "espnbet": "ESPN", "betrivers": "BR", "hardrock": "HR",
          # prediction markets and exchanges: legal in states without sportsbooks, priced in the same odds format
          "kalshi": "KAL", "polymarket_us": "POLY", "polymarket": "POLY", "novig": "NOV", "prophetx": "PX"}
 # every other player market PropLine carries: saved to history for grading before any of them has a projection or a tab
