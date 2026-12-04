@@ -400,7 +400,7 @@ body{background:
 #app .bk{position:relative;padding-left:30px;min-height:24px}
 #app .bk .pl-add{position:absolute;left:0;top:-2px}
 #app .bk.bk-2{padding-left:0} #app .bk-sd{position:relative;padding-left:30px;min-height:24px;margin-bottom:2px;color:var(--ink);white-space:nowrap} #app .bk-sd .nw{white-space:nowrap}
-#app .bk-2 .bk-l2{margin-left:30px} #app .bk-2 .bk-v{margin-left:23px} #app .bk-v{white-space:nowrap} #app .bk-nu{color:var(--faint);white-space:nowrap} #app .bk.bk-none{padding-left:7px;min-height:0}
+#app .bk-2 .bk-l2{margin-left:30px} #app .bk-2 .bk-v{margin-left:23px} #app .bk-v{white-space:nowrap} #app .bk-nu{color:var(--faint);white-space:nowrap} #app .bk.bk-none{padding-left:7px;min-height:0} #app .bk-alt{font-size:11px;color:var(--faint);margin:2px 0 -2px}
 #app .bb .pl-add{position:absolute;left:9px;top:50%;transform:translateY(-50%)}
 .pl-add{width:24px;height:24px;border-radius:7px;border:1px solid rgba(255,255,255,.22);background:transparent;color:var(--ink);font-size:15px;line-height:1;cursor:pointer;padding:0}
 .pl-add.on{background:#4ade80;border-color:#4ade80;color:#0c1a10;font-weight:700}
@@ -1184,7 +1184,7 @@ const PSD = { PTS:x=>1.35*Math.sqrt(x), REB:x=>1.25*Math.sqrt(x), AST:x=>1.3*Mat
 const PN_CITY = {chi:"chicago",hou:"houston",sj:"san jose",phi:"philadelphia",ne:"new england",por:"portland",saint:"st",atl:"atlanta",clb:"columbus",col:"colorado",mia:"miami",min:"minnesota",mtl:"montreal",nsh:"nashville",orl:"orlando",sea:"seattle",skc:"sporting kansas",stl:"st louis",tor:"toronto",van:"vancouver",aus:"austin",clt:"charlotte",dal:"dallas",sd:"san diego",cin:"cincinnati"};
 const PN_CH = {"ø":"o","æ":"ae","ß":"ss","đ":"d","ł":"l","ı":"i","/":" "};
 function pName(n){
-  n = String(n||"").toLowerCase().replace(/\\[.*?\\]/g,"").replace(/['’]/g,"").trim().replace(/[øæßđłı\\/]/g, c=>PN_CH[c]);
+  n = String(n||"").toLowerCase().replace(/\\[.*?\\]|\\(.*?\\)/g,"").replace(/['’]/g,"").trim().replace(/[øæßđłı\\/]/g, c=>PN_CH[c]);
   n = n.normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^\\x00-\\x7f]/g,"");
   const w = n.split("1. ").join(" ").replace(/[.\\-]/g," ").split(/\\s+/).filter(x=>x)
     .filter((x,i)=>!["fc","cf","afc","city","united","ac","calcio","as","ssc","rc"].includes(x) && !(x==="club" && i));
@@ -1220,7 +1220,9 @@ function capFirst(t){ t = String(t); return /^[a-z][a-z ]/.test(t) ? t.charAt(0)
 function bookPick(o, kk, overOnly){
   const bd = boardData(), b = bd && bd.props;
   if(!b || !o) return null;
-  const rows = (b[pName(o.name)]||{})[o.stat]; if(!rows || !rows.length) return null;
+  // only prices from his own match: another player with his name, or his next match, can't stand in
+  const gm = o.g != null && bd.games ? bd.games[o.g] : null, ev = gm && gm.ev;
+  const rows = ((b[pName(o.name)]||{})[o.stat]||[]).filter(e=>!ev || e[7]===ev); if(!rows.length) return null;
   let x;
   if(kk) x = rows.find(e=>e[0]===kk && e[5]) || rows.find(e=>e[0]===kk);
   else if(PONE[o.stat]) x = rows.find(e=>e[0]===PONE[o.stat] && e[5]) || rows.find(e=>e[0]===PONE[o.stat]);
@@ -1274,14 +1276,14 @@ function liveRepaint(){
   });
 }
 // the row carries the main line; extra rungs (2+ goals, 2+ points) sit in the player card so the row stays readable
-function bookHTML(r, more){
+function bookHTML(r, more, alt){
   const gi = gInfo(r), st = rState(gi);
   if(st !== "pre"){
     const k = String(r.p.id != null ? r.p.id : (r.p.name || r.p.n)); LVROW[k] = r;
     if(more) return "";
     return '<div class="bk bk-off lv'+(st === "final" ? ' fin' : '')+'" data-lv="'+esc(k)+'">'+liveBody(r, st)+'</div>';
   }
-  const o = bookOf(r);
+  const o = bookOf(r, alt);
   const out = (more ? PEXTRA[o.stat] || [] : [0]).map(kk=>{
     const x = bookPick(o, kk); if(!x) return "";     // a rung shows only where a book prices it
     const edge = x.ours - x.book;
@@ -1303,6 +1305,11 @@ function bookHTML(r, more){
       + (edge >= 0.05 ? '<span class="bk-v ok">+'+Math.round(100*edge)+'% edge</span>' : '')+'</div></div>';
   }).join("");
   // no book has priced this player yet: say so, so the card doesn't look broken
+  // the sorted market isn't offered (Saudi books post scorers, little else): show his scorer line rather than none at all
+  if(!out && !more && !alt && o.stat !== "G" && GKIND === "soccer"){
+    const g = bookHTML(r, 0, "G");
+    if(g.indexOf("bk-none") < 0) return '<div class="bk-alt">No '+({ GA:"goal or assist", A:"assist", T:"shots on target", S:"shots" }[o.stat] || "")+' line yet</div>'+g;
+  }
   return out || (more ? '' : '<div class="bk bk-none"><span class="bk-v no">No lines offered yet</span></div>');
 }
 
@@ -1723,7 +1730,7 @@ function gDay(){ return F.day; } function gSetDay(d){ F.day = d; F.lg = "all"; F
 function gList(){ return dayGames().filter(g=>F.lg==="all" || String(g.lid)===F.lg).map(g=>({ id:String(g.id), home:g.h, away:g.a, lg:g.league,
   when:new Date(g.t).toLocaleTimeString([], { hour:"numeric", minute:"2-digit" }), t:Date.parse(g.t), fin:g.fin, proj:g.proj })); }
 function gInfo(r){ return { n:r.gm.h+" v "+r.gm.a, t:Date.parse(r.gm.t), f:r.gm.fin, k:String(r.gm.id) }; }
-function bookOf(r, st){ st = st || F.stat; const p = r.p; return { name:p.n, stat:st, lam:{ G:p.pg, A:p.pa, GA:p.pg+p.pa, T:p.psot, S:p.psh }[st] }; }
+function bookOf(r, st){ st = st || F.stat; const p = r.p; return { name:p.n, g:p.g, stat:st, lam:{ G:p.pg, A:p.pa, GA:p.pg+p.pa, T:p.psot, S:p.psh }[st] }; }
 const BSTATS = ["G","A","GA"]; function hurt(r){ return r.p.st === "bench" || r.p.st === "out"; }
 function gRows(id){ return sortedRows().filter(r=>String(r.gm.id)===String(id)); }
 /* ===== end games view ===== */

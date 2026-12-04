@@ -265,7 +265,7 @@ SHORT = {"spurs": "tottenham", "wolves": "wolverhampton", "nottm forest": "notti
 
 def norm(name):
     import unicodedata
-    n = re.sub(r"\[.*?\]", "", (name or "").lower()).replace("'", "").replace("’", "").strip()     # "Al-Ahli [KSA]", "M'gladbach"
+    n = re.sub(r"\[.*?\]|\(.*?\)", "", (name or "").lower()).replace("'", "").replace("’", "").strip()     # "Al-Ahli [KSA]", Bovada's "Cristiano Ronaldo (NSR)", "M'gladbach"
     n = SHORT.get(n, n)
     # the two Manchester clubs, however a feed spells them, kept apart before " city" / " united" are dropped
     n = re.sub(r"\bman(chester|\.)?\s*(city)\b.*", "mancity", n)
@@ -563,6 +563,40 @@ def pname(n):
     return " ".join(w for w in n.split() if w not in ("jr", "sr", "ii", "iii", "iv"))
 
 
+PARTICLE = {"al", "el", "bin", "ibn"}
+
+
+def skel(w):
+    """A word's consonant outline, so transliterations line up: Shanqiti / Shanqeeti, Muhannad / Mohnad, Ajyan / Ajian."""
+    for x, y in (("ph", "f"), ("th", "t"), ("dh", "d"), ("kh", "k"), ("q", "k")):
+        w = w.replace(x, y)
+    w = w[:1] + re.sub(r"[aeiouy]", "", w[1:])
+    return re.sub(r"(.)\1+", r"\1", w)
+
+
+def name_words(n):
+    out = []
+    for w in pname(n).split():
+        if w in PARTICLE:
+            continue
+        if w.startswith("al") and len(w) > 5:      # "Alhajji", "Alshamrani"
+            w = w[2:]
+        out.append(skel(w))
+    return out
+
+
+def same_player(ours, book):
+    """Our player and a book's name for someone in the same match: surname the same, and the first name too unless one
+    side goes by a single name (Nacho / Nacho Fernandez, Rebocho / Pedro Rebocho). Only ever asked within one game."""
+    o, b = name_words(ours), name_words(book)
+    if not o or not b:
+        return False
+    if len(o) == 1 or len(b) == 1:
+        one, many = (o, b) if len(o) == 1 else (b, o)
+        return one[0] in many and len(one[0]) >= 2
+    return o[-1] in b and (o[0] == b[0] or (len(o[0]) >= 3 and o[0][:3] == b[0][:3]))
+
+
 def attach_cal(sport, bd):
     """How our yes/no chances have held up, so the sites can correct them before comparing with the books."""
     f = ROOT / sport / "history" / "summary.json"
@@ -593,6 +627,19 @@ def attach_props(sport, bd):
     lines = {}
     events = json.loads(f.read_text()).get("events", [])
     evlinks = {str(ev.get("id")): {bk: u for bk, u in (ev.get("lk") or {}).items() if bk not in OFFSHORE} for ev in events}
+    # soccer: a player's prices come only from his own match. The board can hold two players with one name (two Joshua
+    # Kings, two Vitinhas) or a player's next two matches, so the name alone can't say which match a price belongs to.
+    game_of, in_game = {}, {}
+    if sport == "soccer":
+        for i, gm in enumerate(bd["games"]):
+            ev = find_event(sport, gm, events)
+            gm.pop("ev", None)
+            if ev:
+                gm["ev"] = str(ev.get("id"))
+                game_of[gm["ev"]] = i
+        for pl in bd["players"]:
+            in_game.setdefault(pl["g"], {})[pname(pl["n"])] = pl["n"]
+    alias = {}
     for ev in events:
         try:
             t = datetime.fromisoformat(str(ev.get("t")).replace("Z", "+00:00"))
@@ -600,12 +647,24 @@ def attach_props(sport, bd):
             continue
         if t < now - timedelta(hours=3):
             continue
+        gi = game_of.get(str(ev.get("id")))
+        if sport == "soccer" and gi is None:
+            continue
         for mk, stat in PROP_STAT[sport].items():
             stat, kfix = stat if isinstance(stat, tuple) else (stat, None)   # "Yes" in a 2+ market means at least 2
             for row in ev["m"].get(mk, []):
                 name, desc, point, prices = row[:4]
                 ids = row[4] if len(row) > 4 else {}
                 who = pname(desc or name)
+                if sport == "soccer":
+                    mine = in_game.get(gi, {})
+                    if who not in mine:
+                        if (gi, who) not in alias:
+                            hit = [k for k, full in mine.items() if same_player(full, desc or name)]
+                            alias[(gi, who)] = hit[0] if len(hit) == 1 else None
+                        if not alias[(gi, who)]:
+                            continue
+                        who = alias[(gi, who)]
                 if name in ("Over", "Under"):
                     if point is None:
                         continue
@@ -613,7 +672,7 @@ def attach_props(sport, bd):
                 else:
                     m = re.match(r"(\d+)\+", name or "")
                     k, side, ou = (int(m.group(1)) if m else kfix or 1), "no" if name == "No" else "yes", False
-                ln = lines.setdefault((who, stat, k, t), {"yes": {}, "no": {}, "ids": {}, "ou": False, "ev": ev.get("id")})
+                ln = lines.setdefault((who, stat, k, (t, str(ev.get("id"))) if sport == "soccer" else t), {"yes": {}, "no": {}, "ids": {}, "ou": False, "ev": ev.get("id")})
                 ln[side].update(prices)
                 if side == "yes":
                     ln["ids"].update(ids)
@@ -625,7 +684,7 @@ def attach_props(sport, bd):
             nxt[(who, stat, k)] = t
     out = {}
     for (who, stat, k, t), ln in lines.items():
-        if t != nxt[(who, stat, k)]:
+        if t != nxt[(who, stat, k)] and sport != "soccer":
             continue
         # exchanges leave junk resting orders on the far side (Novig unders at -49900): not a price anyone is offering
         ln["no"] = {bk: p for bk, p in ln["no"].items() if p > -1000}
