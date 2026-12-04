@@ -9,9 +9,11 @@ jobs:
         with: { ref: probe/sec }
       - run: |
           mkdir -p /tmp/feeds
-          curl -s -m 30 "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261203" > /tmp/sb.json
-          id=$(python3 -c "import json;d=json.load(open('/tmp/sb.json'));print([e['id'] for e in d['events'] if 'Chiefs' in e['name']][0])")
-          curl -s -m 30 "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=$id" > /tmp/feeds/kcla.json
+          for p in "/favicon.png?v=hq2" "/favicon.ico" "/apple-touch-icon.png?v=hq2" "/nfl/favicon.png?v=hq2" "/nfl/favicon.ico" "/nfl/apple-touch-icon.png?v=hq2" "/nhl/favicon.png?v=hq2" "/soccer/favicon.png?v=hq2" "/mlb/favicon.png?v=hq2" "/nba/favicon.png?v=hq2" "/account/favicon.png" "/nfl" "/account"; do
+            curl -s -o /tmp/b -D /tmp/h -m 20 "https://total-hq.com$p"
+            echo "$p | $(head -1 /tmp/h | tr -d '\r') | $(grep -i '^content-type\|^location' /tmp/h | tr -d '\r' | tr '\n' ' ') | $(md5sum < /tmp/b | cut -c1-8) $(wc -c < /tmp/b)" >> /tmp/feeds/icons.txt
+          done
+          curl -s -m 20 "https://total-hq.com/login" | grep -o '<link rel="[a-z -]*icon[^>]*>' >> /tmp/feeds/icons.txt
         env:
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
       - run: |
