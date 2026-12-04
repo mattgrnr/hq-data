@@ -670,7 +670,7 @@ body{padding-bottom:84px}
   <div id="app">
     <div class="status"><div class="spinner"></div><h2>Loading FUTBOL HQ</h2><p>Fetching today’s matches…</p></div>
   </div>
-  <footer class="hqft"><p class="ft-guide"><a href="https://total-hq.com/guide?from=futbol">How HQ works</a> · <a href="https://total-hq.com/privacy">Privacy</a></p><div class="ft-sites"><a href="https://total-hq.com">Total HQ</a><a href="https://touchdown-hq.com">Touchdown</a><a href="https://slapshot-hq.com">Slapshot</a><a href="https://slam-hq.com">Slam</a><a href="https://moonshot-hq.com">Moonshot</a></div><p>Scores and projections are estimates, not guarantees, and book prices move.</p><p>Prices from licensed US sportsbooks and regulated prediction markets only. For information, not betting advice. Check that betting is legal where you are.</p><p>21+ only. Bet with what you can afford to lose. Gambling problem? Call <a href="tel:18004264537">1-800-GAMBLER</a>.</p></footer>
+  <footer class="hqft"><div class="ft-sites"><a href="https://total-hq.com">Total HQ</a><a href="https://touchdown-hq.com">Touchdown</a><a href="https://slapshot-hq.com">Slapshot</a><a href="https://slam-hq.com">Slam</a><a href="https://moonshot-hq.com">Moonshot</a></div><p>Scores and projections are estimates, not guarantees, and book prices move.</p><p>Prices from licensed US sportsbooks and regulated prediction markets only. For information, not betting advice. Check that betting is legal where you are.</p><p>21+ only. Bet with what you can afford to lose. Gambling problem? Call <a href="tel:18004264537">1-800-GAMBLER</a>.</p><p class="ft-legal"><a href="https://total-hq.com/terms">Terms</a> · <a href="https://total-hq.com/privacy">Privacy</a></p></footer>
 </div>
 <script>
 "use strict";
@@ -936,6 +936,7 @@ function gTag(st, x){
 // while anything is still bettable; once the whole slate has started they're the board, like Total HQ's lanes
 let STOPEN = typeof HQ_ME === "object" && !!(HQ_ME && HQ_ME.p && HQ_ME.p.fin);     // the account can ask for finished games open
 function boardSplit(rows){
+  rows.forEach((r,i)=>{ r.ord = i+1; });     // ranks from the whole board, so a game starting doesn't renumber anyone
   const started = r => { const gi = gInfo(r); return rState(gi) !== "pre"; };
   const on = rows.filter(r=>!started(r)), off = rows.filter(started);
   return on.length ? { list:on, folded:off } : { list:off, folded:[] };
@@ -2063,7 +2064,7 @@ function rowHTML(r, n){
   return '<div class="row'+(liveHit(r) ? ' scored' : '')+'" data-i="'+n+'" data-pid="'+esc(String(p.id))+'">'
     + '<div class="rowtop" onclick="this.parentNode.classList.toggle(\\'open\\')">'
     + '<span class="dt" aria-hidden="true"><span class="dt-o">Details</span><span class="dt-c">Hide</span><svg class="rk-ch" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
-    + '<div class="rank">'+(n+1)+'</div>'
+    + '<div class="rank">'+(r.ord || n+1)+'</div>'
     + '<div class="who"><div class="pname"><span class="pn">'+esc(shortName(p.n))+'</span>'+(p.pen>=0.5?'<span class="pbadge">PK</span>':'')+(tag ? '<span class="tdtag">'+tag+'</span>' : '')+'</div>'
     + '<div class="meta">'+(POSNAME[p.pos] ? POSNAME[p.pos]+' · ' : '')+esc(r.team)+' · '+(p.home?'vs ':'@ ')+esc(r.opp)+'<span class="gametag">'+(r.gm.fin ? 'Final' : kickoff(r.gm.t))+'</span>'+(lu?'<span class="dline"><b class="lu-'+p.st+'">'+lu+'</b></span>':'')+'</div>'+bookHTML(r)+'</div>'
     + starHTML(r.p.id, r.p.name || r.p.n)
