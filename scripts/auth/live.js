@@ -45,6 +45,8 @@ function hqlSlim(ev) {
         let side = ["home", "away", "draw", "over", "under", "yes", "no"].includes(o.side) ? o.side : String(o.name || "").toLowerCase(), desc = o.description || "";
         // a scorer market named by player ("Alex Newhook") at one book and "Yes / Alex Newhook" at another is the same bet
         if ((m.key.startsWith("player") || m.key.includes("scorer")) && !["over", "under", "yes", "no"].includes(side)) { desc = desc || o.name; side = "yes"; }
+        // an under at +1000 or longer means the over is all but settled in-game (he's already scored): not a live bet worth showing
+        if (prop && (side === "under" || side === "no") && o.price >= 1000) continue;
         // "Jon Martin" at one book and "Jon Martín" at another are the same player: match without accents, show the accented spelling
         const k = [m.key, side, hqlPlain(desc), o.point == null ? "" : o.point].join("|");
         const r = rows[k] || (rows[k] = { m: m.key, s: side, n: o.name, d: desc, pt: o.point, p: {}, x: {} });
