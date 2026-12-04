@@ -308,25 +308,28 @@ def same_team(a, b):
     return bool(x and y) and (x <= y or y <= x)
 
 
-def find_event(sport, gm, events):
-    """The book event for one of our games: same teams, starting within three hours."""
+def near_kickoff(sport, gm, ev):
+    """The book event starts within three hours of our game."""
     if sport == "soccer":
-        t, h, a = gm["t"], gm["h"], gm["a"]
+        t = gm["t"]
     else:
         t = datetime.fromtimestamp(gm["ko"], timezone.utc).isoformat() if gm.get("ko") else gm.get("start", "").replace("Z", ":00Z")
-        h, a = gm["home"], gm["away"]
     try:
         t0 = datetime.fromisoformat(t.replace("Z", "+00:00"))
-    except ValueError:
-        return None
+        return abs((datetime.fromisoformat(ev["t"].replace("Z", "+00:00")) - t0).total_seconds()) <= 3 * 3600
+    except (ValueError, AttributeError, TypeError):
+        return False
+
+
+def find_event(sport, gm, events):
+    """The book event for one of our games: same teams, starting within three hours."""
+    h, a = (gm["h"], gm["a"]) if sport == "soccer" else (gm["home"], gm["away"])
     for ev in events:
-        try:
-            if abs((datetime.fromisoformat(ev["t"].replace("Z", "+00:00")) - t0).total_seconds()) > 3 * 3600:
-                continue
-        except (ValueError, AttributeError):
+        if not near_kickoff(sport, gm, ev):
             continue
         if sport in ("nhl", "nba"):
-            if ALIAS.get(ev.get("hk"), ev.get("hk")) == h and ALIAS.get(ev.get("ak"), ev.get("ak")) == a:
+            al = ALIAS if sport == "nhl" else {}      # hockey's codes only: the NBA board keeps ESPN's UTAH
+            if al.get(ev.get("hk"), ev.get("hk")) == h and al.get(ev.get("ak"), ev.get("ak")) == a:
                 return ev
         elif sport == "nfl":
             if (ev.get("h") or "").endswith(NFL_NICK.get(h, "?")) and (ev.get("a") or "").endswith(NFL_NICK.get(a, "?")):
@@ -621,24 +624,44 @@ def attach_props(sport, bd):
     f = ROOT / sport / "odds.json"
     if not f.exists():
         return 0
-    # (player, stat, k, kickoff) -> {"yes": {book: price}, "no": {book: price}, "ou": bool}
-    # A player can be priced for more than one upcoming game; each game stays separate and the next one is used.
+    # (player, stat, k, (kickoff, event)) -> {"yes": {book: price}, "no": {book: price}, "ou": bool}
+    # Each game stays separate; the boards read the one the player's game is linked to.
     now = datetime.now(timezone.utc)
     lines = {}
     events = json.loads(f.read_text()).get("events", [])
     evlinks = {str(ev.get("id")): {bk: u for bk, u in (ev.get("lk") or {}).items() if bk not in OFFSHORE} for ev in events}
-    # soccer: a player's prices come only from his own match. The board can hold two players with one name (two Joshua
-    # Kings, two Vitinhas) or a player's next two matches, so the name alone can't say which match a price belongs to.
+    # a player's prices come only from his own game. A board can hold two players with one name (two Joshua Kings, two
+    # Sebastian Ahos) or a player's next two matches, so the name alone can't say which game a price belongs to.
     game_of, in_game = {}, {}
+    for i, gm in enumerate(bd["games"]):
+        ev = find_event(sport, gm, events)
+        gm.pop("ev", None)
+        if ev:
+            gm["ev"] = str(ev.get("id"))
+            game_of[gm["ev"]] = i
     if sport == "soccer":
-        for i, gm in enumerate(bd["games"]):
-            ev = find_event(sport, gm, events)
-            gm.pop("ev", None)
-            if ev:
-                gm["ev"] = str(ev.get("id"))
-                game_of[gm["ev"]] = i
         for pl in bd["players"]:
             in_game.setdefault(pl["g"], {})[pname(pl["n"])] = pl["n"]
+    else:
+        at = {}
+        for i, gm in enumerate(bd["games"]):
+            at[gm.get("home")] = at[gm.get("away")] = i
+        for pl in bd["players"]:
+            if pl.get("team") in at:
+                in_game.setdefault(at[pl["team"]], {})[pname(pl["name"])] = pl["name"]
+    # a book event the team check missed: linked by its players instead, when one of our games that day clearly has them
+    for ev in events:
+        eid = str(ev.get("id"))
+        if eid in game_of:
+            continue
+        names = {pname(r[1] or r[0]) for rows in (ev.get("m") or {}).values() for r in rows if len(r) > 1}
+        free = [i for i in in_game if i not in game_of.values() and near_kickoff(sport, bd["games"][i], ev)]
+        best = max(free, key=lambda i: len(names & set(in_game[i])), default=None)
+        if best is not None and len(names & set(in_game[best])) >= 3:
+            gm = bd["games"][best]
+            gm["ev"] = eid
+            game_of[eid] = best
+            print(f"{sport}: linked {ev.get('a')} @ {ev.get('h')} by its players")
     alias = {}
     for ev in events:
         try:
@@ -648,7 +671,7 @@ def attach_props(sport, bd):
         if t < now - timedelta(hours=3):
             continue
         gi = game_of.get(str(ev.get("id")))
-        if sport == "soccer" and gi is None:
+        if gi is None:
             continue
         for mk, stat in PROP_STAT[sport].items():
             stat, kfix = stat if isinstance(stat, tuple) else (stat, None)   # "Yes" in a 2+ market means at least 2
@@ -656,15 +679,14 @@ def attach_props(sport, bd):
                 name, desc, point, prices = row[:4]
                 ids = row[4] if len(row) > 4 else {}
                 who = pname(desc or name)
-                if sport == "soccer":
-                    mine = in_game.get(gi, {})
-                    if who not in mine:
-                        if (gi, who) not in alias:
-                            hit = [k for k, full in mine.items() if same_player(full, desc or name)]
-                            alias[(gi, who)] = hit[0] if len(hit) == 1 else None
-                        if not alias[(gi, who)]:
-                            continue
-                        who = alias[(gi, who)]
+                mine = in_game.get(gi, {})
+                if who not in mine:      # another spelling of someone in this game, or nobody on our board
+                    if (gi, who) not in alias:
+                        hit = [k for k, full in mine.items() if same_player(full, desc or name)]
+                        alias[(gi, who)] = hit[0] if len(hit) == 1 else None
+                    if not alias[(gi, who)]:
+                        continue
+                    who = alias[(gi, who)]
                 if name in ("Over", "Under"):
                     if point is None:
                         continue
@@ -672,20 +694,14 @@ def attach_props(sport, bd):
                 else:
                     m = re.match(r"(\d+)\+", name or "")
                     k, side, ou = (int(m.group(1)) if m else kfix or 1), "no" if name == "No" else "yes", False
-                ln = lines.setdefault((who, stat, k, (t, str(ev.get("id"))) if sport == "soccer" else t), {"yes": {}, "no": {}, "ids": {}, "ou": False, "ev": ev.get("id")})
+                ln = lines.setdefault((who, stat, k, (t, str(ev.get("id")))), {"yes": {}, "no": {}, "ids": {}, "ou": False, "ev": ev.get("id")})
                 ln[side].update(prices)
                 if side == "yes":
                     ln["ids"].update(ids)
                 ln["ou"] = ln["ou"] or ou
     drop_bad_feeds(lines)
-    nxt = {}
-    for (who, stat, k, t) in lines:
-        if (who, stat, k) not in nxt or t < nxt[(who, stat, k)]:
-            nxt[(who, stat, k)] = t
     out = {}
     for (who, stat, k, t), ln in lines.items():
-        if t != nxt[(who, stat, k)] and sport != "soccer":
-            continue
         # exchanges leave junk resting orders on the far side (Novig unders at -49900): not a price anyone is offering
         ln["no"] = {bk: p for bk, p in ln["no"].items() if p > -1000}
         best = best_of(ln["yes"]) if ln["yes"] else None
