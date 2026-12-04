@@ -398,8 +398,9 @@ body{background:
   #app .board-head,#app .frow,#app .bar .bl{font-size:clamp(12px,.88vw,14.5px)}
   #app .pos{font-size:clamp(13px,.95vw,15px);padding:10px 0}
 }
-/* long names truncate; badges after them always stay visible */
-#app .pname{display:flex;align-items:center;min-width:0}
+/* names show in full; badges that don't fit beside them drop to the next line */
+#app .pname{display:flex;align-items:center;flex-wrap:wrap;row-gap:4px;min-width:0}
+#app .pname .pn{max-width:100%}
 #app .pname .pn.long{font-size:.86em;white-space:normal;line-height:1.15}
 #app .pname .pn{min-width:0;white-space:normal;line-height:1.15}
 #app .pname .pbadge,#app .pname .tdtag{flex:none}
