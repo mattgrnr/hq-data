@@ -2770,7 +2770,7 @@ window.hqLiveOpen=function(home,away){
 function sheet(){
   // the slip can drop a leg (its ✕, Clear, Undo) while this panel is up: every board and Total save the slip through plSave,
   // so redraw after each save and the ✓ follows the slip
-  if(!sheet.hooked&&typeof window.plSave==="function"){sheet.hooked=1;var ps=window.plSave;window.plSave=function(){var r=ps.apply(this,arguments);if(OPEN!=null)setTimeout(sheet,0);return r;};}
+  if(!sheet.hooked&&typeof window.plSave==="function"){sheet.hooked=1;var ps=window.plSave;window.plSave=function(){var r=ps.apply(this,arguments);setTimeout(function(){if(OPEN!=null)sheet();cards();},0);return r;};}
   var s=document.getElementById("hql-sheet");
   if(OPEN==null){if(s)s.remove();document.body.style.overflow="";return;}
   var e=EV.filter(function(x){return x.id===OPEN;})[0];
