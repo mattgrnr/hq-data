@@ -487,7 +487,7 @@ body{padding-bottom:84px}
 #app .tp-bk em{font-style:normal;font-size:11px}
 #app .tp-bk .pl-add{transform:scale(.85);transform-origin:left center;margin:0}
 /* live line */
-#app .bk.lv{display:flex;align-items:flex-start;column-gap:6px} #app .bk.lv .g-tag{flex:none} #app .bk.lv .lv-tx{min-width:0;display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:4px} #app .bk.lv .lv-chip{white-space:nowrap;font-size:11.5px;font-weight:600;line-height:1;padding:4px 7px;border-radius:5px;color:var(--faint);background:rgba(255,255,255,.06)} #app .bk.lv .lv-chip.hit{color:#4ade80;background:rgba(74,222,128,.12)} #app .bk.lv .lv-chip.miss{opacity:.75}
+#app .bk.lv{display:flex;align-items:flex-start;column-gap:6px} #app .bk.lv .g-tag{flex:none} #app .bk.lv .lv-tx{min-width:0;display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:4px} #app .bk.lv .lv-chip{white-space:nowrap;font-size:11px;font-weight:700;line-height:1;padding:3px 6px;border-radius:5px;color:var(--faint);background:rgba(255,255,255,.06)} #app .bk.lv .lv-chip.hit{color:#4ade80;background:rgba(74,222,128,.12)} #app .bk.lv .lv-chip.miss{color:#f87171;background:rgba(248,113,113,.12)} #app .bk.lv .lv-chip.void{color:var(--ink);background:rgba(255,255,255,.1);letter-spacing:.04em} #app .bk.lv .lv-tx.void .lv-v{text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.55}
 #app .bk.lv .lv-v b{color:var(--ink);font-weight:700}
 #app .bk.lv .lv-v.hit,#app .bk.lv .lv-v.hit b{color:#4ade80}
 #app .bk.lv .lv-v.miss{opacity:.7}
