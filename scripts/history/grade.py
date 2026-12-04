@@ -141,6 +141,23 @@ def nfl_actuals(slate, cache={}):
                 "TD": n(r["rushing_tds"]) + n(r["receiving_tds"]), "CYD": n(r["receiving_yards"]),
                 "RYD": n(r["rushing_yards"]), "REC": n(r["receptions"]), "PYD": n(r["passing_yards"]),
                 "PTD": n(r["passing_tds"])}
+    # the stats file only lists players who recorded a stat, so a receiver who played every snap and caught nothing is
+    # missing from it: snap counts say who actually played, and anyone with a snap is graded, at 0 where he had no stats
+    if ("snaps", season) not in cache:
+        if "pfr" not in cache:
+            cache["pfr"] = {r["pfr_id"]: r["gsis_id"] for r in csv.DictReader(io.StringIO(get(f"{NFLV}/players/players.csv").decode("utf-8")))
+                            if r.get("pfr_id") and r.get("gsis_id")}
+        try:
+            snaps = list(csv.DictReader(io.StringIO(get(f"{NFLV}/snap_counts/snap_counts_{season}.csv").decode("utf-8"))))
+        except Exception:
+            snaps = []
+        cache[("snaps", season)] = snaps
+    zero = {"TD": 0.0, "CYD": 0.0, "RYD": 0.0, "REC": 0.0, "PYD": 0.0, "PTD": 0.0}
+    for r in cache[("snaps", season)]:
+        if r.get("game_type") == "REG" and int(r["week"]) == int(week) and n(r["offense_snaps"]) + n(r["defense_snaps"]) + n(r["st_snaps"]) > 0:
+            gid = cache["pfr"].get(r["pfr_player_id"])
+            if gid and r["team"] in by_team and gid not in by_team[r["team"]]:
+                by_team[r["team"]][gid] = dict(zero)
     out = {}
     for k in slate["games"]:
         away, home = k.split("@")
