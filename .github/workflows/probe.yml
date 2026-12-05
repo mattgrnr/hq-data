@@ -9,21 +9,9 @@ jobs:
         with: { ref: probe/sec }
       - run: |
           mkdir -p /tmp/feeds; cd /tmp/feeds
-          E=https://site.api.espn.com/apis/site/v2/sports
-          for s in basketball/nba hockey/nhl football/nfl soccer/all; do n=$(echo $s|tr / -); curl -s -m 30 "$E/$s/scoreboard" > sb-$n.json; done
-          curl -s -m 30 "$E/soccer/all/scoreboard?dates=20261204" > sb-soccer-day.json
-          python3 - <<"P"
-          import json,subprocess
-          E="https://site.api.espn.com/apis/site/v2/sports/"
-          for f,s in [("basketball-nba","basketball/nba"),("hockey-nhl","hockey/nhl"),("football-nfl","football/nfl"),("soccer-day","soccer/all")]:
-              d=json.load(open(f"sb-{f}.json")); ev=d.get("events",[])
-              pick=[e for e in ev if e["status"]["type"]["state"]=="in"] or [e for e in ev if e["status"]["type"]["state"]=="post"]
-              if not pick and f=="football-nfl":
-                  pick=[e for e in ev if e["status"]["type"]["state"]=="post"]
-              open(f"ids-{f}.txt","w").write("\n".join(e["id"]+" "+e["name"]+" "+e["status"]["type"]["state"] for e in ev))
-              if pick: subprocess.run(["curl","-s","-m","30",E+s+"/summary?event="+pick[0]["id"],"-o",f"sum-{f}.json"])
-          P
-          for k in basketball_nba hockey_nhl; do curl -s -m 30 "https://api.prop-line.com/v1/sports/$k/odds?apiKey=$PROPLINE_KEY&markets=h2h,spreads,totals,player_points,player_rebounds,player_assists,player_threes,player_goals,player_shots_on_goal&includeLinks=true&includeBookIds=true" > pl-$k.json; done
+          for s in nba nhl; do curl -s -m 60 "https://total-hq.com/live/$s" > $s.json; sleep 1; done
+          sleep 30
+          for s in nba nhl; do curl -s -m 60 "https://total-hq.com/live/$s" > $s-2.json; done
         env:
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
       - run: |
