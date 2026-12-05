@@ -1,0 +1,21 @@
+name: Yesterday's results
+on:
+  schedule:
+    - cron: "47 14 * * *"   # daily, 8:47 AM Central: every sport has graded last night by then
+    - cron: "47 17 * * *"   # backup
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: proof, cancel-in-progress: false }
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 800 }
+      - run: python3 scripts/history/proof.py
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add proof/
+          git diff --cached --quiet && exit 0
+          git commit -m "Yesterday's results"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && exit 0; sleep 10; done
