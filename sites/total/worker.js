@@ -656,7 +656,7 @@ async function slate(env, request) {
   }));
   const origin = request ? request.headers.get("Origin") || "" : "";      // the sport sites read it for their Games tab scores
   const cors = HQ_REF.test(origin + "/") ? { "Access-Control-Allow-Origin": origin, "Vary": "Origin" } : {};
-  return new Response(JSON.stringify(out), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=60", ...cors } });
+  return new Response(JSON.stringify(out), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=20", ...cors } });
 }
 
 // live and final scores for games under way, from the same sources bet tracking uses;
@@ -673,7 +673,7 @@ async function scores(key, list, now, env) {
     }));
   } else if (key === "nfl") {
     try {
-      const d = await (await fetch("https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard", { cf: { cacheTtl: 30, cacheEverything: true } })).json();
+      const d = await (await fetch("https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard", { cf: { cacheTtl: 15, cacheEverything: true } })).json();
       for (const ev of d.events || []) {
         const c = (ev.competitions || [])[0] || {}, team = w => (c.competitors || []).find(x => x.homeAway === w) || {};
         const g = started.find(x => (NFL_ESPN[x.h] || x.h) === (team("home").team || {}).abbreviation && (NFL_ESPN[x.a] || x.a) === (team("away").team || {}).abbreviation);
