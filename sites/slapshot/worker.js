@@ -2188,7 +2188,7 @@ function render(banner){
   h += '<div class="controls">'
     + '<div class="ctrl srch"><label>Search</label><input id="f-q" type="text" autocapitalize="none" autocorrect="off" placeholder="player, team, or game…" value="'+esc(F.q)+'"><span id="f-qx" class="qx">✕</span></div>'
     + '<div class="ctrl"><label>Day</label><select id="f-day">'+[0,1].map(d=>'<option value="'+d+'"'+(DAYSEL===d?" selected":"")+'>'+dayName(d)+'</option>').join("")+'</select></div>'
-    + '<div class="ctrl"><label>Game</label><select id="f-game"><option value="all">All games</option>'
+    + '<div class="ctrl"><label>Game</label><select id="f-game"><option value="all">All</option>'
     + GAMES.map(g=>'<option value="'+g.id+'"'+(F.game===g.id?" selected":"")+'>'+esc(g.short)+'</option>').join("")+'</select></div>'
     + '<div class="ctrl"><label>Position</label><select id="f-pos">'
     + [["ALL","All"],["C","Centers"],["W","Wingers"],["D","Defense"]].map(o=>'<option value="'+o[0]+'"'+(F.pos===o[0]?" selected":"")+'>'+o[1]+'</option>').join("")+'</select></div>'
