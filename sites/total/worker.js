@@ -2375,6 +2375,7 @@ body{background:radial-gradient(1300px 680px at 50% -18%,rgba(237,234,227,.075),
   color:var(--paper);font-family:'Space Grotesk',system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
 .wrap{max-width:440px;margin:0 auto;padding:44px 20px 40px}
 .wide{max-width:760px}
+@media (min-width:1050px){.wide{max-width:1040px}.adm2{display:grid;grid-template-columns:1fr 1fr;column-gap:40px;align-items:start}}
 a{color:inherit}
 h1{font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:clamp(52px,15vw,76px);line-height:.9;letter-spacing:.005em}
 h1 span{color:var(--hq)}
@@ -2834,14 +2835,15 @@ function hqaAccountPage(me, note, error, open, view) {
 .danger{margin-top:12px;padding:14px;border:1px solid rgba(255,77,61,.35);border-radius:12px;background:rgba(255,77,61,.08);font-size:14px;line-height:1.45}
 .danger .row{display:flex;gap:10px;margin-top:12px}.danger .row .btn{min-height:44px;font-size:15px}
 @media (prefers-reduced-motion:reduce){.set summary i{transition:none}}
-@media (min-width:1050px){main.wrap:has(.acct-g){max-width:1040px;padding-top:56px}.acct-g{column-count:2;column-gap:18px}.acct-g>.set{break-inside:avoid;margin:0 0 18px;display:block}.acct-g>.set:first-child{margin-top:0}main.wrap:has(.acct-g) h1{margin-bottom:28px}}
+.acct-c{display:contents}
+@media (min-width:1050px){main.wrap:has(.acct-g){max-width:1040px;padding-top:56px}.acct-g{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;align-items:start}.acct-c{display:block}.acct-c>.set{margin:0 0 18px;display:block}main.wrap:has(.acct-g) h1{margin-bottom:28px}}
 </style>
 <div class="top"><a href="/">← Total HQ</a><span style="display:flex;align-items:center;gap:14px">${me.admin ? `<a href="/admin">Admin Dashboard</a>` : ""}${hqaMeButton(me)}</span></div>
 <script>addEventListener("DOMContentLoaded",function(){ var d=location.hash&&document.getElementById(location.hash.slice(1)); if(d&&d.tagName==="DETAILS") d.open=true; });</script>
 ${S ? `<h1>YOUR <span>PREFERENCES</span></h1>` : `<h1>YOUR <span>ACCOUNT</span></h1>`}
 ${note ? `<p class="note ok">${hqaEsc(note)}</p>` : ""}
 ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
-<div class="acct-g">${card("profile", "Profile", sub(name || null, me.username ? "@" + me.username : "Pick a username"), `
+<div class="acct-g"><div class="acct-c">${card("profile", "Profile", sub(name || null, me.username ? "@" + me.username : "Pick a username"), `
 <dl class="me"><dt>Email</dt><dd>${hqaEsc(me.email)}</dd><dt>Member since</dt><dd>${day(me.created_at)}</dd></dl>
 <form method="post" action="/account/profile" id="profilef">
   ${hqpFields({ first: me.first_name, last: me.last_name, username: me.username }, me, true)}
@@ -2888,7 +2890,7 @@ ${card("betting", "Betting", sub((p.books || []).length ? p.books.map(k => HQA_B
 ${card("plan", "Subscription", sub(plan), `
 <dl class="me"><dt>Plan</dt><dd>${hqaEsc(plan)}</dd><dt>Member since</dt><dd>${day(me.created_at)}</dd></dl>
 <p class="lede" style="margin:8px 0 0;font-size:14px">Plan changes and billing will live here.</p>`)}
-${card("notify", "Notifications", sub(me.opt_in ? "Update emails on" : "Update emails off"), `
+${S ? `</div><div class="acct-c">` : ""}${card("notify", "Notifications", sub(me.opt_in ? "Update emails on" : "Update emails off"), `
 <p class="lede" style="margin:14px 0 4px;font-size:14px">Occasional emails when something big lands on HQ. Never more than that.</p>
 <p class="fine" style="margin:0 0 10px">Push alerts on your phone are coming with the HQ app.</p>
 <form method="post" action="/account/updates"><input type="hidden" name="on" value="${me.opt_in ? "0" : "1"}">
@@ -2925,12 +2927,12 @@ ${me.email_ok ? "" : `<p class="note" style="margin:14px 0 4px">Your email isn't
 <form method="post" action="/logout"><button class="btn" type="submit">Sign out everywhere</button></form>
 ${me.admin ? "" : `<p class="fine" style="margin:18px 0 0;text-align:center"><a href="/account/delete" style="color:var(--dim)">Delete account</a></p>`}
 `)}
-${S ? "" : `<a class="set lk" href="/account/settings"><span class="st">Preferences</span><span class="ss">Theme, language, time zone, your books and notifications</span><i aria-hidden="true"></i></a>`}
+${S ? "" : `</div><div class="acct-c"><a class="set lk" href="/account/settings"><span class="st">Preferences</span><span class="ss">Theme, language, time zone, your books and notifications</span><i aria-hidden="true"></i></a>`}
 ${card("help", "Help", sub("Contact support", "How HQ works"), `
 <p class="lede" style="margin:14px 0 6px;font-size:14px">Something not working, or a question about your membership? We reply by email.</p>
 <a class="btn" href="/support">Contact support</a>
 <a class="btn quiet" href="/guide">See how HQ works</a>
-`)}</div>`);
+`)}</div></div>`);
 }
 // "GMT-6" for a zone, right now
 function hqaOffset(z) {
@@ -3156,14 +3158,14 @@ async function hqaAdmin(request, env, url) {
   <div class="stat"><b>${n(opt)}</b><span>want updates</span></div>
 </div>
 <p class="lede" style="margin-top:14px">Signed up with Apple ${how.apple || 0} · Google ${how.google || 0} · password ${how.password || 0} · invited ${(how.invite || 0) + (how.email || 0)}</p>
-<h2>By site</h2>
+<div class="adm2"><div><h2>By site</h2>
 <table><thead><tr><th>Site</th><th>Today</th><th>Last 7 days</th></tr></thead><tbody>
 ${HQA_SITES.map(s => `<tr><td>${name[s]}</td><td>${(st[s] || {}).today || 0}</td><td>${(st[s] || {}).week || 0}</td></tr>`).join("")}
-</tbody></table>
-<h2>Last 14 days</h2>
+</tbody></table></div>
+<div><h2>Last 14 days</h2>
 <table><thead><tr><th>Day</th><th>New accounts</th><th>Active people</th></tr></thead><tbody>
 ${days.map(d => `<tr><td>${new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })}</td><td>${(su[d] || {}).n || 0}</td><td>${(da[d] || {}).n || 0}</td></tr>`).join("")}
-</tbody></table>
+</tbody></table></div></div>
 <h2>Finish setup</h2>
 <p class="lede" style="margin:0 0 6px">${n(nosetup)} of ${n(tot)} members still need a first and last name and a username. They're asked for both the next time they open a board.</p>
 <p class="lede" style="margin:0">${n(tomail) ? "A reminder email goes out by itself a day and a half after this launch, once to each of the " + n(tomail) + " who still haven't finished." : "Everyone who needed the reminder email has had it."}</p>
@@ -4869,6 +4871,7 @@ function hqgBoard(g, posts, week) {
 const HQG_CSS = `<style>
 .gtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:13px;color:var(--mute)}
 .gtop a{text-decoration:none}.gtop a:hover{color:var(--paper)}
+@media (min-width:1050px){main.wrap:has(.gh){max-width:760px}}
 .gh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
 .gh h1{font-size:clamp(44px,13vw,64px)}
 .gsub{color:var(--mute);font-size:14px;margin-top:6px}
@@ -4933,18 +4936,19 @@ function hqgDefaultName(me) {
 function hqgListPage(me, groups, note, error) {
   return hqgShell("Groups", `${hqgTop("/", "Total HQ")}
 <h1>YOUR <span>GROUPS</span></h1>
-<p class="lede">Post a betslip to your crew, tail theirs in one tap, and see who’s up this week. Each group keeps its own leaderboard.</p>
+<div class="gg"><div><p class="lede">Post a betslip to your crew, tail theirs in one tap, and see who’s up this week. Each group keeps its own leaderboard.</p>
 ${note ? `<p class="note ok">${hqaEsc(note)}</p>` : ""}${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
 ${groups.length ? groups.map(g => `<a class="card row" href="/groups/${g.id}"><div><b>${hqaEsc(g.name.toUpperCase())}</b><div class="gsub">${g.n} member${g.n === 1 ? "" : "s"}</div></div>${g.owner_id === me.id ? `<span class="tag">OWNER</span>` : ""}</a>`).join("")
-  : `<div class="empty">You’re not in a group yet. Start one below and send your friends the invite link, or ask a friend for theirs.</div>`}
-<h2>Start a group</h2>
+  : `<div class="empty">You’re not in a group yet. Start one and send your friends the invite link, or ask a friend for theirs.</div>`}</div>
+<div class="gs"><h2>Start a group</h2>
 <form method="post" action="/groups/new">
   <label class="f" for="gname">Group name</label>
   <input id="gname" type="text" name="name" maxlength="30" required>
   <input type="hidden" name="you" value="${hqaEsc(hqgDefaultName(me))}">
   <button class="btn go" type="submit">Start group</button>
 </form>
-<p class="fine">You’ll own it: only you can invite people, remove members or reset the invite link. Members only ever see the names people choose, never real names or emails.</p>`, me);
+<p class="fine">You’ll own it: only you can invite people, remove members or reset the invite link. Members only ever see the names people choose, never real names or emails.</p></div></div>
+<style>@media (min-width:1050px){main.wrap:has(.gg){max-width:1040px;padding-top:56px}.gg{display:grid;grid-template-columns:1fr 1fr;column-gap:56px;align-items:start}.gs{border:1px solid var(--rule);border-radius:14px;background:var(--lift);padding:4px 22px 18px;margin-top:6px}.gs h2{margin-top:16px}}</style>`, me);
 }
 
 function hqgLegs(legs, res) {

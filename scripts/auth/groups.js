@@ -183,6 +183,7 @@ function hqgBoard(g, posts, week) {
 const HQG_CSS = `<style>
 .gtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:13px;color:var(--mute)}
 .gtop a{text-decoration:none}.gtop a:hover{color:var(--paper)}
+@media (min-width:1050px){main.wrap:has(.gh){max-width:760px}}
 .gh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
 .gh h1{font-size:clamp(44px,13vw,64px)}
 .gsub{color:var(--mute);font-size:14px;margin-top:6px}
@@ -247,18 +248,19 @@ function hqgDefaultName(me) {
 function hqgListPage(me, groups, note, error) {
   return hqgShell("Groups", `${hqgTop("/", "Total HQ")}
 <h1>YOUR <span>GROUPS</span></h1>
-<p class="lede">Post a betslip to your crew, tail theirs in one tap, and see who’s up this week. Each group keeps its own leaderboard.</p>
+<div class="gg"><div><p class="lede">Post a betslip to your crew, tail theirs in one tap, and see who’s up this week. Each group keeps its own leaderboard.</p>
 ${note ? `<p class="note ok">${hqaEsc(note)}</p>` : ""}${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
 ${groups.length ? groups.map(g => `<a class="card row" href="/groups/${g.id}"><div><b>${hqaEsc(g.name.toUpperCase())}</b><div class="gsub">${g.n} member${g.n === 1 ? "" : "s"}</div></div>${g.owner_id === me.id ? `<span class="tag">OWNER</span>` : ""}</a>`).join("")
-  : `<div class="empty">You’re not in a group yet. Start one below and send your friends the invite link, or ask a friend for theirs.</div>`}
-<h2>Start a group</h2>
+  : `<div class="empty">You’re not in a group yet. Start one and send your friends the invite link, or ask a friend for theirs.</div>`}</div>
+<div class="gs"><h2>Start a group</h2>
 <form method="post" action="/groups/new">
   <label class="f" for="gname">Group name</label>
   <input id="gname" type="text" name="name" maxlength="30" required>
   <input type="hidden" name="you" value="${hqaEsc(hqgDefaultName(me))}">
   <button class="btn go" type="submit">Start group</button>
 </form>
-<p class="fine">You’ll own it: only you can invite people, remove members or reset the invite link. Members only ever see the names people choose, never real names or emails.</p>`, me);
+<p class="fine">You’ll own it: only you can invite people, remove members or reset the invite link. Members only ever see the names people choose, never real names or emails.</p></div></div>
+<style>@media (min-width:1050px){main.wrap:has(.gg){max-width:1040px;padding-top:56px}.gg{display:grid;grid-template-columns:1fr 1fr;column-gap:56px;align-items:start}.gs{border:1px solid var(--rule);border-radius:14px;background:var(--lift);padding:4px 22px 18px;margin-top:6px}.gs h2{margin-top:16px}}</style>`, me);
 }
 
 function hqgLegs(legs, res) {
