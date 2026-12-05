@@ -687,7 +687,7 @@ async function scores(key, list, now, env) {
     const leagues = [...new Set(started.map(g => SOC_FEED[g.lg]).filter(Boolean))];
     const feed = (await Promise.all(leagues.map(async sk => {
       try {
-        const r = await fetch("https://api.prop-line.com/v1/sports/" + sk + "/scores?daysFrom=1&apiKey=" + encodeURIComponent(env.PROPLINE_KEY), { cf: { cacheTtl: 20, cacheEverything: true } });
+        const r = await fetch("https://api.prop-line.com/v1/sports/" + sk + "/scores?daysFrom=1&apiKey=" + encodeURIComponent(env.PROPLINE_KEY), { cf: { cacheTtl: 60, cacheEverything: true } });
         return r.ok ? await r.json() : [];
       } catch (e) { return []; }
     }))).flat();
