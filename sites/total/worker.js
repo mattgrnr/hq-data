@@ -2476,11 +2476,11 @@ async function hqaLanding(url) {
   const rows = (pf ? pf.hits.slice(0, 5) : []).map(l => `<div class="tz"><div><b>${hqaEsc(l.l)}</b><span>${hqaEsc(l.s)} · ${hqaEsc(l.g || "")}${l.o != null ? ` · HQ ${pct(l.o)} vs book ${pct(l.k)}` : ""}</span></div><div class="tz-p">${px(l.p)}<em>${hqaEsc(l.b)}</em><i>Hit</i></div></div>`).join("");
   const page = hqaLogin(url, "/");
   const html = await page.text();
-  const tiles = `<div class="tz-b">${[["Slapshot HQ","NHL"],["Slam HQ","NBA"],["Futbol HQ","Soccer"],["Touchdown HQ","NFL"],["Moonshot HQ","MLB"]].map(([n, l]) => `<span><b>${n}</b><small>${l}</small></span>`).join("")}</div>`;
+  const tiles = `<div class="tz-b">${[["Slapshot HQ","NHL"],["Slam HQ","NBA"],["Futbol HQ","Soccer"],["Touchdown HQ","NFL"],["Moonshot HQ","MLB"]].map(([n]) => `<span>${n}</span>`).join("")}</div>`;
   const taste = `<section class="taste" aria-label="A look at today's board">
 ${pf ? `<div class="tz-h">${day}’s biggest edges</div><div class="tz-s">${pf.hit} of ${pf.n} hit</div>` : ""}
 <div class="tz-l" aria-hidden="true">${rows || ""}</div>
-<div class="tz-b">${[["Slapshot HQ","NHL"],["Slam HQ","NBA"],["Futbol HQ","Soccer"],["Touchdown HQ","NFL"],["Moonshot HQ","MLB"]].map(([n, l]) => `<span><b>${n}</b><small>${l}</small></span>`).join("")}</div></section>`;
+<div class="tz-b">${[["Slapshot HQ","NHL"],["Slam HQ","NBA"],["Futbol HQ","Soccer"],["Touchdown HQ","NFL"],["Moonshot HQ","MLB"]].map(([n]) => `<span>${n}</span>`).join("")}</div></section>`;
   const css = `<style>.wrap.land{max-width:1100px}.wrap.land>h1{margin-bottom:26px}.land-g{display:grid;gap:26px}
 .tz-h{font:700 26px/1.05 'Big Shoulders Display',sans-serif}.tz-s{font-size:13px;color:var(--mute);margin:4px 0 10px}
 .taste .tz-b{display:none}.land-side{display:none}.tz-cta .btn{margin-top:10px}.tz-l .tz:nth-child(n+4){display:none}.tz-l{pointer-events:none;user-select:none;-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent);mask-image:linear-gradient(180deg,#000 62%,transparent)}
@@ -2489,9 +2489,9 @@ ${pf ? `<div class="tz-h">${day}’s biggest edges</div><div class="tz-s">${pf.h
 .tz-p{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.tz-p em{display:block;font-style:normal;font-weight:400;font-size:11px;color:var(--mute)}
 .tz-p i{display:inline-block;margin-top:4px;font-style:normal;font-size:12px;padding:2px 7px;border-radius:6px;background:var(--open);color:#0c1a10}
 .tz-n{margin:8px 0 0;font-size:13.5px;color:var(--mute)}
-.tz-b{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:22px}.tz-b span{padding:10px 12px;border:1px solid var(--rule);border-radius:12px;background:var(--lift)}.tz-b b{display:block;font:700 18px/1 'Big Shoulders Display',sans-serif}.tz-b small{display:block;margin-top:4px;font-size:11.5px;letter-spacing:.08em;color:var(--mute)}
+.tz-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.tz-b span{font:700 17px 'Big Shoulders Display',sans-serif;padding:6px 12px;border:1px solid var(--rule);border-radius:999px;color:var(--mute)}
 @media (min-width:900px){.wrap.land{padding-top:64px}.land-g{grid-template-columns:1fr 1.2fr;gap:64px;align-items:start}.land-side{order:-1}.land-g{align-items:stretch}.land-side,.taste{padding:26px;border:1px solid var(--rule);border-radius:18px;background:var(--lift)}.taste{display:flex;flex-direction:column}.tz-b{margin-top:auto;padding-top:22px}
-.tz-l{-webkit-mask-image:none;mask-image:none}.tz-l .tz:nth-child(n+4){display:grid}.taste .tz-b{display:grid}.tz-m,.tz-cta{display:none!important}.land-side{display:block}}
+.tz-l{-webkit-mask-image:none;mask-image:none}.tz-l .tz:nth-child(n+4){display:grid}.taste .tz-b{display:flex}.tz-m,.tz-cta{display:none!important}.land-side{display:block}}
 html[data-hqt=light] .tz-p i{background:#0B7A5C;color:#fff}</style>`;
   const m = /<main class="wrap">([\s\S]*)<\/main>/.exec(html);
   if (!m) return hqaHtml(html);
