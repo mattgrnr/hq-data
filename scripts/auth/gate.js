@@ -239,30 +239,41 @@ if(b){var s=JSON.parse(ls.getItem(k)||"{}");if(Array.isArray(s))s={u:0,legs:s};i
 var last=JSON.stringify(b||[]);Storage.prototype.setItem=function(key,v){set.apply(this,arguments);if(key!==k)return;try{var m=JSON.stringify(JSON.parse(v).my||[]);
 if(m!==last){last=m;fetch("/auth/prefs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({books:JSON.parse(m)})});}}catch(e){}};}catch(e){}})();</script>`;
   // the badge sits at the end of each site's top bar; boards redraw that bar, so it's put back whenever it goes missing
-  const tail = `<style>.hq-me{display:inline-flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;border-radius:50%;background:var(--paper,#EDEAE3);color:var(--void,#08090C);
-font:700 15px/1 system-ui,sans-serif;text-decoration:none;margin-left:8px;align-self:center}.hq-me{overflow:hidden}@media (max-width:420px){.hero .hq-me{width:32px;height:32px;margin-left:2px}.hero .hq-gear svg{width:17px;height:17px}.hero #btn-results{font-size:12px!important;padding-left:9px!important;padding-right:9px!important;letter-spacing:0!important}}.hq-me img{width:100%;height:100%;object-fit:cover;display:block}.hq-me:focus-visible{outline:2px solid #EDEAE3;outline-offset:2px}</style>
-<script>(function(){function put(){if(document.querySelector(".hq-me:not(.hq-gear)"))return;var a=document.createElement("a");a.className="hq-me";a.href=HQ_ME.a;if(HQ_ME.ph){var im=document.createElement("img");im.src=HQ_ME.ph;im.alt="";a.appendChild(im);}else a.textContent=HQ_ME.n;a.title="Your account";a.setAttribute("aria-label","Your account");
-place(a);if(!a.parentNode)return;
-// the gear sits just before the picture: Settings, then Account
-var g=document.createElement("a");g.className="hq-me hq-gear";g.href=HQ_ME.a.split("/account")[0]+"/account/settings";g.title="Settings";g.setAttribute("aria-label","Settings");
-g.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
-if(a.style.marginLeft==="0px"||a.style.marginLeft==="0")g.style.marginLeft="0";
-if(a.style.position==="absolute"){g.style.position="absolute";g.style.right="42px";g.style.top=a.style.top;}
-a.insertAdjacentElement("beforebegin",g);}
-function place(a){var t=document.querySelector('#btn-refresh[aria-label="Refresh"]')||document.querySelector(".hero #btn-results");if(t){t.insertAdjacentElement("afterend",a);return;}
+  const tail = `<style>.hq-me{display:inline-flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;border-radius:50%;background:#EDEAE3;color:#08090C;
+font:700 15px/1 system-ui,sans-serif;text-decoration:none;margin-left:8px;align-self:center}.hq-me{overflow:hidden}.hq-me img{width:100%;height:100%;object-fit:cover;display:block}.hq-me:focus-visible{outline:2px solid #EDEAE3;outline-offset:2px}</style>
+<script>(function(){function put(){if(document.querySelector(".hq-me"))return;var a=document.createElement("a");a.className="hq-me";a.href=HQ_ME.a;if(HQ_ME.ph){var im=document.createElement("img");im.src=HQ_ME.ph;im.alt="";a.appendChild(im);}else a.textContent=HQ_ME.n;a.title="Your account";a.setAttribute("aria-label","Your account");
+var t=document.querySelector('#btn-refresh[aria-label="Refresh"]')||document.querySelector(".hero #btn-results");if(t){t.insertAdjacentElement("afterend",a);return;}
 var r=document.querySelector("[data-hqme]");if(r){a.style.marginLeft="0";r.appendChild(a);return;}
 var nb=document.querySelector(".hero .navbar");if(nb){nb.appendChild(a);return;}
 var h=document.querySelector("header h1");if(!h)return;h.parentNode.style.position="relative";a.style.position="absolute";a.style.right="0";
 a.style.top=(h.offsetTop+h.offsetHeight/2-17)+"px";h.insertAdjacentElement("afterend",a);}
 put();new MutationObserver(put).observe(document.body,{childList:true,subtree:true});
-})();</script>
-`;
+// tapping the picture opens a small menu: switch theme in one tap, or go to the account
+var T=[["slate","Slate"],["black","Black"],["light","Light"],["auto","Match my phone"]];
+function cur(){var m=/(?:^|; )hq_t=([a-z]*)/.exec(document.cookie);return (m&&m[1])||HQ_ME.p.theme||"slate";}
+function close(){var m=document.getElementById("hq-mm");if(m)m.remove();}
+document.addEventListener("click",function(ev){var a=ev.target.closest&&ev.target.closest(".hq-me");var m=document.getElementById("hq-mm");
+  if(m&&!a&&!ev.target.closest("#hq-mm")){close();return;}if(!a)return;ev.preventDefault();if(m){close();return;}
+  m=document.createElement("div");m.id="hq-mm";m.setAttribute("role","menu");var c=cur();
+  m.innerHTML='<p>Theme</p><div class="hq-mt">'+T.map(function(x){return '<button type="button" data-t="'+x[0]+'"'+(x[0]===c?' class="on" aria-pressed="true"':' aria-pressed="false"')+'>'+x[1]+'</button>';}).join("")+'</div><a href="'+HQ_ME.a+'">Your account</a>';
+  document.body.appendChild(m);var r=a.getBoundingClientRect();m.style.top=(r.bottom+8+scrollY)+"px";m.style.right=Math.max(12,innerWidth-r.right)+"px";
+  m.addEventListener("click",function(e){var b=e.target.closest("button[data-t]");if(!b)return;var v=b.dataset.t;if(window.HQ_THEME)HQ_THEME(v);
+    [].forEach.call(m.querySelectorAll("button[data-t]"),function(x){x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b);});
+    fetch("/auth/prefs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({theme:v})});
+    try{localStorage.setItem("hq.thn","1");}catch(e){}var n=document.getElementById("hq-thn");if(n)n.remove();});
+});})();</script>
+<style>#hq-mm{position:absolute;z-index:9995;width:250px;padding:12px;border-radius:14px;background:#161b22;border:1px solid rgba(255,255,255,.12);box-shadow:0 14px 34px rgba(0,0,0,.5);color:#e6edf3;font:500 14px/1.3 system-ui,sans-serif}
+#hq-mm p{margin:0 0 8px;font-size:12px;color:#8b949e}#hq-mm .hq-mt{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#hq-mm button{min-height:38px;padding:0 6px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:none;color:inherit;font:600 12.5px/1.15 system-ui,sans-serif;cursor:pointer}
+#hq-mm button.on{background:#e6edf3;color:#0f141b;border-color:#e6edf3}#hq-mm a{display:block;margin-top:10px;padding:10px 2px 2px;border-top:1px solid rgba(255,255,255,.1);color:inherit;font-weight:600;text-decoration:none}
+html[data-hqt=black] #hq-mm{background:#111317}html[data-hqt=light] #hq-mm{background:#F6F8FB;color:#18202B;border-color:#CDD5DF;box-shadow:0 14px 34px rgba(24,32,43,.18)}
+html[data-hqt=light] #hq-mm p{color:#5A6574}html[data-hqt=light] #hq-mm button{border-color:#CDD5DF}html[data-hqt=light] #hq-mm button.on{background:#18202B;color:#F6F8FB;border-color:#18202B}html[data-hqt=light] #hq-mm a{border-color:#CDD5DF}</style>`;
   // once per device, members who haven't picked a theme hear that they can
   const note = p.theme ? "" : `<style>#hq-thn{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9000;max-width:420px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-radius:14px;background:#EDEAE3;color:#08090C;font:500 14px/1.35 system-ui,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.45)}
 #hq-thn p{margin:0;flex:1}#hq-thn a{flex:none;font-weight:700;color:#08090C}#hq-thn button{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:rgba(0,0,0,.08);color:#08090C;font-size:15px;cursor:pointer}
 html[data-hqt=light] #hq-thn{background:#18202B;color:#F6F8FB}html[data-hqt=light] #hq-thn a,html[data-hqt=light] #hq-thn button{color:#F6F8FB}html[data-hqt=light] #hq-thn button{background:rgba(255,255,255,.12)}</style>
 <script>(function(){try{if(localStorage.getItem("hq.thn"))return;}catch(e){return;}var d=document.createElement("div");d.id="hq-thn";d.setAttribute("role","status");
-d.innerHTML='<p>New: pick your theme, Slate, Black, Light or Match my phone.</p><a href="'+HQ_ME.a.split("/account")[0]+'/account/settings#theme">Choose</a><button type="button" aria-label="Close">✕</button>';
+d.innerHTML='<p>New: pick your theme, Slate, Black, Light or Match my phone.</p><a href="'+HQ_ME.a+'#theme">Choose</a><button type="button" aria-label="Close">✕</button>';
 function done(){try{localStorage.setItem("hq.thn","1");}catch(e){}d.remove();}d.querySelector("button").onclick=done;d.querySelector("a").addEventListener("click",done);
 setTimeout(function(){document.body.appendChild(d);},1200);})();</script>`;
   let html = await res.text();

@@ -471,19 +471,16 @@ function hqaThemePick(cur, submit) {
 <div class="thp" role="radiogroup" aria-label="Theme">${HQA_THEMES.map(([k, v], i) => `<input type="radio" id="th${i}" name="theme" value="${k}"${cur === k ? " checked" : ""} onchange="${submit ? "this.form.submit()" : `document.documentElement.setAttribute('data-hqt',this.value==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'slate'):this.value)`}">
 <label for="th${i}"><span class="sw" aria-hidden="true">${sw[k].map(c => `<i style="background:${c}"><b style="background:${c === "#E8ECF1" ? "#CDD5DF" : "rgba(255,255,255,.16)"}"></b><b style="background:${c === "#E8ECF1" ? "#18202B" : "#e6edf3"}"></b></i>`).join("")}</span>${v}</label>`).join("")}</div>`;
 }
-function hqaAccountPage(me, note, error, open, view) {
+function hqaAccountPage(me, note, error, open) {
   const p = hqaPrefs(me);
-  // two pages from one set of cards: Settings (how HQ looks and behaves) behind the gear, Account (who you are) behind the picture
-  const SET = ["theme", "region", "betting", "notify"], S = view === "settings" || SET.includes(open);
-  if (S && !open) open = "theme";
   const day = ms => new Date(ms).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Chicago" });
   const name = [me.first_name, me.last_name].filter(Boolean).join(" ");
   const plan = me.free_until >= HQA_FOREVER ? "Premium for life" : me.free_until > Date.now() ? "Premium until " + day(me.free_until) : "No plan yet";
   const lang = (HQA_LANGS.find(l => l[0] === p.lang) || [])[1], tz = (HQA_TZS.find(z => z[0] === p.tz) || [])[1];
   // one line under each card's title, so you can see your settings without opening anything; each piece is its own span so it translates
   const sub = (...xs) => xs.filter(Boolean).map(x => `<span>${hqaEsc(x)}</span>`).join(" · ");
-  const card = (k, title, line, body) => SET.includes(k) !== S ? "" : `<details class="set" id="${k}"${open === k ? " open" : ""}><summary><span class="st">${title}</span><span class="ss">${line}</span><i aria-hidden="true"></i></summary><div class="in">${body}</div></details>`;
-  return hqaPage(S ? "Settings · Total HQ" : "Your account · Total HQ", `<script>window.HQ_LANG=${JSON.stringify(p.lang || "")}</script>${hqaThemeScript(p.theme)}<script>document.addEventListener("DOMContentLoaded",function(){var d=location.hash&&document.getElementById(location.hash.slice(1));if(d&&d.tagName==="DETAILS"){d.open=true;d.scrollIntoView();}});</script>
+  const card = (k, title, line, body) => `<details class="set" id="${k}"${open === k ? " open" : ""}><summary><span class="st">${title}</span><span class="ss">${line}</span><i aria-hidden="true"></i></summary><div class="in">${body}</div></details>`;
+  return hqaPage("Your account · Total HQ", `<script>window.HQ_LANG=${JSON.stringify(p.lang || "")}</script>${hqaThemeScript(p.theme)}<script>document.addEventListener("DOMContentLoaded",function(){var d=location.hash&&document.getElementById(location.hash.slice(1));if(d&&d.tagName==="DETAILS"){d.open=true;d.scrollIntoView();}});</script>
 <style>
 .set [hidden]{display:none!important}
 .set{border:1px solid var(--rule);border-radius:14px;background:var(--lift);margin-top:12px}
@@ -494,8 +491,6 @@ function hqaAccountPage(me, note, error, open, view) {
 .set summary i{position:absolute;right:18px;top:50%;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-70%) rotate(45deg);transition:transform .15s}
 .set[open] summary i{transform:translateY(-30%) rotate(-135deg)}
 .set .in{padding:2px 16px 18px;border-top:1px solid var(--rule)}
-.set.lk{display:block;padding:16px 44px 16px 16px;position:relative;color:var(--paper);text-decoration:none}
-.set.lk i{position:absolute;right:20px;top:50%;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-50%) rotate(-45deg)}
 .set .in>form:first-child,.set .in>dl:first-child{margin-top:14px}
 .set dl.me{margin:14px 0 4px}
 .set h3{font:600 15px 'Space Grotesk',system-ui,sans-serif;margin:22px 0 8px}
@@ -505,7 +500,7 @@ function hqaAccountPage(me, note, error, open, view) {
 </style>
 <div class="top"><a href="/">← Total HQ</a><span>${me.admin ? `<a href="/admin">Admin Dashboard</a>` : ""}</span></div>
 <script>addEventListener("DOMContentLoaded",function(){ var d=location.hash&&document.getElementById(location.hash.slice(1)); if(d&&d.tagName==="DETAILS") d.open=true; });</script>
-${S ? `<h1>YOUR <span>SETTINGS</span></h1>` : `<h1>YOUR <span>ACCOUNT</span></h1>`}
+<h1>YOUR <span>ACCOUNT</span></h1>
 ${note ? `<p class="note ok">${hqaEsc(note)}</p>` : ""}
 ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
 ${card("profile", "Profile", sub(name || null, me.username ? "@" + me.username : "Pick a username"), `
@@ -537,9 +532,6 @@ ${card("profile", "Profile", sub(name || null, me.username ? "@" + me.username :
       if(inp.value.trim().replace(/^@/,'')!==v) return;
       msg.className='fine '+(j.ok?'ucheck-ok':'ucheck-bad'); msg.textContent=j.ok?'@'+v+' is available':j.msg; save.disabled=!j.ok; }).catch(function(){ save.disabled=false; }); },250); }
   inp.addEventListener('input',check); })();</script>`)}
-${card("theme", "Theme", sub((HQA_THEMES.find(x => x[0] === (p.theme || "slate")) || HQA_THEMES[0])[1]), `
-<p class="lede" style="margin:14px 0 0;font-size:14px">Match my phone shows Light by day and Slate at night, following your phone's setting. You can also get here from the gear at the top of any board.</p>
-<form method="post" action="/account/prefs"><input type="hidden" name="part" value="theme">${hqaThemePick(p.theme, true)}</form>`)}
 ${card("betting", "Betting", sub((p.books || []).length ? p.books.map(k => HQA_BOOKS[k]).join(", ") : "Every book", p.fmt === "dec" ? "Decimal odds" : "American odds"), `
 <form method="post" action="/account/prefs"><input type="hidden" name="part" value="betting">
   <label class="f">My books <span style="color:var(--dim)">(betslips price only these; none ticked = every book)</span></label>
@@ -558,9 +550,11 @@ ${card("plan", "Subscription", sub(plan), `
 <p class="lede" style="margin:8px 0 0;font-size:14px">Plan changes and billing will live here.</p>`)}
 ${card("notify", "Notifications", sub(me.opt_in ? "Update emails on" : "Update emails off"), `
 <p class="lede" style="margin:14px 0 4px;font-size:14px">Occasional emails when something big lands on HQ. Never more than that.</p>
-<p class="fine" style="margin:0 0 10px">Push alerts on your phone are coming with the HQ app.</p>
 <form method="post" action="/account/updates"><input type="hidden" name="on" value="${me.opt_in ? "0" : "1"}">
   <button class="btn${me.opt_in ? "" : " go"}" type="submit">${me.opt_in ? "Stop update emails" : "Send me occasional updates"}</button></form>`)}
+${card("theme", "Theme", sub((HQA_THEMES.find(x => x[0] === (p.theme || "slate")) || HQA_THEMES[0])[1]), `
+<p class="lede" style="margin:14px 0 0;font-size:14px">Match my phone shows Light by day and Slate at night, following your phone's setting. You can also switch from the menu under your picture.</p>
+<form method="post" action="/account/prefs"><input type="hidden" name="part" value="theme">${hqaThemePick(p.theme, true)}</form>`)}
 ${card("region", "Language & region", sub(lang || "Automatic language", tz || "Automatic time zone"), `
 <form method="post" action="/account/prefs"><input type="hidden" name="part" value="region">
   <label class="f" for="lang">Language</label>
@@ -593,7 +587,6 @@ ${me.email_ok ? "" : `<p class="note" style="margin:14px 0 4px">Your email isn't
 <form method="post" action="/logout"><button class="btn" type="submit">Sign out everywhere</button></form>
 ${me.admin ? "" : `<p class="fine" style="margin:18px 0 0;text-align:center"><a href="/account/delete" style="color:var(--dim)">Delete account</a></p>`}
 `)}
-${S ? `<a class="set lk" href="/account"><span class="st">Your account</span><span class="ss">Profile, plan, password and sign out</span><i aria-hidden="true"></i></a>` : `<a class="set lk" href="/account/settings"><span class="st">Settings</span><span class="ss">Theme, language, time zone, your books and notifications</span><i aria-hidden="true"></i></a>`}
 ${card("help", "Help", sub("Contact support", "How HQ works"), `
 <p class="lede" style="margin:14px 0 6px;font-size:14px">Something not working, or a question about your membership? We reply by email.</p>
 <a class="btn" href="/support">Contact support</a>
@@ -667,9 +660,8 @@ async function hqaAccount(request, env, url, path) {
       p.tz = HQA_TZS.some(z => z[0] === f.get("tz")) ? String(f.get("tz")) : "";
     }
     await db.prepare("UPDATE users SET prefs = ? WHERE id = ?").bind(JSON.stringify(p), me.id).run();
-    return hqaHtml(hqaAccountPage({ ...me, prefs: JSON.stringify(p) }, "Saved. Your settings follow you to any device you sign in on.", null, part === "region" || part === "theme" ? part : "betting", "settings"));
+    return hqaHtml(hqaAccountPage({ ...me, prefs: JSON.stringify(p) }, "Saved. Your settings follow you to any device you sign in on.", null, part === "region" || part === "theme" ? part : "betting"));
   }
-  if (path === "/account/settings") return hqaHtml(hqaAccountPage(me, null, null, url.hash ? null : null, "settings"));
   return hqaHtml(hqaAccountPage(me));
 }
 
