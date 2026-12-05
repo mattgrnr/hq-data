@@ -642,15 +642,15 @@ async function slate(env, request) {
       const res = await fetch(RAW + dir + "/board.json", { cf: { cacheTtl: 300, cacheEverything: true } });
       if (!res.ok) return;
       const bd = await res.json();
-      // today's games (Central time), or the NFL's whole week; finished ones stay until the day is over
+      // today's games (Central time), or the NFL's whole week, finished games included (Thursday's stays until the next board)
       const now = Date.now(), today = ctDay(now);
       const start = g => key === "soc" ? Date.parse(g.t) : g.ko ? g.ko * 1000 : Date.parse(String(g.start).replace("Z", ":00Z"));
-      const keep = g => key === "nfl" ? (g.final ? ctDay(start(g)) === today : start(g) < now + 7 * 24 * 3600e3) : ctDay(start(g)) === today;
+      const keep = g => key === "nfl" ? start(g) < now + 7 * 24 * 3600e3 : ctDay(start(g)) === today;
       const list = (bd.games || []).filter(g => g.proj && keep(g)).map(g => key === "soc"
         ? { h: g.h, a: g.a, k: String(g.id), id: g.id, lg: g.league, t: g.t, win: g.proj.win, hs: g.proj.hs, as: g.proj.as, st: g.fin ? "final" : null, sc: g.sc || null }
         : { h: g.home, a: g.away, k: g.home, id: g.id, t: g.start || (g.ko ? new Date(g.ko * 1000).toISOString() : null), win: g.proj.win, hs: g.proj.hs, as: g.proj.as, st: g.final ? "final" : null, sc: null });
       await scores(key, list, now, env);
-      const rank = g => g.st === "final" ? 0 : g.st === "live" ? 1 : 2;      // the day in order: finished, live, still to come
+      const rank = g => g.st === "live" ? 0 : g.st === "final" ? 2 : 1;      // live, still to come, finished
       out[key] = list.sort((x, y) => rank(x) - rank(y) || Date.parse(x.t) - Date.parse(y.t)).map(g => { delete g.id; return g; });
     } catch (e) {}
   }));
@@ -846,7 +846,7 @@ h1 .badge{background:none;color:var(--hq);font-size:1em;font-weight:800;
 .pl-place .pl-mine{color:var(--paper)}
 .pl-chips{margin-top:8px}
 .lv{font-style:normal;display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#dc2626;vertical-align:2px}
-.gm.fin{opacity:.45}
+
 .lv.fn{background:#3a3f48;color:var(--paper)}
 .pl-leg.gone{opacity:.6}
 .pl-leg.gone.live,.pl-leg.gone.hit,.pl-leg.gone.miss{opacity:1}
@@ -1545,14 +1545,17 @@ function fillGames(){
     var el = document.getElementById("games-" + b.key);
     if(!el || !SLATE) return;
     var list = SLATE[b.key] || [];
-    var fins = list.filter(function(g){ return g.st === "final"; }), rest = list.filter(function(g){ return g.st !== "final"; });
+    var fins = list.filter(function(g){ return g.st === "final"; }), live = list.filter(function(g){ return g.st === "live"; }),
+      next = list.filter(function(g){ return g.st !== "final" && g.st !== "live"; });
     var html = function(g){ return gameHTML(b.key, b.url, g); };
-    // finished games fold into one line while there's still something to watch or bet; once the day is done they're the list
-    var top = fins.length && rest.length
+    // what's on now first, then what's still to come; finished games fold into one row at the bottom while anything
+    // is left to watch or bet, and once the day (or the NFL week) is done they're the list
+    var rest = live.concat(next);
+    var tail = fins.length && rest.length
       ? '<button class="fin-row" data-k="' + b.key + '">' + fins.length + ' finished<span>' + (FINOPEN[b.key] ? 'Hide' : 'Show') + '</span></button>'
         + (FINOPEN[b.key] ? fins.map(html).join("") : '')
       : fins.map(html).join("");
-    el.innerHTML = (list.length ? top + rest.map(html).join("") : '<div class="none">' + (b.key === "nfl" ? 'No games left this week. Next week’s board goes up Wednesday, once the lines are out.' : 'No games today.') + '</div>')
+    el.innerHTML = (list.length ? rest.map(html).join("") + tail : '<div class="none">' + (b.key === "nfl" ? 'No games left this week. Next week’s board goes up Wednesday, once the lines are out.' : 'No games today.') + '</div>')
       + '<a class="all" href="' + esc(b.url) + '">Open ' + esc(b.word) + ' HQ →</a>';
   });
   document.querySelectorAll(".fin-row").forEach(function(btn){ btn.onclick = function(){ FINOPEN[btn.dataset.k] = !FINOPEN[btn.dataset.k]; fillGames(); }; });
