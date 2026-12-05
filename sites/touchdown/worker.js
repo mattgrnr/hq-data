@@ -2435,7 +2435,7 @@ function render(banner){
   if(GV){ h += gamesHTML(); app.innerHTML = h; wire(); return; }
   h += '<div class="controls">'
     + '<div class="ctrl srch"><label>Search</label><input id="f-q" type="text" autocapitalize="none" autocorrect="off" placeholder="player, team, or game\\u2026" value="'+esc(F.q)+'"><span id="f-qx" class="qx">\\u2715</span></div>'
-    + '<div class="ctrl"><label>Game</label><select id="f-game"><option value="all">All games</option>'
+    + '<div class="ctrl"><label>Game</label><select id="f-game"><option value="all">All</option>'
     + GAMES.map(g=>'<option value="'+g.id+'"'+(F.game===g.id?" selected":"")+'>'+esc(g.short)+'</option>').join("")+'</select></div>'
     + '<div class="ctrl"><label>Position</label><select id="f-pos"><option value="ALL">All</option>'
     + posOf(F.stat).map(x=>'<option'+(F.pos===x?" selected":"")+'>'+x+'</option>').join("")+'</select></div>'
