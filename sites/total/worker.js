@@ -637,10 +637,13 @@ const NFL_ESPN = { LA: "LAR", WAS: "WSH" };
 
 async function slate(env, request) {
   const out = {};
+  let partial = false;
   await Promise.all(Object.entries(SPORT_DIR).map(async ([key, dir]) => {
     try {
-      const res = await fetch(RAW + dir + "/board.json", { cf: { cacheTtl: 300, cacheEverything: true } });
-      if (!res.ok) return;
+      // a board that doesn't load is retried once, then left out and flagged, so the page asks again rather than saying there are no games
+      let res = await fetch(RAW + dir + "/board.json", { cf: { cacheTtl: 300, cacheEverything: true } }).catch(() => null);
+      if (!res || !res.ok) res = await fetch(RAW + dir + "/board.json").catch(() => null);
+      if (!res || !res.ok) { partial = true; return; }
       const bd = await res.json();
       // today's games (Central time), or the NFL's whole week, finished games included (Thursday's stays until the next board)
       const now = Date.now(), today = ctDay(now);
@@ -649,14 +652,16 @@ async function slate(env, request) {
       const list = (bd.games || []).filter(g => g.proj && keep(g)).map(g => key === "soc"
         ? { h: g.h, a: g.a, k: String(g.id), id: g.id, lg: g.league, t: g.t, win: g.proj.win, hs: g.proj.hs, as: g.proj.as, st: g.fin ? "final" : null, sc: g.sc || null }
         : { h: g.home, a: g.away, k: g.home, id: g.id, t: g.start || (g.ko ? new Date(g.ko * 1000).toISOString() : null), win: g.proj.win, hs: g.proj.hs, as: g.proj.as, st: g.final ? "final" : null, sc: null });
-      await scores(key, list, now, env);
+      // a scores feed that fails only costs the scores, never the games
+      await scores(key, list, now, env).catch(() => {});
       const rank = g => g.st === "final" ? 0 : g.st === "live" ? 1 : 2;      // finished, live, still to come
       out[key] = list.sort((x, y) => rank(x) - rank(y) || Date.parse(x.t) - Date.parse(y.t)).map(g => { delete g.id; return g; });
-    } catch (e) {}
+    } catch (e) { partial = true; }
   }));
+  if (partial) out.partial = true;
   const origin = request ? request.headers.get("Origin") || "" : "";      // the sport sites read it for their Games tab scores
   const cors = HQ_REF.test(origin + "/") ? { "Access-Control-Allow-Origin": origin, "Vary": "Origin" } : {};
-  return new Response(JSON.stringify(out), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=20", ...cors } });
+  return new Response(JSON.stringify(out), { headers: { "Content-Type": "application/json", "Cache-Control": partial ? "no-store" : "public, max-age=20", ...cors } });
 }
 
 // live and final scores for games under way, from the same sources bet tracking uses;
@@ -1544,6 +1549,7 @@ function fillGames(){
   BOARDS.forEach(function(b){
     var el = document.getElementById("games-" + b.key);
     if(!el || !SLATE) return;
+    if(!SLATE[b.key] && SLATE.partial){ el.innerHTML = '<div class="none">Loading today\u2019s games…</div>'; return; }
     var list = SLATE[b.key] || [];
     var fins = list.filter(function(g){ return g.st === "final"; }), live = list.filter(function(g){ return g.st === "live"; }),
       next = list.filter(function(g){ return g.st !== "final" && g.st !== "live"; });
@@ -1561,9 +1567,15 @@ function fillGames(){
   document.querySelectorAll(".fin-row").forEach(function(btn){ btn.onclick = function(){ FINOPEN[btn.dataset.k] = !FINOPEN[btn.dataset.k]; fillGames(); }; });
   plLinks();
 }
-fetch("/slate").then(function(r){ return r.json(); }).then(function(s){ SLATE = s; fillGames(); }).catch(function(){
-  SLATE = {}; fillGames();
-});
+// a slate that came back short is asked for again a few seconds later
+var SLTRY = 0;
+function loadSlate(){
+  fetch("/slate", { cache: SLTRY ? "no-store" : "default" }).then(function(r){ return r.json(); }).then(function(s){
+    SLATE = s; fillGames();
+    if(s.partial && SLTRY++ < 5) setTimeout(loadSlate, 3000);
+  }).catch(function(){ if(SLTRY++ < 5) setTimeout(loadSlate, 3000); else { SLATE = {}; fillGames(); } });
+}
+loadSlate();
 document.getElementById("board").addEventListener("click", function(ev){
   var lane = ev.target.closest && ev.target.closest(".lane[data-key]");
   if(!lane) return;
@@ -1779,6 +1791,8 @@ html[data-hqt=light] body{background:#D9DFE7;color:#141B25}
 html[data-hqt=light] button,html[data-hqt=light] .chip,html[data-hqt=light] .pos,html[data-hqt=light] .tab,html[data-hqt=light] .pl-add,html[data-hqt=light] .bk{border-color:#AFBACA}
 html[data-hqt=light] .navbtn,html[data-hqt=light] .sportwrap button,html[data-hqt=light] .sportwrap>a{background:#fff!important;border:1.5px solid #8E9AAB!important;color:#141B25!important;box-shadow:0 1px 2px rgba(20,27,37,.12)}
 html[data-hqt=light] .posrow .pos{background:#fff!important;border:1.5px solid #8E9AAB!important;color:#2A3441!important}
+html[data-hqt=light] .lane .st:has(.chev),html[data-hqt=light] .fin-row{background:#fff;border:1.5px solid #8E9AAB;border-radius:999px;padding:6px 10px 6px 12px;color:#141B25!important;box-shadow:0 1px 2px rgba(20,27,37,.12)}
+html[data-hqt=light] .lane .st:has(.chev) .chev{color:#0B7A5C}
 html[data-hqt=light] .posrow .pos.on{background:#141B25!important;border-color:#141B25!important;color:#fff!important}
 html[data-hqt=black] body{background:#08090C}
 html[data-hqt=slate] body{background:#0f141b}

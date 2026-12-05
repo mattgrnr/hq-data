@@ -187,6 +187,8 @@ html[data-hqt=light] body{background:#D9DFE7;color:#141B25}
 html[data-hqt=light] button,html[data-hqt=light] .chip,html[data-hqt=light] .pos,html[data-hqt=light] .tab,html[data-hqt=light] .pl-add,html[data-hqt=light] .bk{border-color:#AFBACA}
 html[data-hqt=light] .navbtn,html[data-hqt=light] .sportwrap button,html[data-hqt=light] .sportwrap>a{background:#fff!important;border:1.5px solid #8E9AAB!important;color:#141B25!important;box-shadow:0 1px 2px rgba(20,27,37,.12)}
 html[data-hqt=light] .posrow .pos{background:#fff!important;border:1.5px solid #8E9AAB!important;color:#2A3441!important}
+html[data-hqt=light] .lane .st:has(.chev),html[data-hqt=light] .fin-row{background:#fff;border:1.5px solid #8E9AAB;border-radius:999px;padding:6px 10px 6px 12px;color:#141B25!important;box-shadow:0 1px 2px rgba(20,27,37,.12)}
+html[data-hqt=light] .lane .st:has(.chev) .chev{color:#0B7A5C}
 html[data-hqt=light] .posrow .pos.on{background:#141B25!important;border-color:#141B25!important;color:#fff!important}
 html[data-hqt=black] body{background:#08090C}
 html[data-hqt=slate] body{background:#0f141b}
