@@ -2472,14 +2472,14 @@ const HQA_FINE = HQA_FINE_TEXT.replace("</a>.</p>", () => "</a>. " + HQA_PICK + 
 let HQA_APPLE = false;
 
 // signed out on the home page: a look at today's biggest edges beside the sign-in, side by side on wide screens
-async function hqaLanding(url) {
+async function hqaLanding(url, error, email, form) {
   let pf = null;
   try { const r = await fetch(RAW + "proof/yesterday.json?v=" + Math.floor(Date.now() / 600000), { cf: { cacheTtl: 600, cacheEverything: true } }); if (r.ok) pf = await r.json(); } catch (e) {}
   const pct = v => Math.round(100 * v) + "%", px = p => (p > 0 ? "+" : "") + p;
   const yday = new Date(Date.now() - 864e5).toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
   const day = pf ? new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "UTC" }).format(new Date(pf.day + "T12:00:00Z")) : "";
   const rows = (pf ? pf.hits.slice(0, 5) : []).map(l => `<div class="tz"><div><b>${hqaEsc(l.l)}</b><span>${hqaEsc(l.s)} · ${hqaEsc(l.g || "")}${l.o != null ? ` · HQ ${pct(l.o)} vs book ${pct(l.k)}` : ""}</span></div><div class="tz-p">${px(l.p)}<em>${hqaEsc(l.b)}</em><i>Hit</i></div></div>`).join("");
-  const page = hqaLogin(url, "/");
+  const page = hqaLogin(url, "/", error, email);
   const html = await page.text();
   const tiles = `<div class="tz-b">${[["Slapshot HQ","NHL"],["Slam HQ","NBA"],["Futbol HQ","Soccer"],["Touchdown HQ","NFL"],["Moonshot HQ","MLB"]].map(([n]) => `<span>${n}</span>`).join("")}</div>`;
   const taste = `<section class="taste" aria-label="A look at today's board">
@@ -2496,7 +2496,7 @@ ${pf ? `<div class="tz-h">${pf.day === yday ? "Yesterday’s biggest edges" : da
 .tz-n{margin:8px 0 0;font-size:13.5px;color:var(--mute)}
 .tz-b{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin-top:22px}.tz-b span{font:700 19px 'Big Shoulders Display',sans-serif;color:var(--mute);white-space:nowrap}.tz-b span+span::before{content:'·';margin:0 10px;color:var(--dim)}.tz-m{flex-wrap:nowrap;justify-content:space-between;gap:8px}.tz-m span{font-size:clamp(11px,3.1vw,19px)}.tz-m span+span::before{content:none}
 @media (min-width:700px) and (max-width:1099px){.wrap.land{padding:32px 24px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center}.land-g{gap:20px!important;grid-template-columns:1fr 1fr!important}.land-top h1{font-size:84px!important}.land-side,.taste{padding:20px!important}.tz b{font-size:14px}.tz span{font-size:11.5px}.taste .tz-b{flex-wrap:nowrap;justify-content:space-between;gap:8px}.taste .tz-b span{font-size:clamp(12px,1.5vw,16px)}.taste .tz-b span+span::before{content:none}}
-@media (max-width:699px){.land-th{width:40px;height:40px}.land-side,.tz-cta>.lede,.tz-cta>.fine{display:none}.wrap.land{padding-bottom:150px}
+@media (max-width:699px){.land.err .land-side{display:block;order:-1}.land.err .tz-cta{display:none!important}.land.err{padding-bottom:40px}.land-th{width:40px;height:40px}.land-side,.tz-cta>.lede,.tz-cta>.fine{display:none}.wrap.land{padding-bottom:150px}
 .tz-cta{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px max(16px,calc((100vw - 560px) / 2)) calc(12px + env(safe-area-inset-bottom));background:var(--void);border-top:1px solid var(--rule)}
 .tz-cta .btn{margin:0}.tz-cta .tz-f{grid-column:1/-1;margin:2px 0 0;font-size:11.5px;color:var(--mute);text-align:center}.tz-cta .tz-f a{color:var(--mute)}
 .taste .tz-b{display:none}.tz-m{margin-top:6px}.tz-l{-webkit-mask-image:none;mask-image:none}.tz-l .tz:nth-child(n+4){display:grid}}
@@ -2506,10 +2506,11 @@ html[data-hqt=light] .tz-p i{background:#0B7A5C;color:#fff}</style>`;
   const m = /<main class="wrap">([\s\S]*)<\/main>/.exec(html);
   if (!m) return hqaHtml(html);
   const h1 = "<h1>TOTAL <span>HQ</span></h1>", side = m[1].replace(h1, "");
-  const out = html.replace(m[0], () => `<main class="wrap land"><div class="land-top">${h1}<button type="button" class="land-th" id="landth" aria-label="Switch light or dark"><svg class="mo" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="su" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2 12h2.2M19.8 12H22M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg></button></div>
+  const out = html.replace(m[0], () => `<main class="wrap land${error || form ? " err" : ""}"><div class="land-top">${h1}<button type="button" class="land-th" id="landth" aria-label="Switch light or dark"><svg class="mo" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="su" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2 12h2.2M19.8 12H22M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg></button></div>
 <script>document.getElementById("landth").onclick=function(){var l=document.documentElement.getAttribute("data-hqt")==="light";if(window.HQ_THEME)HQ_THEME(l?"slate":"light");};</script><div class="land-g">${taste}<div class="land-side">${side}</div>${tiles.replace('class="tz-b"', 'class="tz-b tz-m"')}<div class="tz-cta"><p class="lede">Sign in to use the boards. New here? <a href="/guide" style="color:var(--paper);white-space:nowrap">See how HQ works<span aria-hidden="true"> →</span></a></p><a class="btn go" href="/login?e=1">Sign in</a><a class="btn" href="/signup">Create account</a><p class="tz-f">21+ only · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="tel:18004264537">1-800-GAMBLER</a></p></div></div></main>`).replace("</head>", () => css + "</head>");
   return hqaHtml(out);
 }
+function hqaBack(url, next, error, email) { return (next || "/") === "/" ? hqaLanding(url, error, email) : hqaLogin(url, next, error, email); }
 function hqaLogin(url, next, error, email) {
   const n = encodeURIComponent(next || "/");
   return hqaHtml(hqaPage("Sign in · Total HQ", `
@@ -2554,20 +2555,20 @@ async function hqaForm(request) {
 async function hqaEmailStart(request, env, url) {
   const f = await hqaForm(request);
   const email = String(f.get("email") || "").trim().toLowerCase(), next = String(f.get("next") || "/");
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) return hqaLogin(url, next, "That email address doesn't look right.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) return hqaBack(url, next, "That email address doesn't look right.");
   const preview = !env.RESEND_API_KEY && url.hostname.endsWith(".workers.dev");
-  if (!env.RESEND_API_KEY && !preview) return hqaLogin(url, next, "Email sign-in isn't switched on yet. Use Apple or Google for now.");
+  if (!env.RESEND_API_KEY && !preview) return hqaBack(url, next, "Email sign-in isn't switched on yet. Use Apple or Google for now.");
   const now = Date.now(), db = env.ACCOUNTS;
   const prev = await db.prepare("SELECT sent, window_start FROM codes WHERE email = ?").bind(email).first();
   const fresh = !prev || now - prev.window_start > 3600e3;
-  if (!fresh && prev.sent >= 5) return hqaLogin(url, next, "Too many codes for this email in the last hour. Try again later, or use Apple or Google.");
+  if (!fresh && prev.sent >= 5) return hqaBack(url, next, "Too many codes for this email in the last hour. Try again later, or use Apple or Google.");
   const code = String(100000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000);
   await db.prepare("INSERT OR REPLACE INTO codes (email, code_hash, expires_at, tries, sent, window_start) VALUES (?, ?, ?, 0, ?, ?)")
     .bind(email, await hqaHash(email + ":" + code), now + 10 * HQA_MIN, fresh ? 1 : prev.sent + 1, fresh ? now : prev.window_start).run();
   if (preview) return hqaCodePage(email, next, "", code);
   const sent = await hqaMail(env, email, "Your Total HQ code: " + code, { title: "Your sign-in code", code,
     after: ["It works for 10 minutes. If you didn't ask for this, you can ignore this email."] });
-  if (!sent) return hqaLogin(url, next, "We couldn't send the email just now. Try again in a minute, or use Apple or Google.");
+  if (!sent) return hqaBack(url, next, "We couldn't send the email just now. Try again in a minute, or use Apple or Google.");
   return hqaCodePage(email, next);
 }
 async function hqaEmailVerify(request, env, url) {
@@ -2587,7 +2588,7 @@ async function hqaEmailVerify(request, env, url) {
 // PKCE ties the code Google returns to this browser; the nonce ties the ID token to this sign-in
 async function hqaGoogleStart(env, url) {
   const next = url.searchParams.get("next") || "/";
-  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return hqaLogin(url, next, "Google sign-in isn't switched on yet. Use another option for now.");
+  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return hqaBack(url, next, "Google sign-in isn't switched on yet. Use another option for now.");
   const state = hqaToken(), nonce = hqaToken(), verifier = hqaToken() + hqaToken();
   const challenge = hqaB64url(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)))));
   const q = new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, redirect_uri: url.origin + "/auth/google/callback", response_type: "code",
@@ -2626,7 +2627,7 @@ async function hqaAppleSecret(env) {
 }
 async function hqaAppleStart(env, url) {
   const next = url.searchParams.get("next") || "/";
-  if (!env.APPLE_SERVICES_ID || !env.APPLE_TEAM_ID || !env.APPLE_KEY_ID || !env.APPLE_PRIVATE_KEY) return hqaLogin(url, next, "Apple sign-in isn't switched on yet. Use another option for now.");
+  if (!env.APPLE_SERVICES_ID || !env.APPLE_TEAM_ID || !env.APPLE_KEY_ID || !env.APPLE_PRIVATE_KEY) return hqaBack(url, next, "Apple sign-in isn't switched on yet. Use another option for now.");
   const state = hqaToken();
   const q = new URLSearchParams({ client_id: env.APPLE_SERVICES_ID, redirect_uri: url.origin + "/auth/apple/callback", response_type: "code",
     response_mode: "form_post", scope: "email", state });
@@ -3263,15 +3264,15 @@ async function hqaPassword(request, env, url) {
   const byName = /.@/.test(typed) ? null : await db.prepare("SELECT email FROM users WHERE lower(username) = lower(?)").bind(hqpUser(typed)).first();
   const email = byName ? byName.email : typed;
   const lock = await db.prepare("SELECT fails, locked_until FROM attempts WHERE email = ?").bind(email).first();
-  if (lock && lock.locked_until > now) return hqaLogin(url, next, "Too many wrong passwords. Try again in 15 minutes, or reset your password.", typed);
+  if (lock && lock.locked_until > now) return hqaBack(url, next, "Too many wrong passwords. Try again in 15 minutes, or reset your password.", typed);
   const u = await db.prepare("SELECT id, pw_hash FROM users WHERE email = ?").bind(email).first();
-  if (u && !u.pw_hash) return hqaLogin(url, next, "This account doesn't have a password yet. Tap Create an account with this email to set one, or use Apple or Google.", typed);
+  if (u && !u.pw_hash) return hqaBack(url, next, "This account doesn't have a password yet. Tap Create an account with this email to set one, or use Apple or Google.", typed);
   // no such account still costs a full hash, so the reply time doesn't give away who has one
   if (!u) await hqaPwHash(pw);
   if (!u || !(await hqaPwCheck(pw, u.pw_hash))) {
     const fails = (lock ? lock.fails : 0) + 1;
     await db.prepare("INSERT OR REPLACE INTO attempts (email, fails, locked_until) VALUES (?, ?, ?)").bind(email, fails >= 5 ? 0 : fails, fails >= 5 ? now + 15 * HQA_MIN : 0).run();
-    return hqaLogin(url, next, /.@/.test(typed) ? "That email and password don't match." : "That username and password don't match.", typed);
+    return hqaBack(url, next, /.@/.test(typed) ? "That email and password don't match." : "That username and password don't match.", typed);
   }
   await db.prepare("DELETE FROM attempts WHERE email = ?").bind(email).run();
   if (!u.pw_hash.startsWith("argon2id$")) await db.prepare("UPDATE users SET pw_hash = ? WHERE id = ?").bind(await hqaPwHash(pw), u.id).run();
@@ -3534,7 +3535,7 @@ async function hqaAuth(request, env, ctx, url) {
     const next = url.searchParams.get("next") || "/";
     const me = await hqaSession(request, env);
     if (me) return hqaContinue(env, url, me.id, next);
-    return next === "/" && !url.searchParams.has("e") ? hqaLanding(url) : hqaLogin(url, next);
+    return next === "/" ? hqaLanding(url, null, null, url.searchParams.has("e")) : hqaLogin(url, next);
   }
   if (path === "/privacy") return hqaHtml(HQA_PRIVACY);
   if (path === "/setup") return hqpSetup(request, env, url);
