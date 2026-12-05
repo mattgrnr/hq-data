@@ -1996,7 +1996,7 @@ if(t===null){var m=/(?:^|; )hq_t=([a-z]*)/.exec(document.cookie);t=m?m[1]:"";}el
 function s(){var v=t&&t!=="auto"?t:(q.matches?"light":"slate");d.setAttribute("data-hqt",v);var c={slate:"#0f141b",black:"#08090C",light:"#D9DFE7"}[v],e=document.querySelector('meta[name="theme-color"]');if(e)e.content=c;}
 s();if((!t||t==="auto")&&q.addEventListener)q.addEventListener("change",s);window.HQ_THEME=function(v){t=v;document.cookie="hq_t="+v+"; Path=/; Max-Age=31536000; Secure; SameSite=Lax";s();if((!v||v==="auto")&&q.addEventListener)q.addEventListener("change",s);};document.addEventListener("DOMContentLoaded",s);})(${t == null ? "null" : JSON.stringify(t)});</script>`;
 const HQA_THEME_JS = t => hqaThemeScript(t) + HQA_THEME_CSS;
-const HQA_BOOKS = { FD: "FanDuel", DK: "DraftKings", FAN: "Fanatics", HR: "Hard Rock", MGM: "BetMGM", CZR: "Caesars", B365: "bet365", CIR: "Circa", BR: "BetRivers", KAL: "Kalshi", POLY: "Polymarket", NOV: "Novig", PX: "ProphetX" };
+const HQA_BOOKS = { FD: "FanDuel", DK: "DraftKings", FAN: "Fanatics", HR: "Hard Rock", MGM: "BetMGM", CZR: "Caesars", B365: "bet365", CIR: "Circa", BR: "BetRivers", TSB: "theScore Bet", KAL: "Kalshi", POLY: "Polymarket", NOV: "Novig", PX: "ProphetX" };
 function hqaPrefs(me) {
   let p = {};
   try { p = JSON.parse(me.prefs || "{}") || {}; } catch (e) {}

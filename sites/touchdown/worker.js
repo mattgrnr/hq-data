@@ -1744,7 +1744,7 @@ function plBtn(leg){
   return '<button class="pl-add'+(on?" on":"")+'" data-leg="'+encodeURIComponent(JSON.stringify(leg))+'" aria-label="Add to parlay">'+(on?"✓":"+")+'</button>';
 }
 const BKHOME = { DK:"https://sportsbook.draftkings.com", FD:"https://sportsbook.fanduel.com", MGM:"https://sports.betmgm.com",
-  CZR:"https://sportsbook.caesars.com", B365:"https://www.bet365.com", CIR:"https://www.circasports.com", FAN:"https://sportsbook.fanatics.com", ESPN:"https://espnbet.com", BR:"https://www.betrivers.com",
+  CZR:"https://sportsbook.caesars.com", B365:"https://www.bet365.com", CIR:"https://www.circasports.com", FAN:"https://sportsbook.fanatics.com", ESPN:"https://espnbet.com", TSB:"https://thescore.bet", BR:"https://www.betrivers.com",
   HR:"https://app.hardrock.bet",
   KAL:"https://kalshi.com/sports", POLY:"https://polymarket.com/sports", NOV:"https://novig.us", PX:"https://www.prophetx.co" };
 // links that drop every leg into a book's bet slip (null when a leg has no id at that book)
@@ -1763,8 +1763,8 @@ function slipUrl(bk, legs){
   if(bk === "MGM") return "https://sports.betmgm.com/en/sports?options=" + ids.map(encodeURIComponent).join(",");
   return null;
 }
-const MYBOOKS = ["FD", "DK", "FAN", "HR", "MGM", "CZR", "B365", "BR", "CIR", "KAL", "POLY", "NOV", "PX"];
-const BKNAME = { DK:"DraftKings", FD:"FanDuel", MGM:"BetMGM", CZR:"Caesars",B365:"bet365",CIR:"Circa", FAN:"Fanatics", ESPN:"ESPN Bet", BR:"BetRivers", HR:"Hard Rock", KAL:"Kalshi", POLY:"Polymarket", NOV:"Novig", PX:"ProphetX" };
+const MYBOOKS = ["FD", "DK", "FAN", "HR", "MGM", "CZR", "B365", "BR", "TSB", "CIR", "KAL", "POLY", "NOV", "PX"];
+const BKNAME = { DK:"DraftKings", FD:"FanDuel", MGM:"BetMGM", CZR:"Caesars",B365:"bet365",CIR:"Circa", FAN:"Fanatics", ESPN:"ESPN Bet", TSB:"theScore Bet", BR:"BetRivers", HR:"Hard Rock", KAL:"Kalshi", POLY:"Polymarket", NOV:"Novig", PX:"ProphetX" };
 function amer(d){ return d >= 2 ? Math.round((d-1)*100) : Math.round(-100/(d-1)); }
 // a parlay is placed at one book, so it is priced book by book from that book's own prices
 function plMath(legs){
@@ -2835,7 +2835,7 @@ if(t===null){var m=/(?:^|; )hq_t=([a-z]*)/.exec(document.cookie);t=m?m[1]:"";}el
 function s(){var v=t&&t!=="auto"?t:(q.matches?"light":"slate");d.setAttribute("data-hqt",v);var c={slate:"#0f141b",black:"#08090C",light:"#D9DFE7"}[v],e=document.querySelector('meta[name="theme-color"]');if(e)e.content=c;}
 s();if((!t||t==="auto")&&q.addEventListener)q.addEventListener("change",s);window.HQ_THEME=function(v){t=v;document.cookie="hq_t="+v+"; Path=/; Max-Age=31536000; Secure; SameSite=Lax";s();if((!v||v==="auto")&&q.addEventListener)q.addEventListener("change",s);};document.addEventListener("DOMContentLoaded",s);})(${t == null ? "null" : JSON.stringify(t)});</script>`;
 const HQA_THEME_JS = t => hqaThemeScript(t) + HQA_THEME_CSS;
-const HQA_BOOKS = { FD: "FanDuel", DK: "DraftKings", FAN: "Fanatics", HR: "Hard Rock", MGM: "BetMGM", CZR: "Caesars", B365: "bet365", CIR: "Circa", BR: "BetRivers", KAL: "Kalshi", POLY: "Polymarket", NOV: "Novig", PX: "ProphetX" };
+const HQA_BOOKS = { FD: "FanDuel", DK: "DraftKings", FAN: "Fanatics", HR: "Hard Rock", MGM: "BetMGM", CZR: "Caesars", B365: "bet365", CIR: "Circa", BR: "BetRivers", TSB: "theScore Bet", KAL: "Kalshi", POLY: "Polymarket", NOV: "Novig", PX: "ProphetX" };
 function hqaPrefs(me) {
   let p = {};
   try { p = JSON.parse(me.prefs || "{}") || {}; } catch (e) {}
