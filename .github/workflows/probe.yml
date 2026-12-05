@@ -9,11 +9,13 @@ jobs:
         with: { ref: probe/sec }
       - run: |
           mkdir -p /tmp/feeds; cd /tmp/feeds
-          curl -s -m 60 "https://api.prop-line.com/v1/sports/basketball_nba/odds?apiKey=$PROPLINE_KEY&markets=h2h,player_points&includeLinks=true&includeBookIds=true" > pl.json
-          python3 -c "import json;d=json.load(open('pl.json'));d=d if isinstance(d,list) else d.get('events') or d.get('data') or [];print([(e.get('home_team'),e.get('live'),e.get('commence_time'),len(e.get('bookmakers',[])),[b['key'] for b in e.get('bookmakers',[]) if not b.get('pregame_only')][:6]) for e in d])" > pl.txt
-          rm pl.json
-          curl -s -m 60 "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard" | python3 -c "import json,sys;d=json.load(sys.stdin);print([(e['name'],e['status']['type']['state'],e['status']['type']['shortDetail']) for e in d['events']])" > espn.txt
-          curl -s -m 60 "https://total-hq.com/live/nba" | head -c 3000 > live.txt
+          curl -s -m 60 -o pl.json -w "%{http_code} %{size_download}\n" "https://api.prop-line.com/v1/sports/basketball_nba/odds?apiKey=$PROPLINE_KEY&markets=h2h&includeLinks=true&includeBookIds=true" > code.txt
+          head -c 600 pl.json > pl-head.txt; rm -f pl.json
+          curl -s -m 60 -o sc.json -w "%{http_code} %{size_download}\n" "https://api.prop-line.com/v1/sports/basketball_nba/scores?daysFrom=1&apiKey=$PROPLINE_KEY" >> code.txt
+          head -c 600 sc.json > sc-head.txt; rm -f sc.json
+          curl -s -m 60 "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard" > espn.json
+          curl -s -m 60 "https://total-hq.com/live/nba" | head -c 1500 > live.txt
+          true
         env:
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
       - run: |
