@@ -181,7 +181,7 @@ const HQA_TZS = [["Pacific/Honolulu", "Honolulu"], ["America/Anchorage", "Anchor
 const HQA_TZ_JS = tz => tz ? `<script>(function(z){try{new Intl.DateTimeFormat("en",{timeZone:z});}catch(e){return;}
 var D=Date.prototype;["toLocaleString","toLocaleDateString","toLocaleTimeString"].forEach(function(k){var f=D[k];D[k]=function(l,o){o=Object.assign({},o||{});if(!o.timeZone)o.timeZone=z;return f.call(this,l,o);};});
 var I=Intl.DateTimeFormat;function W(l,o){o=Object.assign({},o||{});if(!o.timeZone)o.timeZone=z;return new I(l,o);}W.prototype=I.prototype;W.supportedLocalesOf=I.supportedLocalesOf;Intl.DateTimeFormat=W;})(${JSON.stringify(tz)});</script>` : "";
-// ---------- themes: Match my device for everyone at first (Light by day, Slate at night), or Slate, Black or Light, picked in Preferences behind the gear ----------
+// ---------- themes: Slate for everyone at first (signed out too), or Match my device, Slate, Black or Light, picked in Preferences behind the gear ----------
 const HQA_THEMES = [["auto", "Match my device"], ["slate", "Slate"], ["black", "Black"], ["light", "Light"]];
 const hqaTheme = v => HQA_THEMES.some(x => x[0] === v) && v !== "auto" ? String(v) : "";
 const HQA_THEME_CSS = `<style id="hq-theme">

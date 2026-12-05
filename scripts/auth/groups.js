@@ -245,12 +245,21 @@ function hqgDefaultName(me) {
   return s ? s.replace(/\b\w/g, c => c.toUpperCase()).slice(0, 24) : "";
 }
 
-function hqgListPage(me, groups, note, error) {
+function hqgMini(x, me) {
+  if (!x) return "";
+  const top = x.top.filter(r => r.pts || r.w).length ? x.top : [];
+  const rows = top.map((r, i) => `<li${r.uid === me.id ? ' class="me"' : ""}><i>${i + 1}</i><span>${hqaEsc(r.name)}</span><b>${r.pts} pts</b></li>`).join("");
+  const p = x.last, wm = p && x.g.members.find(m => m.user_id === p.user_id), legs = p ? JSON.parse(p.legs) : [];
+  const st = p ? (p.status === "won" ? `<em class="w">Hit</em>` : p.status === "lost" ? `<em>Missed</em>` : p.status === "open" ? `<em class="o">Open</em>` : "") : "";
+  return `<div class="gx"><div class="gxh">This week</div>${rows ? `<ol>${rows}</ol>` : `<p class="gxe">No hits yet this week.</p>`}
+${p ? `<div class="gxh">Latest slip</div><p class="gxl"><span>${hqaEsc((wm || {}).name || "Former member")} · ${legs.length}-leg${p.odds != null ? " " + hqgPrice(p.odds) : ""} · ${hqgAgo(p.created_at)}</span>${st}</p>` : `<p class="gxe">No slips posted yet.</p>`}</div>`;
+}
+function hqgListPage(me, groups, note, error, more) {
   return hqgShell("Groups", `${hqgTop("/", "Total HQ")}
 <h1>YOUR <span>GROUPS</span></h1>
 <div class="gg"><div><p class="lede">Post a betslip to your crew, tail theirs in one tap, and see who’s up this week. Each group keeps its own leaderboard.</p>
 ${note ? `<p class="note ok">${hqaEsc(note)}</p>` : ""}${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
-${groups.length ? groups.map(g => `<a class="card row" href="/groups/${g.id}"><div><b>${hqaEsc(g.name.toUpperCase())}</b><div class="gsub">${g.n} member${g.n === 1 ? "" : "s"}</div></div>${g.owner_id === me.id ? `<span class="tag">OWNER</span>` : ""}</a>`).join("")
+${groups.length ? groups.map((g, i) => `<a class="card row gcard" href="/groups/${g.id}"><div class="gm"><b>${hqaEsc(g.name.toUpperCase())}</b><div class="gsub">${g.n} member${g.n === 1 ? "" : "s"}${more && more[i] && more[i].open ? ` · ${more[i].open} open slip${more[i].open === 1 ? "" : "s"}` : ""}</div>${hqgMini(more && more[i], me)}</div>${g.owner_id === me.id ? `<span class="tag">OWNER</span>` : ""}</a>`).join("")
   : `<div class="empty">You’re not in a group yet. Start one and send your friends the invite link, or ask a friend for theirs.</div>`}</div>
 <div class="gs"><h2>Start a group</h2>
 <form method="post" action="/groups/new">
@@ -260,7 +269,7 @@ ${groups.length ? groups.map(g => `<a class="card row" href="/groups/${g.id}"><d
   <button class="btn go" type="submit">Start group</button>
 </form>
 <p class="fine">You’ll own it: only you can invite people, remove members or reset the invite link. Members only ever see the names people choose, never real names or emails.</p></div></div>
-<style>@media (min-width:1050px){main.wrap:has(.gg){max-width:1040px;padding-top:56px}.gg{display:grid;grid-template-columns:1fr 1fr;column-gap:56px;align-items:start}.gs{border:1px solid var(--rule);border-radius:14px;background:var(--lift);padding:4px 22px 18px;margin-top:6px}.gs h2{margin-top:16px}}</style>`, me);
+<style>.gx{display:none}@media (min-width:1050px){main.wrap:has(.gg){max-width:1040px;padding-top:56px}.gg{display:grid;grid-template-columns:1fr 1fr;column-gap:56px;align-items:start}.gs{border:1px solid var(--rule);border-radius:14px;background:var(--lift);padding:4px 22px 18px;margin-top:6px}.gs h2{margin-top:16px}.gcard{align-items:flex-start;padding:18px 20px}.gcard .gm{flex:1;min-width:0}.gx{display:block;margin-top:14px;padding-top:12px;border-top:1px solid var(--rule)}}.gxh{font-size:11.5px;font-weight:600;line-height:1;color:var(--mute);margin:12px 0 6px}.gxh:first-child{margin-top:0}.gx ol{list-style:none;margin:0;padding:0}.gx li{display:grid;grid-template-columns:22px 1fr auto;gap:8px;font-size:14px;padding:4px 0;color:var(--paper)}.gx li i{font-style:normal;color:var(--mute)}.gx li b{font:600 14px/1.3 inherit;font-family:inherit;font-size:14px;letter-spacing:0}.gx li.me span{font-weight:700}.gxl{display:flex;justify-content:space-between;gap:10px;margin:0;font-size:14px;color:var(--paper)}.gxl em{font-style:normal;font-weight:700;font-size:12px;color:var(--mute)}.gxl em.w{color:#4ADE80}.gxl em.o{color:var(--paper)}.gxe{margin:0;font-size:13.5px;color:var(--mute)}</style>`, me);
 }
 
 function hqgLegs(legs, res) {
@@ -471,7 +480,15 @@ async function hqgRoute(request, env, url) {
   const back = (to, msg, bad) => hqaRedirect(to + (to.includes("?") ? "&" : "?") + (bad ? "e=" : "m=") + encodeURIComponent(msg));
   const note = url.searchParams.get("m"), error = url.searchParams.get("e");
 
-  if (path === "/groups") return hqgListPage(me, await hqgMine(env, me.id), note, error);
+  if (path === "/groups") {
+    // desktop cards show this week's top three and the latest slip; phones hide them
+    const mine = await hqgMine(env, me.id), wk = hqgWeek(now);
+    const more = await Promise.all(mine.slice(0, 12).map(async x => {
+      const g = await hqgGroup(env, x.id, me.id), posts = g ? await hqgPosts(env, x.id, me.id) : [];
+      return g ? { g, top: hqgBoard(g, posts, wk).slice(0, 3), last: posts[0] || null, open: posts.filter(p => p.status === "open").length } : null;
+    }));
+    return hqgListPage(me, mine, note, error, more);
+  }
 
   if (path === "/groups/new" && post) {
     const f = await hqgForm(request), name = hqgName(f.get("name"), 30), you = hqgName(f.get("you"), 24);

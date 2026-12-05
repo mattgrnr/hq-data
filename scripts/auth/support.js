@@ -67,6 +67,7 @@ function hqsFormPage(me, topic, error, form) {
   return hqaPage("Contact support · Total HQ", `
 <div class="top"><a href="${me ? "/account" : "/login"}">← ${me ? "Your account" : "Sign in"}</a><span></span></div>
 <h1>CONTACT <span>SUPPORT</span></h1>
+<div class="sp"><div class="spf">
 <p class="lede">Tell us what's going on and we'll get back to you by email.</p>
 ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
 <form method="post" action="/support">
@@ -80,8 +81,12 @@ ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
   <div aria-hidden="true" style="position:absolute;left:-9999px"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
   ${me ? "" : hqaTsBox()}
   <button class="btn go" type="submit">Send</button>
-</form>
-${me ? HQS_MINE : ""}`);
+</form></div>
+<div class="sps">${me ? HQS_MINE : ""}<div class="spq"><h2>Quick fixes</h2>
+<a class="card row" href="/forgot"><div><b>Forgot your password</b><div class="gsub">Get a reset link by email</div></div></a>
+<a class="card row" href="/guide"><div><b>How HQ works</b><div class="gsub">Scores, the books, parlays and groups</div></div></a>
+${me ? `<a class="card row" href="/account/settings"><div><b>Preferences</b><div class="gsub">Theme, language, time zone and your books</div></div></a>` : `<a class="card row" href="/signup"><div><b>Create an account</b><div class="gsub">New to HQ? Start here</div></div></a>`}</div></div></div>
+<style>.spq{display:none}@media (min-width:1050px){main.wrap:has(.sp){max-width:1040px;padding-top:56px}.sp{display:grid;grid-template-columns:1.15fr 1fr;column-gap:56px;align-items:start}.spf .lede{margin-top:0}.sps>h2:first-child,.spq h2{margin-top:0}.sps>h2+*{margin-top:0}.spq{display:block;margin-top:28px}.sps>.spq:first-child{margin-top:0}.spq .card{display:flex;padding:14px 16px;margin-top:10px;text-decoration:none;color:inherit;border:1px solid var(--rule);background:var(--lift);border-radius:14px}.spq b{font-size:15px}.spq .gsub{color:var(--mute);font-size:13px;margin-top:4px}}</style>`);
 }
 const HQS_MINE = "<!--mine-->";
 async function hqsMineHtml(env, me) {

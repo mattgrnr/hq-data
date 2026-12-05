@@ -162,7 +162,7 @@ document.querySelectorAll('input[type=password]').forEach(function(i){
 const HQA_PICK = `<span style="position:relative;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--rule);border-radius:999px;padding:1px 8px;color:var(--paper);font-size:12px;line-height:1.5;white-space:nowrap;vertical-align:middle">
 <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>
 <span id="hqlangname" translate="no"></span><svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
-<select id="hqlang" aria-label="Language" style="position:absolute;inset:0;width:100%;opacity:0;font-size:16px;cursor:pointer">${[["", "Automatic · your phone's language"], ...HQA_LANGS].map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></span>
+<select id="hqlang" aria-label="Language" style="position:absolute;inset:0;width:100%;opacity:0;font-size:16px;cursor:pointer">${[["", "Automatic · your device's language"], ...HQA_LANGS].map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></span>
 <script>(function(){var s=document.getElementById("hqlang"),m=/(?:^|; )hq_lang=([a-z]{2})/.exec(document.cookie),ok=${JSON.stringify(HQA_LANGS.map(l => l[0]))};if(m)s.value=m[1];
 var c=s.value||(navigator.language||"en").slice(0,2).toLowerCase();document.getElementById("hqlangname").textContent=(ok.indexOf(c)<0?"en":c).toUpperCase();
 s.onchange=function(){document.cookie="hq_lang="+s.value+"; Path=/; Max-Age="+(s.value?31536000:0)+"; Secure; SameSite=Lax";location.reload();};})();</script>`;
@@ -526,7 +526,7 @@ function hqaAccountPage(me, note, error, open, view) {
   // one line under each card's title, so you can see your settings without opening anything; each piece is its own span so it translates
   const sub = (...xs) => xs.filter(Boolean).map(x => `<span>${hqaEsc(x)}</span>`).join(" · ");
   const card = (k, title, line, body) => SET.includes(k) !== S ? "" : `<details class="set" id="${k}"${open === k ? " open" : ""}><summary><span class="st">${title}</span><span class="ss">${line}</span><i aria-hidden="true"></i></summary><div class="in">${body}</div></details>`;
-  return hqaPage(S ? "Preferences · Total HQ" : "Your account · Total HQ", `<script>window.HQ_LANG=${JSON.stringify(p.lang || "")}</script>${hqaThemeScript(p.theme)}<script>document.addEventListener("DOMContentLoaded",function(){var d=location.hash&&document.getElementById(location.hash.slice(1));if(d&&d.tagName==="DETAILS"){d.open=true;d.scrollIntoView();}});</script>
+  return hqaPage(S ? "Preferences · Total HQ" : "Your account · Total HQ", `<script>window.HQ_LANG=${JSON.stringify(p.lang || "")}</script>${hqaThemeScript(p.theme)}<script>document.addEventListener("DOMContentLoaded",function(){var d=location.hash&&document.getElementById(location.hash.slice(1));if(d&&d.tagName==="DETAILS"){d.open=true;d.scrollIntoView();}});</script>${S ? `<script>addEventListener("DOMContentLoaded",function(){if(matchMedia("(min-width:1050px)").matches)document.querySelectorAll("details.set").forEach(function(d){d.open=true;});});</script>` : ""}
 <style>
 .set [hidden]{display:none!important}
 .set{border:1px solid var(--rule);border-radius:14px;background:var(--lift);margin-top:12px}
@@ -609,10 +609,10 @@ ${S ? `</div><div class="acct-c">` : ""}${card("notify", "Notifications", sub(me
 ${card("region", "Language & region", sub(lang || "Automatic language", tz || "Automatic time zone"), `
 <form method="post" action="/account/prefs"><input type="hidden" name="part" value="region">
   <label class="f" for="lang">Language</label>
-  <select id="lang" name="lang" onchange="this.form.submit()">${[["", "Automatic · your phone's language"], ...HQA_LANGS]
+  <select id="lang" name="lang" onchange="this.form.submit()">${[["", "Automatic · your device's language"], ...HQA_LANGS]
     .map(([k, v]) => `<option value="${k}"${p.lang === k ? " selected" : ""}>${v}</option>`).join("")}</select>
   <label class="f" for="tz" style="margin-top:14px">Time zone <span style="color:var(--dim)">(game times and group posts)</span></label>
-  <select id="tz" name="tz" onchange="this.form.submit()">${[["", "Automatic · your phone's time zone"], ...HQA_TZS.map(([k, v]) => [k, v + " (" + hqaOffset(k) + ")"])]
+  <select id="tz" name="tz" onchange="this.form.submit()">${[["", "Automatic · your device's time zone"], ...HQA_TZS.map(([k, v]) => [k, v + " (" + hqaOffset(k) + ")"])]
     .map(([k, v]) => `<option value="${k}"${p.tz === k ? " selected" : ""}>${hqaEsc(v)}</option>`).join("")}</select>
 </form>`)}
 ${card("security", "Security", sub("Email", "Password", me.totp ? "2-step on" : "2-step off", "Sign out"), `
