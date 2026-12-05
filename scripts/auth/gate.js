@@ -391,7 +391,7 @@ function sheet(){
     +'<p class="hql-age"><i></i><span id="hql-age">'+age(e)+'</span></p>'
     +(tabs.length?'<div class="hql-tabs" role="tablist">'+tabs.map(function(m){return '<button class="hql-tab'+(m===tb?' on':'')+'" role="tab" aria-selected="'+(m===tb)+'" data-t="'+esc(m)+'">'+esc(m==="lines"?"Game lines":TL[m]||W[m])+'</button>';}).join("")+'</div>':'')+'</div>'
     +(body||'<p class="hql-n">No book is taking bets on this game right now. Check back in a minute.</p>')
-    +'<p class="hql-n hql-ft">Live prices and stats aren’t instant and can run 30 seconds or more behind. Confirm the price with your sportsbook before you bet.</p></div>';
+    +'<p class="hql-n hql-ft">Live prices and stats aren’t instant and can run 30 seconds or more behind. Confirm the price with your sportsbook before you place a bet.</p></div>';
   s.querySelector(".hql-p").scrollTop=y;
   var on=s.querySelector(".hql-tab.on");if(on&&on.scrollIntoView)on.parentNode.scrollLeft=on.offsetLeft-on.parentNode.offsetWidth/2+on.offsetWidth/2;
 }
