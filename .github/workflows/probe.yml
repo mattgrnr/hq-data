@@ -9,12 +9,7 @@ jobs:
         with: { ref: probe/sec }
       - run: |
           mkdir -p /tmp/feeds; cd /tmp/feeds
-          curl -s -m 60 -o pl.json -w "%{http_code} %{size_download}\n" "https://api.prop-line.com/v1/sports/basketball_nba/odds?apiKey=$PROPLINE_KEY&markets=h2h&includeLinks=true&includeBookIds=true" > code.txt
-          head -c 600 pl.json > pl-head.txt; rm -f pl.json
-          curl -s -m 60 -o sc.json -w "%{http_code} %{size_download}\n" "https://api.prop-line.com/v1/sports/basketball_nba/scores?daysFrom=1&apiKey=$PROPLINE_KEY" >> code.txt
-          head -c 600 sc.json > sc-head.txt; rm -f sc.json
-          curl -s -m 60 "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard" > espn.json
-          curl -s -m 60 "https://total-hq.com/live/nba" | head -c 1500 > live.txt
+          for u in / /login /nba /nfl /nhl /soccer /account /account/settings; do n=$(echo "$u" | tr / _); curl -s -m 30 -o "p$n.html" -w "$u %{http_code} %{size_download} %{redirect_url}\n" "https://total-hq.com$u" >> codes.txt; done
           true
         env:
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
