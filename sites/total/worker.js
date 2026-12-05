@@ -2782,7 +2782,7 @@ function hqaAccountPage(me, note, error, open, view) {
 </style>
 <div class="top"><a href="/">← Total HQ</a><span>${me.admin ? `<a href="/admin">Admin Dashboard</a>` : ""}</span></div>
 <script>addEventListener("DOMContentLoaded",function(){ var d=location.hash&&document.getElementById(location.hash.slice(1)); if(d&&d.tagName==="DETAILS") d.open=true; });</script>
-${S ? `<h1 style="font-size:clamp(36px,12.5vw,88px)">YOUR <span>PREFERENCES</span></h1>` : `<h1>YOUR <span>ACCOUNT</span></h1>`}
+${S ? `<h1 style="font-size:clamp(36px,12.5vw,88px)">YOUR <span>PREFERENCES</span></h1>` : `<h1 style="font-size:clamp(36px,12.5vw,88px)">YOUR <span>ACCOUNT</span></h1>`}
 ${note ? `<p class="note ok">${hqaEsc(note)}</p>` : ""}
 ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
 ${card("profile", "Profile", sub(name || null, me.username ? "@" + me.username : "Pick a username"), `
