@@ -10540,5 +10540,47 @@
 "Telefonuna anlık bildirimler HQ uygulamasıyla geliyor.",
 "Powiadomienia push na telefon pojawią się z aplikacją HQ.",
 "手机推送提醒将随HQ应用推出。"
+],
+"PREFERENCES": [
+"PREFERENCIAS",
+"PREFERÊNCIAS",
+"PRÉFÉRENCES",
+"EINSTELLUNGEN",
+"PREFERENZE",
+"VOORKEUREN",
+"設定",
+"التفضيلات",
+"환경설정",
+"TERCİHLER",
+"PREFERENCJE",
+"偏好设置"
+],
+"Preferences": [
+"Preferencias",
+"Preferências",
+"Préférences",
+"Einstellungen",
+"Preferenze",
+"Voorkeuren",
+"設定",
+"التفضيلات",
+"환경설정",
+"Tercihler",
+"Preferencje",
+"偏好设置"
+],
+"Preferences · Total HQ": [
+"Preferencias · Total HQ",
+"Preferências · Total HQ",
+"Préférences · Total HQ",
+"Einstellungen · Total HQ",
+"Preferenze · Total HQ",
+"Voorkeuren · Total HQ",
+"設定 · Total HQ",
+"التفضيلات · Total HQ",
+"환경설정 · Total HQ",
+"Tercihler · Total HQ",
+"Preferencje · Total HQ",
+"偏好设置 · Total HQ"
 ]
 }

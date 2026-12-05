@@ -124,8 +124,6 @@ ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
 <form method="post" action="/setup">
   <input type="hidden" name="next" value="${hqaEsc(next)}">
   ${hqpFields(v, me)}
-  <label class="f" style="margin-top:16px">Theme <span style="color:var(--dim)">(change it any time in your account)</span></label>
-  ${hqaThemePick(v.theme || "", false)}
   <button class="btn go" type="submit">Finish setup</button>
 </form>
 <p class="fine">Your name and email stay private. Only people in your groups see your username and photo. <a href="/privacy">Privacy</a></p>`);

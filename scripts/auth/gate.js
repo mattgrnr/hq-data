@@ -175,9 +175,9 @@ const HQA_TZS = [["Pacific/Honolulu", "Honolulu"], ["America/Anchorage", "Anchor
 const HQA_TZ_JS = tz => tz ? `<script>(function(z){try{new Intl.DateTimeFormat("en",{timeZone:z});}catch(e){return;}
 var D=Date.prototype;["toLocaleString","toLocaleDateString","toLocaleTimeString"].forEach(function(k){var f=D[k];D[k]=function(l,o){o=Object.assign({},o||{});if(!o.timeZone)o.timeZone=z;return f.call(this,l,o);};});
 var I=Intl.DateTimeFormat;function W(l,o){o=Object.assign({},o||{});if(!o.timeZone)o.timeZone=z;return new I(l,o);}W.prototype=I.prototype;W.supportedLocalesOf=I.supportedLocalesOf;Intl.DateTimeFormat=W;})(${JSON.stringify(tz)});</script>` : "";
-// ---------- themes: Slate for everyone at first, or Black, Light or Match my phone (Light by day, Slate at night); picked at sign-up, in the profile menu or the account ----------
-const HQA_THEMES = [["slate", "Slate"], ["black", "Black"], ["light", "Light"], ["auto", "Match my phone"]];
-const hqaTheme = v => HQA_THEMES.some(x => x[0] === v) && v !== "slate" ? String(v) : "";
+// ---------- themes: Match my phone for everyone at first (Light by day, Slate at night), or Slate, Black or Light, picked in Preferences behind the gear ----------
+const HQA_THEMES = [["auto", "Match my phone"], ["slate", "Slate"], ["black", "Black"], ["light", "Light"]];
+const hqaTheme = v => HQA_THEMES.some(x => x[0] === v) && v !== "auto" ? String(v) : "";
 const HQA_THEME_CSS = `<style id="hq-theme">
 html[data-hqt=slate]{--void:#0f141b;--lift:rgba(255,255,255,.04);--rule:rgba(255,255,255,.09);--paper:#e6edf3;--mute:#8b949e}
 html[data-hqt=black]{--bg:#08090C;--panel:#111317;--panel2:#17191e;--card:#141619;--line:rgba(255,255,255,.08)}
@@ -197,8 +197,8 @@ html[data-hqt=light] #hq-live button{border-color:rgba(24,32,43,.16);background:
 // set before the page paints so it never flashes the wrong colors; Match my phone follows the phone as it switches
 const hqaThemeScript = t => `<script>(function(t){var d=document.documentElement,q=matchMedia("(prefers-color-scheme: light)");
 if(t===null){var m=/(?:^|; )hq_t=([a-z]*)/.exec(document.cookie);t=m?m[1]:"";}else document.cookie="hq_t="+t+"; Path=/; Max-Age=31536000; Secure; SameSite=Lax";
-function s(){var v=t==="auto"?(q.matches?"light":"slate"):t||"slate";d.setAttribute("data-hqt",v);var c={slate:"#0f141b",black:"#08090C",light:"#E8ECF1"}[v],e=document.querySelector('meta[name="theme-color"]');if(e)e.content=c;}
-s();if(t==="auto"&&q.addEventListener)q.addEventListener("change",s);window.HQ_THEME=function(v){t=v;document.cookie="hq_t="+v+"; Path=/; Max-Age=31536000; Secure; SameSite=Lax";s();if(v==="auto"&&q.addEventListener)q.addEventListener("change",s);};document.addEventListener("DOMContentLoaded",s);})(${t == null ? "null" : JSON.stringify(t)});</script>`;
+function s(){var v=t&&t!=="auto"?t:(q.matches?"light":"slate");d.setAttribute("data-hqt",v);var c={slate:"#0f141b",black:"#08090C",light:"#E8ECF1"}[v],e=document.querySelector('meta[name="theme-color"]');if(e)e.content=c;}
+s();if((!t||t==="auto")&&q.addEventListener)q.addEventListener("change",s);window.HQ_THEME=function(v){t=v;document.cookie="hq_t="+v+"; Path=/; Max-Age=31536000; Secure; SameSite=Lax";s();if((!v||v==="auto")&&q.addEventListener)q.addEventListener("change",s);};document.addEventListener("DOMContentLoaded",s);})(${t == null ? "null" : JSON.stringify(t)});</script>`;
 const HQA_THEME_JS = t => hqaThemeScript(t) + HQA_THEME_CSS;
 const HQA_BOOKS = { FD: "FanDuel", DK: "DraftKings", FAN: "Fanatics", HR: "Hard Rock", MGM: "BetMGM", CZR: "Caesars", B365: "bet365", CIR: "Circa", BR: "BetRivers", KAL: "Kalshi", POLY: "Polymarket", NOV: "Novig", PX: "ProphetX" };
 function hqaPrefs(me) {
@@ -244,7 +244,7 @@ font:700 15px/1 system-ui,sans-serif;text-decoration:none;margin-left:8px;align-
 <script>(function(){function put(){if(document.querySelector(".hq-me:not(.hq-gear)"))return;var a=document.createElement("a");a.className="hq-me";a.href=HQ_ME.a;if(HQ_ME.ph){var im=document.createElement("img");im.src=HQ_ME.ph;im.alt="";a.appendChild(im);}else a.textContent=HQ_ME.n;a.title="Your account";a.setAttribute("aria-label","Your account");
 place(a);if(!a.parentNode)return;
 // the gear sits just before the picture: Settings, then Account
-var g=document.createElement("a");g.className="hq-me hq-gear";g.href=HQ_ME.a.split("/account")[0]+"/account/settings";g.title="Settings";g.setAttribute("aria-label","Settings");
+var g=document.createElement("a");g.className="hq-me hq-gear";g.href=HQ_ME.a.split("/account")[0]+"/account/settings";g.title="Preferences";g.setAttribute("aria-label","Preferences");
 g.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 if(a.style.marginLeft==="0px"||a.style.marginLeft==="0")g.style.marginLeft="0";
 if(a.style.position==="absolute"){g.style.position="absolute";g.style.right="42px";g.style.top=a.style.top;}
