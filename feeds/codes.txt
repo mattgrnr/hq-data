@@ -1,0 +1,8 @@
+/ 200 70909 
+/login 200 590732 
+/nba 200 184118 
+/nfl 200 191874 
+/nhl 200 185444 
+/soccer 200 182713 
+/account 302 0 https://total-hq.com/login?next=%2Faccount
+/account/settings 302 0 https://total-hq.com/login?next=%2Faccount%2Fsettings

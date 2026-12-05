@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TOTAL HQ — Every Sport, Scored 0–100</title>
+<meta name="description" content="One board per sport. Every player on the slate, scored 0 to 100.">
+<meta property="og:title" content="TOTAL HQ — Every Sport, Scored 0–100">
+<meta property="og:description" content="One board per sport. Every player on the slate, scored 0 to 100.">
+<meta property="og:image" content="https://total-hq.com/og.png">
+<meta property="og:url" content="https://total-hq.com">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://total-hq.com/og.png">
+<meta name="theme-color" content="#08090C">
+<link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=hq2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#08090C;
+  --hq:#FF4D3D;
+  --paper:#EDEAE3;
+  --mute:#767C86;
+  --dim:#454B55;
+  --rule:rgba(255,255,255,.075);
+  --lift:rgba(255,255,255,.035);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--void)}
+body{
+  background:
+    radial-gradient(1300px 680px at 50% -18%, rgba(237,234,227,.075), transparent 64%),
+    var(--void);
+  background-attachment:fixed;
+  color:var(--paper);
+  font-family:'Space Grotesk',system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+*{-webkit-tap-highlight-color:transparent}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px 44px}
+
+/* ---------- masthead ---------- */
+header{padding:30px 0 0}
+.eyebrow{font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--dim);font-weight:500}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.howlink{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--mute);text-decoration:none;white-space:nowrap}
+.howlink:hover{color:var(--paper)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px}.bar h1{white-space:nowrap}
+.toplinks{display:flex;gap:8px;align-items:center}
+.ico{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--paper);color:var(--void);text-decoration:none;font:700 16px/1 system-ui,sans-serif;flex:none}
+.ico svg{width:18px;height:18px}.ico:focus-visible{outline:2px solid var(--paper);outline-offset:2px}
+.howlink .gi svg{width:13px;height:13px}
+.howlink .qm{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--paper);color:var(--void);font-size:11px;font-weight:700;line-height:1}
+.rule{height:1px;background:var(--rule);margin:12px 0 20px}
+h1{font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:clamp(52px,15vw,86px);
+   line-height:.86;letter-spacing:.005em;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+h1 .badge{background:none;color:var(--hq);font-size:1em;font-weight:800;
+   padding:0;border:0;border-radius:0;letter-spacing:.015em;line-height:inherit;
+   vertical-align:baseline;transform:none;margin-left:.06em}
+
+/* ---------- the board ---------- */
+.boardhead{display:grid;grid-template-columns:3px 52px 1fr auto;align-items:center;gap:0 16px;
+  margin:30px 0 0;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);
+  padding:0 2px 10px;border-bottom:1px solid var(--rule)}
+.boardhead .hl{grid-column:1 / 3}
+.boardhead .hb{grid-column:3}
+.boardhead .hs{grid-column:4;text-align:right;padding-right:10px}
+.lane{
+  display:grid;grid-template-columns:3px 52px 1fr auto;align-items:center;gap:0 16px;
+  padding:17px 2px;border-bottom:1px solid var(--rule);
+  text-decoration:none;color:inherit;position:relative;
+  transition:background .28s cubic-bezier(.4,0,.2,1);
+}
+.lane .bar{grid-column:1;align-self:stretch;border-radius:2px;background:var(--accent);
+  opacity:.22;transition:opacity .28s ease}
+.lane .lg{grid-column:2;font-size:10px;letter-spacing:.13em;color:var(--dim);
+  font-variant-numeric:tabular-nums}
+.lane .nm{grid-column:3;font-family:'Big Shoulders Display',sans-serif;font-weight:700;
+  font-size:27px;line-height:1;letter-spacing:.01em;display:flex;align-items:baseline;gap:11px}
+.lane .nm em{font-style:normal;font-family:'Space Grotesk',sans-serif;font-size:10.5px;
+  font-weight:400;letter-spacing:.13em;text-transform:uppercase;color:var(--dim)}
+.lane .st{grid-column:4;font-size:9.5px;letter-spacing:.19em;text-transform:uppercase;
+  color:var(--dim);white-space:nowrap;display:flex;align-items:center;gap:9px}
+.lane .st .arw{display:inline-block;transition:transform .28s cubic-bezier(.4,0,.2,1);font-size:13px}
+
+.lane.live{cursor:pointer}
+.lane.live .bar{opacity:1}
+.lane.live .nm{color:var(--paper)}
+.lane.live .st{color:var(--accent)}
+.lane.live:hover{background:var(--lift)}
+.lane.live:hover .st .arw{transform:translateX(5px)}
+.lane.live:focus-visible{outline:2px solid var(--open);outline-offset:-2px}
+/* live status reads as one signal, not per-sport branding */
+:root{--open:#4ADE80}
+.lane.live .bar{background:var(--open)}
+.lane.live .st{color:var(--open)}
+
+.lane.live.off .bar{background:var(--dim);opacity:.6}
+.lane.live.off .st{color:var(--dim);padding-right:2px}
+.lane.live.off .nm{color:var(--dim)}
+.lane.build .nm{color:var(--dim)}
+.lane.build .lg{color:#343941}
+
+/* the parlay slip: legs sent over from each sport */
+#parlay{margin-top:34px}
+#parlay:empty{display:none}
+.pl{border-radius:14px;padding:16px 16px 14px;background:linear-gradient(180deg,rgba(74,222,128,.07),rgba(74,222,128,.02));box-shadow:inset 0 0 0 1px rgba(74,222,128,.35)}
+.pl-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.pl-top .t{font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:24px;letter-spacing:.02em}
+.pl-top .px{font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:30px;color:var(--open)}
+.pl-sub{font-size:12px;color:var(--mute);margin-top:2px}
+.pl-sport{margin-top:14px;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.pl-leg{display:grid;grid-template-columns:1fr auto 26px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.pl-leg span{display:block;font-size:11.5px;color:var(--dim)}
+.pl-leg .p{text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
+.pl-leg .p em{display:block;font-style:normal;font-size:10.5px;color:var(--dim)}
+.pl-leg button{background:none;border:0;color:var(--dim);font-size:14px;cursor:pointer}
+.pl-note{font-size:11.5px;color:var(--dim);margin-top:10px;line-height:1.5}
+.pl-acts{display:flex;gap:16px;margin-top:12px}
+.pl-bk{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 10px;margin-top:6px;border-radius:8px;font:inherit;font-size:14px;color:var(--paper);background:transparent;border:1px solid var(--rule);cursor:pointer;text-align:left}
+.pl-bk.on{background:rgba(74,222,128,.1);border-color:rgba(74,222,128,.55)}
+.pl-bk b{font-weight:500;font-variant-numeric:tabular-nums}
+.pl-bk.part{color:var(--dim)}
+.pl-bk i{font-style:normal;font-size:11.5px}
+.pl-bk span{min-width:0}
+.pl-mx{display:block;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-pt{opacity:.75;white-space:nowrap;text-align:right}
+.pl-pt i{display:block;font-weight:400}
+.px .pl-pt{color:var(--mute);opacity:1}
+.pl-leg a{color:var(--open);text-decoration:none}
+.pl-leg .no{font-style:normal;font-size:11px;color:#fbbf24}
+.pl-place{display:flex;gap:10px;margin-top:14px}
+.pl-place > a,.pl-place > button{flex:1 1 0;min-width:0}
+.pl-place .pl-clear,.pl-place .pl-mine{flex:1;color:var(--mute)}
+.pl-toast{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.pl-toast span{font-size:14px}
+.pl-place .pl-mine{color:var(--paper)}
+.pl-chips{margin-top:8px}
+.lv{font-style:normal;display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#dc2626;vertical-align:2px}
+
+.lv.fn{background:#3a3f48;color:var(--paper)}
+.pl-leg.gone{opacity:.6}
+.pl-leg.gone.live,.pl-leg.gone.hit,.pl-leg.gone.miss{opacity:1}
+.pl-leg .tk{font-weight:600;color:var(--paper)}
+.pl-leg.hit .tk{color:var(--open)}
+.pl-leg.miss .tk{color:#f87171}
+.lv.hit{background:var(--open);color:#0c1a10}
+.lv.miss{background:#7f1d1d}
+.pl.won{box-shadow:inset 0 0 0 1px var(--open)}
+/* your own parlay rides at the bottom like the boards' betslip: tap the top line to open it */
+#parlay:not(:empty){position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;padding:0 12px calc(10px + env(safe-area-inset-bottom));pointer-events:none}
+#parlay > .pl{pointer-events:auto;max-width:640px;margin:0 auto;max-height:78vh;overflow-y:auto;overscroll-behavior:contain;background:#0f1a14;border:1px solid rgba(74,222,128,.5);box-shadow:0 10px 30px rgba(0,0,0,.55)}
+#parlay > .pl.lost{background:#1a0f0f;border-color:rgba(248,113,113,.5)}
+#parlay:not(.open) > .pl{padding:11px 14px}
+#parlay:not(.open) > .pl > :not(.pl-top){display:none}
+#parlay:not(.open) .pl-top .t{font-size:19px}
+#parlay:not(.open) .pl-top .px{font-size:24px}
+#parlay .pl-top{position:relative;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding-top:10px;cursor:pointer;touch-action:none}
+#parlay .pl-top .px{text-align:right;line-height:1;align-self:start}
+#parlay.open .pl-top{position:sticky;top:-16px;z-index:2;margin:-16px -16px 0;padding:22px 16px 12px;background:#0f1a14;border-bottom:1px solid var(--rule)}
+#parlay.open > .pl.lost .pl-top{background:#1a0f0f}
+#parlay.open .pl-grab{top:8px}
+.pl-none{cursor:default}
+#parlay .pl-grab{position:absolute;top:-4px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:rgba(255,255,255,.35)}
+body:has(#parlay > .pl){padding-bottom:110px}
+.pl.lost{box-shadow:inset 0 0 0 1px rgba(248,113,113,.5);background:linear-gradient(180deg,rgba(248,113,113,.06),rgba(248,113,113,.01))}
+.pl.lost .px{color:#f87171}
+/* my bets */
+#shared:not(:empty),#bets:not(:empty),#parlay:not(:empty){margin-top:22px}
+.mb{border-radius:14px;padding:16px 16px 8px;border:1px solid var(--rule);background:rgba(255,255,255,.02)}
+.mb-h{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;list-style:none;padding-bottom:6px}
+.mb-h::-webkit-details-marker{display:none}
+.mb-ch{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.mb-foot{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:10px 0 8px;border-top:1px solid var(--rule);font-size:12.5px}
+.mb-foot span{color:var(--dim);font-size:11.5px}
+.mb-h .t{font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:24px;letter-spacing:.02em}
+.mb-s{font-size:12px;color:var(--mute);margin:2px 0 8px}
+.mb-b{border-top:1px solid var(--rule)}
+.mb-b summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;cursor:pointer;list-style:none}
+.mb-b summary::-webkit-details-marker{display:none}
+.mb-b summary b{display:block;font-size:14.5px;font-weight:600}
+.mb-b summary span{display:block;font-size:11.5px;color:var(--dim);margin-top:2px}
+.mb-st{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+.mb-st b{font-family:'Big Shoulders Display',sans-serif;font-size:22px;font-weight:800;color:var(--open)}
+.mb-st em{font-style:normal;font-size:12px;color:var(--dim)}
+.mb-b.lost summary b{color:var(--mute)}
+.mb-l{display:flex;justify-content:space-between;gap:12px;padding:8px 0 8px 12px;border-left:2px solid var(--rule);margin-left:2px;font-size:13.5px}
+.mb-l span{display:block;font-size:11px;color:var(--dim)}
+.mb-r{text-align:right;font-size:12.5px;font-weight:600;white-space:nowrap}
+.mb-l.hit{border-left-color:var(--open)} .mb-l.hit .mb-r{color:var(--open)}
+.mb-l.miss{border-left-color:#f87171} .mb-l.miss .mb-r{color:#f87171}
+.mb-l.live{border-left-color:#dc2626}
+.mb-acts{padding:6px 0 12px 14px;font-size:12px}
+/* today's best bets */
+#best{margin:26px 0 8px}
+.bst{border-radius:14px;padding:16px 16px 10px;border:1px solid var(--rule);background:rgba(255,255,255,.02)}
+.bst-h{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;list-style:none}
+.bst-h::-webkit-details-marker{display:none}
+.bst:not([open]){padding-bottom:14px}
+.bst-h .t{font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:21px;letter-spacing:.02em}
+.bst-s{font-size:12px;color:var(--mute);margin:2px 0 6px}
+.bst-r{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.bst-r:last-of-type{border-bottom:0}
+.bst-add{width:30px;height:30px;border-radius:8px;border:1px solid var(--rule);background:transparent;color:var(--paper);font:inherit;font-size:17px;cursor:pointer}
+.bst-add.on{background:var(--open);border-color:var(--open);color:#0c1a10;font-weight:700}
+.bst-w{min-width:0}
+.bst-w b{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bst-w span{display:block;font-size:11.5px;color:var(--dim);margin-top:2px}
+.bst-p{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;font-size:14px}
+.bst-p em{display:block;font-style:normal;font-size:10.5px;color:var(--dim);font-weight:500}
+.bst-p i{display:inline-block;margin-top:3px;padding:1px 6px;border-radius:5px;background:var(--open);color:#0c1a10;font-style:normal;font-size:11px;font-weight:700}
+.bst-more{display:block;width:100%;margin-top:8px;padding:9px;border:0;border-radius:9px;background:rgba(255,255,255,.04);color:var(--mute);font:inherit;font-size:12.5px;cursor:pointer}
+.pl-link{background:none;border:0;padding:0;font:inherit;color:var(--open);text-decoration:underline;cursor:pointer}
+.pl-chip{display:inline-block;margin:0 6px 6px 0;padding:6px 11px;border-radius:999px;border:1px solid var(--rule);background:transparent;color:var(--mute);font:inherit;font-size:12.5px;cursor:pointer}
+.pl-chip.on{color:#0c1a10;background:var(--open);border-color:var(--open);font-weight:600}
+.pl-edit{border-style:dashed;color:var(--paper)}
+.pl-grp{margin:8px 0 6px;font-size:11.5px;color:var(--mute)}
+.pl-myact{display:flex;align-items:center;gap:14px;margin-top:10px;padding-top:12px;border-top:1px solid var(--rule)}
+.pl-save{flex:1;min-height:44px;border-radius:10px;border:0;background:var(--paper);color:#0c1a10;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.pl-myact .pl-cancel{background:none;border:0;color:var(--mute);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:10px 4px}
+.pl-go{flex:1;text-align:center;padding:11px 14px;border:1px solid var(--open);border-radius:10px;background:var(--open);color:#0c1a10;font-weight:700;text-decoration:none;font-size:14px}
+.pl-cp{padding:11px 14px;border-radius:10px;border:1px solid var(--rule);background:rgba(255,255,255,.05);color:var(--paper);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.pl-warn{color:#fbbf24}
+.pl-acts button{background:none;border:0;padding:0;font:inherit;font-size:10px;letter-spacing:.19em;text-transform:uppercase;color:var(--mute);cursor:pointer}
+
+/* a sport opens into today's games */
+.lane .st .chev{display:inline-block;width:14px;height:14px;margin-left:3px;vertical-align:-3px;transition:transform .28s cubic-bezier(.4,0,.2,1)}
+.lane.open .st .chev{transform:rotate(90deg)}
+.games{display:none;border-bottom:1px solid var(--rule);padding:4px 0 14px 70px}
+.games.open{display:block}
+.gm{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule);text-decoration:none;color:inherit}
+.gm:last-of-type{border-bottom:0}
+.gm .tt{position:absolute;left:-70px;top:12px;width:60px;font-size:11.5px;line-height:1.35;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.gm .tt em{display:block;font-style:normal;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.gm .tm{flex:1 1 auto;min-width:0;font-size:15px;font-weight:500;color:var(--paper)}
+.gm .tm span{color:var(--dim);margin:0 4px}
+.gm .wn{margin-left:auto;font-size:12.5px;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gm .wn b{color:var(--paper);font-weight:500}
+.gm .pr{flex:0 0 100%;display:flex;height:4px;gap:2px;border-radius:2px;overflow:hidden}
+.gm .pr i{display:block}
+.gm .pr .a,.gm .pr .h{background:#3a3f48}.gm .pr .d{background:#262a31}.gm .pr .fav{background:var(--open)}
+.games .all{display:inline-block;margin-top:12px;font-size:10px;letter-spacing:.19em;text-transform:uppercase;color:var(--open);text-decoration:none}
+.fin-row{display:flex;justify-content:space-between;width:100%;padding:11px 0;border:0;border-bottom:1px solid var(--rule);background:none;color:var(--mute);font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.fin-row span{color:var(--paper);font-size:12px}
+.games .none{color:var(--dim);font-size:12.5px;padding:10px 0}
+@media (max-width:520px){ .games{padding-left:59px} .gm .tt{left:-59px;width:54px;font-size:11px} }
+
+.soon{margin-top:18px;border-radius:14px;padding:30px 22px;text-align:center;
+  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.008));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);
+  transition:box-shadow .3s ease}
+.soon:hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.soon .t{font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:23px;
+  letter-spacing:.07em;color:var(--mute)}
+
+footer p{margin:0 0 8px}
+.ft-sites{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px;font-size:12px;letter-spacing:.06em}
+.ft-sites a,.ft-rg a,.ft-legal a{color:var(--mute);text-decoration:none}
+.ft-sites a:hover{color:var(--paper)}
+.ft-rg{color:var(--dim)}
+footer{margin-top:32px;padding-top:18px;border-top:1px solid var(--rule);
+  color:var(--dim);font-size:11.5px;line-height:1.7;max-width:52ch;text-wrap:pretty}
+
+/* ---------- entrance ---------- */
+.lane,.soon,footer{animation:rise .6s cubic-bezier(.2,.7,.3,1) backwards}
+@keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+
+#xfade{position:fixed;inset:0;background:#08090C;z-index:9999;opacity:1;pointer-events:none;transition:opacity .32s ease}
+#xfade.gone{opacity:0}
+
+@media (max-width:520px){
+  .lane,.boardhead{grid-template-columns:3px 44px 1fr auto;gap:0 12px}
+  .lane .nm{font-size:23px;flex-direction:column;align-items:flex-start;gap:4px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  #xfade{transition:none}
+}
+
+/* ===== desktop only — nothing below 1024px ever reads this ===== */
+@media (min-width:1024px){
+  .wrap{max-width:clamp(820px,70vw,1180px)}
+  h1{font-size:clamp(62px,5.2vw,96px)}
+  .lane{grid-template-columns:3px 64px 1fr auto;gap:0 20px;padding:21px 2px}
+  .boardhead{grid-template-columns:3px 64px 1fr auto;gap:0 20px}
+  .lane .nm{font-size:clamp(28px,2.1vw,36px)}
+  .lane .lg,.lane .st,.boardhead{font-size:clamp(10px,.72vw,12px)}
+  .soon .t{font-size:clamp(24px,1.8vw,30px)}
+  footer{font-size:clamp(12px,.86vw,14px)}
+}
+</style>
+</head>
+<body>
+<div id="xfade"></div>
+<div class="wrap">
+
+  <header>
+    <div class="bar"><h1>TOTAL<span class="badge">HQ</span></h1><div class="toplinks" data-hqme><a class="ico" href="/groups" aria-label="Groups" title="Groups"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M3.5 19c.7-3 2.8-4.6 5.5-4.6s4.8 1.6 5.5 4.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16.5" cy="9.5" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M17 14.6c2 .4 3.2 1.8 3.6 4.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></a><a class="ico" href="/guide" aria-label="How HQ works" title="How HQ works">?</a></div></div>
+    <div class="rule"></div>
+  </header>
+
+  <div id="shared"></div>
+  <div id="bets"></div>
+  <div id="parlay"></div>
+
+  <div class="boardhead"><span class="hl">League</span><span class="hb">Board</span><span class="hs">Status</span></div>
+  <div id="board"></div>
+  <div id="best"></div>
+
+
+  <footer>
+    <div class="ft-sites"><a href="https://total-hq.com/nfl">Touchdown</a><a href="https://total-hq.com/nhl">Slapshot</a><a href="https://total-hq.com/nba">Slam</a><a href="https://total-hq.com/soccer">Futbol</a><a href="https://total-hq.com/mlb">Moonshot</a></div>
+    <p>Each board reads the same way: one score, five tiers, every input shown. Projections are estimates, not guarantees, and book prices move.</p>
+    <p>Prices from licensed US sportsbooks and regulated prediction markets only. For information, not betting advice. Check that betting is legal where you are.</p><p class="ft-rg">21+ only. Bet with what you can afford to lose. Gambling problem? Call <a href="tel:18004264537">1-800-GAMBLER</a>.</p>
+    <p class="ft-legal"><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p>
+  </footer>
+
+  
+
+</div>
+<script>
+"use strict";
+var BOARDS = [{"key":"mlb","league":"MLB","name":"Moonshot HQ","word":"Moonshot","icon":"⚾","cadence":"Daily","status":"live","url":"https://total-hq.com/mlb","accent":"#FFC24B"},{"key":"nfl","league":"NFL","name":"Touchdown HQ","word":"Touchdown","icon":"🏈","cadence":"Weekly","status":"live","url":"https://total-hq.com/nfl","accent":"#FF4D3D"},{"key":"nhl","league":"NHL","name":"Slapshot HQ","word":"Slapshot","icon":"🏒","cadence":"Daily","status":"live","url":"https://total-hq.com/nhl","accent":"#7CC8FF"},{"key":"nba","league":"NBA","name":"Slam HQ","word":"Slam","icon":"🏀","cadence":"Daily","status":"live","url":"https://total-hq.com/nba","accent":"#FF8A3D"},{"key":"soc","league":"SOC","name":"Futbol HQ","word":"Futbol","icon":"⚽","cadence":"Daily","status":"live","url":"https://total-hq.com/soccer","accent":"#4ADE80"}];
+
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+// each board's season (month, day): in the offseason it rests at the bottom, still one tap away
+var SEASONS = {
+  mlb: { from:[3, 20], to:[11, 5],  back:"Back for Opening Day" },
+  nfl: { from:[9, 1],  to:[2, 15],  back:"Back in September" },
+  nhl: { from:[10, 1], to:[6, 25],  back:"Back in October" },
+  nba: { from:[10, 15], to:[6, 25], back:"Back in October" },
+  soc: { from:[8, 8],  to:[5, 31],  back:"Back in August" }
+};
+function inSeason(key, d){
+  var s = SEASONS[key];
+  if(!s) return true;
+  var md = (d.getMonth() + 1) * 100 + d.getDate();
+  var from = s.from[0] * 100 + s.from[1], to = s.to[0] * 100 + s.to[1];
+  return from <= to ? (md >= from && md <= to) : (md >= from || md <= to);
+}
+var NOW = new Date();
+BOARDS.forEach(function(b){ b.off = b.status === "live" && !inSeason(b.key, NOW); });
+BOARDS.sort(function(x, y){ return (x.off ? 1 : 0) - (y.off ? 1 : 0); });
+// the account's home sport goes first (while it's in season)
+var HOME = (typeof HQ_ME === "object" && HQ_ME && HQ_ME.p && HQ_ME.p.home) || "";
+if(HOME) BOARDS.sort(function(x, y){ return (y.key === HOME && !y.off ? 1 : 0) - (x.key === HOME && !x.off ? 1 : 0); });
+
+function laneHTML(b, i){
+  var live = b.status === "live";
+  var nest = live && !b.off && !!({ nhl:1, nba:1, nfl:1, soc:1 })[b.key];
+  var tag  = nest ? 'div role="button" tabindex="0" data-key="' + b.key + '"' : live ? 'a href="' + esc(b.url) + '"' : 'div';
+  var end  = nest ? 'div' : live ? 'a' : 'div';
+  return '<' + tag + ' class="lane ' + (live ? 'live' : 'build') + (b.off ? ' off' : '') + '"'
+    + ' style="--accent:' + esc(b.accent) + ';animation-delay:' + (i * 55) + 'ms">'
+    + '<span class="bar"></span>'
+    + '<span class="lg">' + esc(b.league) + '</span>'
+    + '<span class="nm">' + esc(b.word) + ' HQ <em>' + esc(b.off ? SEASONS[b.key].back : b.cadence) + '</em></span>'
+    + '<span class="st">' + (b.off ? 'Offseason' : nest ? 'Games <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>' : live ? 'Open <span class="arw">→</span>' : 'In build') + '</span>'
+    + '</' + end + '>'
+    + (nest ? '<div class="games" id="games-' + b.key + '"><div class="none">Loading today’s games…</div></div>' : '');
+}
+
+document.getElementById("board").innerHTML = BOARDS.map(laneHTML).join("");
+
+function pct(x){ return Math.round(100 * x) + "%"; }
+function when(t){
+  if(!t) return "";
+  var d = new Date(t);
+  return d.toLocaleDateString([], { weekday:"short" }) + " " + d.toLocaleTimeString([], { hour:"numeric", minute:"2-digit" });
+}
+// start time in the gutter beside each game; the day too once it isn't today
+function gTime(t){
+  if(!t) return "";
+  var d = new Date(t), day = { weekday:"short" }, tm = d.toLocaleTimeString([], { hour:"numeric", minute:"2-digit" });
+  return (d.toLocaleDateString() === new Date().toLocaleDateString() ? '' : '<em>' + d.toLocaleDateString([], day) + '</em>') + tm;
+}
+function gameHTML(key, url, g){
+  var soc = g.win.length === 3, w = g.win;
+  var first = soc ? g.h : g.a, second = soc ? g.a : g.h;
+  var wf = soc ? w[0] : w[1], ws = soc ? w[2] : w[0];
+  // green marks our favourite, whichever side it's on; a draw-first soccer match has none
+  var top = Math.max.apply(null, w), f = function(x){ return x === top ? ' fav' : ''; };
+  var bar = soc ? '<i class="h' + f(w[0]) + '" style="flex:' + w[0] + '"></i><i class="d" style="flex:' + w[1] + '"></i><i class="a' + f(w[2]) + '" style="flex:' + w[2] + '"></i>'
+                : '<i class="a' + f(w[1]) + '" style="flex:' + w[1] + '"></i><i class="h' + f(w[0]) + '" style="flex:' + w[0] + '"></i>';
+  var fin = g.st === "final", live = !fin && (g.st === "live" || (g.t && Date.now() >= Date.parse(g.t)));
+  var sc = g.sc ? ' · ' + g.sc[0] + '–' + g.sc[1] : '';
+  return '<a class="gm' + (fin ? ' fin' : live ? ' live' : '') + '" href="' + esc(url) + '/?game=' + encodeURIComponent(g.k) + '">'
+    + '<span class="tt">' + gTime(g.t) + '</span>'
+    + '<div class="tm">' + esc(first) + '<span>' + (soc ? 'v' : '@') + '</span>' + esc(second)
+    + (fin ? ' <i class="lv fn">Final' + sc + '</i>' : live ? ' <i class="lv">Live' + sc + (g.clk ? ' · ' + esc(g.clk) : '') + '</i>' : '') + '</div>'
+    + '<div class="wn">' + esc(first) + ' <b>' + pct(wf) + '</b>' + (soc ? ' · draw <b>' + pct(w[1]) + '</b>' : '') + ' · ' + esc(second) + ' <b>' + pct(ws) + '</b></div>'
+    + '<div class="pr">' + bar + '</div></a>';
+}
+// ---------- parlay: one slip that travels between the HQ sites in their links; the newest copy wins ----------
+var SHARED = null;
+var PLKEY = "hq.parlay", HQ_HOSTS = /(^|\.)(total|moonshot|touchdown|slapshot|slam|futbol)-hq\.com$/;
+function plFresh(v){ return v.filter(function(l){ return !l.t || l.t > Date.now() - 6*3600e3; }); }
+function plRead(){ try { var v = JSON.parse(localStorage.getItem(PLKEY) || "[]"); return Array.isArray(v) ? { u:0, legs:v } : v; } catch(e){ return { u:0, legs:[] }; } }
+function plEnc(o){ return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+function plDec(x){ x = x.replace(/-/g,"+").replace(/_/g,"/"); while(x.length % 4) x += "="; return JSON.parse(decodeURIComponent(escape(atob(x)))); }
+var PLU = 0, PLBK = null, PLMY = [], PLBETS = [], PLMYED = false, PLMYD = [];     // PLMYD: picks being edited, applied on Save
+function betSlim(l){ return { i:l.i, s:l.s, g:l.g, t:l.t, l:l.l, p:l.p, b:l.b, q:l.q, r:l.r }; }
+function betLast(b){ return (b.legs || []).reduce(function(m, l){ return Math.max(m, l.t || 0); }, 0); }
+function betsFresh(v){ var now = Date.now(); return (v || []).filter(function(b){ return b.end ? b.end > now - 2*86400e3 : !betLast(b) || betLast(b) > now - 2*86400e3; }).slice(0, 30); }
+var PL = (function(){
+  var st = plRead();
+  // a slip tailed from a group arrives in the address (it survives sign-in on the way here): it always lands, keeping your tracked bets and books
+  var tq = /[?&]tail=([A-Za-z0-9_-]+)/.exec(location.search);
+  if(tq){
+    try { var inc = plDec(tq[1]); st = { u: Date.now(), legs: inc.legs || [], bk: inc.bk || st.bk || null, my: st.my || [], bets: st.bets || [] }; localStorage.setItem(PLKEY, JSON.stringify(st)); } catch(e) {}
+    try { history.replaceState(null, "", location.pathname); } catch(e) {}
+  }
+  var m = /[#&](?:pl|parlay)=([A-Za-z0-9_-]+)/.exec(location.hash);
+  if(m){
+    try {
+      var inc = plDec(m[1]); if(Array.isArray(inc)) inc = { u: Date.now(), legs: inc };
+      // a tail from a group always lands, timed by this phone's clock, and keeps your tracked bets and books
+      if(inc && inc.f) st = { u: Date.now(), legs: inc.legs || [], bk: inc.bk || st.bk || null, my: st.my || [], bets: st.bets || [] };
+      else if(inc && (inc.u||0) >= (st.u||0)) st = inc;
+    } catch(e) {}
+    try { localStorage.setItem(PLKEY, JSON.stringify(st)); } catch(e) {}
+    history.replaceState(null, "", location.pathname);
+  }
+  PLU = st.u || 0;
+  PLBK = st.bk || null;
+  PLMY = st.my || [];
+  PLBETS = betsFresh(st.bets);
+  return plFresh(st.legs || []);
+})();
+function plSave(v){ PLU = Date.now(); try { localStorage.setItem(PLKEY, JSON.stringify({ u:PLU, legs:v, bk:PLBK, my:PLMY, bets:PLBETS })); } catch(e){} plLinks(); }
+var PLWENT = false;
+function plPlaced(legs, bk, px, fromShare){
+  PLWENT = false;
+  MBOPEN = true;
+  PLBETS.unshift({ id: Date.now().toString(36), at: Date.now(), bk: bk, px: px, legs: legs.map(betSlim) });
+  if(!fromShare) PL = [];
+  plSave(PL);
+  setTimeout(function(){ renderParlay(); renderBets(); renderBest(); trackStart(); }, 400);
+}
+function plLinks(){
+  var tag = PLU ? "pl=" + plEnc({ u:PLU, legs:PL, bk:PLBK, my:PLMY, bets:PLBETS }) : "";
+  document.querySelectorAll("a[href]").forEach(function(a){
+    var u; try { u = new URL(a.getAttribute("href"), location.href); } catch(e){ return; }
+    if(!HQ_HOSTS.test(u.hostname) || u.hostname === location.hostname) return;
+    u.hash = tag;
+    a.setAttribute("href", u.toString());
+  });
+}
+function dec(a){ return a > 0 ? 1 + a/100 : 1 + 100/(-a); }
+// the account can ask for decimal odds (2.50) instead of American (+150)
+var ODEC = typeof HQ_ME === "object" && !!(HQ_ME && HQ_ME.p && HQ_ME.p.fmt === "dec");
+function amer(d){
+  if(ODEC) return d.toFixed(2);
+  return d >= 2 ? "+" + Math.round((d-1)*100) : String(Math.round(-100/(d-1)));
+}
+function price(a){
+  if(ODEC) return (a > 0 ? 1 + a/100 : 1 + 100/-a).toFixed(2);
+  return a > 0 ? "+" + a : String(a);
+}
+var BKNAME = { DK:"DraftKings", FD:"FanDuel", MGM:"BetMGM", CZR:"Caesars",B365:"bet365",CIR:"Circa", FAN:"Fanatics", ESPN:"ESPN Bet", BR:"BetRivers", HR:"Hard Rock", KAL:"Kalshi", POLY:"Polymarket", NOV:"Novig", PX:"ProphetX" };
+function legPrices(l){ if(l.a) return l.a; var o = {}; o[l.b] = l.p; return o; }
+// a parlay is placed at one book, so it is priced book by book from that book's own prices
+// when My books can't take every leg: name the leg, and the books of ours that do have it
+function plMissing(L, pick, slip){
+  if(!PLMY.length || !pick) return 'No single sportsbook has every leg right now. Remove a leg or swap it for one your book has.';
+  var miss = L.filter(function(l){ return legPrices(l)[pick.bk] == null; }), one = miss.length === 1, bk = esc(BKNAME[pick.bk] || pick.bk), left = L.length - miss.length;
+  var alt = ["FD", "DK", "FAN", "HR", "MGM", "BR", "KAL", "POLY", "NOV", "PX"].filter(function(b){ return b !== pick.bk && miss.every(function(l){ return legPrices(l)[b] != null; }); }).map(function(b){ return BKNAME[b]; });
+  // one sentence per span, so each one translates on its own
+  return '<b>' + (one ? esc(miss[0].l) + ' isn’t' : miss.length + ' legs aren’t') + ' at ' + bk + '.</b> '
+    + '<span>' + (slip ? 'The button adds the other ' + left + (left === 1 ? ' leg' : '') + '.' : 'Remove ' + (one ? 'it' : 'them') + ' to bet the rest there.') + '</span>'
+    + (alt.length ? ' <span>' + alt.slice(0, 3).join(', ').replace(/, ([^,]*)$/, ' and $1') + ' ' + (alt.length === 1 ? 'has' : 'have') + ' ' + (L.length === 2 ? 'both' : 'all ' + L.length) + ', if you use ' + (alt.length === 1 ? 'that book' : 'those books') + '.</span>' : '');
+}
+function byBook(legs){
+  var seen = {}, out = [];
+  legs.forEach(function(l){ Object.keys(legPrices(l)).forEach(function(bk){ if(!PLMY.length || PLMY.indexOf(bk) >= 0) seen[bk] = 1; }); });
+  Object.keys(seen).forEach(function(bk){
+    var d = 1, missing = [];
+    legs.forEach(function(l){ var p = legPrices(l)[bk]; if(p == null) missing.push(l); else d *= dec(p); });
+    out.push({ bk: bk, n: legs.length - missing.length, missing: missing, d: d });
+  });
+  out.sort(function(a, c){ return c.n - a.n || c.d - a.d; });
+  return out;
+}
+var BKHOME = { DK:"https://sportsbook.draftkings.com", FD:"https://sportsbook.fanduel.com", MGM:"https://sports.betmgm.com",
+  CZR:"https://sportsbook.caesars.com", B365:"https://www.bet365.com", CIR:"https://www.circasports.com", FAN:"https://sportsbook.fanatics.com", ESPN:"https://espnbet.com", BR:"https://www.betrivers.com",
+  HR:"https://app.hardrock.bet",
+  KAL:"https://kalshi.com/sports", POLY:"https://polymarket.com/sports", NOV:"https://novig.us", PX:"https://www.prophetx.co" };
+var SLIPLINK = {};
+function slipUrl(bk, legs){
+  var ids = legs.map(function(l){ return (l.x || {})[bk]; });
+  if(!ids.length || ids.some(function(x){ return !x; })) return null;
+  if(bk === "DK" || bk === "FD" || bk === "FAN"){
+    if(ids.length > 12 || ids.some(function(x){ return !/^\d{4,20}$/.test(String(x)); })) return null;
+    return "/betlink?bk=" + bk + "&ids=" + ids.join(",");
+  }
+  if(bk === "HR"){
+    if(ids.some(function(x){ return !/^\d{6,25}$/.test(String(x)); })) return null;
+    return "hardrock://betslip/" + ids.join(",");
+  }
+  if(bk === "MGM") return "https://sports.betmgm.com/en/sports?options=" + ids.map(encodeURIComponent).join(",");
+  return null;
+}
+var PLUNDO = null;
+function clearSlip(){ PLUNDO = { legs: PL, until: Date.now() + 5000 }; PL = []; plSave(PL); renderParlay(); setTimeout(function(){ renderParlay(); }, 5100); }
+document.addEventListener("click", function(e){
+  var top = e.target.closest && e.target.closest("#parlay .pl-top");
+  if(top && !e.target.closest("a,button")) document.getElementById("parlay").classList.toggle("open");
+});
+// swipe the top of your betslip up to open it, down to close it
+var PLY0 = null;
+document.addEventListener("touchstart", function(e){ PLY0 = e.target.closest && e.target.closest("#parlay .pl-top") ? e.touches[0].clientY : null; }, { passive: true });
+document.addEventListener("touchend", function(e){
+  if(PLY0 == null) return;
+  var dy = e.changedTouches[0].clientY - PLY0, box = document.getElementById("parlay"); PLY0 = null;
+  if(Math.abs(dy) > 30 && (dy < 0) !== box.classList.contains("open")){ e.preventDefault(); box.classList.toggle("open", dy < 0); }
+});
+function renderParlay(mode){
+  var share = mode === "share", L = share ? SHARED.legs : PL, BK = share ? SBK : PLBK;
+  var el = document.getElementById(share ? "shared" : "parlay");
+  if(!L.length){
+    if(!share && PLUNDO && Date.now() < PLUNDO.until){
+      el.innerHTML = '<div class="pl pl-toast"><span>Betslip cleared</span><button class="pl-link pl-undo">Undo</button></div>';
+      el.querySelector(".pl-undo").onclick = function(){ PL = PLUNDO.legs; PLUNDO = null; plSave(PL); renderParlay(); };
+      return;
+    }
+    el.innerHTML = share ? '<div class="pl"><div class="t">Shared parlay</div><p class="pl-note">Every leg was removed. Reload the link to see them again.</p></div>' : ""; return;
+  }
+  var ours = 1, book = 1, games = {}, same = false;
+  L.forEach(function(l){ ours *= l.o; book *= l.k; if(games[l.g]) same = true; games[l.g] = 1; });
+  var books = byBook(L), hasFull = books.length && books[0].n === L.length;
+  var pick = books.filter(function(b){ return b.bk === BK; })[0] || books[0];
+  var full = pick && pick.n === L.length;
+  var nm = function(bk){ return BKNAME[bk] || bk; };
+  var sports = [];
+  L.forEach(function(l){ if(sports.indexOf(l.s) < 0) sports.push(l.s); });
+  // a shared slip follows its legs live; your own slip is still being built, so started legs are just flagged to fix
+  var nOn = L.filter(function(l){ return l.t && Date.now() >= l.t; }).length, tl = share && nOn ? trackTally(L) : null;
+  var tsum = tl ? [tl.hit ? tl.hit + ' hit' : '', tl.miss ? tl.miss + ' missed' : '', tl.live ? tl.live + ' live' : '', tl.todo ? tl.todo + ' to start' : ''].filter(Boolean).join(' · ') : '';
+  var h = '<div class="pl' + (tl && tl.miss ? ' lost' : tl && tl.hit === L.length ? ' won' : '') + '"><div class="pl-top"><div><div class="t">'+(share ? 'Shared betslip' : 'Your betslip')+'</div><div class="pl-sub">' + (L.length > 1 ? L.length + '-leg parlay' : 'Single')
+    + (tl ? ' · ' + tsum : nOn ? ' · ' + nOn + ' started · open to fix' : (full ? ' · HQ ' + pct(ours) + ' · book ' + pct(book) : '') + (pick ? (full ? ' · at ' : ' · ' + pick.n + ' at ') + esc(nm(pick.bk)) : '')) + '</div></div>'
+    + '<div class="px">' + (tl ? (tl.miss ? 'Lost' : tl.hit === L.length ? 'Won' : tl.hit + '/' + L.length) : nOn ? '—' : full ? amer(pick.d) : pick ? '<span class="pl-pt">' + amer(pick.d) + '</span>' : '—') + '</div>' + (share ? '' : '<i class="pl-grab" aria-hidden="true"></i>') + '</div>';
+  sports.forEach(function(sp){
+    h += '<div class="pl-sport">' + esc(sp) + ' HQ</div>';
+    L.forEach(function(l, i){
+      if(l.s !== sp) return;
+      var gone = l.t && Date.now() >= l.t;
+      if(gone){
+        var now = legNow(l);
+        h += '<div class="pl-leg gone' + (now ? ' ' + now.cls : '') + '"><div>' + esc(l.l) + '<span>' + esc(l.g || "") + (now ? ' · <b class="tk">' + esc(now.txt) + '</b>' : '') + '</span></div>'
+          + '<div class="p">' + (now && now.cls !== "live" ? '<i class="lv ' + now.cls + '">' + (now.cls === "hit" ? 'Hit' : 'Miss') + '</i>' : '<i class="lv">Live</i>') + '</div><button data-i="' + i + '" aria-label="Remove">✕</button></div>';
+        return;
+      }
+      var p = pick ? legPrices(l)[pick.bk] : l.p, url = pick && l.u && l.u[pick.bk];
+      h += '<div class="pl-leg"><div>' + esc(l.l) + '<span>' + esc(l.g || "") + ' · HQ ' + pct(l.o) + ' vs book ' + pct(l.k)
+        + (url ? ' · <a href="' + esc(url) + '" target="_blank" rel="noopener">open game</a>' : '') + '</span></div>'
+        + '<div class="p">' + (p == null ? '<i class="no">not at ' + esc(nm(pick.bk)) + '</i>' : price(p) + '<em>' + esc(pick ? pick.bk : l.b) + '</em>') + '</div>'
+        + '<button data-i="' + i + '" aria-label="Remove">✕</button></div>';
+    });
+  });
+  if(tl && !tl.todo){
+    // every leg is under way: nothing left to place, so the panel just follows the bets
+    h += '<p class="pl-note">Following live · updates every 30 seconds while this page is open.</p>'
+      + (share ? '' : '<div class="pl-place"><button class="pl-cp pl-clear">Clear betslip</button></div>') + '</div>';
+    el.innerHTML = h;
+    el.querySelectorAll(".pl-leg button").forEach(function(b){ b.onclick = function(){ L.splice(+b.dataset.i, 1); if(share) renderParlay("share"); else { plSave(PL); renderParlay(); } }; });
+    var cl0 = el.querySelector(".pl-clear"); if(cl0) cl0.onclick = clearSlip;
+    return;
+  }
+  // sportsbooks and prediction markets each under their own heading
+  var MKT = { KAL: 1, POLY: 1, NOV: 1, PX: 1 };
+  // every book that prices a leg, then the rest of the books we cover, greyed
+  var has = {}; books.forEach(function(b){ has[b.bk] = 1; });
+  var rest = function(bks){ return PLMY.length ? "" : bks.filter(function(bk){ return !has[bk]; }).map(function(bk){
+    return '<div class="pl-bk part pl-none"><span>' + esc(nm(bk)) + '<i class="pl-mx">no price for these legs</i></span><b>—</b></div>'; }).join(""); };
+  var grp = function(t, bs, more){ return bs.length || more ? '<div class="pl-grp">' + t + '</div>' + bs.map(bkRow).join("") + more : ""; };
+  h += '<div class="pl-sport">Tap a book to price your betslip there</div>'
+    + grp("Sportsbooks", books.filter(function(b){ return !MKT[b.bk]; }), rest(["FD", "DK", "FAN", "HR", "MGM", "CZR", "B365", "BR", "CIR"]))
+    + grp("Prediction markets", books.filter(function(b){ return MKT[b.bk]; }), rest(["KAL", "POLY", "NOV", "PX"]));
+  function bkRow(b){
+    return '<button class="pl-bk' + (pick && b.bk === pick.bk ? ' on' : '') + (b.n < L.length ? ' part' : '') + '" data-bk="' + b.bk + '"><span>' + esc(nm(b.bk))
+      + (b.n < L.length ? '<i class="pl-mx">' + (b.missing.length === 1 ? 'missing ' + esc(b.missing[0].l) : 'missing ' + b.missing.length + ' legs') + '</i>' : '') + '</span>'
+      + (b.n === L.length ? '<b>' + amer(b.d) + '</b>' : '<b class="pl-pt">' + amer(b.d) + '<i>' + b.n + ' of ' + L.length + ' legs</i></b>') + '</button>';
+  }
+  // just your books, with Edit opening the full list; nothing picked means every book is priced
+  h += '<div class="pl-sport">My books · change anytime in your profile</div><div class="pl-chips">'
+    + (PLMYED ? [["Sportsbooks", ["FD", "DK", "FAN", "HR", "MGM", "CZR", "B365", "BR", "CIR"]], ["Prediction markets", ["KAL", "POLY", "NOV", "PX"]]].map(function(g){ return '<div class="pl-grp">' + g[0] + '</div>'
+        + g[1].map(function(bk){ return '<button class="pl-chip' + (PLMYD.indexOf(bk) >= 0 ? ' on' : '') + '" data-my="' + bk + '">' + esc(nm(bk)) + '</button>'; }).join(""); }).join("")
+      : (PLMY.length ? PLMY.map(function(bk){ return '<span class="pl-chip on">' + esc(nm(bk)) + '</span>'; }).join("") : '<span class="pl-chip on">All books</span>'))
+    + (PLMYED ? '<div class="pl-myact"><button class="pl-save">Save</button><button class="pl-edit pl-cancel">Cancel</button></div>' : '<button class="pl-chip pl-edit">Edit</button>') + '</div>';
+  var gs = Object.keys(games), one = pick && gs.length === 1 ? (L.filter(function(l){ return l.u && l.u[pick.bk]; })[0] || { u:{} }).u[pick.bk] : null;
+  var started = L.filter(function(l){ return l.t && Date.now() >= l.t; });
+  // load every leg the book has; a leg it doesn't carry is named in the note above the buttons
+  var ready = pick ? L.filter(function(l){ return legPrices(l)[pick.bk] != null; }) : [];
+  var slip = pick && ready.length && !started.length ? slipUrl(pick.bk, ready) : null;
+  if(!hasFull) h += '<p class="pl-note pl-warn">' + plMissing(L, pick, slip) + '</p>';
+  if(started.length) h += '<p class="pl-note pl-warn">' + started.length + ' leg' + (started.length > 1 ? 's have' : ' has') + ' started, so it’s being followed live above and can’t be bet anymore. To bet the rest, <button class="pl-link" id="pl-drop">remove started legs</button>.</p>';
+  var place = pick ? (slip || one || BKHOME[pick.bk]) : null;
+  h += '<div class="pl-place">' + (place ? '<a class="pl-go" id="pl-go" href="' + esc(SLIPLINK[place] || place) + '"' + (slip ? '' : ' target="_blank" rel="noopener"') + '>' + (slip ? (ready.length < L.length ? 'Add ' + ready.length + ' of ' + L.length + ' legs to ' : 'Add to ') + esc(nm(pick.bk)) + ' bet slip' : 'Open ' + esc(nm(pick.bk))) + '</a>' : '')
+    + '<button class="pl-cp pl-share">Share betslip</button>' + (share ? '' : '<button class="pl-cp pl-group">Post to group</button>') + '</div>'
+    + (pick && PLWENT ? '<p class="pl-note"><b>Placed it?</b> Track it to follow it live in My bets.</p>' : '')
+    + (pick && !slip ? '<p class="pl-note">' + (one ? 'Opens this game at ' + esc(nm(pick.bk)) + '.' : 'Opens ' + esc(nm(pick.bk)) + '; add each leg there.') + '</p>' : '')
+    + (same ? '<p class="pl-note">Some legs share a game. Books price same-game parlays their own way, so the price there may differ.</p>' : '')
+    + (share ? '<p class="pl-note">Prices as of when this was shared'+(SHARED.at ? ', '+ago(SHARED.at) : '')+'. Books move, so check the price in your slip.</p>' : '')
+    + '<div class="pl-place pl-two">' + (pick ? '<button class="pl-cp pl-placed">Track this bet</button>' : '')
+    + (share ? '<button class="pl-cp pl-mine">Add these legs to my parlay</button>' : '<button class="pl-cp pl-clear">Clear betslip</button>') + '</div></div>';
+  el.innerHTML = h;
+  var again = function(){ if(share) renderParlay("share"); else { plSave(PL); renderParlay(); } };
+  el.querySelectorAll(".pl-leg button").forEach(function(b){ b.onclick = function(){ L.splice(+b.dataset.i, 1); again(); }; });
+  el.querySelectorAll(".pl-bk[data-bk]").forEach(function(b){ b.onclick = function(){ if(share) SBK = b.dataset.bk; else PLBK = b.dataset.bk; again(); }; });
+  // picks are only a draft until Save: no price changes while you choose
+  var redraw = function(){ if(share) renderParlay("share"); else renderParlay(); };
+  el.querySelectorAll(".pl-edit").forEach(function(b){ b.onclick = function(){ if(!PLMYED) PLMYD = PLMY.slice(); PLMYED = !PLMYED; redraw(); }; });
+  el.querySelectorAll(".pl-chip[data-my]").forEach(function(b){ b.onclick = function(){
+    var bk = b.dataset.my, at = PLMYD.indexOf(bk);
+    if(at >= 0) PLMYD.splice(at, 1); else PLMYD.push(bk);
+    redraw();
+  }; });
+  el.querySelectorAll(".pl-save").forEach(function(b){ b.onclick = function(){
+    PLMY = PLMYD.slice(); PLMYED = false;
+    if(PLBK && PLMY.length && PLMY.indexOf(PLBK) < 0) PLBK = null;
+    if(SBK && PLMY.length && PLMY.indexOf(SBK) < 0) SBK = null;
+    plSave(PL); renderParlay(); if(SHARED && SHARED.legs) renderParlay("share");
+  }; });
+  // put the sportsbook's own link on the button, so a tap opens the book's app rather than a browser redirect
+  if(slip && !SLIPLINK[slip] && slip.indexOf("/betlink?") === 0){
+    fetch(slip + "&json=1").then(function(r){ return r.json(); }).then(function(d){
+      if(!d || !d.link) return;
+      SLIPLINK[slip] = d.link;
+      var a = el.querySelector("#pl-go"); if(a) a.setAttribute("href", d.link);
+    }).catch(function(){});
+  }
+  var cl = el.querySelector(".pl-clear"); if(cl) cl.onclick = clearSlip;
+  var placed = function(){ plPlaced(L, pick.bk, full ? amer(pick.d) : null, share); };
+  var go = el.querySelector("#pl-go"); if(go) go.addEventListener("click", function(){ PLWENT = true; setTimeout(function(){ renderParlay(); if(SHARED && SHARED.legs) renderParlay("share"); }, 600); });
+  var ip = el.querySelector(".pl-placed"); if(ip) ip.onclick = placed;
+  var mine = el.querySelector(".pl-mine");
+  if(mine) mine.onclick = function(){
+    L.forEach(function(l){ if(!PL.some(function(x){ return x.i === l.i; })) PL.push(l); });
+    plSave(PL); renderParlay(); mine.textContent = "Added to your parlay";
+  };
+  var dr = el.querySelector("#pl-drop");
+  if(dr) dr.onclick = function(){ var keep = L.filter(function(l){ return !(l.t && Date.now() >= l.t); }); if(share) SHARED.legs = keep; else PL = keep; again(); };
+  var sh = el.querySelector(".pl-share");
+  if(sh){ var live = L.filter(function(l){ return !(l.t && Date.now() >= l.t); }); if(!share) sharePrep(live, pick && pick.bk); sh.onclick = function(){ shareGo(live, pick && pick.bk, sh, "Share betslip"); }; }
+  var pg = el.querySelector(".pl-group");
+  if(pg) pg.onclick = function(){
+    var live = L.filter(function(l){ return !(l.t && Date.now() >= l.t); });
+    if(!live.length) return;
+    pg.textContent = "Opening…";
+    sharePrep(live, pick && pick.bk, function(url){
+      var m = url && /[/]p[/]([A-Za-z0-9]{7})/.exec(url);
+      if(m) location.href = "/groups/post?s=" + m[1]; else { pg.textContent = "Couldn't open groups"; setTimeout(function(){ pg.textContent = "Post to group"; }, 1800); }
+    });
+  };
+}
+// ---------- today's best bets across every sport ----------
+var BEST = [], BESTALL = false, BESTHIDE = false;
+try { BESTHIDE = localStorage.getItem("hq.besthide") === "1"; } catch(e) {}
+function inSlip(i){ return PL.some(function(l){ return l.i === i; }); }
+function renderBest(){
+  var el = document.getElementById("best");
+  var list = BEST.filter(function(b){ return !b.leg.t || b.leg.t > Date.now(); });
+  // one day's games: the earliest day still to start, so late games keep their day past midnight and tomorrow's wait their turn
+  var dk = function(t){ var d = new Date(t); return d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate(); };
+  var first = Math.min.apply(null, list.map(function(b){ return b.leg.t || Infinity; }));
+  if(isFinite(first)) list = list.filter(function(b){ return !b.leg.t || dk(b.leg.t) === dk(first); });
+  if(!list.length){ el.innerHTML = ""; return; }
+  var day = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][new Date(isFinite(first) ? first : Date.now()).getDay()];
+  var show = BESTALL ? list : list.slice(0, 5);
+  var lead = list[0].leg;
+  el.innerHTML = '<details class="bst"' + (BESTHIDE ? '' : ' open') + '><summary class="bst-h"><div><div class="t">' + day + '’s biggest edges</div><div class="bst-s">'
+    + (BESTHIDE ? list.length + ' edge' + (list.length > 1 ? 's' : '') + ' · top: ' + esc(lead.l) + ' +' + Math.round(100 * list[0].edge) + '%' : 'HQ vs the books, across every sport')
+    + '</div></div><span class="mb-ch">' + (BESTHIDE ? 'Show' : 'Hide') + '</span></summary>'
+    + show.map(function(b, n){
+      var l = b.leg, on = inSlip(l.i);
+      return '<div class="bst-r"><button class="bst-add' + (on ? ' on' : '') + '" data-n="' + n + '" aria-label="' + (on ? 'Remove from parlay' : 'Add to parlay') + '">' + (on ? '✓' : '+') + '</button>'
+        + '<div class="bst-w"><b>' + esc(l.l) + '</b><span>' + esc(l.s) + ' · ' + esc(l.g || "") + ' · HQ ' + pct(l.o) + ' vs book ' + pct(l.k) + '</span></div>'
+        + '<div class="bst-p">' + price(l.p) + '<em>' + esc(l.b) + '</em><i>+' + Math.round(100 * b.edge) + '%</i></div></div>';
+    }).join("")
+    + (list.length > 5 ? '<button class="bst-more">' + (BESTALL ? 'Show fewer' : 'See all ' + list.length) + '</button>' : '') + '</details>';
+  var box = el.querySelector("details.bst");
+  box.addEventListener("toggle", function(){ if(BESTHIDE === !box.open) return; BESTHIDE = !box.open; try { localStorage.setItem("hq.besthide", BESTHIDE ? "1" : "0"); } catch(e) {} renderBest(); });
+  el.querySelectorAll(".bst-add").forEach(function(btn){ btn.onclick = function(){
+    var l = show[+btn.dataset.n].leg;
+    if(inSlip(l.i)) PL = PL.filter(function(x){ return x.i !== l.i; }); else PL.push(l);
+    plSave(PL); renderParlay(); renderBest(); trackStart();
+  }; });
+  var mo = el.querySelector(".bst-more"); if(mo) mo.onclick = function(){ BESTALL = !BESTALL; renderBest(); };
+}
+fetch("/best").then(function(r){ return r.json(); }).then(function(d){ BEST = d.bets || []; renderBest(); }).catch(function(){});
+// whenever the slip changes (cleared, a leg removed), the + buttons on today's best bets follow it
+var renderSlip = renderParlay;
+renderParlay = function(mode){ renderSlip(mode); if(BEST && BEST.length) renderBest(); };
+
+// ---------- following started legs live ----------
+var TRACK = {}, TRACK_T = null;
+var STLBL = { PTS:"pts", REB:"reb", AST:"ast", PRA:"pts+reb+ast", PR:"pts+reb", PA:"pts+ast", RA:"reb+ast", "3PM":"threes", STL:"stl", BLK:"blk",
+  G:"goals", A:"assists", P:"points", S:"shots", GA:"goals+assists", T:"shots on target", TD:"TD", CYD:"rec yds", RYD:"rush yds", REC:"rec", PYD:"pass yds", PTD:"pass TD" };
+function started(l){ return l.t && Date.now() >= l.t; }
+// what a started leg has done so far: { cls: "hit" | "miss" | "live", txt }
+function legNow(l){
+  var q = l.q, r = TRACK[l.i];
+  if(!q || !r) return null;
+  var fin = r.st === "final" || (!r.st && l.t && Date.now() > l.t + (q.sp === "nfl" ? 4.5 : 3) * 3600e3 && q.sp === "nfl");
+  if(q.st){
+    if(r.v == null) return fin ? { cls:"miss", txt:"Didn’t play" } : null;
+    var lbl = STLBL[q.st] || q.st, hit = r.v >= q.k;
+    // an under is lost once the player reaches the line, and won only at the final whistle
+    if(q.u) return hit ? { cls:"miss", txt:"✗ " + r.v + " " + lbl } : fin ? { cls:"hit", txt:"✓ " + r.v + " " + lbl } : { cls:"live", txt:r.v + " " + lbl + " · under " + (q.k - 0.5) };
+    if(hit) return { cls:"hit", txt:"✓ " + r.v + " " + lbl };
+    return fin ? { cls:"miss", txt:"✗ " + r.v + " " + lbl } : { cls:"live", txt:r.v + " " + lbl + " · " + (q.k - r.v) + " to go" };
+  }
+  if(!r.sc || r.sc[0] == null) return null;
+  var h = +r.sc[0], a = +r.sc[1], lb = q.lbl || "", ok = null, m;
+  var mine = function(t){ return t === q.h ? h - a : a - h; };
+  if((m = /^(.+) to win$/.exec(lb))) ok = mine(m[1]) > 0;
+  else if(lb === "Draw") ok = h === a;
+  else if((m = /^(Over|Under) ([0-9.]+)/.exec(lb))) ok = m[1] === "Over" ? h + a > +m[2] : h + a < +m[2];
+  else if((m = /^(.+) ([+-][0-9.]+)$/.exec(lb))) ok = mine(m[1]) + (+m[2]) > 0;
+  else if((m = /^Both teams to score: (Yes|No)$/.exec(lb))) ok = (h > 0 && a > 0) === (m[1] === "Yes");
+  if(ok === null) return null;
+  var score = q.a + " " + a + "–" + h + " " + q.h;
+  if(fin) return { cls: ok ? "hit" : "miss", txt: (ok ? "✓ " : "✗ ") + score };
+  return { cls:"live", txt: score + " · " + (ok ? "on track" : "behind") };
+}
+function trackTally(L){
+  var t = { hit:0, miss:0, live:0, todo:0 };
+  L.forEach(function(l){ if(!started(l)){ t.todo++; return; } var n = legNow(l); if(!n) t.live++; else t[n.cls]++; });
+  return t;
+}
+function trackNow(){
+  var legs = PL.concat(SHARED && SHARED.legs ? SHARED.legs : [], betLegs()).filter(function(l){ return started(l) && l.q; });
+  if(!legs.length){ if(TRACK_T){ clearInterval(TRACK_T); TRACK_T = null; } return; }
+  fetch("/track", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ qs: legs.map(function(l){ return l.q; }) }) })
+    .then(function(r){ return r.json(); }).then(function(d){
+      (d.r || []).forEach(function(x, i){ if(x) TRACK[legs[i].i] = x; });
+      renderParlay(); if(SHARED && SHARED.legs) renderParlay("share"); renderBets();
+    }).catch(function(){});
+}
+function trackStart(){
+  if(TRACK_T) return;
+  if(!PL.concat(SHARED && SHARED.legs ? SHARED.legs : [], betLegs()).some(function(l){ return started(l) && l.q; })) return;
+  trackNow(); TRACK_T = setInterval(function(){ if(!document.hidden) trackNow(); }, 30000);
+}
+document.addEventListener("visibilitychange", function(){ if(!document.hidden && TRACK_T) trackNow(); });
+// ---------- my bets: every parlay you placed, followed live, settled ones kept three days ----------
+var BETOPEN = {}, MBOPEN = false;
+function betLegs(){ var v = []; PLBETS.forEach(function(b){ if(!b.end) b.legs.forEach(function(l){ if(!l.r) v.push(l); }); }); return v; }
+function betTally(b){
+  var t = { hit:0, miss:0, live:0, todo:0 }, keep = false;
+  b.legs.forEach(function(l){
+    var n = l.r || (started(l) ? legNow(l) : null);
+    if(n && n.cls !== "live" && !l.r){ l.r = { cls:n.cls, txt:n.txt }; keep = true; }
+    if(!started(l)) t.todo++; else if(!n) t.live++; else t[n.cls]++;
+  });
+  if(!b.end && (t.miss || t.hit === b.legs.length)){ b.end = Date.now(); b.won = !t.miss; keep = true; }
+  return { t:t, keep:keep };
+}
+function renderBets(){
+  var el = document.getElementById("bets");
+  if(!PLBETS.length){ el.innerHTML = ""; return; }
+  var keep = false, open = 0, rows = PLBETS.slice().sort(function(a, b){ return (a.end ? 1 : 0) - (b.end ? 1 : 0); }).map(function(b){
+    var x = betTally(b), t = x.t; if(x.keep) keep = true; if(!b.end) open++;
+    var first = b.legs.reduce(function(m, l){ return l.t && (!m || l.t < m) ? l.t : m; }, 0);
+    var st = b.end ? (b.won ? '<i class="lv hit">Won</i>' : '<i class="lv miss">Lost</i>')
+      : t.todo === b.legs.length ? '<em>' + (first ? new Date(first).toLocaleTimeString([], { hour:"numeric", minute:"2-digit" }) : 'Not started') + '</em>'
+      : '<b>' + t.hit + '/' + b.legs.length + '</b>' + (t.live ? '<i class="lv">Live</i>' : '');
+    return '<details class="mb-b' + (b.end ? (b.won ? ' won' : ' lost') : '') + '"' + (BETOPEN[b.id] ? ' open' : '') + ' data-id="' + esc(b.id) + '"><summary><div><b>' + b.legs.length + ' leg' + (b.legs.length > 1 ? 's' : '') + (b.px ? ' · ' + esc(b.px) : '') + '</b>'
+      + '<span>' + esc(BKNAME[b.bk] || b.bk || '') + ' · placed ' + ago(b.at) + '</span></div><div class="mb-st">' + st + '</div></summary>'
+      + b.legs.map(function(l){
+        var n = l.r || (started(l) ? legNow(l) : null);
+        return '<div class="mb-l ' + (n ? n.cls : '') + '"><div>' + esc(l.l) + '<span>' + esc(l.s || '') + ' · ' + esc(l.g || '') + '</span></div><div class="mb-r">'
+          + (n ? esc(n.txt) : started(l) ? (l.q ? 'Live' : 'Started') : (l.t ? new Date(l.t).toLocaleTimeString([], { hour:"numeric", minute:"2-digit" }) : '')) + '</div></div>';
+      }).join("")
+      + '<div class="mb-acts"><button class="pl-link mb-x" data-id="' + esc(b.id) + '">' + (b.end ? 'Clear' : 'Stop tracking bet') + '</button></div></details>';
+  });
+  if(keep) plSave(PL);
+  var live = 0, hits = 0, legsN = 0, settled = PLBETS.length - open;
+  PLBETS.forEach(function(b){ if(b.end) return; var t = betTally(b).t; live += t.live; hits += t.hit; legsN += b.legs.length; });
+  var sum = (open ? open + ' open' : 'None open') + (live ? ' · ' + live + ' leg' + (live > 1 ? 's' : '') + ' live' : '') + (settled ? ' · ' + settled + ' settled' : '');
+  el.innerHTML = '<details class="mb"' + (MBOPEN ? ' open' : '') + '><summary class="mb-h"><div><div class="t">My bets</div><div class="mb-s">' + sum + '</div></div><span class="mb-ch">' + (MBOPEN ? 'Hide' : 'Show') + '</span></summary>'
+    + rows.join("")
+    + '<div class="mb-foot">' + (settled ? '<button class="pl-link mb-clr" data-what="settled">Clear settled</button>' : '') + '<button class="pl-link mb-clr" data-what="all">Clear all</button>'
+    + '<span>Settled bets clear on their own after two days.</span></div></details>';
+  var top = el.querySelector("details.mb");
+  top.addEventListener("toggle", function(){ MBOPEN = top.open; el.querySelector(".mb-ch").textContent = MBOPEN ? 'Hide' : 'Show'; });
+  el.querySelectorAll("details.mb-b").forEach(function(d){ d.addEventListener("toggle", function(){ BETOPEN[d.dataset.id] = d.open; }); });
+  el.querySelectorAll(".mb-x").forEach(function(btn){ btn.onclick = function(){ PLBETS = PLBETS.filter(function(b){ return b.id !== btn.dataset.id; }); plSave(PL); renderBets(); }; });
+  el.querySelectorAll(".mb-clr").forEach(function(btn){ btn.onclick = function(){
+    PLBETS = btn.dataset.what === "all" ? [] : PLBETS.filter(function(b){ return !b.end; }); plSave(PL); renderBets();
+  }; });
+}
+function ago(t){ var m = Math.round((Date.now() - t) / 60000); return m < 2 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " hr ago" : Math.round(m / 1440) + " days ago"; }
+var SBK = SHARED && SHARED.bk || null;
+// ---------- share a betslip: a short total-hq.com link that opens the slip, priced at every book, ready to place ----------
+var SHARE = { sig:"", url:null, busy:"" };
+function shareHost(){ return /workers[.]dev$/.test(location.hostname) ? "https://share-total-hq.wehttam30.workers.dev" : "https://total-hq.com"; }
+function shareSig(legs, bk){ return JSON.stringify([legs.map(function(l){ return l.i; }), bk || ""]); }
+function sharePrep(legs, bk, done){
+  var sig = shareSig(legs, bk);
+  if(SHARE.sig === sig && SHARE.url){ if(done) done(SHARE.url); return; }
+  if(SHARE.busy === sig && !done) return;
+  SHARE.busy = sig;
+  fetch(shareHost() + "/p", { method:"POST", headers:{ "Content-Type":"text/plain" }, body: JSON.stringify({ legs: legs, bk: bk || null }) })
+    .then(function(r){ return r.json(); })
+    .then(function(d){ SHARE.busy = ""; if(d && d.url){ SHARE.sig = sig; SHARE.url = d.url; if(done) done(d.url); } else if(done) done(null); })
+    .catch(function(){ SHARE.busy = ""; if(done) done(null); });
+}
+function shareGo(legs, bk, btn, label){
+  var say = function(t){ btn.textContent = t; setTimeout(function(){ btn.textContent = label; }, 1800); };
+  var copy = function(url){ try { navigator.clipboard.writeText(url).then(function(){ say("Link copied"); }, function(){ prompt("Copy this link", url); }); } catch(e){ prompt("Copy this link", url); } };
+  var go = function(url){
+    if(!url){ say("Couldn't make a link"); return; }
+    if(navigator.share) navigator.share({ title: legs.length + "-leg parlay", url: url }).catch(function(e){ if(e && e.name !== "AbortError") copy(url); });
+    else copy(url);
+  };
+  if(SHARE.sig === shareSig(legs, bk) && SHARE.url) go(SHARE.url);
+  else { btn.textContent = "Making link…"; sharePrep(legs, bk, function(url){ btn.textContent = label; go(url); }); }
+}
+if(SHARED && SHARED.gone){
+  document.getElementById("shared").innerHTML = '<div class="pl"><div class="t">This parlay link has expired</div><p class="pl-note">Shared parlays last until two days after their last game. Build a new one from any HQ board.</p></div>';
+} else if(SHARED){
+  SHARED.legs = SHARED.legs.filter(function(l){ return !l.t || l.t > Date.now() - 6*3600e3; }).concat([]);
+  renderParlay("share");
+}
+renderParlay();
+renderBets();
+plLinks();
+trackStart();
+
+var SLATE = null, FINOPEN = (typeof HQ_ME === "object" && HQ_ME && HQ_ME.p && HQ_ME.p.fin) ? { nhl:1, nba:1, nfl:1, soc:1 } : {};
+function fillGames(){
+  BOARDS.forEach(function(b){
+    var el = document.getElementById("games-" + b.key);
+    if(!el || !SLATE) return;
+    var list = SLATE[b.key] || [];
+    var fins = list.filter(function(g){ return g.st === "final"; }), live = list.filter(function(g){ return g.st === "live"; }),
+      next = list.filter(function(g){ return g.st !== "final" && g.st !== "live"; });
+    var html = function(g){ return gameHTML(b.key, b.url, g); };
+    // finished games fold into one row at the top while anything is left to watch or bet, then what's on now, then what's
+    // still to come; once the day (or the NFL week) is done they're the list
+    var rest = live.concat(next);
+    var tail = fins.length && rest.length
+      ? '<button class="fin-row" data-k="' + b.key + '">' + fins.length + ' finished<span>' + (FINOPEN[b.key] ? 'Hide' : 'Show') + '</span></button>'
+        + (FINOPEN[b.key] ? fins.map(html).join("") : '')
+      : fins.map(html).join("");
+    el.innerHTML = (list.length ? tail + rest.map(html).join("") : '<div class="none">' + (b.key === "nfl" ? 'No games left this week. Next week’s board goes up Wednesday, once the lines are out.' : 'No games today.') + '</div>')
+      + '<a class="all" href="' + esc(b.url) + '">Open ' + esc(b.word) + ' HQ →</a>';
+  });
+  document.querySelectorAll(".fin-row").forEach(function(btn){ btn.onclick = function(){ FINOPEN[btn.dataset.k] = !FINOPEN[btn.dataset.k]; fillGames(); }; });
+  plLinks();
+}
+fetch("/slate").then(function(r){ return r.json(); }).then(function(s){ SLATE = s; fillGames(); }).catch(function(){
+  SLATE = {}; fillGames();
+});
+document.getElementById("board").addEventListener("click", function(ev){
+  var lane = ev.target.closest && ev.target.closest(".lane[data-key]");
+  if(!lane) return;
+  lane.classList.toggle("open");
+  document.getElementById("games-" + lane.dataset.key).classList.toggle("open");
+});
+
+(function(){
+  function xf(){ return document.getElementById("xfade"); }
+  function reveal(){ var e = xf(); if(e){ requestAnimationFrame(function(){ e.classList.add("gone"); }); } }
+  window.addEventListener("pageshow", reveal);
+  if(document.readyState !== "loading") reveal();
+  document.addEventListener("click", function(ev){
+    var t = ev.target, a = (t && t.closest) ? t.closest("a.lane") : null;
+    if(!a) return;
+    var href = a.getAttribute("href");
+    if(!href) return;
+    ev.preventDefault();
+    var e = xf(); if(e) e.classList.remove("gone");
+    setTimeout(function(){ location.href = href; }, 250);
+  }, true);
+})();
+</script>
+</body>
+</html>
