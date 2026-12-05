@@ -10443,20 +10443,6 @@
 "Nowość: wybierz motyw: Grafit, Czarny, Jasny lub Jak w telefonie.",
 "新功能：选择主题：石板灰、纯黑、浅色或跟随手机。"
 ],
-"Match my phone shows Light by day and Slate at night, following your phone's setting. You can also get here from the gear at the top of any board.": [
-"Igual que mi teléfono muestra Claro de día y Pizarra de noche, según el ajuste de tu teléfono. También puedes llegar aquí desde el engranaje en cualquier tablero.",
-"Igual ao meu telefone mostra Claro de dia e Ardósia à noite, seguindo a configuração do seu telefone. Também pode chegar aqui pela engrenagem em qualquer quadro.",
-"Comme mon téléphone affiche Clair le jour et Ardoise la nuit, selon le réglage de votre téléphone. Accessible aussi via la roue dentée en haut de chaque tableau.",
-"Wie mein Handy zeigt tagsüber Hell und nachts Schiefer, passend zur Einstellung deines Handys. Du erreichst das auch über das Zahnrad oben auf jedem Board.",
-"Come il mio telefono mostra Chiaro di giorno e Ardesia di notte, seguendo l’impostazione del telefono. Ci arrivi anche dall’ingranaggio in alto su ogni bacheca.",
-"Zoals mijn telefoon toont overdag Licht en ’s avonds Leisteen, volgens de instelling van je telefoon. Je komt hier ook via het tandwiel bovenaan elk bord.",
-"「スマホに合わせる」は、スマホの設定に合わせて昼はライト、夜はスレートになります。各ボード上部の歯車からも開けます。",
-"«مثل هاتفي» يعرض المظهر الفاتح نهارًا والرمادي الداكن ليلًا حسب إعداد هاتفك. يمكنك أيضًا الوصول إلى هنا من الترس أعلى أي لوحة.",
-"휴대폰 설정 따르기는 휴대폰 설정에 맞춰 낮에는 라이트, 밤에는 슬레이트로 표시됩니다. 모든 보드 상단의 톱니바퀴에서도 열 수 있습니다.",
-"Telefonuma uy, telefon ayarına göre gündüz Açık, gece Arduvaz gösterir. Her panonun üstündeki dişliden de buraya gelebilirsin.",
-"Jak w telefonie pokazuje Jasny w dzień i Grafit w nocy, zgodnie z ustawieniem telefonu. Możesz tu też wejść przez zębatkę u góry każdej tablicy.",
-"跟随手机会按手机设置，白天显示浅色，夜间显示石板灰。也可以从任一面板顶部的齿轮进入。"
-],
 "SETTINGS": [
 "AJUSTES",
 "CONFIGURAÇÕES",
@@ -10582,5 +10568,33 @@
 "Tercihler · Total HQ",
 "Preferencje · Total HQ",
 "偏好设置 · Total HQ"
+],
+"Match my phone shows Light by day and Slate at night, following your phone's setting. You can also get here by tapping your picture at the top of any board.": [
+"Igual que mi teléfono muestra Claro de día y Pizarra de noche, según el ajuste de tu teléfono. También puedes llegar aquí desde el tu foto en cualquier tablero.",
+"Igual ao meu telefone mostra Claro de dia e Ardósia à noite, seguindo a configuração do seu telefone. Também pode chegar aqui pela sua foto em qualquer quadro.",
+"Comme mon téléphone affiche Clair le jour et Ardoise la nuit, selon le réglage de votre téléphone. Accessible aussi via votre photo en haut de chaque tableau.",
+"Wie mein Handy zeigt tagsüber Hell und nachts Schiefer, passend zur Einstellung deines Handys. Du erreichst das auch über dein Bild oben auf jedem Board.",
+"Come il mio telefono mostra Chiaro di giorno e Ardesia di notte, seguendo l’impostazione del telefono. Ci arrivi anche dalla tua foto in alto su ogni bacheca.",
+"Zoals mijn telefoon toont overdag Licht en ’s avonds Leisteen, volgens de instelling van je telefoon. Je komt hier ook via je foto bovenaan elk bord.",
+"「スマホに合わせる」は、スマホの設定に合わせて昼はライト、夜はスレートになります。各ボード上部のプロフィール写真からも開けます。",
+"«مثل هاتفي» يعرض المظهر الفاتح نهارًا والرمادي الداكن ليلًا حسب إعداد هاتفك. يمكنك أيضًا الوصول إلى هنا من صورتك أعلى أي لوحة.",
+"휴대폰 설정 따르기는 휴대폰 설정에 맞춰 낮에는 라이트, 밤에는 슬레이트로 표시됩니다. 모든 보드 상단의 프로필 사진에서도 열 수 있습니다.",
+"Telefonuma uy, telefon ayarına göre gündüz Açık, gece Arduvaz gösterir. Her panonun üstündeki fotoğrafından de buraya gelebilirsin.",
+"Jak w telefonie pokazuje Jasny w dzień i Grafit w nocy, zgodnie z ustawieniem telefonu. Możesz tu też wejść przez swoje zdjęcie u góry każdej tablicy.",
+"跟随手机会按手机设置，白天显示浅色，夜间显示石板灰。也可以从任一面板顶部的头像进入。"
+],
+"My account": [
+"Mi cuenta",
+"Minha conta",
+"Mon compte",
+"Mein Konto",
+"Il mio account",
+"Mijn account",
+"マイアカウント",
+"حسابي",
+"내 계정",
+"Hesabım",
+"Moje konto",
+"我的账户"
 ]
 }

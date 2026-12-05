@@ -181,9 +181,13 @@ const hqaTheme = v => HQA_THEMES.some(x => x[0] === v) && v !== "auto" ? String(
 const HQA_THEME_CSS = `<style id="hq-theme">
 html[data-hqt=slate]{--void:#0f141b;--lift:rgba(255,255,255,.04);--rule:rgba(255,255,255,.09);--paper:#e6edf3;--mute:#8b949e}
 html[data-hqt=black]{--bg:#08090C;--panel:#111317;--panel2:#17191e;--card:#141619;--line:rgba(255,255,255,.08)}
-html[data-hqt=light]{color-scheme:light;--void:#E8ECF1;--paper:#18202B;--mute:#5A6574;--dim:#9AA4B1;--rule:rgba(24,32,43,.12);--lift:rgba(255,255,255,.55);--open:#0B7A5C;
---bg:#E8ECF1;--panel:#F6F8FB;--panel2:#DDE3EA;--card:#F6F8FB;--ink:#18202B;--line:#CDD5DF;--faint:#5A6574;--fringe:#5A6574;--long:#8C96A3;--strong:#0B7A5C;--turf:#0B7A5C}
-html[data-hqt=light] body{background:#E8ECF1;color:#18202B}
+html[data-hqt=light]{color-scheme:light;--void:#D9DFE7;--paper:#141B25;--mute:#4E5968;--dim:#8792A0;--rule:rgba(20,27,37,.22);--lift:rgba(255,255,255,.7);--open:#0B7A5C;
+--bg:#D9DFE7;--panel:#FFFFFF;--panel2:#E4E9EF;--card:#FFFFFF;--ink:#141B25;--line:#AFBACA;--faint:#4E5968;--fringe:#4E5968;--long:#7D8898;--strong:#0B7A5C;--turf:#0B7A5C}
+html[data-hqt=light] body{background:#D9DFE7;color:#141B25}
+html[data-hqt=light] button,html[data-hqt=light] .chip,html[data-hqt=light] .pos,html[data-hqt=light] .tab,html[data-hqt=light] .pl-add,html[data-hqt=light] .bk{border-color:#AFBACA}
+html[data-hqt=light] .navbtn,html[data-hqt=light] .sportwrap button,html[data-hqt=light] .sportwrap>a{background:#fff!important;border:1.5px solid #8E9AAB!important;color:#141B25!important;box-shadow:0 1px 2px rgba(20,27,37,.12)}
+html[data-hqt=light] .posrow .pos{background:#fff!important;border:1.5px solid #8E9AAB!important;color:#2A3441!important}
+html[data-hqt=light] .posrow .pos.on{background:#141B25!important;border-color:#141B25!important;color:#fff!important}
 html[data-hqt=black] body{background:#08090C}
 html[data-hqt=slate] body{background:#0f141b}
 html[data-hqt=light] #app .row.scored,html[data-hqt=light] #app .row.scored.open{background:linear-gradient(180deg,rgba(11,122,92,.07),rgba(11,122,92,.02)),var(--panel);box-shadow:inset 4px 0 0 #0B7A5C,inset 0 0 0 1px rgba(11,122,92,.22),0 1px 2px rgba(24,32,43,.06)}
@@ -197,7 +201,7 @@ html[data-hqt=light] #hq-live button{border-color:rgba(24,32,43,.16);background:
 // set before the page paints so it never flashes the wrong colors; Match my phone follows the phone as it switches
 const hqaThemeScript = t => `<script>(function(t){var d=document.documentElement,q=matchMedia("(prefers-color-scheme: light)");
 if(t===null){var m=/(?:^|; )hq_t=([a-z]*)/.exec(document.cookie);t=m?m[1]:"";}else document.cookie="hq_t="+t+"; Path=/; Max-Age=31536000; Secure; SameSite=Lax";
-function s(){var v=t&&t!=="auto"?t:(q.matches?"light":"slate");d.setAttribute("data-hqt",v);var c={slate:"#0f141b",black:"#08090C",light:"#E8ECF1"}[v],e=document.querySelector('meta[name="theme-color"]');if(e)e.content=c;}
+function s(){var v=t&&t!=="auto"?t:(q.matches?"light":"slate");d.setAttribute("data-hqt",v);var c={slate:"#0f141b",black:"#08090C",light:"#D9DFE7"}[v],e=document.querySelector('meta[name="theme-color"]');if(e)e.content=c;}
 s();if((!t||t==="auto")&&q.addEventListener)q.addEventListener("change",s);window.HQ_THEME=function(v){t=v;document.cookie="hq_t="+v+"; Path=/; Max-Age=31536000; Secure; SameSite=Lax";s();if((!v||v==="auto")&&q.addEventListener)q.addEventListener("change",s);};document.addEventListener("DOMContentLoaded",s);})(${t == null ? "null" : JSON.stringify(t)});</script>`;
 const HQA_THEME_JS = t => hqaThemeScript(t) + HQA_THEME_CSS;
 const HQA_BOOKS = { FD: "FanDuel", DK: "DraftKings", FAN: "Fanatics", HR: "Hard Rock", MGM: "BetMGM", CZR: "Caesars", B365: "bet365", CIR: "Circa", BR: "BetRivers", KAL: "Kalshi", POLY: "Polymarket", NOV: "Novig", PX: "ProphetX" };
@@ -241,21 +245,28 @@ if(m!==last){last=m;fetch("/auth/prefs",{method:"POST",headers:{"Content-Type":"
   // the badge sits at the end of each site's top bar; boards redraw that bar, so it's put back whenever it goes missing
   const tail = `<style>.hq-me{display:inline-flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;border-radius:50%;background:var(--paper,#EDEAE3);color:var(--void,#08090C);
 font:700 15px/1 system-ui,sans-serif;text-decoration:none;margin-left:8px;align-self:center}.hq-me{overflow:hidden}@media (max-width:420px){[data-hqme]{gap:6px!important}[data-hqme] .ico,[data-hqme] .hq-me{width:32px!important;height:32px!important}.bar h1{font-size:clamp(40px,11vw,64px)!important;white-space:nowrap;flex-wrap:nowrap!important;min-width:0}[data-hqme]{flex:none}.hero .hq-me{width:32px;height:32px;margin-left:2px}.hero .hq-gear svg{width:17px;height:17px}.hero #btn-results{font-size:12px!important;padding-left:9px!important;padding-right:9px!important;letter-spacing:0!important}}.hq-me img{width:100%;height:100%;object-fit:cover;display:block}.hq-me:focus-visible{outline:2px solid #EDEAE3;outline-offset:2px}</style>
-<script>(function(){function put(){if(document.querySelector(".hq-me:not(.hq-gear)"))return;var a=document.createElement("a");a.className="hq-me";a.href=HQ_ME.a;if(HQ_ME.ph){var im=document.createElement("img");im.src=HQ_ME.ph;im.alt="";a.appendChild(im);}else a.textContent=HQ_ME.n;a.title="Your account";a.setAttribute("aria-label","Your account");
-place(a);if(!a.parentNode)return;
-// the gear sits just before the picture: Settings, then Account
-var g=document.createElement("a");g.className="hq-me hq-gear";g.href=HQ_ME.a.split("/account")[0]+"/account/settings";g.title="Preferences";g.setAttribute("aria-label","Preferences");
-g.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
-if(a.style.marginLeft==="0px"||a.style.marginLeft==="0")g.style.marginLeft="0";
-if(a.style.position==="absolute"){g.style.position="absolute";g.style.right="42px";g.style.top=a.style.top;}
-a.insertAdjacentElement("beforebegin",g);}
+<script>(function(){function put(){if(document.querySelector(".hq-me"))return;var a=document.createElement("a");a.className="hq-me";a.href=HQ_ME.a;if(HQ_ME.ph){var im=document.createElement("img");im.src=HQ_ME.ph;im.alt="";a.appendChild(im);}else a.textContent=HQ_ME.n;a.title="Your account";a.setAttribute("aria-label","Your account");
+place(a);}
 function place(a){var t=document.querySelector('#btn-refresh[aria-label="Refresh"]')||document.querySelector(".hero #btn-results");if(t){t.insertAdjacentElement("afterend",a);return;}
 var r=document.querySelector("[data-hqme]");if(r){a.style.marginLeft="0";r.appendChild(a);return;}
 var nb=document.querySelector(".hero .navbar");if(nb){nb.appendChild(a);return;}
 var h=document.querySelector("header h1");if(!h)return;h.parentNode.style.position="relative";a.style.position="absolute";a.style.right="0";
 a.style.top=(h.offsetTop+h.offsetHeight/2-17)+"px";h.insertAdjacentElement("afterend",a);}
 put();new MutationObserver(put).observe(document.body,{childList:true,subtree:true});
-})();</script>
+// tapping the picture opens a small menu: your account, your preferences, sign out
+var base=HQ_ME.a.split("/account")[0];
+function close(){var m=document.getElementById("hq-mm");if(m)m.remove();}
+document.addEventListener("click",function(ev){var a=ev.target.closest&&ev.target.closest(".hq-me");var m=document.getElementById("hq-mm");
+  if(m&&!ev.target.closest("#hq-mm")){close();if(!a)return;ev.preventDefault();return;}if(!a)return;ev.preventDefault();
+  m=document.createElement("div");m.id="hq-mm";m.setAttribute("role","menu");
+  m.innerHTML='<a role="menuitem" href="'+HQ_ME.a+'">My account</a><a role="menuitem" href="'+base+'/account/settings">Preferences</a><form method="post" action="'+base+'/logout"><button role="menuitem" type="submit"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</button></form>';
+  document.body.appendChild(m);var r=a.getBoundingClientRect();m.style.top=(r.bottom+8+scrollY)+"px";m.style.right=Math.max(12,innerWidth-r.right)+"px";});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
+})();</script><style>#hq-mm{position:absolute;z-index:9995;min-width:200px;padding:6px;border-radius:14px;background:#161b22;border:1px solid rgba(255,255,255,.12);box-shadow:0 14px 34px rgba(0,0,0,.5);font:600 15px/1.2 system-ui,sans-serif}
+#hq-mm a,#hq-mm button{display:block;width:100%;text-align:left;padding:12px 14px;border:0;border-radius:10px;background:none;color:#e6edf3;font:inherit;text-decoration:none;cursor:pointer}
+#hq-mm a:hover,#hq-mm button:hover,#hq-mm a:focus-visible,#hq-mm button:focus-visible{background:rgba(255,255,255,.07)}#hq-mm form{margin:8px 0 0;padding-top:8px;border-top:1px solid rgba(255,255,255,.14)}#hq-mm button{display:flex;align-items:center;gap:8px;color:#8b949e;font-weight:500;font-size:14px}
+html[data-hqt=black] #hq-mm{background:#111317}html[data-hqt=light] #hq-mm{background:#fff;border-color:#AFBACA;box-shadow:0 14px 34px rgba(20,27,37,.2)}
+html[data-hqt=light] #hq-mm a{color:#141B25}html[data-hqt=light] #hq-mm a:hover{background:#EEF1F5}html[data-hqt=light] #hq-mm form{border-color:#D5DCE4}html[data-hqt=light] #hq-mm button{color:#4E5968}</style>
 `;
   // once per device, members who haven't picked a theme hear that they can
   const note = p.theme ? "" : `<style>#hq-thn{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9000;max-width:420px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-radius:14px;background:#EDEAE3;color:#08090C;font:500 14px/1.35 system-ui,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.45)}

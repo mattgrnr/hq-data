@@ -532,7 +532,7 @@ ${card("profile", "Profile", sub(name || null, me.username ? "@" + me.username :
       msg.className='fine '+(j.ok?'ucheck-ok':'ucheck-bad'); msg.textContent=j.ok?'@'+v+' is available':j.msg; save.disabled=!j.ok; }).catch(function(){ save.disabled=false; }); },250); }
   inp.addEventListener('input',check); })();</script>`)}
 ${card("theme", "Theme", sub((HQA_THEMES.find(x => x[0] === (p.theme || "auto")) || HQA_THEMES[0])[1]), `
-<p class="lede" style="margin:14px 0 0;font-size:14px">Match my phone shows Light by day and Slate at night, following your phone's setting. You can also get here from the gear at the top of any board.</p>
+<p class="lede" style="margin:14px 0 0;font-size:14px">Match my phone shows Light by day and Slate at night, following your phone's setting. You can also get here by tapping your picture at the top of any board.</p>
 <form method="post" action="/account/prefs"><input type="hidden" name="part" value="theme">${hqaThemePick(p.theme, true)}</form>`)}
 ${card("betting", "Betting", sub((p.books || []).length ? p.books.map(k => HQA_BOOKS[k]).join(", ") : "Every book", p.fmt === "dec" ? "Decimal odds" : "American odds"), `
 <form method="post" action="/account/prefs"><input type="hidden" name="part" value="betting">
