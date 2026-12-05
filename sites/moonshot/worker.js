@@ -1895,6 +1895,12 @@ function hqaWrap(app, site, auth) {
       let res = await inner.fetch(request, env, ctx);
       // one address: once Total can reach the boards, its pages send people to total-hq.com/nba and friends
       if (site === "total-hq" && env.SLAM && typeof hqmHome === "function" && !/^\/(nba|nhl|nfl|soccer|mlb)(\/|$)/.test(url.pathname)) res = await hqmHome(res, url);
+      // signed in: every page (terms, privacy, how HQ works…) wears the account's theme, even if this browser's cookie is older
+      if (site === "total-hq" && request.method === "GET" && hqaCookies(request).hq_s && /text\/html/.test(res.headers.get("Content-Type") || "")) {
+        const html = await res.text();
+        const me = html.includes("})(null);</script>") ? await hqaSession(request, env).catch(() => null) : null, th = me && hqaPrefs(me).theme;
+        res = new Response(th ? html.replace("})(null);</script>", () => "})(" + JSON.stringify(th) + ");</script>") : html, res);
+      }
       return hqaHarden(res);
     },
   };
