@@ -465,6 +465,14 @@ function hqaThemePick(cur, submit) {
 <div class="thp" role="radiogroup" aria-label="Theme">${HQA_THEMES.map(([k, v], i) => `<input type="radio" id="th${i}" name="theme" value="${k}"${cur === k ? " checked" : ""} onchange="${submit ? "this.form.submit()" : `document.documentElement.setAttribute('data-hqt',this.value==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'slate'):this.value)`}">
 <label for="th${i}"><span class="sw" aria-hidden="true">${sw[k].map(c => `<i style="background:${c}"><b style="background:${c === "#E8ECF1" ? "#CDD5DF" : "rgba(255,255,255,.16)"}"></b><b style="background:${c === "#E8ECF1" ? "#18202B" : "#e6edf3"}"></b></i>`).join("")}</span>${v}</label>`).join("")}</div>`;
 }
+// your picture at the top right, opening the same menu as on the boards
+function hqaMeButton(me) {
+  const pic = me.photo_v ? `<img src="/u/${me.id}.jpg?v=${me.photo_v}" alt="">` : hqaEsc((me.username || me.email || "?").trim().charAt(0).toUpperCase());
+  return `<a class="hq-me" href="/account" title="Your account" aria-label="Your account">${pic}</a>
+<style>.top .hq-me{display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden;background:var(--paper,#EDEAE3);color:var(--void,#08090C);font:700 16px/1 system-ui,sans-serif;text-decoration:none}
+.top .hq-me img{width:100%;height:100%;object-fit:cover;display:block}.top .hq-me:hover{color:var(--void,#08090C)}</style>
+<script>window.HQ_ME={a:"/account"};</script>${HQA_MENU}`;
+}
 function hqaAccountPage(me, note, error, open, view) {
   const p = hqaPrefs(me);
   // two pages from one set of cards: Settings (how HQ looks and behaves) behind the gear, Account (who you are) behind the picture
@@ -497,7 +505,7 @@ function hqaAccountPage(me, note, error, open, view) {
 .danger .row{display:flex;gap:10px;margin-top:12px}.danger .row .btn{min-height:44px;font-size:15px}
 @media (prefers-reduced-motion:reduce){.set summary i{transition:none}}
 </style>
-<div class="top"><a href="/">← Total HQ</a><span>${me.admin ? `<a href="/admin">Admin Dashboard</a>` : ""}</span></div>
+<div class="top"><a href="/">← Total HQ</a><span style="display:flex;align-items:center;gap:14px">${me.admin ? `<a href="/admin">Admin Dashboard</a>` : ""}${hqaMeButton(me)}</span></div>
 <script>addEventListener("DOMContentLoaded",function(){ var d=location.hash&&document.getElementById(location.hash.slice(1)); if(d&&d.tagName==="DETAILS") d.open=true; });</script>
 ${S ? `<h1>YOUR <span>PREFERENCES</span></h1>` : `<h1>YOUR <span>ACCOUNT</span></h1>`}
 ${note ? `<p class="note ok">${hqaEsc(note)}</p>` : ""}

@@ -1846,6 +1846,20 @@ async function hqaSavePrefs(request, env, url) {
   await env.ACCOUNTS.prepare("UPDATE users SET prefs = ? WHERE id = ?").bind(JSON.stringify(p), me.id).run();
   return new Response("{}", { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 }
+// tapping your picture opens a small menu: your account, your preferences, sign out (boards and the account pages share it)
+const HQA_MENU = `<script>(function(){var base=HQ_ME.a.split("/account")[0];
+function close(){var m=document.getElementById("hq-mm");if(m)m.remove();}
+document.addEventListener("click",function(ev){var a=ev.target.closest&&ev.target.closest(".hq-me");var m=document.getElementById("hq-mm");
+  if(m&&!ev.target.closest("#hq-mm")){close();if(!a)return;ev.preventDefault();return;}if(!a)return;ev.preventDefault();
+  m=document.createElement("div");m.id="hq-mm";m.setAttribute("role","menu");
+  m.innerHTML='<a role="menuitem" href="'+HQ_ME.a+'">My account</a><a role="menuitem" href="'+base+'/account/settings">Preferences</a><form method="post" action="'+base+'/logout"><button role="menuitem" type="submit"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</button></form>';
+  document.body.appendChild(m);var r=a.getBoundingClientRect();m.style.top=(r.bottom+8+scrollY)+"px";m.style.right=Math.max(12,innerWidth-r.right)+"px";});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
+})();</script><style>#hq-mm{position:absolute;z-index:9995;min-width:200px;padding:6px;border-radius:14px;background:#161b22;border:1px solid rgba(255,255,255,.12);box-shadow:0 14px 34px rgba(0,0,0,.5);font:600 15px/1.2 system-ui,sans-serif}
+#hq-mm a,#hq-mm button{display:block;width:100%;text-align:left;padding:12px 14px;border:0;border-radius:10px;background:none;color:#e6edf3;font:inherit;text-decoration:none;cursor:pointer}
+#hq-mm a:hover,#hq-mm button:hover,#hq-mm a:focus-visible,#hq-mm button:focus-visible{background:rgba(255,255,255,.07)}#hq-mm form{margin:8px 0 0;padding-top:8px;border-top:1px solid rgba(255,255,255,.14)}#hq-mm button{display:flex;align-items:center;gap:8px;color:#8b949e;font-weight:500;font-size:14px}
+html[data-hqt=black] #hq-mm{background:#111317}html[data-hqt=light] #hq-mm{background:#fff;border-color:#AFBACA;box-shadow:0 14px 34px rgba(20,27,37,.2)}
+html[data-hqt=light] #hq-mm a{color:#141B25}html[data-hqt=light] #hq-mm a:hover{background:#EEF1F5}html[data-hqt=light] #hq-mm form{border-color:#D5DCE4}html[data-hqt=light] #hq-mm button{color:#4E5968}</style></style>`;
 async function hqaDecorate(res, me, url, site) {
   const p = hqaPrefs(me), acct = hqaTotal(url, site) + "/account";
   const who = JSON.stringify({ n: (me.username || me.email || "?").trim().charAt(0).toUpperCase(), p, a: acct,
@@ -1868,20 +1882,7 @@ var nb=document.querySelector(".hero .navbar");if(nb){nb.appendChild(a);return;}
 var h=document.querySelector("header h1");if(!h)return;h.parentNode.style.position="relative";a.style.position="absolute";a.style.right="0";
 a.style.top=(h.offsetTop+h.offsetHeight/2-17)+"px";h.insertAdjacentElement("afterend",a);}
 put();new MutationObserver(put).observe(document.body,{childList:true,subtree:true});
-// tapping the picture opens a small menu: your account, your preferences, sign out
-var base=HQ_ME.a.split("/account")[0];
-function close(){var m=document.getElementById("hq-mm");if(m)m.remove();}
-document.addEventListener("click",function(ev){var a=ev.target.closest&&ev.target.closest(".hq-me");var m=document.getElementById("hq-mm");
-  if(m&&!ev.target.closest("#hq-mm")){close();if(!a)return;ev.preventDefault();return;}if(!a)return;ev.preventDefault();
-  m=document.createElement("div");m.id="hq-mm";m.setAttribute("role","menu");
-  m.innerHTML='<a role="menuitem" href="'+HQ_ME.a+'">My account</a><a role="menuitem" href="'+base+'/account/settings">Preferences</a><form method="post" action="'+base+'/logout"><button role="menuitem" type="submit"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</button></form>';
-  document.body.appendChild(m);var r=a.getBoundingClientRect();m.style.top=(r.bottom+8+scrollY)+"px";m.style.right=Math.max(12,innerWidth-r.right)+"px";});
-document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
-})();</script><style>#hq-mm{position:absolute;z-index:9995;min-width:200px;padding:6px;border-radius:14px;background:#161b22;border:1px solid rgba(255,255,255,.12);box-shadow:0 14px 34px rgba(0,0,0,.5);font:600 15px/1.2 system-ui,sans-serif}
-#hq-mm a,#hq-mm button{display:block;width:100%;text-align:left;padding:12px 14px;border:0;border-radius:10px;background:none;color:#e6edf3;font:inherit;text-decoration:none;cursor:pointer}
-#hq-mm a:hover,#hq-mm button:hover,#hq-mm a:focus-visible,#hq-mm button:focus-visible{background:rgba(255,255,255,.07)}#hq-mm form{margin:8px 0 0;padding-top:8px;border-top:1px solid rgba(255,255,255,.14)}#hq-mm button{display:flex;align-items:center;gap:8px;color:#8b949e;font-weight:500;font-size:14px}
-html[data-hqt=black] #hq-mm{background:#111317}html[data-hqt=light] #hq-mm{background:#fff;border-color:#AFBACA;box-shadow:0 14px 34px rgba(20,27,37,.2)}
-html[data-hqt=light] #hq-mm a{color:#141B25}html[data-hqt=light] #hq-mm a:hover{background:#EEF1F5}html[data-hqt=light] #hq-mm form{border-color:#D5DCE4}html[data-hqt=light] #hq-mm button{color:#4E5968}</style>
+})();</script>${HQA_MENU}
 `;
   // once per device, members who haven't picked a theme hear that they can
   const note = p.theme ? "" : `<style>#hq-thn{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9000;max-width:420px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-radius:14px;background:#EDEAE3;color:#08090C;font:500 14px/1.35 system-ui,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.45)}
@@ -2748,6 +2749,14 @@ function hqaThemePick(cur, submit) {
 <div class="thp" role="radiogroup" aria-label="Theme">${HQA_THEMES.map(([k, v], i) => `<input type="radio" id="th${i}" name="theme" value="${k}"${cur === k ? " checked" : ""} onchange="${submit ? "this.form.submit()" : `document.documentElement.setAttribute('data-hqt',this.value==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'slate'):this.value)`}">
 <label for="th${i}"><span class="sw" aria-hidden="true">${sw[k].map(c => `<i style="background:${c}"><b style="background:${c === "#E8ECF1" ? "#CDD5DF" : "rgba(255,255,255,.16)"}"></b><b style="background:${c === "#E8ECF1" ? "#18202B" : "#e6edf3"}"></b></i>`).join("")}</span>${v}</label>`).join("")}</div>`;
 }
+// your picture at the top right, opening the same menu as on the boards
+function hqaMeButton(me) {
+  const pic = me.photo_v ? `<img src="/u/${me.id}.jpg?v=${me.photo_v}" alt="">` : hqaEsc((me.username || me.email || "?").trim().charAt(0).toUpperCase());
+  return `<a class="hq-me" href="/account" title="Your account" aria-label="Your account">${pic}</a>
+<style>.top .hq-me{display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden;background:var(--paper,#EDEAE3);color:var(--void,#08090C);font:700 16px/1 system-ui,sans-serif;text-decoration:none}
+.top .hq-me img{width:100%;height:100%;object-fit:cover;display:block}.top .hq-me:hover{color:var(--void,#08090C)}</style>
+<script>window.HQ_ME={a:"/account"};</script>${HQA_MENU}`;
+}
 function hqaAccountPage(me, note, error, open, view) {
   const p = hqaPrefs(me);
   // two pages from one set of cards: Settings (how HQ looks and behaves) behind the gear, Account (who you are) behind the picture
@@ -2780,7 +2789,7 @@ function hqaAccountPage(me, note, error, open, view) {
 .danger .row{display:flex;gap:10px;margin-top:12px}.danger .row .btn{min-height:44px;font-size:15px}
 @media (prefers-reduced-motion:reduce){.set summary i{transition:none}}
 </style>
-<div class="top"><a href="/">← Total HQ</a><span>${me.admin ? `<a href="/admin">Admin Dashboard</a>` : ""}</span></div>
+<div class="top"><a href="/">← Total HQ</a><span style="display:flex;align-items:center;gap:14px">${me.admin ? `<a href="/admin">Admin Dashboard</a>` : ""}${hqaMeButton(me)}</span></div>
 <script>addEventListener("DOMContentLoaded",function(){ var d=location.hash&&document.getElementById(location.hash.slice(1)); if(d&&d.tagName==="DETAILS") d.open=true; });</script>
 ${S ? `<h1>YOUR <span>PREFERENCES</span></h1>` : `<h1>YOUR <span>ACCOUNT</span></h1>`}
 ${note ? `<p class="note ok">${hqaEsc(note)}</p>` : ""}
