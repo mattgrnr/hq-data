@@ -124,6 +124,8 @@ ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
 <form method="post" action="/setup">
   <input type="hidden" name="next" value="${hqaEsc(next)}">
   ${hqpFields(v, me)}
+  <label class="f" style="margin-top:16px">Theme <span style="color:var(--dim)">(change it any time in your account)</span></label>
+  ${hqaThemePick(v.theme || "", false)}
   <button class="btn go" type="submit">Finish setup</button>
 </form>
 <p class="fine">Your name and email stay private. Only people in your groups see your username and photo. <a href="/privacy">Privacy</a></p>`);
@@ -137,9 +139,13 @@ async function hqpSetup(request, env, url) {
     return hqaHtml(hqpSetupPage(me, next, { first: me.first_name, last: me.last_name, username: me.username }));
   }
   const f = await hqaForm(request), to = String(f.get("next") || "/");
+  const theme = HQA_THEMES.some(x => x[0] && x[0] === f.get("theme")) ? String(f.get("theme")) : "";
   const err = await hqpSave(env, me, f, true);
-  if (err) return hqaHtml(hqpSetupPage(me, to, { first: f.get("first"), last: f.get("last"), username: f.get("handle") ?? f.get("username") }, err), 400);
-  return hqaRedirect(hqaSafeNext(to, url));
+  if (err) return hqaHtml(hqpSetupPage(me, to, { first: f.get("first"), last: f.get("last"), username: f.get("handle") ?? f.get("username"), theme }, err), 400);
+  // the theme picked here goes with the account; the cookie paints the next page in it straight away
+  const pr = hqaPrefs(me); pr.theme = theme;
+  await env.ACCOUNTS.prepare("UPDATE users SET prefs = ? WHERE id = ?").bind(JSON.stringify(pr), me.id).run();
+  return hqaRedirect(hqaSafeNext(to, url), ["hq_t=" + theme + "; Path=/; Max-Age=31536000; Secure; SameSite=Lax"]);
 }
 // ---------- the one email asking existing members to finish setting up ----------
 async function hqpSetupMail(env, url) {

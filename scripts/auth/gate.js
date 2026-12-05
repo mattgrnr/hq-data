@@ -175,6 +175,29 @@ const HQA_TZS = [["Pacific/Honolulu", "Honolulu"], ["America/Anchorage", "Anchor
 const HQA_TZ_JS = tz => tz ? `<script>(function(z){try{new Intl.DateTimeFormat("en",{timeZone:z});}catch(e){return;}
 var D=Date.prototype;["toLocaleString","toLocaleDateString","toLocaleTimeString"].forEach(function(k){var f=D[k];D[k]=function(l,o){o=Object.assign({},o||{});if(!o.timeZone)o.timeZone=z;return f.call(this,l,o);};});
 var I=Intl.DateTimeFormat;function W(l,o){o=Object.assign({},o||{});if(!o.timeZone)o.timeZone=z;return new I(l,o);}W.prototype=I.prototype;W.supportedLocalesOf=I.supportedLocalesOf;Intl.DateTimeFormat=W;})(${JSON.stringify(tz)});</script>` : "";
+// ---------- themes: Match my phone (Light by day, Slate at night), Slate, Black or Light, picked at sign-up or in the account ----------
+const HQA_THEMES = [["", "Match my phone"], ["slate", "Slate"], ["black", "Black"], ["light", "Light"]];
+const HQA_THEME_CSS = `<style id="hq-theme">
+html[data-hqt=slate]{--void:#0f141b;--lift:rgba(255,255,255,.04);--rule:rgba(255,255,255,.09);--paper:#e6edf3;--mute:#8b949e}
+html[data-hqt=black]{--bg:#08090C;--panel:#111317;--panel2:#17191e;--card:#141619;--line:rgba(255,255,255,.08)}
+html[data-hqt=light]{color-scheme:light;--void:#E8ECF1;--paper:#18202B;--mute:#5A6574;--dim:#9AA4B1;--rule:rgba(24,32,43,.12);--lift:rgba(255,255,255,.55);--open:#0B7A5C;
+--bg:#E8ECF1;--panel:#F6F8FB;--panel2:#DDE3EA;--card:#F6F8FB;--ink:#18202B;--line:#CDD5DF;--faint:#5A6574;--fringe:#5A6574;--long:#8C96A3;--strong:#0B7A5C;--turf:#0B7A5C}
+html[data-hqt=light] body{background:#E8ECF1;color:#18202B}
+html[data-hqt=black] body{background:#08090C}
+html[data-hqt=slate] body{background:#0f141b}
+html[data-hqt=light] #app .row.scored,html[data-hqt=light] #app .row.scored.open{background:linear-gradient(180deg,rgba(11,122,92,.07),rgba(11,122,92,.02)),var(--panel);box-shadow:inset 4px 0 0 #0B7A5C,inset 0 0 0 1px rgba(11,122,92,.22),0 1px 2px rgba(24,32,43,.06)}
+html[data-hqt=light] #app .tdtag{background:#0B7A5C;color:#fff;box-shadow:none}
+html[data-hqt=light] #app .bk.lv .lv-v.hit,html[data-hqt=light] #app .bk.lv .lv-v.hit b,html[data-hqt=light] #app .lg-c.hit .lg-v,html[data-hqt=light] #app .lu-starting,html[data-hqt=light] #app .bb-num,html[data-hqt=light] #app .bk.lv .lv-chip.hit,html[data-hqt=light] #app .bk.lv .lv-ic.hit{color:#0B7A5C}
+html[data-hqt=light] #app .bk.lv .lv-chip.hit{background:rgba(11,122,92,.10)}
+html[data-hqt=light] .hq-me{background:#18202B;color:#F6F8FB}
+html[data-hqt=light] #hq-live button{border-color:rgba(24,32,43,.16);background:#F6F8FB;color:#18202B}html[data-hqt=light] #hq-live button span,html[data-hqt=light] #hq-live button i{color:#5A6574}
+</style>`;
+// set before the page paints so it never flashes the wrong colors; Match my phone follows the phone as it switches
+const hqaThemeScript = t => `<script>(function(t){var d=document.documentElement,q=matchMedia("(prefers-color-scheme: light)");
+if(t===null){var m=/(?:^|; )hq_t=([a-z]*)/.exec(document.cookie);t=m?m[1]:"";}else document.cookie="hq_t="+t+"; Path=/; Max-Age=31536000; Secure; SameSite=Lax";
+function s(){var v=t||(q.matches?"light":"slate");d.setAttribute("data-hqt",v);var c={slate:"#0f141b",black:"#08090C",light:"#E8ECF1"}[v],e=document.querySelector('meta[name="theme-color"]');if(e)e.content=c;}
+s();if(!t&&q.addEventListener)q.addEventListener("change",s);document.addEventListener("DOMContentLoaded",s);})(${t == null ? "null" : JSON.stringify(t)});</script>`;
+const HQA_THEME_JS = t => hqaThemeScript(t) + HQA_THEME_CSS;
 const HQA_BOOKS = { FD: "FanDuel", DK: "DraftKings", FAN: "Fanatics", HR: "Hard Rock", MGM: "BetMGM", CZR: "Caesars", B365: "bet365", CIR: "Circa", BR: "BetRivers", KAL: "Kalshi", POLY: "Polymarket", NOV: "Novig", PX: "ProphetX" };
 function hqaPrefs(me) {
   let p = {};
@@ -186,6 +209,7 @@ function hqaPrefs(me) {
     fmt: p.fmt === "dec" ? "dec" : "us",
     lang: HQA_LANGS.some(l => l[0] === p.lang) ? p.lang : "",
     tz: HQA_TZS.some(z => z[0] === p.tz) ? p.tz : "",
+    theme: HQA_THEMES.some(x => x[0] && x[0] === p.theme) ? p.theme : "",
   };
 }
 // My books changed on a board: keep the account's copy in step (same-site posts only)
@@ -207,7 +231,7 @@ async function hqaDecorate(res, me, url, site) {
     live: HQA_LIVE_SPORT[site] || "",
     lf: (HQA_LIVE_SPORT[site] === "all" ? ["nba", "nhl", "nfl", "soccer"] : HQA_LIVE_SPORT[site] ? [HQA_LIVE_SPORT[site]] : []).map(s => hqaTotal(url, site) + "/live/" + s) }).replace(/</g, "\\u003c");
   // before the page's own scripts: the account's My books go where the boards read them, and changes there flow back
-  const head = HQA_TZ_JS(p.tz) + `<script>window.HQ_ME=${who};(function(){try{var k="hq.parlay",b=HQ_ME.p.books,ls=window.localStorage,set=Storage.prototype.setItem;
+  const head = HQA_THEME_JS(p.theme) + HQA_TZ_JS(p.tz) + `<script>window.HQ_ME=${who};(function(){try{var k="hq.parlay",b=HQ_ME.p.books,ls=window.localStorage,set=Storage.prototype.setItem;
 if(b){var s=JSON.parse(ls.getItem(k)||"{}");if(Array.isArray(s))s={u:0,legs:s};if(JSON.stringify(s.my||[])!==JSON.stringify(b)){s.my=b;set.call(ls,k,JSON.stringify(s));}}
 var last=JSON.stringify(b||[]);Storage.prototype.setItem=function(key,v){set.apply(this,arguments);if(key!==k)return;try{var m=JSON.stringify(JSON.parse(v).my||[]);
 if(m!==last){last=m;fetch("/auth/prefs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({books:JSON.parse(m)})});}}catch(e){}};}catch(e){}})();</script>`;
@@ -221,9 +245,17 @@ var nb=document.querySelector(".hero .navbar");if(nb){nb.appendChild(a);return;}
 var h=document.querySelector("header h1");if(!h)return;h.parentNode.style.position="relative";a.style.position="absolute";a.style.right="0";
 a.style.top=(h.offsetTop+h.offsetHeight/2-17)+"px";h.insertAdjacentElement("afterend",a);}
 put();new MutationObserver(put).observe(document.body,{childList:true,subtree:true});})();</script>`;
+  // once per device, members who haven't picked a theme hear that they can
+  const note = p.theme ? "" : `<style>#hq-thn{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9000;max-width:420px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-radius:14px;background:#EDEAE3;color:#08090C;font:500 14px/1.35 system-ui,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+#hq-thn p{margin:0;flex:1}#hq-thn a{flex:none;font-weight:700;color:#08090C}#hq-thn button{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:rgba(0,0,0,.08);color:#08090C;font-size:15px;cursor:pointer}
+html[data-hqt=light] #hq-thn{background:#18202B;color:#F6F8FB}html[data-hqt=light] #hq-thn a,html[data-hqt=light] #hq-thn button{color:#F6F8FB}html[data-hqt=light] #hq-thn button{background:rgba(255,255,255,.12)}</style>
+<script>(function(){try{if(localStorage.getItem("hq.thn"))return;}catch(e){return;}var d=document.createElement("div");d.id="hq-thn";d.setAttribute("role","status");
+d.innerHTML='<p>New: pick your theme, Match my phone, Slate, Black or Light.</p><a href="'+HQ_ME.a+'#theme">Choose</a><button type="button" aria-label="Close">✕</button>';
+function done(){try{localStorage.setItem("hq.thn","1");}catch(e){}d.remove();}d.querySelector("button").onclick=done;d.querySelector("a").addEventListener("click",done);
+setTimeout(function(){document.body.appendChild(d);},1200);})();</script>`;
   let html = await res.text();
   html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + head) : head + html;
-  const all = tail + HQA_INFO + (HQA_LIVE_SPORT[site] ? HQA_LIVE : "") + (HQA_I18N_SITES[site] ? HQA_I18N() : "");
+  const all = tail + note + HQA_INFO + (HQA_LIVE_SPORT[site] ? HQA_LIVE : "") + (HQA_I18N_SITES[site] ? HQA_I18N() : "");
   html = html.includes("</body>") ? html.replace("</body>", () => all + "</body>") : html + all;
   const out = new Response(html, res);
   out.headers.delete("Content-Length");
@@ -285,14 +317,25 @@ body:has(#plbar.on) #hql-sheet .hql-p,body:has(#parlay > .pl) #hql-sheet .hql-p{
 #hql-sheet .hql-lk{flex:none;min-width:74px;height:52px;border-radius:12px;border:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#6e7681;font:600 15px/1.15 system-ui,sans-serif}
 #hql-sheet .hql-lk span{font-size:11.5px}#hql-sheet .hql-lk i{font-style:normal;font-size:10.5px}
 #hql-sheet .hql-ft{margin-top:18px;padding-top:12px;border-top:1px solid rgba(255,255,255,.06)}
-/* opened from Total HQ: Total's own black and paper, so it never looks like a jump to a sport's board */
-#hql-sheet.hql-tot .hql-p,#hql-sheet.hql-tot .hql-h{background:#08090C;color:#EDEAE3}
-#hql-sheet.hql-tot .hql-p{border-color:rgba(237,234,227,.12)}
-#hql-sheet.hql-tot .hql-n,#hql-sheet.hql-tot h4,#hql-sheet.hql-tot h4 span,#hql-sheet.hql-tot .hql-age,#hql-sheet.hql-tot .hql-r small,#hql-sheet.hql-tot .hql-r em.hql-tk,#hql-sheet.hql-tot .hql-chip span,#hql-sheet.hql-tot .hql-chip i{color:#8A909A}
-#hql-sheet.hql-tot .hql-r .hql-tk b,#hql-sheet.hql-tot .hql-x,#hql-sheet.hql-tot .hql-tab,#hql-sheet.hql-tot .pl-add{color:#EDEAE3}
-#hql-sheet.hql-tot .hql-tab.on{background:#EDEAE3;border-color:#EDEAE3;color:#08090C}
-#hql-sheet.hql-tot .pl-add.on{background:#2fb35f;border-color:#2fb35f;color:#fff}
-#hql-sheet.hql-tot .hql-chip.on span,#hql-sheet.hql-tot .hql-chip.on i{color:#eafff1}
+/* the sheet wears the member's theme: Black and Light here, Slate is its own colors */
+html[data-hqt=black] #hql-sheet .hql-p,html[data-hqt=black] #hql-sheet .hql-h{background:#08090C;color:#EDEAE3}
+html[data-hqt=black] #hql-sheet .hql-p{border-color:rgba(237,234,227,.12)}
+html[data-hqt=black] #hql-sheet .hql-n,html[data-hqt=black] #hql-sheet h4,html[data-hqt=black] #hql-sheet h4 span,html[data-hqt=black] #hql-sheet .hql-age,html[data-hqt=black] #hql-sheet .hql-r small,html[data-hqt=black] #hql-sheet .hql-r em.hql-tk,html[data-hqt=black] #hql-sheet .hql-chip span,html[data-hqt=black] #hql-sheet .hql-chip i{color:#8A909A}
+html[data-hqt=black] #hql-sheet .hql-r .hql-tk b,html[data-hqt=black] #hql-sheet .hql-x,html[data-hqt=black] #hql-sheet .hql-tab,html[data-hqt=black] #hql-sheet .pl-add{color:#EDEAE3}
+html[data-hqt=black] #hql-sheet .hql-tab.on{background:#EDEAE3;border-color:#EDEAE3;color:#08090C}
+html[data-hqt=black] #hql-sheet .pl-add.on{background:#2fb35f;border-color:#2fb35f;color:#fff}
+html[data-hqt=black] #hql-sheet .hql-chip.on span,html[data-hqt=black] #hql-sheet .hql-chip.on i{color:#eafff1}
+html[data-hqt=light] #hql-sheet .hql-p,html[data-hqt=light] #hql-sheet .hql-h{background:#F6F8FB;color:#18202B}
+html[data-hqt=light] #hql-sheet .hql-p{border-color:rgba(24,32,43,.14)}
+html[data-hqt=light] #hql-sheet .hql-n,html[data-hqt=light] #hql-sheet h4,html[data-hqt=light] #hql-sheet h4 span,html[data-hqt=light] #hql-sheet .hql-age,html[data-hqt=light] #hql-sheet .hql-r small,html[data-hqt=light] #hql-sheet .hql-r em.hql-tk,html[data-hqt=light] #hql-sheet .hql-chip span,html[data-hqt=light] #hql-sheet .hql-chip i{color:#5A6574}
+html[data-hqt=light] #hql-sheet .hql-r .hql-tk b,html[data-hqt=light] #hql-sheet .hql-x,html[data-hqt=light] #hql-sheet .hql-tab,html[data-hqt=light] #hql-sheet .pl-add{color:#18202B}
+html[data-hqt=light] #hql-sheet .hql-tab.on{background:#18202B;border-color:#18202B;color:#F6F8FB}
+html[data-hqt=light] #hql-sheet .pl-add.on{background:#0B7A5C;border-color:#0B7A5C;color:#fff}
+html[data-hqt=light] #hql-sheet .hql-chip.on span,html[data-hqt=light] #hql-sheet .hql-chip.on i{color:#eafff1}
+html[data-hqt=light] #hql-sheet *{border-color:rgba(24,32,43,.12)}
+html[data-hqt=light] #hql-sheet .pl-add{background:rgba(24,32,43,.04);border-color:rgba(24,32,43,.18)}
+html[data-hqt=light] #hql-sheet .hql-tab.on{color:#F6F8FB}html[data-hqt=light] #hql-sheet .hql-r .hql-tk b.g{color:#0B7A5C}html[data-hqt=light] #hql-sheet .hql-lk{color:#8C96A3}
+html[data-hqt=light] #hql-sheet{background:rgba(24,32,43,.35)}
 #hql-sheet .hql-h b{font-size:18px}#hql-sheet .hql-h b span{color:#FF4D3D;font-size:11px;letter-spacing:.12em;margin-left:8px;vertical-align:middle}
 #hql-sheet .hql-x{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:none;color:#e6edf3;font-size:18px;cursor:pointer}
 #hql-sheet .hql-n{color:#8b949e;font-size:12.5px;margin:0 0 6px}
@@ -387,7 +430,7 @@ function sheet(){
   if(OPEN==null){if(s)s.remove();document.body.style.overflow="";return;}
   var e=EV.filter(function(x){return x.id===OPEN;})[0];
   if(!e){OPEN=null;sheet();return;}
-  if(!s){s=document.createElement("div");s.id="hql-sheet";if(ALL)s.className="hql-tot";s.setAttribute("role","dialog");s.setAttribute("aria-modal","true");document.body.appendChild(s);
+  if(!s){s=document.createElement("div");s.id="hql-sheet";s.setAttribute("role","dialog");s.setAttribute("aria-modal","true");document.body.appendChild(s);
     s.addEventListener("click",function(ev){var tg=ev.target.closest&&ev.target.closest(".hql-tab");if(tg){TAB[OPEN]=tg.dataset.t;sheet();return;}var mo=ev.target.closest&&ev.target.closest(".hql-more");if(mo){MORE[mo.dataset.more]=1;sheet();return;}if(ev.target===s||ev.target.closest(".hql-x")){OPEN=null;sheet();}});document.body.style.overflow="hidden";}
   // one tab per market: game lines, then each prop the books have up for this game
   var tabs=[];if(e.rows.some(function(r){return GL.indexOf(r.m)>=0;}))tabs.push("lines");
