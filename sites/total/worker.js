@@ -2490,7 +2490,7 @@ async function hqaLanding(url) {
 .tz-p i{display:inline-block;margin-top:4px;font-style:normal;font-size:12px;padding:2px 7px;border-radius:6px;background:var(--open);color:#0c1a10}
 .tz-n{margin:8px 0 0;font-size:13.5px;color:var(--mute)}
 .tz-b{display:none;flex-wrap:wrap;gap:8px;margin-top:22px}.tz-b span{font:700 17px 'Big Shoulders Display',sans-serif;padding:6px 12px;border:1px solid var(--rule);border-radius:999px;color:var(--mute)}
-@media (min-width:900px){.wrap.land{padding-top:64px}.land-g{grid-template-columns:1.2fr 1fr;gap:64px;align-items:start}.land-side{position:sticky;top:40px;padding:26px;border:1px solid var(--rule);border-radius:18px;background:var(--lift)}
+@media (min-width:900px){.wrap.land{padding-top:64px}.land-g{grid-template-columns:1fr 1.2fr;gap:64px;align-items:start}.land-side{order:-1}.land-side{position:sticky;top:40px;padding:26px;border:1px solid var(--rule);border-radius:18px;background:var(--lift)}
 .tz-b{display:flex}.tz-l{-webkit-mask-image:none;mask-image:none}}
 html[data-hqt=light] .tz-p i{background:#0B7A5C;color:#fff}</style>`;
   const m = /<main class="wrap">([\s\S]*)<\/main>/.exec(html);
