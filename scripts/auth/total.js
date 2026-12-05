@@ -190,11 +190,11 @@ async function hqaLanding(url) {
   const html = await page.text();
   const tiles = `<div class="tz-b">${[["Slapshot HQ","NHL"],["Slam HQ","NBA"],["Futbol HQ","Soccer"],["Touchdown HQ","NFL"],["Moonshot HQ","MLB"]].map(([n]) => `<span>${n}</span>`).join("")}</div>`;
   const taste = `<section class="taste" aria-label="A look at today's board">
-${pf ? `<div class="tz-h">${day}’s biggest edges</div><div class="tz-s">${pf.hit} of ${pf.n} hit</div>` : ""}
+${pf ? `<div class="tz-h">${day}’s biggest edges</div>` : ""}
 <div class="tz-l" aria-hidden="true">${rows || ""}</div>
 <div class="tz-b">${[["Slapshot HQ","NHL"],["Slam HQ","NBA"],["Futbol HQ","Soccer"],["Touchdown HQ","NFL"],["Moonshot HQ","MLB"]].map(([n]) => `<span>${n}</span>`).join("")}</div></section>`;
   const css = `<style>.wrap.land{max-width:560px}.land-g{gap:14px}.tz-m{margin-top:0}.tz{padding:10px 0}.tz-cta .lede{margin-top:4px}.land-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}.land-top h1{margin:0}.land-th{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--rule);background:var(--lift);color:var(--paper);display:grid;place-items:center;cursor:pointer}.land-th .mo{display:none}html[data-hqt=light] .land-th .mo{display:block}html[data-hqt=light] .land-th .su{display:none}html[data-hqt=light] .land-th{border-color:#AFBACA;background:#fff}.land-g{display:grid;gap:26px}
-.tz-h{font:700 26px/1.05 'Big Shoulders Display',sans-serif}.tz-s{font-size:13px;color:var(--mute);margin:4px 0 10px}
+.tz-h{font:700 26px/1.05 'Big Shoulders Display',sans-serif}.tz-s{font-size:13px;color:var(--mute);margin:4px 0 10px}.tz-h{margin-bottom:8px}
 .taste .tz-b{display:none}.land-side{display:none}.tz-cta .btn{margin-top:10px}.tz-l .tz:nth-child(n+4){display:none}.tz-l{pointer-events:none;user-select:none;-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent);mask-image:linear-gradient(180deg,#000 72%,transparent)}
 .tz{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule)}
 .tz b{display:block;font-weight:600;font-size:15px}.tz span{display:block;font-size:12.5px;color:var(--mute);margin-top:3px}
