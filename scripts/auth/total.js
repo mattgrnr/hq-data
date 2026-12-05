@@ -202,9 +202,7 @@ ${pf ? `<div class="tz-h">${day}’s biggest edges</div><div class="tz-s">${pf.h
 .tz-p i{display:inline-block;margin-top:4px;font-style:normal;font-size:12px;padding:2px 7px;border-radius:6px;background:var(--open);color:#0c1a10}
 .tz-n{margin:8px 0 0;font-size:13.5px;color:var(--mute)}
 .tz-b{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin-top:22px}.tz-b span{font:700 19px 'Big Shoulders Display',sans-serif;color:var(--mute);white-space:nowrap}.tz-b span+span::before{content:'·';margin:0 10px;color:var(--dim)}.tz-m{gap:4px 18px}.tz-m span+span::before{content:none}
-@media (min-width:700px) and (max-width:1049px){.wrap.land{max-width:680px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding-top:40px;padding-bottom:40px}
-.land-top h1{font-size:104px}.land-side{display:block}.tz-m,.tz-cta{display:none!important}.taste .tz-b{display:flex}
-.land-side,.taste{padding:26px;border:1px solid var(--rule);border-radius:18px;background:var(--lift)}.tz-l{-webkit-mask-image:none;mask-image:none}.tz-l .tz:nth-child(n+4){display:grid}}
+@media (max-width:1049px){.taste,.tz-m,.tz-cta,.land-th{display:none!important}.land-side{display:block!important}}
 @media (min-width:1050px){.wrap.land{max-width:1100px;padding-top:56px}.land-g{gap:64px}.tz{padding:12px 0}.land-top h1{font-size:116px}.land-top{margin-bottom:32px}.land-g{grid-template-columns:1fr 1.2fr;gap:64px;align-items:start}.land-side{order:-1}.land-g{align-items:stretch}.land-side,.taste{padding:26px;border:1px solid var(--rule);border-radius:18px;background:var(--lift)}.taste{display:flex;flex-direction:column}.taste .tz-l{flex:1;display:flex;flex-direction:column;justify-content:space-between}.taste .tz-b{margin-top:18px}
 .tz-l{-webkit-mask-image:none;mask-image:none}.tz-l .tz:nth-child(n+4){display:grid}.taste .tz-b{display:flex}.tz-m,.tz-cta{display:none!important}.land-side{display:block}}
 html[data-hqt=light] .tz-p i{background:#0B7A5C;color:#fff}</style>`;
@@ -540,13 +538,14 @@ function hqaAccountPage(me, note, error, open, view) {
 .danger{margin-top:12px;padding:14px;border:1px solid rgba(255,77,61,.35);border-radius:12px;background:rgba(255,77,61,.08);font-size:14px;line-height:1.45}
 .danger .row{display:flex;gap:10px;margin-top:12px}.danger .row .btn{min-height:44px;font-size:15px}
 @media (prefers-reduced-motion:reduce){.set summary i{transition:none}}
+@media (min-width:1050px){main.wrap:has(.acct-g){max-width:1040px;padding-top:56px}.acct-g{column-count:2;column-gap:18px}.acct-g>.set{break-inside:avoid;margin:0 0 18px;display:block}.acct-g>.set:first-child{margin-top:0}main.wrap:has(.acct-g) h1{margin-bottom:28px}}
 </style>
 <div class="top"><a href="/">← Total HQ</a><span style="display:flex;align-items:center;gap:14px">${me.admin ? `<a href="/admin">Admin Dashboard</a>` : ""}${hqaMeButton(me)}</span></div>
 <script>addEventListener("DOMContentLoaded",function(){ var d=location.hash&&document.getElementById(location.hash.slice(1)); if(d&&d.tagName==="DETAILS") d.open=true; });</script>
 ${S ? `<h1>YOUR <span>PREFERENCES</span></h1>` : `<h1>YOUR <span>ACCOUNT</span></h1>`}
 ${note ? `<p class="note ok">${hqaEsc(note)}</p>` : ""}
 ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
-${card("profile", "Profile", sub(name || null, me.username ? "@" + me.username : "Pick a username"), `
+<div class="acct-g">${card("profile", "Profile", sub(name || null, me.username ? "@" + me.username : "Pick a username"), `
 <dl class="me"><dt>Email</dt><dd>${hqaEsc(me.email)}</dd><dt>Member since</dt><dd>${day(me.created_at)}</dd></dl>
 <form method="post" action="/account/profile" id="profilef">
   ${hqpFields({ first: me.first_name, last: me.last_name, username: me.username }, me, true)}
@@ -635,7 +634,7 @@ ${card("help", "Help", sub("Contact support", "How HQ works"), `
 <p class="lede" style="margin:14px 0 6px;font-size:14px">Something not working, or a question about your membership? We reply by email.</p>
 <a class="btn" href="/support">Contact support</a>
 <a class="btn quiet" href="/guide">See how HQ works</a>
-`)}`);
+`)}</div>`);
 }
 // "GMT-6" for a zone, right now
 function hqaOffset(z) {

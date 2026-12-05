@@ -2798,5 +2798,19 @@
 "{0} üst geçildi",
 "Powyżej {0} osiągnięty",
 "大于{0} 已达成"
+],
+"{#0} of {#1} hit": [
+"{0} de {1} acertadas",
+"{0} de {1} acertaram",
+"{0} sur {1} gagnés",
+"{0} von {1} getroffen",
+"{0} su {1} vinte",
+"{0} van {1} raak",
+"{1}件中{0}件的中",
+"فازت {0} من {1}",
+"{1}개 중 {0}개 적중",
+"{1} tahminden {0} tuttu",
+"{0} z {1} trafionych",
+"{1}个中命中{0}个"
 ]
 }
