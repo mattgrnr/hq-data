@@ -179,6 +179,38 @@ const HQA_FINE = HQA_FINE_TEXT.replace("</a>.</p>", () => "</a>. " + HQA_PICK + 
 // the Apple button only shows once its keys are set up, so nobody taps a dead end
 let HQA_APPLE = false;
 
+// signed out on the home page: a look at today's biggest edges beside the sign-in, side by side on wide screens
+async function hqaLanding(url) {
+  let bets = [];
+  try { bets = (await (await best()).json()).bets || []; } catch (e) {}
+  bets = bets.slice(0, 5);
+  const pct = v => Math.round(100 * v) + "%", px = p => (p > 0 ? "+" : "") + p;
+  const day = new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "America/Chicago" }).format(new Date());
+  const rows = bets.map(b => { const l = b.leg; return `<div class="tz"><div><b>${hqaEsc(l.l)}</b><span>${hqaEsc(l.s)} · ${hqaEsc(l.g || "")} · HQ ${pct(l.o)} vs book ${pct(l.k)}</span></div><div class="tz-p">${px(l.p)}<em>${hqaEsc(l.b)}</em><i>+${Math.round(100 * b.edge)}%</i></div></div>`; }).join("");
+  const page = hqaLogin(url, "/");
+  const html = await page.text();
+  const taste = `<section class="taste" aria-label="A look at today's board">
+<div class="tz-h">${day}’s biggest edges</div><div class="tz-s">HQ vs the books, across every sport</div>
+<div class="tz-l" aria-hidden="true">${rows || ""}</div>
+<div class="tz-b"><span>Slapshot HQ</span><span>Slam HQ</span><span>Futbol HQ</span><span>Touchdown HQ</span><span>Moonshot HQ</span></div></section>`;
+  const css = `<style>.wrap.land{max-width:1100px}.wrap.land>h1{margin-bottom:26px}.land-g{display:grid;gap:26px}
+.tz-h{font:700 26px/1.05 'Big Shoulders Display',sans-serif}.tz-s{font-size:13px;color:var(--mute);margin:4px 0 10px}
+.tz-l{pointer-events:none;user-select:none;-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent);mask-image:linear-gradient(180deg,#000 62%,transparent)}
+.tz{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule)}
+.tz b{display:block;font-weight:600;font-size:15px}.tz span{display:block;font-size:12.5px;color:var(--mute);margin-top:3px}
+.tz-p{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.tz-p em{display:block;font-style:normal;font-weight:400;font-size:11px;color:var(--mute)}
+.tz-p i{display:inline-block;margin-top:4px;font-style:normal;font-size:12px;padding:2px 7px;border-radius:6px;background:var(--open);color:#0c1a10}
+.tz-n{margin:8px 0 0;font-size:13.5px;color:var(--mute)}
+.tz-b{display:none;flex-wrap:wrap;gap:8px;margin-top:22px}.tz-b span{font:700 17px 'Big Shoulders Display',sans-serif;padding:6px 12px;border:1px solid var(--rule);border-radius:999px;color:var(--mute)}
+@media (min-width:900px){.wrap.land{padding-top:64px}.land-g{grid-template-columns:1.2fr 1fr;gap:64px;align-items:start}.land-side{position:sticky;top:40px;padding:26px;border:1px solid var(--rule);border-radius:18px;background:var(--lift)}
+.tz-b{display:flex}.tz-l{-webkit-mask-image:none;mask-image:none}}
+html[data-hqt=light] .tz-p i{background:#0B7A5C;color:#fff}</style>`;
+  const m = /<main class="wrap">([\s\S]*)<\/main>/.exec(html);
+  if (!m) return hqaHtml(html);
+  const h1 = "<h1>TOTAL <span>HQ</span></h1>", side = m[1].replace(h1, "");
+  const out = html.replace(m[0], () => `<main class="wrap land">${h1}<div class="land-g">${taste}<div class="land-side">${side}</div></div></main>`).replace("</head>", () => css + "</head>");
+  return hqaHtml(out);
+}
 function hqaLogin(url, next, error, email) {
   const n = encodeURIComponent(next || "/");
   return hqaHtml(hqaPage("Sign in · Total HQ", `
@@ -1200,7 +1232,8 @@ async function hqaAuth(request, env, ctx, url) {
   if (path === "/login") {
     const next = url.searchParams.get("next") || "/";
     const me = await hqaSession(request, env);
-    return me ? hqaContinue(env, url, me.id, next) : hqaLogin(url, next);
+    if (me) return hqaContinue(env, url, me.id, next);
+    return next === "/" && !url.searchParams.has("e") ? hqaLanding(url) : hqaLogin(url, next);
   }
   if (path === "/privacy") return hqaHtml(HQA_PRIVACY);
   if (path === "/setup") return hqpSetup(request, env, url);
