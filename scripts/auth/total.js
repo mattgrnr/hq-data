@@ -170,7 +170,8 @@ s.onchange=function(){document.cookie="hq_lang="+s.value+"; Path=/; Max-Age="+(s
 function hqaPickedLang(request) {
   const c = hqaCookies(request), o = {};
   if (HQA_LANGS.some(x => x[0] === c.hq_lang)) o.lang = c.hq_lang;
-  if (hqaTheme(c.hq_t)) o.theme = hqaTheme(c.hq_t);
+  // a new account keeps the look it had signed out: Slate unless they switched it
+  if (c.hq_t !== "auto") o.theme = hqaTheme(c.hq_t) || "slate";
   return Object.keys(o).length ? JSON.stringify(o) : null;
 }
 const HQA_FINE_TEXT = `<p class="fine">21+ only. By continuing you agree to our <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>. Gambling problem? Call <a href="tel:18004264537">1-800-GAMBLER</a>.</p>`;

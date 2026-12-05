@@ -134,7 +134,7 @@ async function hqpSetup(request, env, url) {
   if (!me) return hqaRedirect("/login?next=" + encodeURIComponent("/setup?next=" + encodeURIComponent(next || "/")));
   if (request.method !== "POST") {
     if (me.first_name && me.last_name && me.username) return hqaRedirect(hqaSafeNext(next, url));
-    return hqaHtml(hqpSetupPage(me, next, { first: me.first_name, last: me.last_name, username: me.username, theme: hqaPrefs(me).theme || hqaTheme(hqaCookies(request).hq_t) }));
+    return hqaHtml(hqpSetupPage(me, next, { first: me.first_name, last: me.last_name, username: me.username, theme: hqaPrefs(me).theme || hqaTheme(hqaCookies(request).hq_t) || (hqaCookies(request).hq_t === "auto" ? "" : "slate") }));
   }
   const f = await hqaForm(request), to = String(f.get("next") || "/");
   const theme = hqaTheme(f.get("theme"));

@@ -2697,7 +2697,7 @@ html[data-hqt=light] #hq-live button{border-color:rgba(24,32,43,.16);background:
 </style>`;
 // set before the page paints so it never flashes the wrong colors; Match my device follows the device as it switches
 const hqaThemeScript = t => `<script>(function(t){var d=document.documentElement,q=matchMedia("(prefers-color-scheme: light)");
-if(t===null){var m=/(?:^|; )hq_t=([a-z]*)/.exec(document.cookie);t=m?m[1]:"";}else document.cookie="hq_t="+t+"; Path=/; Max-Age=31536000; Secure; SameSite=Lax";
+if(t===null){var m=/(?:^|; )hq_t=([a-z]*)/.exec(document.cookie);t=m?m[1]:"slate";}else document.cookie="hq_t="+t+"; Path=/; Max-Age=31536000; Secure; SameSite=Lax";
 function s(){var v=t&&t!=="auto"?t:(q.matches?"light":"slate");d.setAttribute("data-hqt",v);var c={slate:"#0f141b",black:"#08090C",light:"#D9DFE7"}[v],e=document.querySelector('meta[name="theme-color"]');if(e)e.content=c;}
 s();if((!t||t==="auto")&&q.addEventListener)q.addEventListener("change",s);window.HQ_THEME=function(v){t=v;document.cookie="hq_t="+v+"; Path=/; Max-Age=31536000; Secure; SameSite=Lax";s();if((!v||v==="auto")&&q.addEventListener)q.addEventListener("change",s);};document.addEventListener("DOMContentLoaded",s);})(${t == null ? "null" : JSON.stringify(t)});</script>`;
 const HQA_THEME_JS = t => hqaThemeScript(t) + HQA_THEME_CSS;

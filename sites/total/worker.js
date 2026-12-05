@@ -1825,7 +1825,7 @@ html[data-hqt=light] #hq-live button{border-color:rgba(24,32,43,.16);background:
 </style>`;
 // set before the page paints so it never flashes the wrong colors; Match my device follows the device as it switches
 const hqaThemeScript = t => `<script>(function(t){var d=document.documentElement,q=matchMedia("(prefers-color-scheme: light)");
-if(t===null){var m=/(?:^|; )hq_t=([a-z]*)/.exec(document.cookie);t=m?m[1]:"";}else document.cookie="hq_t="+t+"; Path=/; Max-Age=31536000; Secure; SameSite=Lax";
+if(t===null){var m=/(?:^|; )hq_t=([a-z]*)/.exec(document.cookie);t=m?m[1]:"slate";}else document.cookie="hq_t="+t+"; Path=/; Max-Age=31536000; Secure; SameSite=Lax";
 function s(){var v=t&&t!=="auto"?t:(q.matches?"light":"slate");d.setAttribute("data-hqt",v);var c={slate:"#0f141b",black:"#08090C",light:"#D9DFE7"}[v],e=document.querySelector('meta[name="theme-color"]');if(e)e.content=c;}
 s();if((!t||t==="auto")&&q.addEventListener)q.addEventListener("change",s);window.HQ_THEME=function(v){t=v;document.cookie="hq_t="+v+"; Path=/; Max-Age=31536000; Secure; SameSite=Lax";s();if((!v||v==="auto")&&q.addEventListener)q.addEventListener("change",s);};document.addEventListener("DOMContentLoaded",s);})(${t == null ? "null" : JSON.stringify(t)});</script>`;
 const HQA_THEME_JS = t => hqaThemeScript(t) + HQA_THEME_CSS;
@@ -2467,7 +2467,8 @@ s.onchange=function(){document.cookie="hq_lang="+s.value+"; Path=/; Max-Age="+(s
 function hqaPickedLang(request) {
   const c = hqaCookies(request), o = {};
   if (HQA_LANGS.some(x => x[0] === c.hq_lang)) o.lang = c.hq_lang;
-  if (hqaTheme(c.hq_t)) o.theme = hqaTheme(c.hq_t);
+  // a new account keeps the look it had signed out: Slate unless they switched it
+  if (c.hq_t !== "auto") o.theme = hqaTheme(c.hq_t) || "slate";
   return Object.keys(o).length ? JSON.stringify(o) : null;
 }
 const HQA_FINE_TEXT = `<p class="fine">21+ only. By continuing you agree to our <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>. Gambling problem? Call <a href="tel:18004264537">1-800-GAMBLER</a>.</p>`;
@@ -5600,7 +5601,7 @@ async function hqpSetup(request, env, url) {
   if (!me) return hqaRedirect("/login?next=" + encodeURIComponent("/setup?next=" + encodeURIComponent(next || "/")));
   if (request.method !== "POST") {
     if (me.first_name && me.last_name && me.username) return hqaRedirect(hqaSafeNext(next, url));
-    return hqaHtml(hqpSetupPage(me, next, { first: me.first_name, last: me.last_name, username: me.username, theme: hqaPrefs(me).theme || hqaTheme(hqaCookies(request).hq_t) }));
+    return hqaHtml(hqpSetupPage(me, next, { first: me.first_name, last: me.last_name, username: me.username, theme: hqaPrefs(me).theme || hqaTheme(hqaCookies(request).hq_t) || (hqaCookies(request).hq_t === "auto" ? "" : "slate") }));
   }
   const f = await hqaForm(request), to = String(f.get("next") || "/");
   const theme = hqaTheme(f.get("theme"));
