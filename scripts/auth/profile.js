@@ -136,10 +136,10 @@ async function hqpSetup(request, env, url) {
   if (!me) return hqaRedirect("/login?next=" + encodeURIComponent("/setup?next=" + encodeURIComponent(next || "/")));
   if (request.method !== "POST") {
     if (me.first_name && me.last_name && me.username) return hqaRedirect(hqaSafeNext(next, url));
-    return hqaHtml(hqpSetupPage(me, next, { first: me.first_name, last: me.last_name, username: me.username }));
+    return hqaHtml(hqpSetupPage(me, next, { first: me.first_name, last: me.last_name, username: me.username, theme: hqaPrefs(me).theme || hqaTheme(hqaCookies(request).hq_t) }));
   }
   const f = await hqaForm(request), to = String(f.get("next") || "/");
-  const theme = HQA_THEMES.some(x => x[0] && x[0] === f.get("theme")) ? String(f.get("theme")) : "";
+  const theme = hqaTheme(f.get("theme"));
   const err = await hqpSave(env, me, f, true);
   if (err) return hqaHtml(hqpSetupPage(me, to, { first: f.get("first"), last: f.get("last"), username: f.get("handle") ?? f.get("username"), theme }, err), 400);
   // the theme picked here goes with the account; the cookie paints the next page in it straight away

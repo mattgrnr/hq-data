@@ -175,8 +175,9 @@ const HQA_TZS = [["Pacific/Honolulu", "Honolulu"], ["America/Anchorage", "Anchor
 const HQA_TZ_JS = tz => tz ? `<script>(function(z){try{new Intl.DateTimeFormat("en",{timeZone:z});}catch(e){return;}
 var D=Date.prototype;["toLocaleString","toLocaleDateString","toLocaleTimeString"].forEach(function(k){var f=D[k];D[k]=function(l,o){o=Object.assign({},o||{});if(!o.timeZone)o.timeZone=z;return f.call(this,l,o);};});
 var I=Intl.DateTimeFormat;function W(l,o){o=Object.assign({},o||{});if(!o.timeZone)o.timeZone=z;return new I(l,o);}W.prototype=I.prototype;W.supportedLocalesOf=I.supportedLocalesOf;Intl.DateTimeFormat=W;})(${JSON.stringify(tz)});</script>` : "";
-// ---------- themes: Match my phone (Light by day, Slate at night), Slate, Black or Light, picked at sign-up or in the account ----------
-const HQA_THEMES = [["", "Match my phone"], ["slate", "Slate"], ["black", "Black"], ["light", "Light"]];
+// ---------- themes: Slate for everyone at first, or Black, Light or Match my phone (Light by day, Slate at night); picked at sign-up, in the profile menu or the account ----------
+const HQA_THEMES = [["slate", "Slate"], ["black", "Black"], ["light", "Light"], ["auto", "Match my phone"]];
+const hqaTheme = v => HQA_THEMES.some(x => x[0] === v) && v !== "slate" ? String(v) : "";
 const HQA_THEME_CSS = `<style id="hq-theme">
 html[data-hqt=slate]{--void:#0f141b;--lift:rgba(255,255,255,.04);--rule:rgba(255,255,255,.09);--paper:#e6edf3;--mute:#8b949e}
 html[data-hqt=black]{--bg:#08090C;--panel:#111317;--panel2:#17191e;--card:#141619;--line:rgba(255,255,255,.08)}
@@ -190,13 +191,14 @@ html[data-hqt=light] #app .tdtag{background:#0B7A5C;color:#fff;box-shadow:none}
 html[data-hqt=light] #app .bk.lv .lv-v.hit,html[data-hqt=light] #app .bk.lv .lv-v.hit b,html[data-hqt=light] #app .lg-c.hit .lg-v,html[data-hqt=light] #app .lu-starting,html[data-hqt=light] #app .bb-num,html[data-hqt=light] #app .bk.lv .lv-chip.hit,html[data-hqt=light] #app .bk.lv .lv-ic.hit{color:#0B7A5C}
 html[data-hqt=light] #app .bk.lv .lv-chip.hit{background:rgba(11,122,92,.10)}
 html[data-hqt=light] .hq-me{background:#18202B;color:#F6F8FB}
+html[data-hqt=light] #app .row{background:var(--panel);box-shadow:inset 0 0 0 1px var(--line),0 1px 2px rgba(24,32,43,.05)}html[data-hqt=light] #app .row.open{box-shadow:inset 0 0 0 1px #AEB8C5,0 6px 18px rgba(24,32,43,.10)}
 html[data-hqt=light] #hq-live button{border-color:rgba(24,32,43,.16);background:#F6F8FB;color:#18202B}html[data-hqt=light] #hq-live button span,html[data-hqt=light] #hq-live button i{color:#5A6574}
 </style>`;
 // set before the page paints so it never flashes the wrong colors; Match my phone follows the phone as it switches
 const hqaThemeScript = t => `<script>(function(t){var d=document.documentElement,q=matchMedia("(prefers-color-scheme: light)");
 if(t===null){var m=/(?:^|; )hq_t=([a-z]*)/.exec(document.cookie);t=m?m[1]:"";}else document.cookie="hq_t="+t+"; Path=/; Max-Age=31536000; Secure; SameSite=Lax";
-function s(){var v=t||(q.matches?"light":"slate");d.setAttribute("data-hqt",v);var c={slate:"#0f141b",black:"#08090C",light:"#E8ECF1"}[v],e=document.querySelector('meta[name="theme-color"]');if(e)e.content=c;}
-s();if(!t&&q.addEventListener)q.addEventListener("change",s);document.addEventListener("DOMContentLoaded",s);})(${t == null ? "null" : JSON.stringify(t)});</script>`;
+function s(){var v=t==="auto"?(q.matches?"light":"slate"):t||"slate";d.setAttribute("data-hqt",v);var c={slate:"#0f141b",black:"#08090C",light:"#E8ECF1"}[v],e=document.querySelector('meta[name="theme-color"]');if(e)e.content=c;}
+s();if(t==="auto"&&q.addEventListener)q.addEventListener("change",s);window.HQ_THEME=function(v){t=v;document.cookie="hq_t="+v+"; Path=/; Max-Age=31536000; Secure; SameSite=Lax";s();if(v==="auto"&&q.addEventListener)q.addEventListener("change",s);};document.addEventListener("DOMContentLoaded",s);})(${t == null ? "null" : JSON.stringify(t)});</script>`;
 const HQA_THEME_JS = t => hqaThemeScript(t) + HQA_THEME_CSS;
 const HQA_BOOKS = { FD: "FanDuel", DK: "DraftKings", FAN: "Fanatics", HR: "Hard Rock", MGM: "BetMGM", CZR: "Caesars", B365: "bet365", CIR: "Circa", BR: "BetRivers", KAL: "Kalshi", POLY: "Polymarket", NOV: "Novig", PX: "ProphetX" };
 function hqaPrefs(me) {
@@ -209,7 +211,7 @@ function hqaPrefs(me) {
     fmt: p.fmt === "dec" ? "dec" : "us",
     lang: HQA_LANGS.some(l => l[0] === p.lang) ? p.lang : "",
     tz: HQA_TZS.some(z => z[0] === p.tz) ? p.tz : "",
-    theme: HQA_THEMES.some(x => x[0] && x[0] === p.theme) ? p.theme : "",
+    theme: hqaTheme(p.theme),
   };
 }
 // My books changed on a board: keep the account's copy in step (same-site posts only)
@@ -221,6 +223,7 @@ async function hqaSavePrefs(request, env, url) {
   try { body = await request.json(); } catch (e) {}
   const p = hqaPrefs(me);
   if (Array.isArray(body.books)) p.books = body.books.filter(b => HQA_BOOKS[b]);
+  if (typeof body.theme === "string") p.theme = hqaTheme(body.theme);
   await env.ACCOUNTS.prepare("UPDATE users SET prefs = ? WHERE id = ?").bind(JSON.stringify(p), me.id).run();
   return new Response("{}", { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 }
@@ -244,13 +247,33 @@ var r=document.querySelector("[data-hqme]");if(r){a.style.marginLeft="0";r.appen
 var nb=document.querySelector(".hero .navbar");if(nb){nb.appendChild(a);return;}
 var h=document.querySelector("header h1");if(!h)return;h.parentNode.style.position="relative";a.style.position="absolute";a.style.right="0";
 a.style.top=(h.offsetTop+h.offsetHeight/2-17)+"px";h.insertAdjacentElement("afterend",a);}
-put();new MutationObserver(put).observe(document.body,{childList:true,subtree:true});})();</script>`;
+put();new MutationObserver(put).observe(document.body,{childList:true,subtree:true});
+// tapping the picture opens a small menu: switch theme in one tap, or go to the account
+var T=[["slate","Slate"],["black","Black"],["light","Light"],["auto","Match my phone"]];
+function cur(){var m=/(?:^|; )hq_t=([a-z]*)/.exec(document.cookie);return (m&&m[1])||HQ_ME.p.theme||"slate";}
+function close(){var m=document.getElementById("hq-mm");if(m)m.remove();}
+document.addEventListener("click",function(ev){var a=ev.target.closest&&ev.target.closest(".hq-me");var m=document.getElementById("hq-mm");
+  if(m&&!a&&!ev.target.closest("#hq-mm")){close();return;}if(!a)return;ev.preventDefault();if(m){close();return;}
+  m=document.createElement("div");m.id="hq-mm";m.setAttribute("role","menu");var c=cur();
+  m.innerHTML='<p>Theme</p><div class="hq-mt">'+T.map(function(x){return '<button type="button" data-t="'+x[0]+'"'+(x[0]===c?' class="on" aria-pressed="true"':' aria-pressed="false"')+'>'+x[1]+'</button>';}).join("")+'</div><a href="'+HQ_ME.a+'">Your account</a>';
+  document.body.appendChild(m);var r=a.getBoundingClientRect();m.style.top=(r.bottom+8+scrollY)+"px";m.style.right=Math.max(12,innerWidth-r.right)+"px";
+  m.addEventListener("click",function(e){var b=e.target.closest("button[data-t]");if(!b)return;var v=b.dataset.t;if(window.HQ_THEME)HQ_THEME(v);
+    [].forEach.call(m.querySelectorAll("button[data-t]"),function(x){x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b);});
+    fetch("/auth/prefs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({theme:v})});
+    try{localStorage.setItem("hq.thn","1");}catch(e){}var n=document.getElementById("hq-thn");if(n)n.remove();});
+});})();</script>
+<style>#hq-mm{position:absolute;z-index:9995;width:250px;padding:12px;border-radius:14px;background:#161b22;border:1px solid rgba(255,255,255,.12);box-shadow:0 14px 34px rgba(0,0,0,.5);color:#e6edf3;font:500 14px/1.3 system-ui,sans-serif}
+#hq-mm p{margin:0 0 8px;font-size:12px;color:#8b949e}#hq-mm .hq-mt{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#hq-mm button{min-height:38px;padding:0 6px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:none;color:inherit;font:600 12.5px/1.15 system-ui,sans-serif;cursor:pointer}
+#hq-mm button.on{background:#e6edf3;color:#0f141b;border-color:#e6edf3}#hq-mm a{display:block;margin-top:10px;padding:10px 2px 2px;border-top:1px solid rgba(255,255,255,.1);color:inherit;font-weight:600;text-decoration:none}
+html[data-hqt=black] #hq-mm{background:#111317}html[data-hqt=light] #hq-mm{background:#F6F8FB;color:#18202B;border-color:#CDD5DF;box-shadow:0 14px 34px rgba(24,32,43,.18)}
+html[data-hqt=light] #hq-mm p{color:#5A6574}html[data-hqt=light] #hq-mm button{border-color:#CDD5DF}html[data-hqt=light] #hq-mm button.on{background:#18202B;color:#F6F8FB;border-color:#18202B}html[data-hqt=light] #hq-mm a{border-color:#CDD5DF}</style>`;
   // once per device, members who haven't picked a theme hear that they can
   const note = p.theme ? "" : `<style>#hq-thn{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9000;max-width:420px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-radius:14px;background:#EDEAE3;color:#08090C;font:500 14px/1.35 system-ui,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.45)}
 #hq-thn p{margin:0;flex:1}#hq-thn a{flex:none;font-weight:700;color:#08090C}#hq-thn button{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:rgba(0,0,0,.08);color:#08090C;font-size:15px;cursor:pointer}
 html[data-hqt=light] #hq-thn{background:#18202B;color:#F6F8FB}html[data-hqt=light] #hq-thn a,html[data-hqt=light] #hq-thn button{color:#F6F8FB}html[data-hqt=light] #hq-thn button{background:rgba(255,255,255,.12)}</style>
 <script>(function(){try{if(localStorage.getItem("hq.thn"))return;}catch(e){return;}var d=document.createElement("div");d.id="hq-thn";d.setAttribute("role","status");
-d.innerHTML='<p>New: pick your theme, Match my phone, Slate, Black or Light.</p><a href="'+HQ_ME.a+'#theme">Choose</a><button type="button" aria-label="Close">✕</button>';
+d.innerHTML='<p>New: pick your theme, Slate, Black, Light or Match my phone.</p><a href="'+HQ_ME.a+'#theme">Choose</a><button type="button" aria-label="Close">✕</button>';
 function done(){try{localStorage.setItem("hq.thn","1");}catch(e){}d.remove();}d.querySelector("button").onclick=done;d.querySelector("a").addEventListener("click",done);
 setTimeout(function(){document.body.appendChild(d);},1200);})();</script>`;
   let html = await res.text();
