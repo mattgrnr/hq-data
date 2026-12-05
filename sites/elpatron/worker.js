@@ -83,9 +83,9 @@ header .fl{font-size:.42em;vertical-align:middle;text-shadow:none}
 header .face{display:block;width:clamp(150px,30vw,220px);height:clamp(150px,30vw,220px);margin:18px auto 4px;border-radius:50%;object-fit:cover;border:6px solid var(--gold);box-shadow:0 0 0 6px #034EA2,0 0 0 12px #EF3340}
 header .el{font:800 clamp(64px,16vw,150px)/.85 'Big Shoulders Display',sans-serif;letter-spacing:.01em;color:var(--gold);text-shadow:0 4px 0 #8a6a1c;margin:0}
 header .tr{font:800 clamp(24px,5.2vw,44px)/1 'Big Shoulders Display',sans-serif;letter-spacing:.32em;margin:12px auto 0;padding-left:.32em;color:var(--ink);max-width:none;white-space:nowrap}
-header .tr span{color:var(--red)}header .tr{margin-top:22px}
+header .tr span{color:var(--red)}header .tr{margin-top:22px}header .off{margin-top:6px;color:var(--gold);font-weight:700;font-size:14px}
 header p{color:var(--mute);margin:14px auto 0;max-width:520px}
-nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}nav .br{flex-basis:100%;height:0}nav a{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:nowrap;margin-bottom:24px;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav a{white-space:nowrap;flex:none}@media(max-width:560px){nav{gap:5px}nav a{font-size:12.5px!important;padding:6px 9px!important}nav .nf{display:none}}nav a{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px}
 .grid{display:grid;gap:18px}@media(min-width:900px){.grid{grid-template-columns:1fr 1fr}}
 section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 12px}
 h2{font:800 28px/1 'Big Shoulders Display',sans-serif;margin:0}.what{color:var(--mute);margin:6px 0 10px;font-size:13.5px}
@@ -102,8 +102,8 @@ async function page() {
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
 <style>${CSS}</style></head><body><main class="wrap">
-<div class="ecu"></div><header><h1 class="el"><span class="fl">${EC}</span> EL PATRON <span class="fl">${EC}</span></h1><img class="face" src="${FACE}" alt="El Patron"><p class="tr">HAT TRICK <span>TRACKER</span></p><p>Today's best shots at three of a kind, for one man and his habit. ${EC}</p></header>
-<nav><a href="#hockey">${EC} Hockey</a><a href="#soccer">${EC} Soccer</a><a href="#football">${EC} NFL</a><i class="br"></i><a href="#triple">${EC} NBA Triple-doubles</a></nav>
+<div class="ecu"></div><header><h1 class="el"><span class="fl">${EC}</span> EL PATRON <span class="fl">${EC}</span></h1><img class="face" src="${FACE}" alt="El Patron"><p class="tr">HAT TRICK <span>TRACKER</span></p><p>Today's best shots at three of a kind, for one man and his habit. ${EC}</p><p class="off">The one and only, official El Patron Hattie Tracker.</p></header>
+<nav><a href="#hockey"><span class="nf">${EC} </span>Hockey</a><a href="#soccer"><span class="nf">${EC} </span>Soccer</a><a href="#football"><span class="nf">${EC} </span>NFL</a><a href="#triple"><span class="nf">${EC} </span>NBA Triple-doubles</a></nav>
 <div class="grid">
 ${section("hockey", "Hockey hat tricks", "Three goals tonight. Our chance, then the best price we found.", hockey(nhl))}
 ${section("soccer", "Soccer hat tricks", "Three goals from a starter in today's matches.", soccer(soc), "No book price here yet, so we show the fair odds for our chance.")}
