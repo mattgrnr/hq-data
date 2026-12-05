@@ -140,7 +140,7 @@ th{color:var(--mute);font-weight:500;font-size:12.5px}
 .top a{text-decoration:none}.top a:hover{color:var(--paper)}`;
 
 function hqaPage(title, body, wide, head) {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8">
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8">${HQA_THEME_JS(null)}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${hqaEsc(title)}</title><meta name="theme-color" content="#08090C"><meta name="robots" content="noindex">
 <link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,${FAVICON}"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=hq2">
@@ -158,17 +158,25 @@ document.querySelectorAll('input[type=password]').forEach(function(i){
   b.onclick=function(){ var show=i.type==='password'; i.type=show?'text':'password'; b.innerHTML=show?shut:open; b.setAttribute('aria-label',show?'Hide password':'Show password'); i.focus(); };
 });})();</script>`;
 // signed out, the page follows the phone; this picks another language on this device, and a new account keeps the pick
-const HQA_PICK = `<span style="position:relative;display:inline-flex;align-items:center;gap:4px;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:1px 8px;color:var(--paper);font-size:12px;line-height:1.5;white-space:nowrap;vertical-align:middle">
+const HQA_PICK = `<span style="position:relative;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--rule);border-radius:999px;padding:1px 8px;color:var(--paper);font-size:12px;line-height:1.5;white-space:nowrap;vertical-align:middle">
 <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>
 <span id="hqlangname" translate="no"></span><svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
 <select id="hqlang" aria-label="Language" style="position:absolute;inset:0;width:100%;opacity:0;font-size:16px;cursor:pointer">${[["", "Automatic · your phone's language"], ...HQA_LANGS].map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></span>
 <script>(function(){var s=document.getElementById("hqlang"),m=/(?:^|; )hq_lang=([a-z]{2})/.exec(document.cookie),ok=${JSON.stringify(HQA_LANGS.map(l => l[0]))};if(m)s.value=m[1];
 var c=s.value||(navigator.language||"en").slice(0,2).toLowerCase();document.getElementById("hqlangname").textContent=(ok.indexOf(c)<0?"en":c).toUpperCase();
-s.onchange=function(){document.cookie="hq_lang="+s.value+"; Path=/; Max-Age="+(s.value?31536000:0)+"; Secure; SameSite=Lax";location.reload();};})();</script>`;
-// the language picked while signed out, for a new account's settings
+s.onchange=function(){document.cookie="hq_lang="+s.value+"; Path=/; Max-Age="+(s.value?31536000:0)+"; Secure; SameSite=Lax";location.reload();};})();</script>
+ <span style="position:relative;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--rule);border-radius:999px;padding:1px 8px;color:var(--paper);font-size:12px;line-height:1.5;white-space:nowrap;vertical-align:middle;margin-left:6px">
+<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+<span id="hqthname"></span><svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+<select id="hqth" aria-label="Theme" style="position:absolute;inset:0;width:100%;opacity:0;font-size:16px;cursor:pointer">${HQA_THEMES.map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></span>
+<script>(function(){var s=document.getElementById("hqth"),n=document.getElementById("hqthname"),m=/(?:^|; )hq_t=([a-z]*)/.exec(document.cookie);s.value=(m&&m[1])||"slate";
+function nm(){n.textContent=s.options[s.selectedIndex].text;}nm();s.onchange=function(){if(window.HQ_THEME)HQ_THEME(s.value==="slate"?"":s.value);nm();};})();</script>`;
+// the language and theme picked while signed out, for a new account's settings
 function hqaPickedLang(request) {
-  const l = hqaCookies(request).hq_lang;
-  return HQA_LANGS.some(x => x[0] === l) ? JSON.stringify({ lang: l }) : null;
+  const c = hqaCookies(request), o = {};
+  if (HQA_LANGS.some(x => x[0] === c.hq_lang)) o.lang = c.hq_lang;
+  if (hqaTheme(c.hq_t)) o.theme = hqaTheme(c.hq_t);
+  return Object.keys(o).length ? JSON.stringify(o) : null;
 }
 const HQA_FINE_TEXT = `<p class="fine">21+ only. By continuing you agree to our <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>. Gambling problem? Call <a href="tel:18004264537">1-800-GAMBLER</a>.</p>`;
 // sign-in has its own spot for the picker; the other signed-out pages put it at the end of the fine print
@@ -452,6 +460,17 @@ async function hqmBoard(request, env, url, key, me) {
   return new Response(html, { status: res.status, headers: h });
 }
 // ---------- account, sign out, delete ----------
+// the theme picker: a small preview of each, and tapping one shows it on the page straight away
+function hqaThemePick(cur, submit) {
+  const sw = { auto: ["#E8ECF1", "#0f141b"], slate: ["#0f141b"], black: ["#08090C"], light: ["#E8ECF1"] };
+  cur = cur || "slate";
+  return `<style>.thp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}.thp label{display:block;border:1.5px solid var(--rule);border-radius:12px;padding:8px 8px 9px;cursor:pointer;font:600 14px/1.2 'Space Grotesk',system-ui,sans-serif;text-align:center}
+.thp input{position:absolute;opacity:0;pointer-events:none}.thp input:checked+label{border-color:var(--open)}.thp input:focus-visible+label{outline:2px solid var(--paper);outline-offset:2px}
+.thp .sw{display:flex;height:38px;border-radius:7px;overflow:hidden;margin-bottom:7px;border:1px solid rgba(128,128,128,.3)}.thp .sw i{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;padding:5px}
+.thp .sw b{display:block;height:4px;border-radius:2px;width:70%}.thp .sw b+b{width:45%}</style>
+<div class="thp" role="radiogroup" aria-label="Theme">${HQA_THEMES.map(([k, v], i) => `<input type="radio" id="th${i}" name="theme" value="${k}"${cur === k ? " checked" : ""} onchange="${submit ? "this.form.submit()" : `document.documentElement.setAttribute('data-hqt',this.value==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'slate'):this.value)`}">
+<label for="th${i}"><span class="sw" aria-hidden="true">${sw[k].map(c => `<i style="background:${c}"><b style="background:${c === "#E8ECF1" ? "#CDD5DF" : "rgba(255,255,255,.16)"}"></b><b style="background:${c === "#E8ECF1" ? "#18202B" : "#e6edf3"}"></b></i>`).join("")}</span>${v}</label>`).join("")}</div>`;
+}
 function hqaAccountPage(me, note, error, open) {
   const p = hqaPrefs(me);
   const day = ms => new Date(ms).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Chicago" });
@@ -461,7 +480,7 @@ function hqaAccountPage(me, note, error, open) {
   // one line under each card's title, so you can see your settings without opening anything; each piece is its own span so it translates
   const sub = (...xs) => xs.filter(Boolean).map(x => `<span>${hqaEsc(x)}</span>`).join(" · ");
   const card = (k, title, line, body) => `<details class="set" id="${k}"${open === k ? " open" : ""}><summary><span class="st">${title}</span><span class="ss">${line}</span><i aria-hidden="true"></i></summary><div class="in">${body}</div></details>`;
-  return hqaPage("Your account · Total HQ", `<script>window.HQ_LANG=${JSON.stringify(p.lang || "")}</script>
+  return hqaPage("Your account · Total HQ", `<script>window.HQ_LANG=${JSON.stringify(p.lang || "")}</script>${hqaThemeScript(p.theme)}<script>document.addEventListener("DOMContentLoaded",function(){var d=location.hash&&document.getElementById(location.hash.slice(1));if(d&&d.tagName==="DETAILS"){d.open=true;d.scrollIntoView();}});</script>
 <style>
 .set [hidden]{display:none!important}
 .set{border:1px solid var(--rule);border-radius:14px;background:var(--lift);margin-top:12px}
@@ -533,6 +552,9 @@ ${card("notify", "Notifications", sub(me.opt_in ? "Update emails on" : "Update e
 <p class="lede" style="margin:14px 0 4px;font-size:14px">Occasional emails when something big lands on HQ. Never more than that.</p>
 <form method="post" action="/account/updates"><input type="hidden" name="on" value="${me.opt_in ? "0" : "1"}">
   <button class="btn${me.opt_in ? "" : " go"}" type="submit">${me.opt_in ? "Stop update emails" : "Send me occasional updates"}</button></form>`)}
+${card("theme", "Theme", sub((HQA_THEMES.find(x => x[0] === (p.theme || "slate")) || HQA_THEMES[0])[1]), `
+<p class="lede" style="margin:14px 0 0;font-size:14px">Match my phone shows Light by day and Slate at night, following your phone's setting. You can also switch from the menu under your picture.</p>
+<form method="post" action="/account/prefs"><input type="hidden" name="part" value="theme">${hqaThemePick(p.theme, true)}</form>`)}
 ${card("region", "Language & region", sub(lang || "Automatic language", tz || "Automatic time zone"), `
 <form method="post" action="/account/prefs"><input type="hidden" name="part" value="region">
   <label class="f" for="lang">Language</label>
@@ -626,18 +648,19 @@ async function hqaAccount(request, env, url, path) {
   if (path === "/account/prefs" && request.method === "POST") {
     const f = await hqaForm(request), p = hqaPrefs(me), part = String(f.get("part") || "");
     // each card saves only its own settings
-    if (part !== "region") {
+    if (part === "theme") p.theme = hqaTheme(f.get("theme"));
+    else if (part !== "region") {
       p.books = f.getAll("books").map(String).filter(b => HQA_BOOKS[b]);
       p.home = ["nfl", "nhl", "nba", "soc", "mlb"].includes(String(f.get("home"))) ? String(f.get("home")) : "";
       p.fin = f.get("fin") === "yes";
       p.fmt = f.get("fmt") === "dec" ? "dec" : "us";
     }
-    if (part !== "betting") {
+    if (part !== "betting" && part !== "theme") {
       p.lang = HQA_LANGS.some(l => l[0] === f.get("lang")) ? String(f.get("lang")) : "";
       p.tz = HQA_TZS.some(z => z[0] === f.get("tz")) ? String(f.get("tz")) : "";
     }
     await db.prepare("UPDATE users SET prefs = ? WHERE id = ?").bind(JSON.stringify(p), me.id).run();
-    return hqaHtml(hqaAccountPage({ ...me, prefs: JSON.stringify(p) }, "Saved. Your settings follow you to any device you sign in on.", null, part === "region" ? "region" : "betting"));
+    return hqaHtml(hqaAccountPage({ ...me, prefs: JSON.stringify(p) }, "Saved. Your settings follow you to any device you sign in on.", null, part === "region" || part === "theme" ? part : "betting"));
   }
   return hqaHtml(hqaAccountPage(me));
 }
