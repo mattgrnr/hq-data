@@ -282,7 +282,7 @@ footer a:hover{color:var(--paper)}
   <div class="item">
     <h3>Every book we price</h3>
     <p>Every board puts <b>sportsbooks and prediction markets side by side</b>, so the best price always wins, wherever it is.</p>
-    <div class="demo d-list"><div><div class="hd">Sportsbooks</div><ul><li>FanDuel <i>FD</i></li><li>DraftKings <i>DK</i></li><li>Fanatics <i>FAN</i></li><li>Hard Rock <i>HR</i></li><li>BetMGM <i>MGM</i></li><li>Caesars <i>CZR</i></li><li>bet365 <i>B365</i></li><li>BetRivers <i>BR</i></li><li>Circa <i>CIR</i></li></ul></div>
+    <div class="demo d-list"><div><div class="hd">Sportsbooks</div><ul><li>FanDuel <i>FD</i></li><li>DraftKings <i>DK</i></li><li>Fanatics <i>FAN</i></li><li>Hard Rock <i>HR</i></li><li>BetMGM <i>MGM</i></li><li>Caesars <i>CZR</i></li><li>bet365 <i>B365</i></li><li>BetRivers <i>BR</i></li><li>theScore Bet <i>TSB</i></li><li>Circa <i>CIR</i></li></ul></div>
     <div><div class="hd">Prediction markets</div><ul><li>Kalshi <i>KAL</i></li><li>Polymarket <i>POLY</i></li><li>Novig <i>NOV</i></li><li>ProphetX <i>PX</i></li></ul></div></div>
   </div>
   <div class="item">
@@ -292,7 +292,7 @@ footer a:hover{color:var(--paper)}
   <div class="item">
     <h3>Pick your books</h3>
     <p>In your betslip, under <b>My books</b>, tap <b>Edit</b>. Choose the sportsbooks and prediction markets you use, then tap <b>Save</b>. Nothing changes until you save. From then on, every price on every board and in your slip comes from your books only. Pick none and every book is priced.</p>
-    <div class="demo d-my"><div class="hd">My books <span>Change anytime in your profile</span></div><div class="g">Sportsbooks</div><span class="d-chips"><span class="on">FanDuel</span><span>DraftKings</span><span>Fanatics</span><span>Hard Rock</span><span>BetMGM</span><span>Caesars</span><span>bet365</span><span>BetRivers</span><span>Circa</span></span><div class="g">Prediction markets</div><span class="d-chips"><span class="on">Kalshi</span><span>Polymarket</span><span>Novig</span><span>ProphetX</span></span><div class="act"><span class="save">Save</span><span class="cx">Cancel</span></div></div>
+    <div class="demo d-my"><div class="hd">My books <span>Change anytime in your profile</span></div><div class="g">Sportsbooks</div><span class="d-chips"><span class="on">FanDuel</span><span>DraftKings</span><span>Fanatics</span><span>Hard Rock</span><span>BetMGM</span><span>Caesars</span><span>bet365</span><span>BetRivers</span><span>theScore Bet</span><span>Circa</span></span><div class="g">Prediction markets</div><span class="d-chips"><span class="on">Kalshi</span><span>Polymarket</span><span>Novig</span><span>ProphetX</span></span><div class="act"><span class="save">Save</span><span class="cx">Cancel</span></div></div>
   </div>
   <div class="item">
     <h3>Change them anytime</h3>
@@ -1999,7 +1999,7 @@ html[data-hqt=light] #hql-sheet{background:rgba(24,32,43,.35)}
 .bk.lv.hql-hide{display:none}
 </style>
 <script>(function(){
-var SP=HQ_ME.live,FEEDS=HQ_ME.lf||[],EV=[],FT={},ALL=SP==="all",SN={nba:"Slam",nhl:"Slapshot",nfl:"Touchdown",soccer:"Futbol"},SL={nba:"NBA",nhl:"NHL",nfl:"NFL",soccer:"Soccer"},AT=0,OPEN=null,BN={DK:"DraftKings",FD:"FanDuel",MGM:"BetMGM",CZR:"Caesars",B365:"bet365",CIR:"Circa",FAN:"Fanatics",ESPN:"ESPN Bet",BR:"BetRivers",HR:"Hard Rock",KAL:"Kalshi",POLY:"Polymarket",NOV:"Novig",PX:"ProphetX"};
+var SP=HQ_ME.live,FEEDS=HQ_ME.lf||[],EV=[],FT={},ALL=SP==="all",SN={nba:"Slam",nhl:"Slapshot",nfl:"Touchdown",soccer:"Futbol"},SL={nba:"NBA",nhl:"NHL",nfl:"NFL",soccer:"Soccer"},AT=0,OPEN=null,BN={DK:"DraftKings",FD:"FanDuel",MGM:"BetMGM",CZR:"Caesars",B365:"bet365",CIR:"Circa",FAN:"Fanatics",ESPN:"ESPN Bet",BR:"BetRivers",TSB:"theScore Bet",HR:"Hard Rock",KAL:"Kalshi",POLY:"Polymarket",NOV:"Novig",PX:"ProphetX"};
 var W={player_points:"points",player_rebounds:"rebounds",player_assists:"assists",player_threes:"threes",player_points_rebounds_assists:"pts+reb+ast",
 player_goals:"goals",player_shots_on_goal:"shots on goal",player_anytime_td:"anytime TD",player_pass_yds:"pass yds",player_rush_yds:"rush yds",
 player_reception_yds:"rec yds",player_receptions:"receptions",anytime_goal_scorer:"to score",player_shots_on_target:"shots on target"};
