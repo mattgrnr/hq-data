@@ -9,9 +9,11 @@ jobs:
         with: { ref: probe/sec }
       - run: |
           mkdir -p /tmp/feeds; cd /tmp/feeds
-          for s in nba nhl; do curl -s -m 60 "https://total-hq.com/live/$s" > $s.json; sleep 1; done
-          sleep 30
-          for s in nba nhl; do curl -s -m 60 "https://total-hq.com/live/$s" > $s-2.json; done
+          curl -s -m 60 "https://api.prop-line.com/v1/sports/basketball_nba/odds?apiKey=$PROPLINE_KEY&markets=h2h,player_points&includeLinks=true&includeBookIds=true" > pl.json
+          python3 -c "import json;d=json.load(open('pl.json'));d=d if isinstance(d,list) else d.get('events') or d.get('data') or [];print([(e.get('home_team'),e.get('live'),e.get('commence_time'),len(e.get('bookmakers',[])),[b['key'] for b in e.get('bookmakers',[]) if not b.get('pregame_only')][:6]) for e in d])" > pl.txt
+          rm pl.json
+          curl -s -m 60 "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard" | python3 -c "import json,sys;d=json.load(sys.stdin);print([(e['name'],e['status']['type']['state'],e['status']['type']['shortDetail']) for e in d['events']])" > espn.txt
+          curl -s -m 60 "https://total-hq.com/live/nba" | head -c 3000 > live.txt
         env:
           PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
       - run: |
