@@ -2681,7 +2681,7 @@ html[data-hqt=light] .lane .st:has(.chev) .chev{color:#0B7A5C}
 html[data-hqt=light] .posrow .pos.on{background:#141B25!important;border-color:#141B25!important;color:#fff!important}
 html[data-hqt=black] body{background:#08090C}
 html[data-hqt=slate] body{background:#0f141b}
-html[data-hqt=light] #app .row.scored,html[data-hqt=light] #app .row.scored.open{background:linear-gradient(180deg,rgba(11,122,92,.07),rgba(11,122,92,.02)),var(--panel);box-shadow:inset 4px 0 0 #0B7A5C,inset 0 0 0 1px rgba(11,122,92,.22),0 1px 2px rgba(24,32,43,.06)}
+html[data-hqt=light] #app .row.scored,html[data-hqt=light] #app .row.scored.open{background:linear-gradient(180deg,rgba(11,122,92,.17),rgba(11,122,92,.10)),var(--panel);box-shadow:inset 5px 0 0 #0B7A5C,inset 0 0 0 1.5px rgba(11,122,92,.45),0 1px 2px rgba(24,32,43,.06)}
 html[data-hqt=light] #app .tdtag{background:#0B7A5C;color:#fff;box-shadow:none}
 html[data-hqt=light] #app .bk.lv .lv-v.hit,html[data-hqt=light] #app .bk.lv .lv-v.hit b,html[data-hqt=light] #app .lg-c.hit .lg-v,html[data-hqt=light] #app .lu-starting,html[data-hqt=light] #app .bb-num,html[data-hqt=light] #app .bk.lv .lv-chip.hit,html[data-hqt=light] #app .bk.lv .lv-ic.hit{color:#0B7A5C}
 html[data-hqt=light] #app .bk.lv .lv-chip.hit{background:rgba(11,122,92,.10)}
@@ -2727,10 +2727,13 @@ const HQA_MENU = `<script>(function(){var base=HQ_ME.a.split("/account")[0];
 function close(){var m=document.getElementById("hq-mm");if(m)m.remove();}
 document.addEventListener("click",function(ev){var a=ev.target.closest&&ev.target.closest(".hq-me");var m=document.getElementById("hq-mm");
   if(m&&!ev.target.closest("#hq-mm")){close();if(!a)return;ev.preventDefault();return;}if(!a)return;ev.preventDefault();
+  document.querySelectorAll(".sportmenu.open").forEach(function(x){x.classList.remove("open");});
   m=document.createElement("div");m.id="hq-mm";m.setAttribute("role","menu");
   m.innerHTML='<a role="menuitem" href="'+HQ_ME.a+'">My account</a><a role="menuitem" href="'+base+'/account/settings">Preferences</a><form method="post" action="'+base+'/logout"><button role="menuitem" type="submit"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</button></form>';
   document.body.appendChild(m);var r=a.getBoundingClientRect();m.style.top=(r.bottom+8+scrollY)+"px";m.style.right=Math.max(12,innerWidth-r.right)+"px";});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
+// the boards' HQ button stops its click from bubbling, so catch it on the way down: one menu open at a time
+document.addEventListener("click",function(ev){if(ev.target.closest&&ev.target.closest("#btn-sports"))close();},true);
 })();</script><style>#hq-mm{position:absolute;z-index:9995;min-width:200px;padding:6px;border-radius:14px;background:#161b22;border:1px solid rgba(255,255,255,.12);box-shadow:0 14px 34px rgba(0,0,0,.5);font:600 15px/1.2 system-ui,sans-serif}
 #hq-mm a,#hq-mm button{display:block;width:100%;text-align:left;padding:12px 14px;border:0;border-radius:10px;background:none;color:#e6edf3;font:inherit;text-decoration:none;cursor:pointer}
 #hq-mm a:hover,#hq-mm button:hover,#hq-mm a:focus-visible,#hq-mm button:focus-visible{background:rgba(255,255,255,.07)}#hq-mm form{margin:8px 0 0;padding-top:8px;border-top:1px solid rgba(255,255,255,.14)}#hq-mm button{display:flex;align-items:center;gap:8px;color:#8b949e;font-weight:500;font-size:14px}
