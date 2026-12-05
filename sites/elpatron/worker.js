@@ -70,7 +70,7 @@ function section(id, name, what, rows, note, top) {
   rows = rows.filter(r => r.p > 0).sort((a, b) => b.p - a.p).slice(0, top || 10);
   const body = rows.length ? rows.map((r, i) => {
     const e = r.price != null ? r.p - imp(r.price) : null;
-    return `<li><i>${i + 1}</i><div class="nm"><b>${esc(r.n)}</b><span>${esc(r.t)}</span></div><div class="pr"><b>${pct(r.p)}</b><span>${r.price != null ? `${am(r.price)} ${esc(BK[r.bk] || r.bk)}${e > 0 ? ` <em>+${(e * 100).toFixed(1)}%</em>` : ""}` : `fair ${odds(r.p)}`}</span></div></li>`;
+    return `<li><i>${i + 1}</i><div class="nm"><b>${esc(r.n)}</b><span>${esc(r.t)}</span></div><div class="pr"><b>${pct(r.p)}</b><span>${r.price != null ? `${am(r.price)} ${esc(BK[r.bk] || r.bk)}${e >= 0.0005 ? ` <em>+${(e * 100).toFixed(1)}%</em>` : ""}` : `fair ${odds(r.p)}`}</span></div></li>`;
   }).join("") : `<li class="none">Nobody on the slate right now. Check back when the next games are posted.</li>`;
   return `<section id="${id}"><h2>${name} ${EC}</h2><p class="what">${what}</p><ol>${body}</ol>${note ? `<p class="fine">${note}</p>` : ""}</section>`;
 }
@@ -85,7 +85,7 @@ header .el{font:800 clamp(64px,16vw,150px)/.85 'Big Shoulders Display',sans-seri
 header .tr{font:800 clamp(24px,5.2vw,44px)/1 'Big Shoulders Display',sans-serif;letter-spacing:.32em;margin:12px auto 0;padding-left:.32em;color:var(--ink);max-width:none;white-space:nowrap}
 header .tr span{color:var(--red)}header .tr{margin-top:22px}
 header p{color:var(--mute);margin:14px auto 0;max-width:520px}
-nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}nav a{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}nav .br{flex-basis:100%;height:0}nav a{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px}
 .grid{display:grid;gap:18px}@media(min-width:900px){.grid{grid-template-columns:1fr 1fr}}
 section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 12px}
 h2{font:800 28px/1 'Big Shoulders Display',sans-serif;margin:0}.what{color:var(--mute);margin:6px 0 10px;font-size:13.5px}
@@ -103,12 +103,12 @@ async function page() {
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
 <style>${CSS}</style></head><body><main class="wrap">
 <div class="ecu"></div><header><h1 class="el"><span class="fl">${EC}</span> EL PATRON <span class="fl">${EC}</span></h1><img class="face" src="${FACE}" alt="El Patron"><p class="tr">HAT TRICK <span>TRACKER</span></p><p>Today's best shots at three of a kind, for one man and his habit. ${EC}</p></header>
-<nav><a href="#hockey">${EC} Hockey</a><a href="#soccer">${EC} Soccer</a><a href="#triple">${EC} Triple-doubles</a><a href="#football">${EC} NFL</a></nav>
+<nav><a href="#hockey">${EC} Hockey</a><a href="#soccer">${EC} Soccer</a><a href="#football">${EC} NFL</a><i class="br"></i><a href="#triple">${EC} NBA Triple-doubles</a></nav>
 <div class="grid">
 ${section("hockey", "Hockey hat tricks", "Three goals tonight. Our chance, then the best price we found.", hockey(nhl))}
 ${section("soccer", "Soccer hat tricks", "Three goals from a starter in today's matches.", soccer(soc), "No book price here yet, so we show the fair odds for our chance.")}
-${section("triple", "Triple-doubles", "10+ points, rebounds and assists tonight.", triple(nba), "Fair odds for our chance. Top three only: triple-doubles are rare.", 3)}
 ${section("football", "Touchdown hat tricks", "Three touchdowns this week.", football(nfl), "Fair odds for our chance.")}
+${section("triple", "NBA triple-doubles", "10+ points, rebounds and assists tonight.", triple(nba), "Fair odds for our chance. Top three only: triple-doubles are rare.", 3)}
 </div>
 <footer>${EC} ${EC} ${EC}<br>Our numbers come from the Total HQ boards. For fun, not betting advice.<br>21+ only. Bet with what you can afford to lose. Gambling problem? Call 1-800-GAMBLER.</footer>
 </main></body></html>`;
