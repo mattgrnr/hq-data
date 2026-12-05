@@ -1004,6 +1004,7 @@ const SLATE_URL = "https://total-hq.com/slate";
 let GSCORE = {};
 function gScore(g){ return GSCORE[String(GKIND === "soccer" ? g.id : g.home)] || null; }
 function gScores(){
+  if(document.hidden) return;      // a tab in the background doesn't poll
   const on = gList().some(g=>gState(g.t, g.fin) !== "pre");
   if(!on) return;
   fetch(SLATE_URL, { cache: "no-store" }).then(r=>r.json()).then(d=>{
@@ -1014,6 +1015,7 @@ function gScores(){
 }
 setTimeout(gScores, 1500);
 setInterval(gScores, 30000);
+document.addEventListener("visibilitychange", function(){ if(!document.hidden) gScores(); });
 let GV = false, GOPEN = {}, GQ = null, GJUMP = null;
 // arriving from Total HQ with ?game=<home team or match id> opens the Games tab on that game
 try { GQ = new URLSearchParams(location.search).get("game"); if(GQ) GV = true; } catch(e) {}
