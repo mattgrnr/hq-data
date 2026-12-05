@@ -103,12 +103,12 @@ async function page() {
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
 <style>${CSS}</style></head><body><main class="wrap">
 <div class="ecu"></div><header><h1 class="el"><span class="fl">${EC}</span> EL PATRON <span class="fl">${EC}</span></h1><img class="face" src="${FACE}" alt="El Patron"><p class="tr">HAT TRICK <span>TRACKER</span></p><p>Today's best shots at three of a kind, for one man and his habit. ${EC}</p></header>
-<nav><a href="#hockey">${EC} Hockey</a><a href="#soccer">${EC} Soccer</a><a href="#triple">${EC} Triple-doubles</a><a href="#football">${EC} 3 TDs</a></nav>
+<nav><a href="#hockey">${EC} Hockey</a><a href="#soccer">${EC} Soccer</a><a href="#triple">${EC} Triple-doubles</a><a href="#football">${EC} NFL</a></nav>
 <div class="grid">
 ${section("hockey", "Hockey hat tricks", "Three goals tonight. Our chance, then the best price we found.", hockey(nhl))}
 ${section("soccer", "Soccer hat tricks", "Three goals from a starter in today's matches.", soccer(soc), "No book price here yet, so we show the fair odds for our chance.")}
 ${section("triple", "Triple-doubles", "10+ points, rebounds and assists tonight.", triple(nba), "Fair odds for our chance. Top three only: triple-doubles are rare.", 3)}
-${section("football", "Three-touchdown games", "Three or more touchdowns this week.", football(nfl), "Fair odds for our chance.")}
+${section("football", "Touchdown hat tricks", "Three touchdowns this week.", football(nfl), "Fair odds for our chance.")}
 </div>
 <footer>${EC} ${EC} ${EC}<br>Our numbers come from the Total HQ boards. For fun, not betting advice.<br>21+ only. Bet with what you can afford to lose. Gambling problem? Call 1-800-GAMBLER.</footer>
 </main></body></html>`;
