@@ -2713,6 +2713,14 @@ body:has(#plbar.on) #hql-sheet .hql-p,body:has(#parlay > .pl) #hql-sheet .hql-p{
 #hql-sheet .hql-lk{flex:none;min-width:74px;height:52px;border-radius:12px;border:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#6e7681;font:600 15px/1.15 system-ui,sans-serif}
 #hql-sheet .hql-lk span{font-size:11.5px}#hql-sheet .hql-lk i{font-style:normal;font-size:10.5px}
 #hql-sheet .hql-ft{margin-top:18px;padding-top:12px;border-top:1px solid rgba(255,255,255,.06)}
+/* opened from Total HQ: Total's own black and paper, so it never looks like a jump to a sport's board */
+#hql-sheet.hql-tot .hql-p,#hql-sheet.hql-tot .hql-h{background:#08090C;color:#EDEAE3}
+#hql-sheet.hql-tot .hql-p{border-color:rgba(237,234,227,.12)}
+#hql-sheet.hql-tot .hql-n,#hql-sheet.hql-tot h4,#hql-sheet.hql-tot h4 span,#hql-sheet.hql-tot .hql-age,#hql-sheet.hql-tot .hql-r small,#hql-sheet.hql-tot .hql-r em.hql-tk,#hql-sheet.hql-tot .hql-chip span,#hql-sheet.hql-tot .hql-chip i{color:#8A909A}
+#hql-sheet.hql-tot .hql-r .hql-tk b,#hql-sheet.hql-tot .hql-x,#hql-sheet.hql-tot .hql-tab,#hql-sheet.hql-tot .pl-add{color:#EDEAE3}
+#hql-sheet.hql-tot .hql-tab.on{background:#EDEAE3;border-color:#EDEAE3;color:#08090C}
+#hql-sheet.hql-tot .pl-add.on{background:#2fb35f;border-color:#2fb35f;color:#fff}
+#hql-sheet.hql-tot .hql-chip.on span,#hql-sheet.hql-tot .hql-chip.on i{color:#eafff1}
 #hql-sheet .hql-h b{font-size:18px}#hql-sheet .hql-h b span{color:#FF4D3D;font-size:11px;letter-spacing:.12em;margin-left:8px;vertical-align:middle}
 #hql-sheet .hql-x{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:none;color:#e6edf3;font-size:18px;cursor:pointer}
 #hql-sheet .hql-n{color:#8b949e;font-size:12.5px;margin:0 0 6px}
@@ -2807,7 +2815,7 @@ function sheet(){
   if(OPEN==null){if(s)s.remove();document.body.style.overflow="";return;}
   var e=EV.filter(function(x){return x.id===OPEN;})[0];
   if(!e){OPEN=null;sheet();return;}
-  if(!s){s=document.createElement("div");s.id="hql-sheet";s.setAttribute("role","dialog");s.setAttribute("aria-modal","true");document.body.appendChild(s);
+  if(!s){s=document.createElement("div");s.id="hql-sheet";if(ALL)s.className="hql-tot";s.setAttribute("role","dialog");s.setAttribute("aria-modal","true");document.body.appendChild(s);
     s.addEventListener("click",function(ev){var tg=ev.target.closest&&ev.target.closest(".hql-tab");if(tg){TAB[OPEN]=tg.dataset.t;sheet();return;}var mo=ev.target.closest&&ev.target.closest(".hql-more");if(mo){MORE[mo.dataset.more]=1;sheet();return;}if(ev.target===s||ev.target.closest(".hql-x")){OPEN=null;sheet();}});document.body.style.overflow="hidden";}
   // one tab per market: game lines, then each prop the books have up for this game
   var tabs=[];if(e.rows.some(function(r){return GL.indexOf(r.m)>=0;}))tabs.push("lines");
