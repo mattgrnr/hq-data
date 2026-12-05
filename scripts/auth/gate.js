@@ -269,7 +269,22 @@ body:has(#hql-sheet) #plbar,body:has(#hql-sheet) #parlay{z-index:10000}
 body:has(#plbar.on) #hql-sheet .hql-p,body:has(#parlay > .pl) #hql-sheet .hql-p{padding-bottom:120px}
 #hql-sheet{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
 #hql-sheet .hql-p{width:100%;max-width:560px;max-height:86vh;overflow:auto;background:#0f141b;border:1px solid rgba(255,255,255,.1);border-radius:18px 18px 0 0;padding:14px 16px 28px;color:#e6edf3;font:14px/1.4 system-ui,sans-serif}
-#hql-sheet .hql-h{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-14px;background:#0f141b;padding:6px 0 10px;margin-top:-6px}
+#hql-sheet .hql-h{display:block;position:sticky;top:-14px;background:#0f141b;padding:6px 0 8px;margin-top:-6px;z-index:1}
+#hql-sheet .hql-hr{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#hql-sheet .hql-age{margin:2px 0 0;color:#8b949e;font-size:12px;display:flex;align-items:center;gap:6px}
+#hql-sheet .hql-age i{width:6px;height:6px;border-radius:50%;background:#2fb35f}
+#hql-sheet .hql-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:10px -16px 0;padding:0 16px}
+#hql-sheet .hql-tabs::-webkit-scrollbar{display:none}
+#hql-sheet .hql-tab{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:none;color:#e6edf3;font:600 13px system-ui,sans-serif;cursor:pointer}
+#hql-sheet .hql-tab.on{background:#e6edf3;border-color:#e6edf3;color:#0f141b}
+#hql-sheet h4{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+#hql-sheet h4 span{text-transform:none;letter-spacing:0;font-size:12px;font-weight:500;color:#8b949e;text-align:right}
+#hql-sheet .hql-r em.hql-tk{display:block;font-style:normal;color:#8b949e;font-size:12.5px;margin-top:2px;text-align:left}
+#hql-sheet .hql-r .hql-tk b{color:#e6edf3;font-size:12.5px;text-align:left}#hql-sheet .hql-r .hql-tk b.g{color:#3fb950}
+#hql-sheet .hql-gl{display:flex;gap:8px;padding:2px 0 6px}#hql-sheet .hql-gl .pl-add.hql-chip,#hql-sheet .hql-gl .hql-lk{flex:1}
+#hql-sheet .hql-lk{flex:none;min-width:74px;height:52px;border-radius:12px;border:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#6e7681;font:600 15px/1.15 system-ui,sans-serif}
+#hql-sheet .hql-lk span{font-size:11.5px}#hql-sheet .hql-lk i{font-style:normal;font-size:10.5px}
+#hql-sheet .hql-ft{margin-top:18px;padding-top:12px;border-top:1px solid rgba(255,255,255,.06)}
 #hql-sheet .hql-h b{font-size:18px}#hql-sheet .hql-h b span{color:#FF4D3D;font-size:11px;letter-spacing:.12em;margin-left:8px;vertical-align:middle}
 #hql-sheet .hql-x{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:none;color:#e6edf3;font-size:18px;cursor:pointer}
 #hql-sheet .hql-n{color:#8b949e;font-size:12.5px;margin:0 0 6px}
@@ -290,7 +305,7 @@ body:has(#plbar.on) #hql-sheet .hql-p,body:has(#parlay > .pl) #hql-sheet .hql-p{
 .bk.lv.hql-hide{display:none}
 </style>
 <script>(function(){
-var SP=HQ_ME.live,FEEDS=HQ_ME.lf||[],EV=[],ALL=SP==="all",SN={nba:"Slam",nhl:"Slapshot",nfl:"Touchdown",soccer:"Futbol"},SL={nba:"NBA",nhl:"NHL",nfl:"NFL",soccer:"Soccer"},AT=0,OPEN=null,BN={DK:"DraftKings",FD:"FanDuel",MGM:"BetMGM",CZR:"Caesars",B365:"bet365",CIR:"Circa",FAN:"Fanatics",ESPN:"ESPN Bet",BR:"BetRivers",HR:"Hard Rock",KAL:"Kalshi",POLY:"Polymarket",NOV:"Novig",PX:"ProphetX"};
+var SP=HQ_ME.live,FEEDS=HQ_ME.lf||[],EV=[],FT={},ALL=SP==="all",SN={nba:"Slam",nhl:"Slapshot",nfl:"Touchdown",soccer:"Futbol"},SL={nba:"NBA",nhl:"NHL",nfl:"NFL",soccer:"Soccer"},AT=0,OPEN=null,BN={DK:"DraftKings",FD:"FanDuel",MGM:"BetMGM",CZR:"Caesars",B365:"bet365",CIR:"Circa",FAN:"Fanatics",ESPN:"ESPN Bet",BR:"BetRivers",HR:"Hard Rock",KAL:"Kalshi",POLY:"Polymarket",NOV:"Novig",PX:"ProphetX"};
 var W={player_points:"points",player_rebounds:"rebounds",player_assists:"assists",player_threes:"threes",player_points_rebounds_assists:"pts+reb+ast",
 player_goals:"goals",player_shots_on_goal:"shots on goal",player_anytime_td:"anytime TD",player_pass_yds:"pass yds",player_rush_yds:"rush yds",
 player_reception_yds:"rec yds",player_receptions:"receptions",anytime_goal_scorer:"to score",player_shots_on_target:"shots on target"};
@@ -365,46 +380,71 @@ function sheet(){
   var e=EV.filter(function(x){return x.id===OPEN;})[0];
   if(!e){OPEN=null;sheet();return;}
   if(!s){s=document.createElement("div");s.id="hql-sheet";s.setAttribute("role","dialog");s.setAttribute("aria-modal","true");document.body.appendChild(s);
-    s.addEventListener("click",function(ev){var mo=ev.target.closest&&ev.target.closest(".hql-more");if(mo){MORE[mo.dataset.more]=1;sheet();return;}if(ev.target===s||ev.target.closest(".hql-x")){OPEN=null;sheet();}});document.body.style.overflow="hidden";}
-  // game lines first (spread, total, moneyline), then each prop type; every bet shows once, at its best price
-  var groups=[["Game lines",["spreads","totals","h2h","both_teams_to_score"]]];
-  Object.keys(W).forEach(function(m){groups.push([W[m].charAt(0).toUpperCase()+W[m].slice(1),[m]]);});
-  var body=groups.map(function(gr){
-    var rs=e.rows.filter(function(r){return gr[1].indexOf(r.m)>=0;}).sort(function(a,b){return gr[1].indexOf(a.m)-gr[1].indexOf(b.m)||String(a.d).localeCompare(b.d)||(a.pt||0)-(b.pt||0)||String(a.s).localeCompare(b.s);});
-    if(gr[0]==="Game lines"){
-      // spread, total and moneyline: one row each, both sides as price buttons
-      var gl=[["spreads","Spread",function(r){return team(e,r)+" "+pt(r.pt);}],["totals","Total",function(r){return (r.s==="under"?"Under ":"Over ")+r.pt;}],["h2h","Moneyline",function(r){return r.s==="draw"?"Draw":team(e,r);}],["both_teams_to_score","Both teams score",function(r){return r.s==="no"?"No":"Yes";}]];
-      var out=gl.map(function(g){var side={};rs.forEach(function(r){if(r.m!==g[0])return;var bk=best(r);if(!bk)return;var c=side[r.s];if(!c||dec(r.p[bk])>dec(c.p[best(c)]))side[r.s]=r;});
-        var ks=["away","home","draw","over","under","yes","no"].filter(function(s){return side[s];});if(!ks.length)return "";
-        return '<div class="hql-r"><span>'+esc(g[1])+'</span><div class="hql-ou">'+ks.map(function(s){return chip(e,side[s],esc(g[2](side[s])));}).join("")+'</div></div>';}).join("");
-      return out?"<h4>"+esc(gr[0])+"</h4>"+out:"";
-    }
-    if(rs.some(function(r){return r.s==="over"||r.s==="under";})){
-      // over/under props: one row per player and line, the better price kept when two books post the same side
-      var pp={},order=[];
-      rs.forEach(function(r){if(r.s!=="over"&&r.s!=="under")return;var k=r.d.toLowerCase()+"|"+r.pt,c=pp[k]||(pp[k]={},order.push(k),pp[k]),bk=best(r);if(!bk)return;
-        var cur=c[r.s];if(!cur||dec(r.p[bk])>dec(cur.p[best(cur)]))c[r.s]=r;});
-      // most likely first: by the over's best price, or what the under implies for the over when only the under is up
-      var ov=function(c){if(c.over)return dec(c.over.p[best(c.over)]);var u=c.under&&dec(c.under.p[best(c.under)]);return u>1?1/(1-1/u):99;};
-      order.sort(function(a,b){return ov(pp[a])-ov(pp[b]);});
-      var keyp=e.id+"|"+gr[0],allp=MORE[keyp],showp=allp?order:order.slice(0,6);
-      if(!order.length)return "";
-      return "<h4>"+esc(gr[0])+"</h4>"+showp.map(function(k){return pair(e,pp[k].over,pp[k].under);}).join("")
-        +(order.length>showp.length?'<button class="hql-more" data-more="'+esc(keyp)+'">Show all '+order.length+'</button>':"");
-    }
-    var seen={},keep=[];
-    rs.forEach(function(r){var lb=label(e,r),bk=lb&&best(r);if(!bk)return;var k=lb.toLowerCase();
-      if(seen[k]!=null){if(dec(r.p[bk])>dec(keep[seen[k]].r.p[best(keep[seen[k]].r)]))keep[seen[k]]={r:r};return;}seen[k]=keep.length;keep.push({r:r});});
-    if(!keep.length)return "";
-    keep.sort(function(a,b){return dec(a.r.p[best(a.r)])-dec(b.r.p[best(b.r)]);});
-    var key=e.id+"|"+gr[0],all=MORE[key]||gr[0]==="Game lines",show=all?keep:keep.slice(0,6);
-    return "<h4>"+esc(gr[0])+"</h4>"+show.map(function(x){return row(e,x.r);}).join("")
-      +(keep.length>show.length?'<button class="hql-more" data-more="'+esc(key)+'">Show all '+keep.length+'</button>':"");}).join("");
-  var y=s.querySelector(".hql-p")?s.querySelector(".hql-p").scrollTop:0;
-  s.innerHTML='<div class="hql-p"><div class="hql-h"><b>'+esc(gscore(e))+'<span>'+(e.clk?esc(e.clk):'LIVE')+'</span></b><button class="hql-x" aria-label="Close">✕</button></div>'
-    +'<p class="hql-n">In-game prices, updated every 30 seconds. Our 0–100 scores are for pregame, so live picks show the book’s price only.</p>'
-    +(body||'<p class="hql-n">No book is taking bets on this game right now. Check back in a minute.</p>')+'</div>';
+    s.addEventListener("click",function(ev){var tg=ev.target.closest&&ev.target.closest(".hql-tab");if(tg){TAB[OPEN]=tg.dataset.t;sheet();return;}var mo=ev.target.closest&&ev.target.closest(".hql-more");if(mo){MORE[mo.dataset.more]=1;sheet();return;}if(ev.target===s||ev.target.closest(".hql-x")){OPEN=null;sheet();}});document.body.style.overflow="hidden";}
+  // one tab per market: game lines, then each prop the books have up for this game
+  var tabs=[];if(e.rows.some(function(r){return GL.indexOf(r.m)>=0;}))tabs.push("lines");
+  Object.keys(W).forEach(function(m){if(e.rows.some(function(r){return r.m===m&&(r.z||best(r));}))tabs.push(m);});
+  var tb=TAB[e.id];if(tabs.indexOf(tb)<0)tb=TAB[e.id]=tabs[0];
+  var body=!tb?"":tb==="lines"?glines(e):props(e,tb);
+  var y=s.querySelector(".hql-p")&&s.dataset.t===tb?s.querySelector(".hql-p").scrollTop:0;s.dataset.t=tb||"";
+  s.innerHTML='<div class="hql-p"><div class="hql-h"><div class="hql-hr"><b>'+esc(gscore(e))+'<span>'+(e.clk?esc(e.clk):'LIVE')+'</span></b><button class="hql-x" aria-label="Close">✕</button></div>'
+    +'<p class="hql-age"><i></i><span id="hql-age">'+age(e)+'</span></p>'
+    +(tabs.length?'<div class="hql-tabs" role="tablist">'+tabs.map(function(m){return '<button class="hql-tab'+(m===tb?' on':'')+'" role="tab" aria-selected="'+(m===tb)+'" data-t="'+esc(m)+'">'+esc(m==="lines"?"Game lines":TL[m]||W[m])+'</button>';}).join("")+'</div>':'')+'</div>'
+    +(body||'<p class="hql-n">No book is taking bets on this game right now. Check back in a minute.</p>')
+    +'<p class="hql-n hql-ft">Live prices and stats aren’t instant and can run 30 seconds or more behind. Confirm the price with your sportsbook before you bet. Prices from licensed US sportsbooks and regulated prediction markets only. For information, not betting advice.</p></div>';
   s.querySelector(".hql-p").scrollTop=y;
+  var on=s.querySelector(".hql-tab.on");if(on&&on.scrollIntoView)on.parentNode.scrollLeft=on.offsetLeft-on.parentNode.offsetWidth/2+on.offsetWidth/2;
+}
+var GL=["spreads","totals","h2h","both_teams_to_score"],TAB={};
+var TL={player_points:"Points",player_rebounds:"Rebounds",player_assists:"Assists",player_threes:"Threes",player_points_rebounds_assists:"Pts+Reb+Ast",player_goals:"Goals",player_shots_on_goal:"Shots on goal",
+player_anytime_td:"Anytime TD",player_pass_yds:"Passing yds",player_rush_yds:"Rushing yds",player_reception_yds:"Receiving yds",player_receptions:"Receptions",anytime_goal_scorer:"Anytime scorer",player_shots_on_target:"Shots on target"};
+var UN={player_points:"pts",player_rebounds:"reb",player_assists:"ast",player_threes:"threes",player_points_rebounds_assists:"PRA",player_goals:"goals",player_shots_on_goal:"SOG",
+player_pass_yds:"yds",player_rush_yds:"yds",player_reception_yds:"yds",player_receptions:"rec",player_shots_on_target:"SOT"};
+// how fresh this game's prices are, ticking while the panel is open
+function age(e){var a=FT[e.sp];if(!a)return "Prices updating";var s=Math.max(0,Math.round((Date.now()-a)/1000));return s<60?"Prices "+s+"s ago":"Prices "+Math.floor(s/60)+"m ago";}
+// a locked line: no price, just why
+function lock(word,why){return '<span class="hql-lk"><span>'+esc(word)+'</span>—<i>'+esc(why)+'</i></span>';}
+function offw(e){return e.sp==="soccer"?"subbed off":"out of the game";}
+// soccer and hockey lines read as a count to reach (2+ SOT, his 1/2 so far); basketball and football keep the book's number (28.5 pts, 22/28.5)
+function lineTx(r,e){return e.sp==="soccer"||e.sp==="nhl"?(Math.floor(r.pt)+1)+"+":String(r.pt);}
+function needTx(r,e){return e.sp==="soccer"||e.sp==="nhl"?Math.floor(r.pt)+1:r.pt;}
+function track(e,r){
+  if(r.c==null)return "";var u=UN[r.m]||"",x=r.m==="player_shots_on_target"&&r.c2!=null?" · "+r.c2+(r.c2===1?" shot":" shots"):"";
+  var hit=r.z==="hit",n=Math.floor(r.pt)+1-r.c;
+  return '<em class="hql-tk"><b'+(hit?' class="g"':'')+'>'+r.c+'/'+needTx(r,e)+'</b> '+esc(u)+x+' · '+(hit?"cleared":r.z==="off"?offw(e):"needs "+n)+'</em>';}
+// a player tab: over and under per player and line, shortest price first; cleared, subbed-off and out players sink to the bottom, locked
+function props(e,m){
+  var rs=e.rows.filter(function(r){return r.m===m;}),yes=!rs.some(function(r){return r.pt!=null&&r.m!=="player_anytime_td"&&r.m!=="anytime_goal_scorer";});
+  var pp={},order=[];
+  rs.forEach(function(r){if(yes&&r.s!=="yes"&&r.s!=="over")return;if(!yes&&r.s!=="over"&&r.s!=="under")return;
+    var k=r.d.toLowerCase()+"|"+(yes?"":r.pt),c=pp[k];if(!c){c=pp[k]={};order.push(k);}var sd=yes?"over":r.s,cur=c[sd];
+    if(r.z){c.z=r.z;c.lk=r;return;}var bk=best(r);if(!bk)return;if(!cur||dec(r.p[bk])>dec(cur.p[best(cur)]))c[sd]=r;});
+  order=order.filter(function(k){var c=pp[k];return c.z||c.over||c.under;});
+  var ov=function(c){if(c.z)return 1e3+(c.z==="hit"?0:1);if(c.over)return dec(c.over.p[best(c.over)]);var u=c.under&&dec(c.under.p[best(c.under)]);return u>1?1/(1-1/u):99;};
+  order.sort(function(a,b){return ov(pp[a])-ov(pp[b]);});
+  if(!order.length)return "";
+  return '<h4>'+esc(TL[m]||W[m])+'<span>lowest price first</span></h4>'+order.map(function(k){var c=pp[k],r=c.lk||c.over||c.under,tk;
+    if(yes){tk=r.c==null?"":'<em class="hql-tk">'+(c.z==="hit"?'<b class="g">'+(m==="player_anytime_td"?"Scored a TD":"Scored")+'</b>':c.z==="off"?offw(e).charAt(0).toUpperCase()+offw(e).slice(1):m==="player_anytime_td"?"No TD yet":"No goal yet")+'</em>';
+      return '<div class="hql-r"><span>'+esc(r.d)+tk+'</span><div class="hql-ou">'+(c.z?lock("Yes",c.z==="hit"?"settled":"off"):chip(e,c.over,"Yes"))+'</div></div>';}
+    return '<div class="hql-r'+(c.z?' hql-done':'')+'"><span>'+esc(r.d)+'<small>'+esc(lineTx(r,e)+" "+(UN[m]||W[m]))+'</small>'+track(e,c.z?c.lk:r)+'</span><div class="hql-ou">'
+      +(c.z?lock("Over",c.z==="hit"?"settled":"off"):(c.over?chip(e,c.over,"Over"):"")+(c.under?chip(e,c.under,"Under"):""))+'</div></div>';}).join("");
+}
+// game lines: each market with where it stands right now, then its prices
+function glines(e){
+  var sc=e.sc,H=e.hk||e.h,A=e.ak||e.a,soc=e.sp==="soccer";
+  var gl=[["h2h",soc?"Result":"Moneyline",function(r){return r.s==="draw"?"Draw":team(e,r);}],["totals",soc?"Total goals":"Total",function(r){return (r.s==="under"?"Under ":"Over ")+r.pt;}],
+    ["spreads",soc?"Handicap":"Spread",function(r){return team(e,r)+" "+pt(r.pt);}],["both_teams_to_score","Both teams to score",function(r){return r.s==="no"?"No":"Yes";}]];
+  return gl.map(function(g){var side={},lk=null;e.rows.forEach(function(r){if(r.m!==g[0])return;if(r.z){lk=r;return;}var bk=best(r);if(!bk)return;var c=side[r.s];if(!c||dec(r.p[bk])>dec(c.p[best(c)]))side[r.s]=r;});
+    var ks=["away","home","draw","over","under","yes","no"].filter(function(s){return side[s];});if(!ks.length&&!lk)return "";
+    if(soc)ks.sort(function(a,b){return ["home","draw","away","over","under","yes","no"].indexOf(a)-["home","draw","away","over","under","yes","no"].indexOf(b);});
+    var r0=side[ks[0]]||lk,st="";
+    if(sc){var a=sc[0],h=sc[1],tot=a+h;
+      if(g[0]==="h2h")st=h===a?(soc?"Level ":"Tied ")+(soc?h+"–"+a:a+"–"+h):(h>a?H:A)+(soc?" leading "+Math.max(h,a)+"–"+Math.min(h,a):" lead by "+Math.abs(h-a));
+      else if(g[0]==="totals"&&r0.pt!=null){var need=Math.floor(r0.pt)+1-tot;st=lk?"Over "+lk.pt+" cleared":tot+" so far · over needs "+need+" more";}
+      else if(g[0]==="spreads"){var hr=side.home||(lk&&lk.s==="home"?lk:null),ar=side.away;var hp=hr?hr.pt:ar?-ar.pt:null;if(hp!=null){var mg=h-a+hp;st=mg===0?"On the number":(mg>0?H+" "+pt(hp):A+" "+pt(-hp))+" covering";}}
+      else if(g[0]==="both_teams_to_score")st=lk?"Both have scored":h>0?A+" yet to score":a>0?H+" yet to score":"Neither has scored";}
+    return '<h4>'+esc(g[1])+(st?'<span>'+esc(st)+'</span>':'')+'</h4><div class="hql-gl">'+ks.map(function(s){return chip(e,side[s],esc(g[2](side[s])));}).join("")
+      +(lk?lock(g[2](lk),"settled"):"")+'</div>';}).join("");
 }
 function strip(){
   var el=document.getElementById("hq-live");
@@ -443,7 +483,7 @@ function pull(){
   // each sport shows as soon as its own feed answers, so one slow league never holds up the rest
   var got={};
   FEEDS.forEach(function(u){var sp=u.split("/live/")[1];fetch(u,{credentials:"omit"}).then(function(r){return r.json();}).then(function(d){
-    got[sp]=((d&&d.events)||[]).map(function(e){e.sp=sp;return e;});
+    got[sp]=((d&&d.events)||[]).map(function(e){e.sp=sp;return e;});if(d&&d.at)FT[sp]=d.at;
     EV=[].concat.apply([],FEEDS.map(function(x){var s=x.split("/live/")[1];return got[s]||EV.filter(function(e){return e.sp===s;});}));
     strip();cards();gcards();if(OPEN!=null)sheet();
     // an old copy shows the games right away; a fresh one is on its way, so ask again shortly
@@ -455,6 +495,7 @@ document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.targe
   setTimeout(sheet,0);});
 document.addEventListener("visibilitychange",function(){if(!document.hidden)pull();});
 pull();setInterval(pull,30000);
+setInterval(function(){var g=document.getElementById("hql-age"),e=OPEN!=null&&EV.filter(function(x){return x.id===OPEN;})[0];if(g&&e){var v=age(e);if(g.textContent!==v)g.textContent=v;}},1000);
 var CT=null;new MutationObserver(function(){if(!EV.length)return;if(!document.getElementById("hq-live"))strip();clearTimeout(CT);CT=setTimeout(cards,80);}).observe(document.body,{childList:true,subtree:true});
 })();</script>`;
 // ==== /HQ ACCOUNTS ====

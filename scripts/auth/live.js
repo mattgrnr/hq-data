@@ -116,11 +116,13 @@ async function hqlPull(env, ctx, sp, key) {
   }));
   const events = lists.flat().filter(x => x.e && x.e.live).map(x => Object.assign(hqlSlim(x.e), { lg: x.k })).filter(e => e.rows.length);
   hqlScores(events, await (early || hqlScoreFeed(env, HQL_SPORTS[sp].filter(k => events.some(e => e.lg === k)))));
-  // PropLine only fills in the score once a game is final: take the live score and clock from ESPN's scoreboard
-  // and who has scored, so a settled scorer bet comes off
-  const espn = await hqlEspn([...new Set(events.filter(e => !e.sc || e.lg.startsWith("soccer")).map(e => e.lg))]);
+  // PropLine only fills in the score once a game is final: take the live score and clock from ESPN's scoreboard,
+  // then each game's box score, so every player line carries his count so far and a settled bet locks
+  const espn = await hqlEspn([...new Set(events.map(e => e.lg))]);
   hqlScores(events.filter(e => !e.sc), espn);
   hqlScorers(events, espn);
+  await hqlBox(events, espn);
+  hqlSettle(events);
   const body = JSON.stringify({ at: Date.now(), events });
   await caches.default.put(key, new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } }));
   return body;
@@ -149,7 +151,7 @@ async function hqlEspn(keys) {
       const home = t.find(x => x.homeAway === "home") || {}, away = t.find(x => x.homeAway === "away") || {};
       // who has scored (own goals credit nobody's scorer bet)
       const scorers = (c.details || []).filter(x => x.scoringPlay && !x.ownGoal).flatMap(x => (x.athletesInvolved || []).slice(0, 1).map(a => a.displayName)).filter(Boolean);
-      return { home_team: (home.team || {}).displayName, away_team: (away.team || {}).displayName,
+      return { eid: ev.id, lg: k, home_team: (home.team || {}).displayName, away_team: (away.team || {}).displayName,
         home_score: home.score, away_score: away.score, clock: ev.status.type.shortDetail, scorers };
     });
   }))).flat();
@@ -171,8 +173,83 @@ function hqlScorers(events, feed) {
   for (const e of events) {
     const x = hqlGame(feed, e), sc = (x && x.scorers) || [];
     if (!sc.length) continue;
-    e.rows = e.rows.filter(r => !((r.m.includes("scorer") || r.m === "player_anytime_td") && (r.s === "yes" || r.s === "over") && sc.some(n => hqlSamePlayer(n, r.d))));
+    for (const r of e.rows) if ((r.m.includes("scorer") || r.m === "player_anytime_td") && (r.s === "yes" || r.s === "over") && sc.some(n => hqlSamePlayer(n, r.d))) r.z = "hit";
   }
+}
+// each game's box score from ESPN: per player, his count so far in every market we carry, and whether he is on, on the bench or done
+const HQL_ESPN_SUM = k => "https://site.api.espn.com/apis/site/v2/sports/" + HQL_ESPN[k] + "/summary?event=";
+async function hqlBox(events, feed) {
+  await Promise.all(events.map(async e => {
+    const x = hqlGame(feed, e);
+    if (!x || !x.eid || !HQL_ESPN[e.lg]) return;
+    const r = await fetch(HQL_ESPN_SUM(e.lg) + x.eid, { headers: { "User-Agent": "hq-live" } }).catch(() => null);
+    const d = r && r.ok ? await r.json().catch(() => null) : null;
+    if (d) e.box = e.lg.startsWith("soccer") ? hqlBoxSoccer(d) : hqlBoxUS(d, e.lg);
+  }));
+}
+function hqlBoxSoccer(d) {
+  const out = [];
+  for (const team of d.rosters || []) for (const r of team.roster || []) {
+    const v = {}; for (const s of r.stats || []) v[s.name] = s.value || 0;
+    // not started and not on yet: still on the bench. Off once subbed out or sent off
+    const st = r.subbedOut || v.redCards ? "off" : r.starter || r.subbedIn ? "on" : "bench";
+    out.push({ n: (r.athlete || {}).displayName || "", st, c: { anytime_goal_scorer: v.totalGoals || 0, player_shots_on_target: v.shotsOnTarget || 0 }, sh: v.totalShots || 0 });
+  }
+  return out;
+}
+function hqlBoxUS(d, lg) {
+  const by = {};
+  for (const team of (d.boxscore && d.boxscore.players) || []) for (const g of team.statistics || []) for (const a of g.athletes || []) {
+    if (!a.athlete || !a.stats || !a.stats.length) continue;
+    const n = a.athlete.displayName || "", o = by[n] || (by[n] = { n, st: "on", v: {} });
+    (g.keys || []).forEach((k, i) => { const v = String(a.stats[i]); o.v[(g.name || "") + "." + k] = parseFloat(v.split(/[-/]/)[0]) || 0; });
+    if (a.ejected) o.st = "off";
+    else if (a.didNotPlay) o.st = "out";
+  }
+  const out = [];
+  for (const o of Object.values(by)) {
+    const v = o.v, g = k => Object.keys(v).filter(x => x.endsWith("." + k)).reduce((s, x) => s + v[x], 0), c = {};
+    if (lg === "basketball_nba") {
+      c.player_points = g("points"); c.player_rebounds = g("rebounds"); c.player_assists = g("assists");
+      c.player_threes = g("threePointFieldGoalsMade-threePointFieldGoalsAttempted"); c.player_points_rebounds_assists = c.player_points + c.player_rebounds + c.player_assists;
+    } else if (lg === "hockey_nhl") {
+      c.player_goals = g("goals"); c.player_assists = g("assists"); c.player_points = c.player_goals + c.player_assists; c.player_shots_on_goal = g("shotsTotal");
+    } else {
+      c.player_pass_yds = v["passing.passingYards"] || 0; c.player_rush_yds = v["rushing.rushingYards"] || 0;
+      c.player_reception_yds = v["receiving.receivingYards"] || 0; c.player_receptions = v["receiving.receptions"] || 0;
+      c.player_anytime_td = g("rushingTouchdowns") + g("receivingTouchdowns") + g("kickReturnTouchdowns") + g("puntReturnTouchdowns");
+    }
+    out.push({ n: o.n, st: o.st, c });
+  }
+  return out;
+}
+// every player line gets his count so far (r.c), and the box score settles it: an over he has cleared locks as "hit",
+// the under it beat goes; a player subbed off or out of the game locks as "off"; a soccer player still on the bench stays
+// off the sheet until he comes on
+function hqlSettle(events) {
+  for (const e of events) {
+    if (!e.box || !e.box.length) { delete e.box; continue; }
+    const plain = {};
+    for (const b of e.box) plain[hqlPlain(b.n)] = b;
+    const who = n => plain[hqlPlain(n)] || e.box.find(b => hqlSamePlayer(b.n, n));
+    e.rows = e.rows.filter(r => {
+      if (!r.d || !(r.m.startsWith("player") || r.m.includes("scorer"))) return true;
+      const b = who(r.d);
+      if (!b) return true;
+      if (b.st === "bench") return false;
+      const c = b.c[r.m];
+      if (c == null) return true;
+      r.c = c;
+      if (b.sh != null && r.m === "player_shots_on_target") r.c2 = b.sh;
+      const line = r.pt == null ? 0.5 : r.pt, over = r.s === "over" || r.s === "yes";
+      if (c > line) { if (!over) return false; r.z = "hit"; }
+      else if (b.st === "off" || b.st === "out") r.z = "off";
+      return true;
+    });
+    delete e.box;
+  }
+  // a locked line can't be bet: no prices or slip links on it
+  for (const e of events) for (const r of e.rows) if (r.z) { r.p = {}; r.x = {}; }
 }
 function hqlScores(events, feed) {
   for (const e of events) {
@@ -181,9 +258,11 @@ function hqlScores(events, feed) {
     e.sc = [+x.away_score, +x.home_score];
     const clk = x.period || x.clock || x.display_clock || x.time;
     if (clk) e.clk = String(clk).slice(0, 12);
-    // a bet the score has already decided isn't on offer any more: both teams to score once both have, a total once it's passed
+    // a bet the score has already decided isn't on offer any more: both teams to score once both have, a total once it's passed.
+    // The side that won locks; the side that lost goes
     const [a, h] = e.sc, tot = a + h;
-    e.rows = e.rows.filter(r => !(r.m === "both_teams_to_score" && a > 0 && h > 0) && !(r.m === "totals" && r.pt != null && tot > r.pt));
+    e.rows = e.rows.filter(r => !(r.m === "both_teams_to_score" && a > 0 && h > 0 && r.s === "no") && !(r.m === "totals" && r.pt != null && tot > r.pt && r.s === "under"));
+    for (const r of e.rows) if ((r.m === "both_teams_to_score" && a > 0 && h > 0) || (r.m === "totals" && r.pt != null && tot > r.pt)) r.z = "hit";
   }
 }
 // ==== /HQ LIVE LINES ====
