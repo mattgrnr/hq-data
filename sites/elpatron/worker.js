@@ -86,7 +86,7 @@ header .el{font:800 clamp(64px,16vw,150px)/.85 'Big Shoulders Display',sans-seri
 header .tr{font:800 clamp(24px,5.2vw,44px)/1 'Big Shoulders Display',sans-serif;letter-spacing:.32em;margin:12px auto 0;padding-left:.32em;color:var(--ink);max-width:none;white-space:nowrap}
 header .tr span{color:var(--red)}header .tr{margin-top:22px}header .off{margin-top:6px;color:var(--gold);font-weight:700;font-size:14px}
 header p{color:var(--mute);margin:14px auto 0;max-width:520px}
-nav{display:flex;gap:8px;justify-content:center;flex-wrap:nowrap;margin-bottom:24px;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav a{white-space:nowrap;flex:none}@media(max-width:560px){nav{gap:5px}nav a{font-size:12.5px!important;padding:6px 9px!important}nav .nf{display:none}}nav a{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:nowrap;margin-bottom:24px;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav a{white-space:nowrap;flex:none}@media(max-width:560px){nav{gap:4px}nav a{font-size:min(12px,2.65vw)!important;padding:5px 6px!important;letter-spacing:-.01em}}nav a{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px}
 .grid{display:grid;gap:18px}@media(min-width:900px){.grid{grid-template-columns:1fr 1fr}}
 section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 12px}
 h2{font:800 28px/1 'Big Shoulders Display',sans-serif;margin:0}.what{color:var(--mute);margin:6px 0 10px;font-size:13.5px}
