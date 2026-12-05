@@ -642,10 +642,10 @@ async function slate(env, request) {
       const res = await fetch(RAW + dir + "/board.json", { cf: { cacheTtl: 300, cacheEverything: true } });
       if (!res.ok) return;
       const bd = await res.json();
-      // today's games (Central time), or the NFL's whole week; finished ones stay until the day is over
+      // today's games (Central time), or the NFL's whole week, finished games included (Thursday's stays until the next board)
       const now = Date.now(), today = ctDay(now);
       const start = g => key === "soc" ? Date.parse(g.t) : g.ko ? g.ko * 1000 : Date.parse(String(g.start).replace("Z", ":00Z"));
-      const keep = g => key === "nfl" ? (g.final ? ctDay(start(g)) === today : start(g) < now + 7 * 24 * 3600e3) : ctDay(start(g)) === today;
+      const keep = g => key === "nfl" ? start(g) < now + 7 * 24 * 3600e3 : ctDay(start(g)) === today;
       const list = (bd.games || []).filter(g => g.proj && keep(g)).map(g => key === "soc"
         ? { h: g.h, a: g.a, k: String(g.id), id: g.id, lg: g.league, t: g.t, win: g.proj.win, hs: g.proj.hs, as: g.proj.as, st: g.fin ? "final" : null, sc: g.sc || null }
         : { h: g.home, a: g.away, k: g.home, id: g.id, t: g.start || (g.ko ? new Date(g.ko * 1000).toISOString() : null), win: g.proj.win, hs: g.proj.hs, as: g.proj.as, st: g.final ? "final" : null, sc: null });
