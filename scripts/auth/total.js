@@ -455,13 +455,13 @@ async function hqmBoard(request, env, url, key, me) {
 }
 // ---------- account, sign out, delete ----------
 // the theme picker: a small preview of each, and tapping one shows it on the page straight away
-function hqaThemePick(cur, submit) {
+function hqaThemePick(cur, submit, row) {
   const sw = { auto: ["#E8ECF1", "#0f141b"], slate: ["#0f141b"], black: ["#08090C"], light: ["#E8ECF1"] };
   cur = cur || "auto";
   return `<style>.thp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}.thp label{display:block;border:1.5px solid var(--rule);border-radius:12px;padding:8px 8px 9px;cursor:pointer;font:600 14px/1.2 'Space Grotesk',system-ui,sans-serif;text-align:center}
 .thp input{position:absolute;opacity:0;pointer-events:none}.thp input:checked+label{border-color:var(--open)}.thp input:focus-visible+label{outline:2px solid var(--paper);outline-offset:2px}
 .thp .sw{display:flex;height:38px;border-radius:7px;overflow:hidden;margin-bottom:7px;border:1px solid rgba(128,128,128,.3)}.thp .sw i{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;padding:5px}
-.thp .sw b{display:block;height:4px;border-radius:2px;width:70%}.thp .sw b+b{width:45%}</style>
+.thp .sw b{display:block;height:4px;border-radius:2px;width:70%}.thp .sw b+b{width:45%}${row ? ".thp{grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 0}.thp label{padding:6px 3px 8px;font-size:12px;letter-spacing:-.01em;text-wrap:balance}.thp .sw{height:30px;margin-bottom:6px}" : ""}</style>
 <div class="thp" role="radiogroup" aria-label="Theme">${HQA_THEMES.map(([k, v], i) => `<input type="radio" id="th${i}" name="theme" value="${k}"${cur === k ? " checked" : ""} onchange="${submit ? "this.form.submit()" : `document.documentElement.setAttribute('data-hqt',this.value==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'slate'):this.value)`}">
 <label for="th${i}"><span class="sw" aria-hidden="true">${sw[k].map(c => `<i style="background:${c}"><b style="background:${c === "#E8ECF1" ? "#CDD5DF" : "rgba(255,255,255,.16)"}"></b><b style="background:${c === "#E8ECF1" ? "#18202B" : "#e6edf3"}"></b></i>`).join("")}</span>${v}</label>`).join("")}</div>`;
 }
@@ -477,7 +477,6 @@ function hqaAccountPage(me, note, error, open, view) {
   const p = hqaPrefs(me);
   // two pages from one set of cards: Settings (how HQ looks and behaves) behind the gear, Account (who you are) behind the picture
   const SET = ["theme", "region", "betting", "notify"], S = view === "settings" || SET.includes(open);
-  if (S && !open) open = "theme";
   const day = ms => new Date(ms).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Chicago" });
   const name = [me.first_name, me.last_name].filter(Boolean).join(" ");
   const plan = me.free_until >= HQA_FOREVER ? "Premium for life" : me.free_until > Date.now() ? "Premium until " + day(me.free_until) : "No plan yet";
@@ -496,6 +495,7 @@ function hqaAccountPage(me, note, error, open, view) {
 .set summary i{position:absolute;right:18px;top:50%;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-70%) rotate(45deg);transition:transform .15s}
 .set[open] summary i{transform:translateY(-30%) rotate(-135deg)}
 .set .in{padding:2px 16px 18px;border-top:1px solid var(--rule)}
+.set.ap{display:block;padding:16px}
 .set.lk{display:block;padding:16px 44px 16px 16px;position:relative;color:var(--paper);text-decoration:none}
 .set.lk i{position:absolute;right:20px;top:50%;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-50%) rotate(-45deg)}
 .set .in>form:first-child,.set .in>dl:first-child{margin-top:14px}
@@ -539,9 +539,8 @@ ${card("profile", "Profile", sub(name || null, me.username ? "@" + me.username :
       if(inp.value.trim().replace(/^@/,'')!==v) return;
       msg.className='fine '+(j.ok?'ucheck-ok':'ucheck-bad'); msg.textContent=j.ok?'@'+v+' is available':j.msg; save.disabled=!j.ok; }).catch(function(){ save.disabled=false; }); },250); }
   inp.addEventListener('input',check); })();</script>`)}
-${card("theme", "Theme", sub((HQA_THEMES.find(x => x[0] === (p.theme || "auto")) || HQA_THEMES[0])[1]), `
-<p class="lede" style="margin:14px 0 0;font-size:14px">Match my phone shows Light by day and Slate at night, following your phone's setting. You can also get here by tapping your picture at the top of any board.</p>
-<form method="post" action="/account/prefs"><input type="hidden" name="part" value="theme">${hqaThemePick(p.theme, true)}</form>`)}
+${S ? `<section class="set ap" id="theme"><span class="st">Appearance</span><span class="ss">Match my phone follows your phone: Light by day, Slate at night.</span>
+<form method="post" action="/account/prefs"><input type="hidden" name="part" value="theme">${hqaThemePick(p.theme, true, true)}</form></section>` : ""}
 ${card("betting", "Betting", sub((p.books || []).length ? p.books.map(k => HQA_BOOKS[k]).join(", ") : "Every book", p.fmt === "dec" ? "Decimal odds" : "American odds"), `
 <form method="post" action="/account/prefs"><input type="hidden" name="part" value="betting">
   <label class="f">My books <span style="color:var(--dim)">(betslips price only these; none ticked = every book)</span></label>
