@@ -579,7 +579,7 @@ ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
       if(inp.value.trim().replace(/^@/,'')!==v) return;
       msg.className='fine '+(j.ok?'ucheck-ok':'ucheck-bad'); msg.textContent=j.ok?'@'+v+' is available':j.msg; save.disabled=!j.ok; }).catch(function(){ save.disabled=false; }); },250); }
   inp.addEventListener('input',check); })();</script>`)}
-${S ? `<section class="set ap" id="theme"><span class="st">Appearance</span><span class="ss">Match my phone follows your phone: Light by day, Slate at night.</span>
+${S ? `<section class="set ap" id="theme"><span class="st">Appearance</span><span class="ss">Match my device follows your device: Light by day, Slate at night.</span>
 <form method="post" action="/account/prefs"><input type="hidden" name="part" value="theme">${hqaThemePick(p.theme, true, true)}</form></section>` : ""}
 ${card("betting", "Betting", sub((p.books || []).length ? p.books.map(k => HQA_BOOKS[k]).join(", ") : "Every book", p.fmt === "dec" ? "Decimal odds" : "American odds"), `
 <form method="post" action="/account/prefs"><input type="hidden" name="part" value="betting">

@@ -10764,5 +10764,47 @@
 "Dünün en büyük avantajları",
 "Największe przewagi wczoraj",
 "昨日最大优势"
+],
+"Match my device": [
+"Igual que mi dispositivo",
+"Igual ao meu dispositivo",
+"Comme mon appareil",
+"Wie mein Gerät",
+"Come il mio dispositivo",
+"Zoals mijn apparaat",
+"デバイスに合わせる",
+"مثل جهازي",
+"기기 설정 따르기",
+"Cihazıma uy",
+"Jak w urządzeniu",
+"跟随设备"
+],
+"New: pick your theme, Slate, Black, Light or Match my device.": [
+"Nuevo: elige tu tema: Pizarra, Negro, Claro o Igual que mi dispositivo.",
+"Novo: escolha seu tema: Ardósia, Preto, Claro ou Igual ao meu dispositivo.",
+"Nouveau : choisissez votre thème : Ardoise, Noir, Clair ou Comme mon appareil.",
+"Neu: Wähle dein Design: Schiefer, Schwarz, Hell oder Wie mein Gerät.",
+"Novità: scegli il tuo tema: Ardesia, Nero, Chiaro o Come il mio dispositivo.",
+"Nieuw: kies je thema: Leisteen, Zwart, Licht of Zoals mijn apparaat.",
+"新機能：テーマを選べます。スレート、ブラック、ライト、デバイスに合わせる。",
+"جديد: اختر مظهرك: رمادي داكن أو أسود أو فاتح أو مثل جهازي.",
+"새 기능: 테마를 고르세요. 슬레이트, 블랙, 라이트, 기기 설정 따르기.",
+"Yeni: Temanı seç: Arduvaz, Siyah, Açık veya Cihazıma uy.",
+"Nowość: wybierz motyw: Grafit, Czarny, Jasny lub Jak w urządzeniu.",
+"新功能：选择主题：石板灰、纯黑、浅色或跟随设备。"
+],
+"Match my device follows your device: Light by day, Slate at night.": [
+"«Igual que mi dispositivo» sigue a tu dispositivo: Claro de día, Pizarra de noche.",
+"«Igual ao meu dispositivo» segue o seu dispositivo: Claro de dia, Ardósia à noite.",
+"« Comme mon appareil » suit votre appareil : Clair le jour, Ardoise la nuit.",
+"„Wie mein Gerät“ folgt deinem Gerät: tagsüber Hell, nachts Schiefer.",
+"«Come il mio dispositivo» segue il tuo dispositivo: Chiaro di giorno, Ardesia di notte.",
+"‘Zoals mijn apparaat’ volgt je apparaat: overdag Licht, ’s nachts Leisteen.",
+"「デバイスに合わせる」はデバイスの設定に従います。昼はライト、夜はスレート。",
+"«مثل جهازي» يتبع جهازك: فاتح نهارًا، ورمادي داكن ليلًا.",
+"'기기 설정 따르기'는 기기 설정을 따릅니다. 낮에는 라이트, 밤에는 슬레이트.",
+"“Cihazıma uy” cihazını izler: gündüz Açık, gece Arduvaz.",
+"„Jak w urządzeniu” podąża za Twoim urządzeniem: w dzień Jasny, w nocy Grafit.",
+"“跟随设备”会跟随你的设备：白天浅色，夜间石板灰。"
 ]
 }

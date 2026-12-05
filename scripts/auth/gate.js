@@ -175,8 +175,8 @@ const HQA_TZS = [["Pacific/Honolulu", "Honolulu"], ["America/Anchorage", "Anchor
 const HQA_TZ_JS = tz => tz ? `<script>(function(z){try{new Intl.DateTimeFormat("en",{timeZone:z});}catch(e){return;}
 var D=Date.prototype;["toLocaleString","toLocaleDateString","toLocaleTimeString"].forEach(function(k){var f=D[k];D[k]=function(l,o){o=Object.assign({},o||{});if(!o.timeZone)o.timeZone=z;return f.call(this,l,o);};});
 var I=Intl.DateTimeFormat;function W(l,o){o=Object.assign({},o||{});if(!o.timeZone)o.timeZone=z;return new I(l,o);}W.prototype=I.prototype;W.supportedLocalesOf=I.supportedLocalesOf;Intl.DateTimeFormat=W;})(${JSON.stringify(tz)});</script>` : "";
-// ---------- themes: Match my phone for everyone at first (Light by day, Slate at night), or Slate, Black or Light, picked in Preferences behind the gear ----------
-const HQA_THEMES = [["auto", "Match my phone"], ["slate", "Slate"], ["black", "Black"], ["light", "Light"]];
+// ---------- themes: Match my device for everyone at first (Light by day, Slate at night), or Slate, Black or Light, picked in Preferences behind the gear ----------
+const HQA_THEMES = [["auto", "Match my device"], ["slate", "Slate"], ["black", "Black"], ["light", "Light"]];
 const hqaTheme = v => HQA_THEMES.some(x => x[0] === v) && v !== "auto" ? String(v) : "";
 const HQA_THEME_CSS = `<style id="hq-theme">
 html[data-hqt=slate]{--void:#0f141b;--lift:rgba(255,255,255,.04);--rule:rgba(255,255,255,.09);--paper:#e6edf3;--mute:#8b949e}
@@ -201,7 +201,7 @@ html[data-hqt=light] .hq-me{background:#18202B;color:#F6F8FB}
 html[data-hqt=light] #app .row{background:var(--panel);box-shadow:inset 0 0 0 1px var(--line),0 1px 2px rgba(24,32,43,.05)}html[data-hqt=light] #app .row.open{box-shadow:inset 0 0 0 1px #AEB8C5,0 6px 18px rgba(24,32,43,.10)}
 html[data-hqt=light] #hq-live button{border-color:rgba(24,32,43,.16);background:#F6F8FB;color:#18202B}html[data-hqt=light] #hq-live button span,html[data-hqt=light] #hq-live button i{color:#5A6574}
 </style>`;
-// set before the page paints so it never flashes the wrong colors; Match my phone follows the phone as it switches
+// set before the page paints so it never flashes the wrong colors; Match my device follows the device as it switches
 const hqaThemeScript = t => `<script>(function(t){var d=document.documentElement,q=matchMedia("(prefers-color-scheme: light)");
 if(t===null){var m=/(?:^|; )hq_t=([a-z]*)/.exec(document.cookie);t=m?m[1]:"";}else document.cookie="hq_t="+t+"; Path=/; Max-Age=31536000; Secure; SameSite=Lax";
 function s(){var v=t&&t!=="auto"?t:(q.matches?"light":"slate");d.setAttribute("data-hqt",v);var c={slate:"#0f141b",black:"#08090C",light:"#D9DFE7"}[v],e=document.querySelector('meta[name="theme-color"]');if(e)e.content=c;}
@@ -280,7 +280,7 @@ put();new MutationObserver(put).observe(document.body,{childList:true,subtree:tr
 #hq-thn p{margin:0;flex:1}#hq-thn a{flex:none;font-weight:700;color:#08090C}#hq-thn button{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:rgba(0,0,0,.08);color:#08090C;font-size:15px;cursor:pointer}
 html[data-hqt=light] #hq-thn{background:#18202B;color:#F6F8FB}html[data-hqt=light] #hq-thn a,html[data-hqt=light] #hq-thn button{color:#F6F8FB}html[data-hqt=light] #hq-thn button{background:rgba(255,255,255,.12)}</style>
 <script>(function(){try{if(localStorage.getItem("hq.thn"))return;}catch(e){return;}var d=document.createElement("div");d.id="hq-thn";d.setAttribute("role","status");
-d.innerHTML='<p>New: pick your theme, Slate, Black, Light or Match my phone.</p><a href="'+HQ_ME.a.split("/account")[0]+'/account/settings#theme">Choose</a><button type="button" aria-label="Close">✕</button>';
+d.innerHTML='<p>New: pick your theme, Slate, Black, Light or Match my device.</p><a href="'+HQ_ME.a.split("/account")[0]+'/account/settings#theme">Choose</a><button type="button" aria-label="Close">✕</button>';
 function done(){try{localStorage.setItem("hq.thn","1");}catch(e){}d.remove();}d.querySelector("button").onclick=done;d.querySelector("a").addEventListener("click",done);
 setTimeout(function(){document.body.appendChild(d);},1200);})();</script>`;
   let html = await res.text();
