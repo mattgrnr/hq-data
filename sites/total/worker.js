@@ -84,7 +84,7 @@ const HQ_APP = {
     if (path === "/betlink") return betLink(url, request, env);
     if (path === "/p") return saveSlip(request, env, url);
     if (path === "/best") return best();
-    if (path === "/guide") return new Response(GUIDE.replace("</body>", () => HQA_I18N() + "</body>"), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300" } });
+    if (path === "/guide") return new Response(GUIDE.replace("<meta charset=\"utf-8\">", () => "<meta charset=\"utf-8\">" + HQA_THEME_JS(null)).replace("</body>", () => HQA_I18N() + "</body>"), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300" } });
     if (path === "/track") return track(request);
     const sm = /^\/p\/([A-Za-z0-9]{7})$/.exec(path);
     if (sm) return showSlip(sm[1], env, url);
@@ -206,6 +206,8 @@ footer p{margin:0 0 8px}
 footer .sites{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px;letter-spacing:.06em}
 footer a{color:var(--mute);text-decoration:none}
 footer a:hover{color:var(--paper)}
+@media (min-width:1050px){.wrap{max-width:1080px}nav.toc{flex-wrap:wrap;overflow:visible}
+.item{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px;align-items:start}.item>h3,.item>p{grid-column:1}.item>.demo{grid-column:2;grid-row:1 / span 6;margin-top:0}}
 </style>
 </head>
 <body>
@@ -982,6 +984,7 @@ footer p{margin:0 0 8px}
 .ft-rg{color:var(--dim)}
 footer{margin-top:32px;padding-top:18px;border-top:1px solid var(--rule);
   color:var(--dim);font-size:11.5px;line-height:1.7;max-width:52ch;text-wrap:pretty}
+@media (min-width:900px){footer{max-width:none;display:grid;grid-template-columns:repeat(3,1fr);column-gap:40px;align-items:start}footer .ft-sites,footer .ft-legal{grid-column:1/-1}footer .ft-legal{margin-top:6px}}
 
 /* ---------- entrance ---------- */
 .lane,.soon,footer{animation:rise .6s cubic-bezier(.2,.7,.3,1) backwards}
