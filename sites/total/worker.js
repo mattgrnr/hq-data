@@ -5792,6 +5792,12 @@ function hqlPlain(t, keepCase) {
   const x = String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   return keepCase ? x : x.toLowerCase();
 }
+// odd things PropLine sends during live games, kept as examples for PropLine (feedback for Andy): see hqlKeep
+const HQL_Q = [];
+function hqlOdd(kind, ev, b, m, o, more) {
+  if (HQL_Q.length < 300) HQL_Q.push({ kind, sk: ev.sport_key, ev: ev.id, g: ev.away_team + " @ " + ev.home_team, bk: b.key, m: m.key,
+    raw: JSON.stringify(Object.assign({ market: { key: m.key, last_update: m.last_update, period: m.period, line_type: m.line_type }, outcome: o }, more || {})).slice(0, 900) });
+}
 function hqlSlim(ev) {
   const rows = {}, links = {}, us = (ev.bookmakers || []).some(b => b.key === "polymarket_us");
   for (const b of ev.bookmakers || []) {
@@ -5807,6 +5813,8 @@ function hqlSlim(ev) {
         // placeholder prices (+9900/-9900 on a line that's already settled in-game) aren't bets anyone can make; player props also
         // drop -1000 and shorter, the same rule as the pregame unders, while a big live favourite's moneyline stays
         const prop = m.key.startsWith("player") || m.key.includes("scorer");
+        if (o.price != null && (o.price >= 5000 || o.price <= -5000)) hqlOdd("placeholder", ev, b, m, o);
+        if (o.price === -100) hqlOdd("minus100", ev, b, m, o);
         if (o.price == null || o.price >= 5000 || o.price <= (prop ? -1000 : -5000)) continue;
         let side = ["home", "away", "draw", "over", "under", "yes", "no"].includes(o.side) ? o.side : String(o.name || "").toLowerCase(), desc = o.description || "";
         // a scorer market named by player ("Alex Newhook") at one book and "Yes / Alex Newhook" at another is the same bet
@@ -5816,9 +5824,9 @@ function hqlSlim(ev) {
         let pt = o.point;
         if (prop && !m.key.includes("scorer") && !m.key.includes("anytime") && pt == null && (side === "yes" || side === "no")) { side = side === "yes" ? "over" : "under"; pt = 0.5; }
         // an under at +1000 or longer means the over is all but settled in-game (he's already scored): not a live bet worth showing
-        if (prop && (side === "under" || side === "no") && o.price >= 1000) continue;
+        if (prop && (side === "under" || side === "no") && o.price >= 1000) { hqlOdd("settled_still_priced", ev, b, m, o); continue; }
         // the same in reverse for "at least one" bets (anytime scorer, 0.5 lines): an over at -300 or shorter means he's already got it
-        if (prop && (side === "yes" || (side === "over" && pt === 0.5)) && o.price <= -300) continue;
+        if (prop && (side === "yes" || (side === "over" && pt === 0.5)) && o.price <= -300) { hqlOdd("settled_still_priced", ev, b, m, o); continue; }
         // "Jon Martin" at one book and "Jon Martín" at another are the same player: match without accents, show the accented spelling
         const k = [m.key, side, hqlPlain(desc), pt == null ? "" : pt].join("|");
         const r = rows[k] || (rows[k] = { m: m.key, s: side, n: o.name, d: desc, pt, p: {}, x: {} });
@@ -5842,6 +5850,9 @@ function hqlSlim(ev) {
     const g = r.m + "|" + hqlPlain(r.d), n = hqlPt(r), c = pick[g] || (pick[g] = {});
     c[n] = (c[n] || 0) + Object.keys(r.p).length;
   }
+  for (const [g, c] of Object.entries(pick)) if (Object.keys(c).length > 1 && HQL_Q.length < 300)
+    HQL_Q.push({ kind: "split_line", sk: ev.sport_key, ev: ev.id, g: ev.away_team + " @ " + ev.home_team, bk: "", m: g.split("|")[0],
+      raw: JSON.stringify({ player_market: g, lines: Object.values(rows).filter(r => r.pt != null && r.m + "|" + hqlPlain(r.d) === g).map(r => ({ side: r.s, point: r.pt, prices: r.p })) }).slice(0, 900) });
   const best = {};
   for (const [g, c] of Object.entries(pick)) best[g] = +Object.entries(c).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0];
   const kept = all.filter(r => r.pt == null || hqlPt(r) === best[r.m + "|" + hqlPlain(r.d)]);
@@ -5889,9 +5900,28 @@ async function hqlPull(env, ctx, sp, key) {
   hqlScorers(events, espn);
   await hqlBox(events, espn);
   hqlSettle(events);
+  ctx.waitUntil(hqlKeep(env, sp).catch(() => {}));
   const body = JSON.stringify({ at: Date.now(), events });
   await caches.default.put(key, new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } }));
   return body;
+}
+// up to 25 new examples a refresh, one per kind, game, book and market, stopping at 3,000 rows
+async function hqlKeep(env, sp) {
+  const q = HQL_Q.splice(0);
+  if (!env.ACCOUNTS || !q.length) return;
+  const db = env.ACCOUNTS;
+  if (!hqlKeep.ready) { await db.prepare("CREATE TABLE IF NOT EXISTS pl_odd (k TEXT PRIMARY KEY, at INTEGER, sport TEXT, kind TEXT, ev TEXT, game TEXT, book TEXT, market TEXT, raw TEXT)").run(); hqlKeep.ready = true; }
+  const n = await db.prepare("SELECT COUNT(*) n FROM pl_odd").first();
+  if (n && n.n >= 3000) return;
+  const seen = new Set(), now = Date.now(), batch = [];
+  for (const x of q) {
+    const k = [x.kind, x.ev, x.bk, x.m].join("|");
+    if (seen.has(k)) continue;
+    seen.add(k);
+    batch.push(db.prepare("INSERT OR IGNORE INTO pl_odd (k, at, sport, kind, ev, game, book, market, raw) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(k, now, x.sk || sp, x.kind, String(x.ev), x.g, x.bk, x.m, x.raw));
+    if (batch.length >= 25) break;
+  }
+  if (batch.length) await db.batch(batch);
 }
 // the score and period of each game under way, from PropLine's scores feed
 async function hqlScoreFeed(env, keys) {
