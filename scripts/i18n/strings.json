@@ -664,7 +664,7 @@
 "Tor oder Vorlage",
 "gol o assist",
 "goal of assist",
-"ゴールかアシスト",
+"ゴールまたはアシスト",
 "هدف أو تمريرة حاسمة",
 "골 또는 도움",
 "gol veya asist",
@@ -10960,5 +10960,19 @@
 "Açık",
 "Otwarty",
 "进行中"
+],
+"goals or assists": [
+"goles o asistencias",
+"gols ou assistências",
+"buts ou passes déc.",
+"Tore oder Vorlagen",
+"gol o assist",
+"goals of assists",
+"ゴールまたはアシスト",
+"أهداف أو تمريرات حاسمة",
+"골 또는 도움",
+"gol veya asist",
+"gole lub asysty",
+"进球或助攻"
 ]
 }

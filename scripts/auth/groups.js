@@ -4,7 +4,7 @@
 // live stats My bets uses, so nobody can mark their own slip a winner.
 const HQG_MAX_GROUPS = 10, HQG_MAX_MEMBERS = 50, HQG_FEED = 40;
 const HQG_LBL = { PTS: "pts", REB: "reb", AST: "ast", PRA: "pts+reb+ast", PR: "pts+reb", PA: "pts+ast", RA: "reb+ast", "3PM": "threes", STL: "stl", BLK: "blk",
-  G: "goals", A: "assists", P: "points", S: "shots", GA: "goals+assists", T: "shots on target", TD: "TD", CYD: "rec yds", RYD: "rush yds", REC: "rec", PYD: "pass yds", PTD: "pass TD" };
+  G: "goals", A: "assists", P: "points", S: "shots", GA: "goals or assists", T: "shots on target", TD: "TD", CYD: "rec yds", RYD: "rush yds", REC: "rec", PYD: "pass yds", PTD: "pass TD" };
 const HQG_BOOK = { FD: "FanDuel", DK: "DraftKings", FAN: "Fanatics", HR: "Hard Rock", MGM: "BetMGM", CZR: "Caesars", B365: "bet365", CIR: "Circa", BR: "BetRivers", TSB: "theScore Bet", KAL: "Kalshi", POLY: "Polymarket", NOV: "Novig", PX: "ProphetX" };
 
 let HQG_READY = false;
@@ -74,7 +74,7 @@ function hqgLeg(l, g) {
     const x = g.players ? g.players[q.pid] : null;
     const v = !x ? null : COMBO[q.st] ? COMBO[q.st].reduce((a, k) => a + (x[k] || 0), 0) : x[q.st];
     if (v == null) return fin ? { c: "miss", t: "Didn’t play" } : null;
-    const lbl = (HQG_LBL[q.st] || q.st).replace(/^(goal|assist|point|shot|three)s/, (m, w) => v === 1 ? w : m);
+    const lbl = (HQG_LBL[q.st] || q.st).replace(/\b(goal|assist|point|shot|three)s\b/g, (m, w) => v === 1 ? w : m);
     if (q.u) return v >= q.k ? { c: "miss", t: v + " " + lbl } : fin ? { c: "hit", t: v + " " + lbl } : { c: "live", t: v + " " + lbl + " · under " + (q.k - 0.5) };
     if (v >= q.k) return { c: "hit", t: v + " " + lbl };
     return fin ? { c: "miss", t: v + " " + lbl } : { c: "live", t: v + " " + lbl + " · " + (q.k - v) + " to go" };
