@@ -1,0 +1,437 @@
+[
+ {
+  "key": "baseball_mlb",
+  "title": "MLB",
+  "active": true
+ },
+ {
+  "key": "basketball_nba",
+  "title": "NBA",
+  "active": true
+ },
+ {
+  "key": "football_nfl",
+  "title": "NFL",
+  "active": true
+ },
+ {
+  "key": "hockey_nhl",
+  "title": "NHL",
+  "active": true
+ },
+ {
+  "key": "basketball_ncaab",
+  "title": "NCAAB",
+  "active": true
+ },
+ {
+  "key": "football_ncaaf",
+  "title": "NCAAF",
+  "active": true
+ },
+ {
+  "key": "golf",
+  "title": "Golf",
+  "active": true
+ },
+ {
+  "key": "tennis",
+  "title": "Tennis",
+  "active": true
+ },
+ {
+  "key": "soccer_epl",
+  "title": "EPL",
+  "active": true
+ },
+ {
+  "key": "soccer_la_liga",
+  "title": "La Liga",
+  "active": true
+ },
+ {
+  "key": "soccer_serie_a",
+  "title": "Serie A",
+  "active": true
+ },
+ {
+  "key": "soccer_bundesliga",
+  "title": "Bundesliga",
+  "active": true
+ },
+ {
+  "key": "soccer_ligue_1",
+  "title": "Ligue 1",
+  "active": true
+ },
+ {
+  "key": "soccer_mls",
+  "title": "MLS",
+  "active": true
+ },
+ {
+  "key": "mma_ufc",
+  "title": "UFC",
+  "active": true
+ },
+ {
+  "key": "boxing",
+  "title": "Boxing",
+  "active": true
+ },
+ {
+  "key": "soccer_championship",
+  "title": "Championship",
+  "active": true
+ },
+ {
+  "key": "soccer_eredivisie",
+  "title": "Eredivisie",
+  "active": true
+ },
+ {
+  "key": "soccer_liga_mx",
+  "title": "Liga MX",
+  "active": true
+ },
+ {
+  "key": "soccer_primeira_liga",
+  "title": "Primeira Liga",
+  "active": true
+ },
+ {
+  "key": "soccer_brasileirao",
+  "title": "Brasileir\u00e3o",
+  "active": true
+ },
+ {
+  "key": "soccer_argentina_primera",
+  "title": "Liga Profesional",
+  "active": true
+ },
+ {
+  "key": "soccer_scottish_premiership",
+  "title": "Scottish Premiership",
+  "active": true
+ },
+ {
+  "key": "soccer_saudi_pro",
+  "title": "Saudi Pro League",
+  "active": true
+ },
+ {
+  "key": "soccer_eliteserien",
+  "title": "Eliteserien",
+  "active": true
+ },
+ {
+  "key": "soccer_japan_j_league",
+  "title": "J1 League",
+  "active": true
+ },
+ {
+  "key": "soccer_turkey_super_lig",
+  "title": "S\u00fcper Lig",
+  "active": true
+ },
+ {
+  "key": "soccer_belgium_pro_league",
+  "title": "Belgian Pro League",
+  "active": true
+ },
+ {
+  "key": "soccer_sweden_allsvenskan",
+  "title": "Allsvenskan",
+  "active": true
+ },
+ {
+  "key": "soccer_greek_super_league",
+  "title": "Greek Super League",
+  "active": true
+ },
+ {
+  "key": "soccer_swiss_super_league",
+  "title": "Swiss Super League",
+  "active": true
+ },
+ {
+  "key": "soccer_a_league",
+  "title": "A-League",
+  "active": true
+ },
+ {
+  "key": "soccer_uefa_champions_league",
+  "title": "UEFA Champions League",
+  "active": true
+ },
+ {
+  "key": "basketball_wnba",
+  "title": "WNBA",
+  "active": true
+ },
+ {
+  "key": "soccer_copa_libertadores",
+  "title": "Copa Libertadores",
+  "active": true
+ },
+ {
+  "key": "soccer_copa_sudamericana",
+  "title": "Copa Sudamericana",
+  "active": true
+ },
+ {
+  "key": "soccer_uefa_europa_league",
+  "title": "UEFA Europa League",
+  "active": true
+ },
+ {
+  "key": "soccer_uefa_conference_league",
+  "title": "UEFA Conference League",
+  "active": true
+ },
+ {
+  "key": "rugby_league",
+  "title": "Rugby League",
+  "active": true
+ },
+ {
+  "key": "rugby_union",
+  "title": "Rugby Union",
+  "active": true
+ },
+ {
+  "key": "baseball_ncaa",
+  "title": "College Baseball",
+  "active": true
+ },
+ {
+  "key": "motorsport_racing",
+  "title": "Racing",
+  "active": true
+ },
+ {
+  "key": "table_tennis",
+  "title": "Table Tennis",
+  "active": true
+ },
+ {
+  "key": "cricket",
+  "title": "Cricket",
+  "active": true
+ },
+ {
+  "key": "darts",
+  "title": "Darts",
+  "active": true
+ },
+ {
+  "key": "soccer_uefa_nations_league",
+  "title": "UEFA Nations League",
+  "active": true
+ },
+ {
+  "key": "soccer_fifa_world_cup",
+  "title": "FIFA World Cup",
+  "active": true
+ },
+ {
+  "key": "esports",
+  "title": "Esports",
+  "active": true
+ },
+ {
+  "key": "football_cfl",
+  "title": "CFL",
+  "active": true
+ },
+ {
+  "key": "basketball_nba_summer_league",
+  "title": "NBA Summer League",
+  "active": true
+ },
+ {
+  "key": "aussie_rules_afl",
+  "title": "AFL",
+  "active": true
+ },
+ {
+  "key": "volleyball",
+  "title": "Volleyball",
+  "active": true
+ },
+ {
+  "key": "badminton",
+  "title": "Badminton",
+  "active": true
+ },
+ {
+  "key": "snooker",
+  "title": "Snooker",
+  "active": true
+ },
+ {
+  "key": "cycling",
+  "title": "Cycling",
+  "active": true
+ },
+ {
+  "key": "soccer_germany_bundesliga2",
+  "title": "2. Bundesliga",
+  "active": true
+ },
+ {
+  "key": "soccer_germany_dfb_pokal",
+  "title": "DFB-Pokal",
+  "active": true
+ },
+ {
+  "key": "basketball_ncaaw",
+  "title": "NCAAW",
+  "active": true
+ },
+ {
+  "key": "soccer_spain_segunda_division",
+  "title": "Segunda Divisi\u00f3n",
+  "active": true
+ },
+ {
+  "key": "basketball_euroleague",
+  "title": "EuroLeague",
+  "active": true
+ },
+ {
+  "key": "soccer_italy_serie_b",
+  "title": "Serie B",
+  "active": true
+ },
+ {
+  "key": "soccer_england_league2",
+  "title": "League Two",
+  "active": true
+ },
+ {
+  "key": "soccer_japan_j2_league",
+  "title": "J2 League",
+  "active": true
+ },
+ {
+  "key": "soccer_netherlands_eerste_divisie",
+  "title": "Eerste Divisie",
+  "active": true
+ },
+ {
+  "key": "basketball_spain_acb",
+  "title": "Liga ACB",
+  "active": true
+ },
+ {
+  "key": "basketball_italy_lega_a",
+  "title": "Lega Basket Serie A",
+  "active": true
+ },
+ {
+  "key": "basketball_germany_bbl",
+  "title": "Basketball Bundesliga",
+  "active": true
+ },
+ {
+  "key": "basketball_france_lnb",
+  "title": "LNB \u00c9lite",
+  "active": true
+ },
+ {
+  "key": "basketball_turkey_bsl",
+  "title": "Basketbol S\u00fcper Ligi",
+  "active": true
+ },
+ {
+  "key": "basketball_greece_basket_league",
+  "title": "Greek Basket League",
+  "active": true
+ },
+ {
+  "key": "basketball_finland_korisliiga",
+  "title": "Korisliiga",
+  "active": true
+ },
+ {
+  "key": "horse_racing",
+  "title": "Horse Racing",
+  "active": true
+ },
+ {
+  "key": "basketball_eurocup",
+  "title": "EuroCup",
+  "active": true
+ },
+ {
+  "key": "greyhound_racing",
+  "title": "Greyhound Racing",
+  "active": true
+ },
+ {
+  "key": "harness_racing",
+  "title": "Harness Racing",
+  "active": true
+ },
+ {
+  "key": "hockey_sweden_shl",
+  "title": "SHL",
+  "active": true
+ },
+ {
+  "key": "hockey_germany_del",
+  "title": "DEL",
+  "active": true
+ },
+ {
+  "key": "hockey_switzerland_nl",
+  "title": "Swiss National League",
+  "active": true
+ },
+ {
+  "key": "hockey_czech_extraliga",
+  "title": "Czech Extraliga",
+  "active": true
+ },
+ {
+  "key": "hockey_finland_liiga",
+  "title": "Liiga",
+  "active": true
+ },
+ {
+  "key": "soccer_england_efl_cup",
+  "title": "EFL Cup",
+  "active": true
+ },
+ {
+  "key": "soccer_spain_copa_del_rey",
+  "title": "Copa del Rey",
+  "active": true
+ },
+ {
+  "key": "soccer_italy_coppa_italia",
+  "title": "Coppa Italia",
+  "active": true
+ },
+ {
+  "key": "soccer_turkey_cup",
+  "title": "Turkish Cup",
+  "active": true
+ },
+ {
+  "key": "soccer_greek_super_league_2",
+  "title": "Greek Super League 2",
+  "active": true
+ },
+ {
+  "key": "soccer_fa_cup",
+  "title": "FA Cup",
+  "active": true
+ },
+ {
+  "key": "soccer_france_coupe_de_france",
+  "title": "Coupe de France",
+  "active": true
+ }
+]
