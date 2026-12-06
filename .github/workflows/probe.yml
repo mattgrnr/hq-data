@@ -10,17 +10,14 @@ jobs:
       - run: |
           mkdir -p /tmp/feeds; cd /tmp/feeds
           python3 - <<'PY'
-          import json, os, urllib.request, collections
+          import json, os, urllib.request
           K = os.environ["PROPLINE_KEY"]; out = {}
-          for sk in ["basketball_nba", "icehockey_nhl"]:
-              try:
-                  r = urllib.request.urlopen(urllib.request.Request(f"https://api.prop-line.com/v1/sports/{sk}/odds?markets=h2h&apiKey={K}", headers={"User-Agent": "hq-data"}), timeout=60)
-                  d = json.loads(r.read()); evs = d if isinstance(d, list) else d.get("events") or d.get("data") or [d]
-                  c = collections.Counter((b.get("key"), b.get("title")) for ev in evs for b in (ev.get("bookmakers") or []))
-                  out[sk] = [[k, t, n] for (k, t), n in c.most_common()]
-              except Exception as e:
-                  out[sk] = "error " + type(e).__name__
-          open("books.json", "w").write(json.dumps(out, indent=1))
+          try:
+              r = urllib.request.urlopen(urllib.request.Request(f"https://api.prop-line.com/v1/sports?apiKey={K}", headers={"User-Agent": "hq-data"}), timeout=60)
+              out = json.loads(r.read())
+          except Exception as e:
+              out = "error " + type(e).__name__
+          open("sports.json", "w").write(json.dumps(out, indent=1))
           PY
           true
         env:
