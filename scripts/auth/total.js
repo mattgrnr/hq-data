@@ -184,7 +184,7 @@ let HQA_APPLE = false;
 // signed out on the home page: a look at today's biggest edges beside the sign-in, side by side on wide screens
 async function hqaLanding(url, error, email, form) {
   let pf = null;
-  try { const r = await fetch(RAW + "proof/yesterday.json?v=" + Math.floor(Date.now() / 600000), { cf: { cacheTtl: 600, cacheEverything: true } }); if (r.ok) pf = await r.json(); } catch (e) {}
+  try { const r = await fetch(RAW + "proof/yesterday.json?v=" + Math.floor(Date.now() / 120000), { cf: { cacheTtl: 120, cacheEverything: true } }); if (r.ok) pf = await r.json(); } catch (e) {}
   const pct = v => Math.round(100 * v) + "%", px = p => (p > 0 ? "+" : "") + p;
   const yday = new Date(Date.now() - 864e5).toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
   const day = pf ? new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "UTC" }).format(new Date(pf.day + "T12:00:00Z")) : "";
@@ -193,7 +193,7 @@ async function hqaLanding(url, error, email, form) {
   const html = await page.text();
   const tiles = `<div class="tz-b">${[["Slapshot HQ","NHL"],["Slam HQ","NBA"],["Futbol HQ","Soccer"],["Touchdown HQ","NFL"],["Moonshot HQ","MLB"]].map(([n]) => `<span>${n}</span>`).join("")}</div>`;
   const taste = `<section class="taste" aria-label="A look at today's board">
-${pf ? `<div class="tz-h">${pf.day === yday ? "Yesterday’s biggest edges" : day + "’s biggest edges"}</div>` : ""}
+${pf ? `<div class="tz-h">${pf.day === yday ? "Yesterday's biggest edges" : day + "'s biggest edges"}</div>` : ""}
 <div class="tz-l" aria-hidden="true">${rows || ""}</div>
 <div class="tz-b">${[["Slapshot HQ","NHL"],["Slam HQ","NBA"],["Futbol HQ","Soccer"],["Touchdown HQ","NFL"],["Moonshot HQ","MLB"]].map(([n]) => `<span>${n}</span>`).join("")}</div></section>`;
   const css = `<style>.wrap.land{max-width:560px}.land-g{gap:14px}.tz-m{margin-top:0}.tz{padding:10px 0}.tz-cta .lede{margin-top:4px}.land-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}.land-top h1{margin:0}.land-th{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--rule);background:var(--lift);color:var(--paper);display:grid;place-items:center;cursor:pointer}.land-th .mo{display:none}html[data-hqt=light] .land-th .mo{display:block}html[data-hqt=light] .land-th .su{display:none}html[data-hqt=light] .land-th{border-color:#AFBACA;background:#fff}.land-g{display:grid;gap:26px}
