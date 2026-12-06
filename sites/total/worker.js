@@ -2493,7 +2493,7 @@ let HQA_APPLE = false;
 // signed out on the home page: a look at today's biggest edges beside the sign-in, side by side on wide screens
 async function hqaLanding(url, error, email, form) {
   let pf = null;
-  try { const r = await fetch(RAW + "proof/yesterday.json?v=" + Math.floor(Date.now() / 60000), { cache: "no-store" }); if (r.ok) pf = await r.json(); } catch (e) {}
+  try { const r = await fetch(RAW + "proof/yesterday.json?v=" + Math.floor(Date.now() / 60000)); if (r.ok) pf = await r.json(); } catch (e) {}
   const pct = v => Math.round(100 * v) + "%", px = p => (p > 0 ? "+" : "") + p;
   const yday = new Date(Date.now() - 864e5).toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
   const day = pf ? new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "UTC" }).format(new Date(pf.day + "T12:00:00Z")) : "";
