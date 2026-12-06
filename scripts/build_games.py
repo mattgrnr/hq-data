@@ -704,13 +704,17 @@ def attach_props(sport, bd):
     for (who, stat, k, t), ln in lines.items():
         # exchanges leave junk resting orders on the far side (Novig unders at -49900): not a price anyone is offering
         ln["no"] = {bk: p for bk, p in ln["no"].items() if p > -1000}
+        # a book whose two sides don't add up to a real market (bet365 once posted +500 / +600 on Corey Perry, which
+        # read as a 54% "book chance") is garbage on that line: both its prices go, so it can't set the best price either
+        for b in set(ln["yes"]) & set(ln["no"]):
+            if not 0.97 <= implied(ln["yes"][b]) + implied(ln["no"][b]) <= 1.4:   # exchanges run near 100%, books a little over
+                ln["yes"].pop(b, None)
+                ln["no"].pop(b, None)
+                ln["ids"].pop(b, None)
+        both = set(ln["yes"]) & set(ln["no"])
         best = best_of(ln["yes"]) if ln["yes"] else None
         if not best:
             continue
-        # a book's two sides only count when they look like a real market: together they carry a normal margin.
-        # A yes and a no that add up to far under 100% (bet365 once posted +500 / +600 on Corey Perry) are stale or
-        # placeholder prices and would turn a long shot into a 54% "book chance".
-        both = {b for b in set(ln["yes"]) & set(ln["no"]) if 1.0 <= implied(ln["yes"][b]) + implied(ln["no"][b]) <= 1.35}
         if both:       # the book's margin netted out where a book posts both sides
             fair = statistics.median(implied(ln["yes"][b]) / (implied(ln["yes"][b]) + implied(ln["no"][b])) for b in both)
         else:
