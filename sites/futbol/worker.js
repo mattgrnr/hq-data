@@ -2118,8 +2118,8 @@ function paint(h){
   live.onblur = ()=>{ app.style.minHeight = ""; };
 }
 
-// leagues by popularity: the big five, then European cups, then the Americas and Saudi
-const LGORDER = [47, 87, 55, 54, 53, 42, 73, 10216, 130, 230, 536];
+// leagues by popularity: the big five, the European cups, the Championship and the domestic cups, the rest of Europe, then the Americas, Saudi and Australia
+const LGORDER = [47, 87, 55, 54, 53, 42, 73, 10216, 48, 132, 133, 138, 141, 209, 134, 57, 61, 71, 64, 40, 130, 230, 536, 113];
 function lgRank(id){ const i = LGORDER.indexOf(+id); return i < 0 ? 99 : i; }
 function render(){
   const all = sortedRows(), rows = filtered(all), top = rows[0];

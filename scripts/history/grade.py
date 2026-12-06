@@ -339,7 +339,8 @@ def label_of(key):
     return "Week " + str(int(key.split("-w")[1])) if "-w" in key else key
 
 
-COVERED = {"Premier League", "LaLiga", "Serie A", "Bundesliga", "Ligue 1", "Champions League", "Europa League", "Conference League", "MLS", "Liga MX", "Saudi Pro League"}
+COVERED = {"Premier League", "LaLiga", "Serie A", "Bundesliga", "Ligue 1", "Champions League", "Europa League", "Conference League", "MLS", "Liga MX", "Saudi Pro League",
+           "Championship", "Eredivisie", "Liga Portugal", "Süper Lig", "Scottish Premiership", "Belgian Pro League", "A-League", "FA Cup", "EFL Cup", "Copa del Rey", "Coppa Italia", "DFB Pokal", "Coupe de France"}
 
 
 def home_teams(days):

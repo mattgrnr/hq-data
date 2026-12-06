@@ -44,7 +44,8 @@ SPORTS = {
                                      "player_reception_yds", "player_receptions", "player_2plus_td"]),
     "soccer": (["soccer_epl", "soccer_la_liga", "soccer_serie_a", "soccer_bundesliga", "soccer_ligue_1",
                 "soccer_uefa_champions_league", "soccer_uefa_europa_league", "soccer_uefa_conference_league",
-                "soccer_mls", "soccer_liga_mx", "soccer_saudi_pro"],
+                "soccer_mls", "soccer_liga_mx", "soccer_saudi_pro",
+                "soccer_championship", "soccer_eredivisie", "soccer_primeira_liga", "soccer_turkey_super_lig", "soccer_scottish_premiership", "soccer_belgium_pro_league", "soccer_a_league", "soccer_fa_cup", "soccer_england_efl_cup", "soccer_spain_copa_del_rey", "soccer_italy_coppa_italia", "soccer_germany_dfb_pokal", "soccer_france_coupe_de_france"],
                ["h2h", "totals", "both_teams_to_score", "draw_no_bet", "double_chance", "spreads",
                 "anytime_goal_scorer", "2plus_goals", "player_assists", "goal_or_assist", "player_shots_on_target", "player_shots"]),
 }
@@ -53,7 +54,8 @@ SPORTS = {
 # each PropLine league -> its FotMob league id on our soccer board
 SOCCER_LID = {"soccer_epl": 47, "soccer_la_liga": 87, "soccer_serie_a": 55, "soccer_bundesliga": 54, "soccer_ligue_1": 53,
               "soccer_uefa_champions_league": 42, "soccer_uefa_europa_league": 73, "soccer_uefa_conference_league": 10216,
-              "soccer_mls": 130, "soccer_liga_mx": 230, "soccer_saudi_pro": 536}
+              "soccer_mls": 130, "soccer_liga_mx": 230, "soccer_saudi_pro": 536,
+              "soccer_championship": 48, "soccer_eredivisie": 57, "soccer_primeira_liga": 61, "soccer_turkey_super_lig": 71, "soccer_scottish_premiership": 64, "soccer_belgium_pro_league": 40, "soccer_a_league": 113, "soccer_fa_cup": 132, "soccer_england_efl_cup": 133, "soccer_spain_copa_del_rey": 138, "soccer_italy_coppa_italia": 141, "soccer_germany_dfb_pokal": 209, "soccer_france_coupe_de_france": 134}
 CAPPED = False   # set once PropLine says today's request allowance is used up
 
 
