@@ -412,7 +412,7 @@ const HQA_TERMS_SHORT = `<p><b>Total HQ Terms of Use, in short</b></p>
 <p><b>4. HQ isn't liable for your losses</b>, or for wrong prices, errors, delays or outages, on HQ or at any book. Prices move, so check them before you bet.</p>
 <p><b>5. Play it straight.</b> No abuse, cheating or scraping, and keep group posts decent. We can remove posts or accounts that break these rules.</p>
 <p><b>6. Bet responsibly.</b> Gambling problem? Call 1-800-GAMBLER.</p>
-<p><b>7. Disputes go to Illinois.</b> Illinois law applies, and claims are brought one person at a time, not as a class action.</p>
+<p><b>7. Legal claims.</b> Any legal claims are handled one person at a time, under the full Terms.</p>
 <p>The full Terms are at total-hq.com/terms.</p>`;
 // a short box they scroll through; I agree wakes up once they reach the bottom
 function hqaTermsBox() {
