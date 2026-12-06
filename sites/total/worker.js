@@ -4809,11 +4809,15 @@ async function hqgGrade(env, rows, limit) {
   const now = Date.now(), games = {}, todo = rows.filter(p => (p.status === "open" || p.status === "lost") && p.first_at && p.first_at <= now && p.checked_at < now - 60e3).slice(0, limit || 12);
   for (const p of todo) {
     const legs = JSON.parse(p.legs);
-    const res = await Promise.all(legs.map(async l => {
+    let was = [];
+    try { was = JSON.parse(p.res || "[]") || []; } catch (e) {}
+    const res = await Promise.all(legs.map(async (l, i) => {
+      // a leg that already finished keeps its result, even if the feed later loses the game
+      if (was[i] && (was[i].c === "hit" || was[i].c === "miss")) return was[i];
       if (!l.t || l.t > now || !l.q || !l.q.sp) return null;
       const k = l.q.sp + "|" + (l.q.sp === "nfl" ? l.q.wk : l.q.gid);
       if (!(k in games)) games[k] = gameNow(l.q.sp, l.q.gid, l.q.wk).catch(() => null);
-      return hqgLeg(l, await games[k]);
+      return hqgLeg(l, await games[k]) || was[i] || null;
     }));
     // a slip that already missed is settled, but its other legs keep updating until their games end, so the card shows how each one did
     if (p.status === "lost") {
