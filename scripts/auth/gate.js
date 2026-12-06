@@ -2,6 +2,9 @@
 // Every HQ page needs a signed-in account. Total HQ owns sign-in; each sport site keeps its own
 // session cookie, handed over from Total HQ with a one-time pass. Accounts live in the hq-accounts
 // D1 database (binding ACCOUNTS). The lock is on for preview links, and on the real domains once GATE = "on".
+// everyone agrees again when the Terms change in a way that matters
+const HQA_TERMS_AT = Date.parse("2026-12-06T18:00:00Z");
+function hqaAgreed(me) { return !!me.terms_at && me.terms_at >= HQA_TERMS_AT; }
 const HQA_SITES = ["total-hq", "slam-hq", "slapshot-hq", "touchdown-hq", "futbol-hq", "moonshot-hq"];
 const HQA_DAYS = 90;
 const HQA_OPEN = /^\/(?:(?:nba|nhl|nfl|soccer|mlb)\/(?=favicon|apple-touch-icon))?(guide|privacy|terms|agree|login|signup|forgot|logout|unsubscribe|auth\/.*|og[^/]*\.png|favicon(-\d+x\d+)?\.(png|ico)|apple-touch-icon(-\d+x\d+)?(-precomposed)?\.png|email-logo\.png|robots\.txt|registry\.json)$/;
@@ -143,8 +146,8 @@ function hqaGate(app, site, auth) {
         const back = site === "total-hq" ? url.pathname + url.search : url.href;
         return hqaRedirect(hqaTotal(url, site) + "/setup?next=" + encodeURIComponent(back));
       }
-      // members from before the Terms existed agree once, the same scroll-through box new sign-ups see
-      if (!me.terms_at) {
+      // members who haven't agreed to the latest Terms see the same scroll-through box new sign-ups see
+      if (!hqaAgreed(me)) {
         const back = site === "total-hq" ? url.pathname + url.search : url.href;
         return hqaRedirect(hqaTotal(url, site) + "/agree?next=" + encodeURIComponent(back));
       }

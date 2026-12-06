@@ -405,14 +405,14 @@ ${HQA_FINE}`);
 
 
 // ---------- terms of use ----------
-const HQA_TERMS_V = "2026-11-29";
 const HQA_TERMS_SHORT = `<p><b>Total HQ Terms of Use, in short</b></p>
 <p><b>1. Information, not advice.</b> Scores, chances and picks on HQ are estimates from our models. They are not betting, financial or legal advice, and they are never a guarantee.</p>
-<p><b>2. We don’t take bets.</b> Any bet you place is with a sportsbook or prediction market you choose. It is your decision and your risk.</p>
-<p><b>3. You’re 21 or older</b>, and betting is legal where you are.</p>
-<p><b>4. HQ isn’t liable for your losses</b>, or for wrong prices, errors, delays or outages, on HQ or at any book. Prices move, so check them before you bet.</p>
+<p><b>2. We don't take bets.</b> Any bet you place is with a sportsbook or prediction market you choose. It is your decision and your risk.</p>
+<p><b>3. You're 21 or older</b>, and betting is legal where you are.</p>
+<p><b>4. HQ isn't liable for your losses</b>, or for wrong prices, errors, delays or outages, on HQ or at any book. Prices move, so check them before you bet.</p>
 <p><b>5. Play it straight.</b> No abuse, cheating or scraping, and keep group posts decent. We can remove posts or accounts that break these rules.</p>
 <p><b>6. Bet responsibly.</b> Gambling problem? Call 1-800-GAMBLER.</p>
+<p><b>7. Disputes go to Illinois.</b> Illinois law applies, and claims are brought one person at a time, not as a class action.</p>
 <p>The full Terms are at total-hq.com/terms.</p>`;
 // a short box they scroll through; I agree wakes up once they reach the bottom
 function hqaTermsBox() {
@@ -423,10 +423,10 @@ function hqaTermsBox() {
   function check(){ if (t.scrollTop + t.clientHeight >= t.scrollHeight - 6) { c.disabled=false; l.style.opacity=1; h.style.display='none'; t.removeEventListener('scroll', check); } }
   t.addEventListener('scroll', check); check(); })();</script>`;
 }
-function hqaAgreePage(next, error) {
+function hqaAgreePage(next, error, again) {
   return hqaPage("Terms of Use · Total HQ", `
 <h1>BEFORE YOU <span>CONTINUE</span></h1>
-<p class="lede">We added Terms of Use. Give them a scroll, then tick I agree to keep going.</p>
+<p class="lede">${again ? "We updated the Terms of Use. Give them a scroll, then tick I agree to keep going." : "We added Terms of Use. Give them a scroll, then tick I agree to keep going."}</p>
 ${error ? `<p class="note" role="alert">${hqaEsc(error)}</p>` : ""}
 <form method="post" action="/agree"><input type="hidden" name="next" value="${hqaEsc(next)}">
 ${hqaTermsBox()}
@@ -439,9 +439,9 @@ async function hqaAgree(request, env, url) {
   // preview links only: the page can be looked at without signing in (agreeing still needs an account)
   if (!me && request.method !== "POST" && url.hostname.endsWith(".workers.dev")) return hqaHtml(hqaAgreePage("/"));
   if (!me) return hqaRedirect("/login");
-  if (request.method !== "POST") return hqaHtml(hqaAgreePage(url.searchParams.get("next") || "/"));
+  if (request.method !== "POST") return hqaHtml(hqaAgreePage(url.searchParams.get("next") || "/", null, !!me.terms_at));
   const f = await hqaForm(request), next = String(f.get("next") || "/");
-  if (f.get("terms") !== "yes") return hqaHtml(hqaAgreePage(next, "Scroll through the terms and tick I agree to continue."), 400);
+  if (f.get("terms") !== "yes") return hqaHtml(hqaAgreePage(next, "Scroll through the terms and tick I agree to continue.", !!me.terms_at), 400);
   await env.ACCOUNTS.prepare("UPDATE users SET terms_at = ? WHERE id = ?").bind(Date.now(), me.id).run();
   return hqaRedirect(hqaSafeNext(next, url));
 }
@@ -721,35 +721,48 @@ async function hqaAccount(request, env, url, path) {
 // ---------- privacy ----------
 // the full Terms of Use; sign-up shows the short version (HQA_TERMS_SHORT) in a scroll box
 const HQA_TERMS = hqaPage("Terms of Use · Total HQ", `
-<div class="top"><a href="/">← Total HQ</a><span>Updated November 29, 2026</span></div>
+<div class="top"><a href="/">← Total HQ</a><span>Updated December 6, 2026</span></div>
 <h1>TERMS OF <span>USE</span></h1>
 <p class="lede">The Terms of Use are in English, the version that counts. Sign-up shows a short summary in your language.</p>
 <div class="prose" translate="no">
-<p>These terms cover Total HQ and every HQ board (Touchdown, Slapshot, Slam, Futbol and Moonshot), together “HQ”. By creating an account or using HQ, you agree to them.</p>
+<p>These terms are an agreement between you and the owner of Total HQ ("we" or "us"). They cover Total HQ and every HQ board (Touchdown, Slapshot, Slam, Futbol and Moonshot), together "HQ". By creating an account or using HQ, you agree to them.</p>
 <h2>What HQ is</h2>
 <p>HQ is a sports information tool. Our models score players and games and estimate how likely things are to happen, and we show prices from sportsbooks and prediction markets side by side so you can make more informed picks.</p>
-<p>HQ is <b>not a sportsbook</b>. We don’t take bets, hold money, set odds or pay out winnings. Any bet you place is between you and the book or market you choose, under their rules.</p>
+<p>HQ is <b>not a sportsbook</b>. We don't take bets, hold money, set odds or pay out winnings. Any bet you place is between you and the book or market you choose, under their rules.</p>
 <h2>No guarantees</h2>
-<p>Scores, chances, edges, picks and projections are estimates. They can be wrong, and past results don’t predict future ones. Nothing on HQ is betting, financial, tax or legal advice. Prices, lines and availability come from third parties, can be late or wrong, and change fast, so always check the price at the book before you bet.</p>
+<p>Scores, chances, edges, picks and projections are estimates. They can be wrong, and past results don't predict future ones. Nothing on HQ is betting, financial, tax or legal advice. Prices, lines and availability come from third parties, can be late or wrong, and change fast, so always check the price at the book before you bet.</p>
 <h2>Who can use HQ</h2>
-<p>You must be 21 or older and allowed to bet where you are. It is up to you to follow the laws that apply to you. Don’t use HQ anywhere sports betting is illegal.</p>
+<p>You must be 21 or older and allowed to bet where you are. It is up to you to follow the laws that apply to you. Don't use HQ anywhere sports betting is illegal.</p>
 <h2>Your bets, your responsibility</h2>
 <p>Every decision to bet, and how much, is yours. Only bet what you can afford to lose. If gambling stops being fun, call 1-800-GAMBLER, set limits with your book, or take a break.</p>
 <h2>Limits on our liability</h2>
-<p>HQ is provided “as is” and “as available”, without warranties of any kind. To the fullest extent the law allows, HQ and its owners are not liable for any losses or damages that come from using HQ or relying on anything it shows, including betting losses, missed bets, wrong prices, errors, delays or outages. If we are ever found liable anyway, our total liability is limited to what you paid HQ in the 12 months before the claim, or $50 if you paid nothing.</p>
-<p>You agree to cover HQ and its owners for any claims, losses or costs that come from your bets, your use of HQ, or your breaking these terms.</p>
+<p>HQ is provided "as is" and "as available", without warranties of any kind. To the fullest extent the law allows, we, HQ and our owners are not liable for any losses or damages that come from using HQ or relying on anything it shows, including betting losses, missed bets, wrong prices, errors, delays or outages, and never for indirect, special or punitive damages or lost profits. If we are ever found liable anyway, our total liability is limited to what you paid HQ in the 12 months before the claim, or $50 if you paid nothing.</p>
+<p>You agree to cover us, HQ and our owners for any claims, losses or costs, including reasonable legal fees, that come from your bets, your use of HQ, or your breaking these terms.</p>
 <h2>Your account</h2>
 <p>Keep your sign-in to yourself; you are responsible for what happens on your account. One person per account.</p>
 <h2>Groups and what you post</h2>
-<p>What you post in a group (slips, notes, your username and photo) is seen by that group’s members. Keep it legal and decent: no harassment, hate, spam or other people’s private information. You own what you post, and you let HQ show it to the group. We can remove posts, and group owners can remove members.</p>
+<p>What you post in a group (slips, notes, your username and photo) is seen by that group's members. Keep it legal and decent: no harassment, hate, spam or other people's private information. You own what you post, and you let HQ show it to the group. We can remove posts, and group owners can remove members.</p>
 <h2>Fair use</h2>
-<p>Don’t copy, scrape or resell HQ’s data or pages, try to break into accounts or systems, or overload the sites. We can suspend or close accounts that break these terms.</p>
+<p>Don't copy, scrape or resell HQ's data or pages, try to break into accounts or systems, or overload the sites. We can suspend or close accounts that break these terms.</p>
+<h2>What's ours, and what isn't</h2>
+<p>HQ's scores, models, data, pages and design, and the Total HQ name and logos, belong to us. Using HQ doesn't give you any rights to them beyond using the sites yourself.</p>
+<p>Team, league, player, sportsbook and prediction market names and marks belong to their owners and appear only to identify them. HQ is not affiliated with, endorsed by or sponsored by any league, team, player, sportsbook or prediction market.</p>
+<p>Links to books and markets take you to sites we don't run. Their own terms and privacy rules apply there, and we aren't responsible for them.</p>
 <h2>Plans and payments</h2>
-<p>Some features may need a paid plan. If you buy one, its price, renewal and how to cancel are shown before you pay.</p>
+<p>Some features need a paid plan. Before you pay, we show the price, how often you're billed and how to cancel.</p>
+<p>Plans renew automatically at the end of each billing period until you cancel. You can cancel any time from your account page. You keep the plan until the end of the period you paid for, and you won't be charged again.</p>
+<p>Payments aren't refundable, including for partly used periods, except where the law requires a refund. If a price changes, we'll tell you before it applies to your next renewal, so you can cancel first.</p>
+<h2>Disputes</h2>
+<p>The laws of the State of Illinois govern these terms and any dispute about HQ, without regard to conflict-of-law rules. Any dispute will be heard only in the state or federal courts located in Illinois, and you and we agree to their jurisdiction. Either side may instead bring a claim in small claims court if it qualifies.</p>
+<p>To the fullest extent the law allows, claims must be brought individually, not as a plaintiff or class member in any class, collective or representative action, and you and we each give up the right to a jury trial.</p>
+<p>Any claim about HQ must be brought within one year after it arises, or it is barred.</p>
 <h2>Changes</h2>
-<p>We may update these terms. If the change matters, we’ll ask you to agree again before you keep using HQ. The date at the top shows the latest version.</p>
+<p>We may update these terms. If the change matters, we'll ask you to agree again before you keep using HQ. The date at the top shows the latest version.</p>
 <h2>Ending your account</h2>
-<p>You can delete your account any time from the bottom of <a href="/account">your account</a> page. It’s switched off right away and deleted for good after 30 days; sign back in before then to keep it. See the <a href="/privacy">privacy page</a> for what we keep and what we delete.</p>
+<p>You can delete your account any time from the bottom of <a href="/account">your account</a> page. It's switched off right away and deleted for good after 30 days; sign back in before then to keep it. See the <a href="/privacy">privacy page</a> for what we keep and what we delete.</p>
+<p>We can suspend or close any account, or change or stop any part of HQ, at any time.</p>
+<h2>General</h2>
+<p>These terms and the <a href="/privacy">privacy page</a> are the whole agreement between you and us about HQ. If any part can't be enforced, the rest still applies. If we don't enforce a part right away, we haven't given it up. You can't transfer your account or these terms. We can transfer them to whoever runs HQ, including a company we form or control, and they keep applying.</p>
 <h2>Questions</h2>
 <p>Email <a href="mailto:support@total-hq.com">support@total-hq.com</a>.</p>
 </div>
@@ -780,9 +793,9 @@ const HQA_PRIVACY = hqaPage("Privacy · Total HQ", `
 <h2>Emails</h2>
 <p>We email you when you ask to reset your password. We only send anything else if you asked for updates, and every update has a way to stop them.</p>
 <h2>Support requests</h2>
-<p>When you contact support we keep your email, the topic and the messages so we can help. Requests we’ve closed are deleted after a year.</p>
+<p>When you contact support we keep your email, the topic and the messages so we can help. Requests we've closed are deleted after a year.</p>
 <h2>Deleting your account</h2>
-<p>Delete your account from the bottom of <a href="/account">your account</a> page. It’s switched off and hidden from everyone right away, then your account, photo and visit history are erased after 30 days. Sign back in before then if you change your mind.</p>
+<p>Delete your account from the bottom of <a href="/account">your account</a> page. It's switched off and hidden from everyone right away, then your account, photo and visit history are erased after 30 days. Sign back in before then if you change your mind.</p>
 <h2>Age</h2>
 <p>HQ is for people 21 and older. Gambling problem? Call <a href="tel:18004264537">1-800-GAMBLER</a>.</p>
 <h2>Questions</h2>
@@ -1326,7 +1339,7 @@ async function hqaAuth(request, env, ctx, url) {
     if (page && !HQA_OPEN.test(path) && !HQA_BOTS.test(request.headers.get("User-Agent") || "")) {
       if (!me) return hqaRedirect("/login?next=" + encodeURIComponent(path + url.search));
       if (!me.first_name || !me.last_name || !me.username) return hqaRedirect("/setup?next=" + encodeURIComponent(path + url.search));
-      if (!me.terms_at) return hqaRedirect("/agree?next=" + encodeURIComponent(path + url.search));
+      if (!hqaAgreed(me)) return hqaRedirect("/agree?next=" + encodeURIComponent(path + url.search));
     }
     return hqmBoard(request, env, url, bm[1], me);
   }
@@ -1347,7 +1360,7 @@ async function hqaAuth(request, env, ctx, url) {
   if (path === "/groups" || path.startsWith("/groups/") || path.startsWith("/join/")) {
     const me = await hqaSession(request, env);
     if (me && (!me.first_name || !me.last_name || !me.username) && !post) return hqaRedirect("/setup?next=" + encodeURIComponent(path + url.search));
-    if (me && !me.terms_at && !post) return hqaRedirect("/agree?next=" + encodeURIComponent(path + url.search));
+    if (me && !hqaAgreed(me) && !post) return hqaRedirect("/agree?next=" + encodeURIComponent(path + url.search));
     return hqgRoute(request, env, url);
   }
   if (path === "/logout") {
