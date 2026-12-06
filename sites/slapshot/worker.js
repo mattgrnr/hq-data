@@ -1292,7 +1292,7 @@ function bookPick(o, kk, overOnly){
 }
 function lineName(st, x, kk){
   if(x.u || x.ov){
-    if(x.kk) return x.u ? "Under "+(x.k-0.5)+" "+(BLBL[st+x.kk] || BLBL[st]) : x.kk+"+ "+(BLBL[st+x.kk] || BLBL[st]);
+    if(x.kk) return (x.u ? "Under " : "Over ")+(x.k-0.5)+" "+(BLBL[st+x.kk] || BLBL[st]);     // both sides of a rung read the same way: Over 1.5 / Under 1.5
     if(PONE[st]) return x.u ? (NOLBL[st] || "No") : BLBL[st];
     return (x.u ? "Under " : "Over ")+(x.k-0.5)+" "+blbl(st);
   }
