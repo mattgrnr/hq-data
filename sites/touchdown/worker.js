@@ -2780,7 +2780,7 @@ function hqaGate(app, site, auth) {
         return hqaRedirect(hqaTotal(url, site) + "/agree?next=" + encodeURIComponent(back));
       }
       let res = await app.fetch(request, env, ctx);
-      if (res.status === 200 && (res.headers.get("Content-Type") || "").includes("text/html")) res = await hqaDecorate(res, me, url, site);
+      if (res.status === 200 && (res.headers.get("Content-Type") || "").includes("text/html")) res = await hqaDecorate(res, me, url, site, request);
       const today = hqaDay(Date.now());
       if (hqaCookies(request).hq_v === today) return res;
       // once a day per site: count the visit and push the 90-day sign-in out again
@@ -2888,14 +2888,30 @@ document.addEventListener("click",function(ev){if(ev.target.closest&&ev.target.c
 #hq-mm a:hover,#hq-mm button:hover,#hq-mm a:focus-visible,#hq-mm button:focus-visible{background:rgba(255,255,255,.07)}#hq-mm form{margin:8px 0 0;padding-top:8px;border-top:1px solid rgba(255,255,255,.14)}#hq-mm button{display:flex;align-items:center;gap:8px;color:#8b949e;font-weight:500;font-size:14px}
 html[data-hqt=black] #hq-mm{background:#111317}html[data-hqt=light] #hq-mm{background:#fff;border-color:#AFBACA;box-shadow:0 14px 34px rgba(20,27,37,.2)}
 html[data-hqt=light] #hq-mm a{color:#141B25}html[data-hqt=light] #hq-mm a:hover{background:#EEF1F5}html[data-hqt=light] #hq-mm form{border-color:#D5DCE4}html[data-hqt=light] #hq-mm button{color:#4E5968}</style></style>`;
-async function hqaDecorate(res, me, url, site) {
+// BetRivers and BetMGM run a site per state: book links follow the state Cloudflare says the visitor is in (used, never stored).
+// No state (VPN, outside the US): the links stay as they are. A state the book isn't in: its main page
+const HQA_BR_ST = ["az", "co", "ia", "il", "in", "la", "md", "mi", "nj", "ny", "oh", "pa", "va", "wv"];
+const HQA_MGM_ST = ["az", "co", "ia", "il", "in", "ks", "ky", "la", "ma", "md", "mi", "nc", "nj", "ny", "oh", "pa", "tn", "va", "wv", "wy"];
+function hqaStateJs(request) {
+  const cf = (request && request.cf) || {}, st = cf.country === "US" && /^[A-Z]{2}$/.test(cf.regionCode || "") ? cf.regionCode.toLowerCase() : "";
+  if (!st) return "";
+  return `<script>(function(){var st="${st}",br=${JSON.stringify(HQA_BR_ST)},mgm=${JSON.stringify(HQA_MGM_ST)};
+function fix(h){var u;try{u=new URL(h,location.href);}catch(e){return h;}var n=u.hostname;
+if(/^([a-z]{2}\.|www\.)?betrivers\.com$/.test(n)){if(br.indexOf(st)>=0){u.hostname=st+".betrivers.com";return u.href;}return "https://www.betrivers.com/";}
+if(/^sports\.([a-z]{2}\.)?betmgm\.com$/.test(n)){u.hostname=mgm.indexOf(st)>=0?"sports."+st+".betmgm.com":"sports.betmgm.com";return u.href;}
+return h;}
+window.HQ_BKFIX=fix;
+document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=fix(a.href);if(h!==a.href)a.href=h;},true);
+var op=window.open;window.open=function(h){var a=[].slice.call(arguments);if(typeof h==="string")a[0]=fix(h);return op.apply(window,a);};})();</script>`;
+}
+async function hqaDecorate(res, me, url, site, request) {
   const p = hqaPrefs(me), acct = hqaTotal(url, site) + "/account";
   const who = JSON.stringify({ n: (me.username || me.email || "?").trim().charAt(0).toUpperCase(), p, a: acct,
     ph: me.photo_v ? hqaTotal(url, site) + "/u/" + me.id + ".jpg?v=" + me.photo_v : "",
     live: HQA_LIVE_SPORT[site] || "",
     lf: (HQA_LIVE_SPORT[site] === "all" ? ["nba", "nhl", "nfl", "soccer"] : HQA_LIVE_SPORT[site] ? [HQA_LIVE_SPORT[site]] : []).map(s => hqaTotal(url, site) + "/live/" + s) }).replace(/</g, "\\u003c");
   // before the page's own scripts: the account's My books go where the boards read them, and changes there flow back
-  const head = HQA_THEME_JS(p.theme) + HQA_TZ_JS(p.tz) + `<script>window.HQ_ME=${who};(function(){try{var k="hq.parlay",b=HQ_ME.p.books,ls=window.localStorage,set=Storage.prototype.setItem;
+  const head = HQA_THEME_JS(p.theme) + HQA_TZ_JS(p.tz) + hqaStateJs(request) + `<script>window.HQ_ME=${who};(function(){try{var k="hq.parlay",b=HQ_ME.p.books,ls=window.localStorage,set=Storage.prototype.setItem;
 if(b){var s=JSON.parse(ls.getItem(k)||"{}");if(Array.isArray(s))s={u:0,legs:s};if(JSON.stringify(s.my||[])!==JSON.stringify(b)){s.my=b;set.call(ls,k,JSON.stringify(s));}}
 var last=JSON.stringify(b||[]);Storage.prototype.setItem=function(key,v){set.apply(this,arguments);if(key!==k)return;try{var m=JSON.stringify(JSON.parse(v).my||[]);
 if(m!==last){last=m;fetch("/auth/prefs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({books:JSON.parse(m)})});}}catch(e){}};}catch(e){}})();</script>`;
