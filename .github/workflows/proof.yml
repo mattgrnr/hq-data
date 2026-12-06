@@ -1,7 +1,7 @@
 name: Yesterday's results
 on:
   schedule:
-    - cron: "47 14 * * *"   # daily, 8:47 AM Central: every sport has graded last night by then
+    - cron: "47 10,11,12,13,14 * * *"   # 4:47 to 8:47 AM Central: picks up last night as each sport finishes grading
     - cron: "47 17 * * *"   # backup
   workflow_dispatch:
 permissions: { contents: write }
