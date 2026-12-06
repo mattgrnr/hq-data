@@ -266,8 +266,8 @@ async function hqaEmailStart(request, env, url) {
   const f = await hqaForm(request);
   const email = String(f.get("email") || "").trim().toLowerCase(), next = String(f.get("next") || "/");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) return hqaBack(url, next, "That email address doesn't look right.");
-  const preview = !env.RESEND_API_KEY && url.hostname.endsWith(".workers.dev");
-  if (!env.RESEND_API_KEY && !preview) return hqaBack(url, next, "Email sign-in isn't switched on yet. Use Apple or Google for now.");
+  const preview = !hqaMailOn(env) && url.hostname.endsWith(".workers.dev");
+  if (!hqaMailOn(env) && !preview) return hqaBack(url, next, "Email sign-in isn't switched on yet. Use Apple or Google for now.");
   const now = Date.now(), db = env.ACCOUNTS;
   const prev = await db.prepare("SELECT sent, window_start FROM codes WHERE email = ?").bind(email).first();
   const fresh = !prev || now - prev.window_start > 3600e3;
@@ -813,7 +813,7 @@ async function hqaAdmin(request, env, url) {
     }
   }
   if (request.method === "POST" && path === "/admin/welcome") {
-    if (!env.RESEND_API_KEY) note = "Email isn't connected, so nothing was sent.";
+    if (!hqaMailOn(env)) note = "Email isn't connected, so nothing was sent.";
     else {
       // everyone made ahead of time who hasn't got in yet and hasn't had this email: each gets their own 7-day link
       const waiting = (await db.prepare("SELECT id, email, free_until FROM users WHERE pw_hash IS NULL AND google_sub IS NULL AND apple_sub IS NULL AND welcomed IS NULL LIMIT 90").all()).results;
@@ -1063,11 +1063,24 @@ ${(o.after || []).map(x => `<p style="margin:0 0 10px;color:#8A909A;font-size:14
   return { text, html };
 }
 async function hqaMail(env, to, subject, o, from, replyTo) {
+  return hqaSend(env, { from: from || "Total HQ <noreply@total-hq.com>", to: [to], ...(replyTo ? { reply_to: replyTo } : {}), subject,
+    ...(typeof o === "string" ? { text: o } : hqaEmailParts(o)) });
+}
+// every email goes out through Cloudflare's own sending (the EMAIL binding); Resend only catches one Cloudflare refuses
+function hqaMailOn(env) { return !!(env.EMAIL || env.RESEND_API_KEY); }
+function hqaAddr(s) { const m = /^\s*(.*?)\s*<([^>]+)>\s*$/.exec(s || ""); return m ? { name: m[1], email: m[2] } : s; }
+async function hqaSend(env, m) {
+  if (env.EMAIL) {
+    const msg = { from: hqaAddr(m.from), to: m.to, subject: m.subject, ...(m.text ? { text: m.text } : {}), ...(m.html ? { html: m.html } : {}),
+      ...(m.reply_to ? { replyTo: m.reply_to } : {}) };
+    try { await env.EMAIL.send(m.headers ? { ...msg, headers: m.headers } : msg); return true; }
+    catch (e) {
+      if (m.headers && (!e.code || e.code === "E_VALIDATION_ERROR")) { try { await env.EMAIL.send(msg); return true; } catch (e2) {} }
+    }
+  }
   if (!env.RESEND_API_KEY) return false;
   const r = await fetch("https://api.resend.com/emails", {
-    method: "POST", headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: from || "Total HQ <noreply@total-hq.com>", to: [to], ...(replyTo ? { reply_to: replyTo } : {}), subject,
-      ...(typeof o === "string" ? { text: o } : hqaEmailParts(o)) }),
+    method: "POST", headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" }, body: JSON.stringify(m),
   }).catch(() => null);
   return !!(r && r.ok);
 }
@@ -1093,7 +1106,7 @@ async function hqaSendConfirm(env, url, userId, email) {
 }
 // password accounts that never confirmed get one confirmation email each, at most 40 a day so other emails keep flowing
 async function hqaConfirmCron(env) {
-  if (!env.ACCOUNTS || !env.RESEND_API_KEY) return;
+  if (!env.ACCOUNTS || !hqaMailOn(env)) return;
   const db = env.ACCOUNTS, now = Date.now();
   await hqaConfirmReady(db);
   const today = (await db.prepare("SELECT COUNT(*) n FROM confirm_sent WHERE at > ?").bind(now - 864e5).first()).n;
@@ -1168,7 +1181,7 @@ ${ok ? "" : `<form method="post" action="/forgot"><label class="f" for="email">E
 ${hqaTsBox()}
 <button class="btn go" type="submit">Send reset link</button></form>`}
 <a class="btn quiet" href="/login">Back to sign-in</a>`));
-  if (!env.RESEND_API_KEY) return page(`Reset emails aren't switched on yet. Email <a href="mailto:support@total-hq.com">support@total-hq.com</a> from your account's address and we'll send you a reset link. If you signed up with Apple or Google, just use that button.`);
+  if (!hqaMailOn(env)) return page(`Reset emails aren't switched on yet. Email <a href="mailto:support@total-hq.com">support@total-hq.com</a> from your account's address and we'll send you a reset link. If you signed up with Apple or Google, just use that button.`);
   if (request.method !== "POST") return page();
   const f = await hqaForm(request), email = String(f.get("email") || "").trim().toLowerCase();
   if (!(await hqaHuman(env, request, f, url))) return page(HQA_TS_FAIL);
@@ -1201,7 +1214,7 @@ async function hqaChangePassword(request, env, url, me) {
 // one welcome email: their free time, and a 7-day link to set a password
 // accounts made ahead of time get their welcome on the next cron run, once each
 async function hqaWelcomeCron(env) {
-  if (!env.ACCOUNTS || !env.RESEND_API_KEY) return;
+  if (!env.ACCOUNTS || !hqaMailOn(env)) return;
   const db = env.ACCOUNTS, url = new URL("https://total-hq.com/");
   const waiting = (await db.prepare("SELECT id, email, free_until FROM users WHERE pw_hash IS NULL AND google_sub IS NULL AND apple_sub IS NULL AND welcomed IS NULL LIMIT 20").all()).results || [];
   for (const u of waiting) {
@@ -1212,9 +1225,7 @@ async function hqaWelcomeCron(env) {
 async function hqaWelcome1(env, url, u) {
   const link = await hqaMakeLink(env, url, u.id, 24 * 7);
   const term = u.free_until >= HQA_FOREVER ? "for life" : u.free_until > Date.now() ? "for a year" : "";
-  const r = await fetch("https://api.resend.com/emails", {
-    method: "POST", headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({
+  return hqaSend(env, {
       from: "YBT at Total HQ <ybt@total-hq.com>", reply_to: "support@total-hq.com", to: [u.email], subject: "Your Total HQ access is ready",
       text: (term ? "You've got free Total HQ access " + term + ", on us.\n\n" : "Your Total HQ account is ready.\n\n")
         + "Set your password to get in (the link works for 7 days):\n" + link
@@ -1225,9 +1236,7 @@ async function hqaWelcome1(env, url, u) {
 <p style="color:#555;font-size:14px">The link works for 7 days.</p>
 <p>Total HQ scores every sport's player props and game lines from 0 to 100 and finds the best price across your books.</p>
 <p style="color:#555;font-size:14px">Questions? Just reply, or email support@total-hq.com.</p></div>`,
-    }),
-  }).catch(() => null);
-  return !!(r && r.ok);
+  });
 }
 
 // ---------- routes ----------

@@ -158,19 +158,16 @@ async function hqpSetupMail(env, url) {
 <p><a href="${link}" style="display:inline-block;background:#FF4D3D;color:#fff;text-decoration:none;font-weight:600;padding:12px 18px;border-radius:10px">Finish setup</a></p>
 <p style="color:#555;font-size:14px">Your name and email stay private. Only people in your groups see your username and photo.</p>
 <p style="color:#555;font-size:14px">Questions? Just reply, or email support@total-hq.com.</p></div>`;
-  const r = await fetch("https://api.resend.com/emails/batch", {
-    method: "POST", headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify(left.map(u => ({ from: "YBT at Total HQ <ybt@total-hq.com>", reply_to: "support@total-hq.com", to: [u.email],
-      subject: "Finish setting up your Total HQ account", text, html }))),
-  }).catch(() => null);
-  if (!r || !r.ok) return { sent: 0, failed: left.length };
+  const ok = [];
+  for (const u of left) if (await hqaSend(env, { from: "YBT at Total HQ <ybt@total-hq.com>", reply_to: "support@total-hq.com", to: [u.email],
+    subject: "Finish setting up your Total HQ account", text, html })) ok.push(u);
   const now = Date.now();
-  await db.batch(left.map(u => db.prepare("UPDATE users SET setup_mailed = ? WHERE id = ?").bind(now, u.id)));
-  return { sent: left.length, failed: 0 };
+  if (ok.length) await db.batch(ok.map(u => db.prepare("UPDATE users SET setup_mailed = ? WHERE id = ?").bind(now, u.id)));
+  return { sent: ok.length, failed: left.length - ok.length };
 }
 // the cron sends the reminder once, a day and a half after this code first runs live, so it never needs a button
 async function hqpSetupCron(env) {
-  if (!env.ACCOUNTS || !env.RESEND_API_KEY) return;
+  if (!env.ACCOUNTS || !hqaMailOn(env)) return;
   const db = env.ACCOUNTS, now = Date.now();
   await db.prepare("CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT)").run();
   await db.prepare("INSERT OR IGNORE INTO settings (k, v) VALUES ('profiles_live', ?)").bind(String(now)).run();

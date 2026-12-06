@@ -51,26 +51,19 @@ ${ps ? hqnHtml(ps) : ""}
   };
 }
 async function hqnSend(env, url, n, people) {
-  // Resend takes up to 100 emails a call; each person gets their own unsubscribe link
+  // one email per person, each with their own unsubscribe link
   let sent = 0;
-  for (let i = 0; i < people.length; i += 100) {
-    const batch = await Promise.all(people.slice(i, i + 100).map(async u => {
-      const unsub = await hqnUnsubUrl(env, url, u.id), e = hqnEmail(n, unsub);
-      return { from: "YBT at Total HQ <ybt@total-hq.com>", reply_to: "support@total-hq.com", to: [u.email], subject: e.subject, text: e.text, html: e.html,
-        headers: { "List-Unsubscribe": "<" + unsub + ">", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } };
-    }));
-    const r = await fetch("https://api.resend.com/emails/batch", {
-      method: "POST", headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" }, body: JSON.stringify(batch),
-    }).catch(() => null);
-    if (r && r.ok) sent += batch.length;
-    if (i + 100 < people.length) await new Promise(res => setTimeout(res, 600));
+  for (const u of people) {
+    const unsub = await hqnUnsubUrl(env, url, u.id), e = hqnEmail(n, unsub);
+    if (await hqaSend(env, { from: "YBT at Total HQ <ybt@total-hq.com>", reply_to: "support@total-hq.com", to: [u.email], subject: e.subject, text: e.text, html: e.html,
+      headers: { "List-Unsubscribe": "<" + unsub + ">", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } })) sent++;
   }
   return sent;
 }
 
 // a draft MG has approved for sending (status 'queued') goes out on the next cron run at or after its send_at time, once
 async function hqnQueued(env) {
-  if (!env.ACCOUNTS || !env.RESEND_API_KEY) return;
+  if (!env.ACCOUNTS || !hqaMailOn(env)) return;
   await hqnSchema(env);
   const DB = env.ACCOUNTS, n = await DB.prepare("SELECT * FROM news WHERE status = 'queued' AND (send_at IS NULL OR send_at <= ?) LIMIT 1").bind(Date.now()).first();
   if (!n) return;
@@ -121,7 +114,7 @@ async function hqnAdmin(request, env, url) {
       if (m[2] === "delete") { await DB.prepare("DELETE FROM news WHERE id = ? AND status = 'draft'").bind(n.id).run(); return hqaRedirect("/admin/news"); }
       if (f.has("subject")) { n.subject = hqgName(f.get("subject"), 120) || n.subject; n.body = String(f.get("body") || "").slice(0, 8000); }
       await DB.prepare("UPDATE news SET subject = ?, body = ?, updated_at = ? WHERE id = ?").bind(n.subject, n.body, now, n.id).run();
-      if (!env.RESEND_API_KEY && (m[2] === "test" || m[2] === "send")) error = "Email isn't connected, so nothing was sent.";
+      if (!hqaMailOn(env) && (m[2] === "test" || m[2] === "send")) error = "Email isn't connected, so nothing was sent.";
       else if (m[2] === "test") note = (await hqnSend(env, url, n, [{ id: me.id, email: me.email }])) ? "Test sent to " + me.email + "." : "The test didn't send. Try again in a minute.";
       else if (m[2] === "send") {
         if (f.get("sure") !== "yes") error = "Tick the box to confirm.";

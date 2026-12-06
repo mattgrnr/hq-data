@@ -31,7 +31,7 @@ function hqsBadge(t) {
   return t.verified === 2 ? '<span class="badge g">SIGNED IN</span>' : t.verified === 1 ? '<span class="badge g">EMAIL CONFIRMED</span>' : '<span class="badge y">UNVERIFIED</span>';
 }
 async function hqsSend(env, to, subject, text, replyTo) {
-  if (!env.RESEND_API_KEY) return false;
+  if (!hqaMailOn(env)) return false;
   // alerts to our own inbox come from noreply (iCloud junks mail claiming to be from the address it's sent to),
   // and replying to one goes nowhere, so answers always go through the Support tab
   const alert = to === "support@total-hq.com";

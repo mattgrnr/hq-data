@@ -45,3 +45,7 @@ database_id = "0e4fb67e-8386-4745-ba92-ef1baedb7f20"
 # every page needs a signed-in account (scripts/auth)
 [vars]
 GATE = "on"
+
+# email goes out through Cloudflare's own sending, from total-hq.com (scripts/auth/total.js)
+[[send_email]]
+name = "EMAIL"
