@@ -1290,7 +1290,9 @@ async function hqaAuth(request, env, ctx, url) {
     const next = url.searchParams.get("next") || "/";
     const me = await hqaSession(request, env);
     if (me) return hqaContinue(env, url, me.id, next);
-    return next === "/" ? hqaLanding(url, null, null, url.searchParams.has("e")) : hqaLogin(url, next);
+    // the home page, even with a link's tracking tags on it (Facebook's fbclid, utm_…), gets the landing, not the bare sign-in
+    const home = /^\/(\?|$)/.test(next) && !/[?&](?!fbclid|utm_|gclid|ttclid|igshid|mc_)[^=&]+=/.test(next.slice(1));
+    return home ? hqaLanding(url, null, null, url.searchParams.has("e")) : hqaLogin(url, next);
   }
   if (path === "/privacy") return hqaHtml(HQA_PRIVACY);
   if (path === "/setup") return hqpSetup(request, env, url);
