@@ -712,7 +712,7 @@ async function hqaAccount(request, env, url, path) {
       p.tz = HQA_TZS.some(z => z[0] === f.get("tz")) ? String(f.get("tz")) : "";
     }
     await db.prepare("UPDATE users SET prefs = ? WHERE id = ?").bind(JSON.stringify(p), me.id).run();
-    return hqaHtml(hqaAccountPage({ ...me, prefs: JSON.stringify(p) }, "Saved. Your settings follow you to any device you sign in on.", null, part === "region" || part === "theme" ? part : "betting", "settings"));
+    return hqaHtml(hqaAccountPage({ ...me, prefs: JSON.stringify(p) }, null, null, part === "region" || part === "theme" ? part : "betting", "settings"));
   }
   if (path === "/account/settings") return hqaHtml(hqaAccountPage(me, null, null, url.hash ? null : null, "settings"));
   return hqaHtml(hqaAccountPage(me));
