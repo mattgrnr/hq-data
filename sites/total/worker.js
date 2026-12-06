@@ -1407,7 +1407,7 @@ function renderBest(){
   var day = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][new Date(isFinite(first) ? first : Date.now()).getDay()];
   var show = BESTALL ? list : list.slice(0, 5);
   var lead = list[0].leg;
-  el.innerHTML = '<details class="bst"' + (BESTHIDE ? '' : ' open') + '><summary class="bst-h"><div><div class="t">' + day + '\'s biggest edges</div><div class="bst-s">'
+  el.innerHTML = '<details class="bst"' + (BESTHIDE ? '' : ' open') + '><summary class="bst-h"><div><div class="t">' + day + '&#39;s biggest edges</div><div class="bst-s">'
     + (BESTHIDE ? list.length + ' edge' + (list.length > 1 ? 's' : '') + ' · top: ' + esc(lead.l) + ' +' + Math.round(100 * list[0].edge) + '%' : 'HQ vs the books, across every sport')
     + '</div></div><span class="mb-ch">' + (BESTHIDE ? 'Show' : 'Hide') + '</span></summary>'
     + show.map(function(b, n){
