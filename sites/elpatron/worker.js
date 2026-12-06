@@ -104,10 +104,10 @@ async function page() {
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
 <style>${CSS}</style></head><body><main class="wrap">
 <div class="ecu"></div><header><h1 class="el"><span class="fl">${EC}</span> EL PATRON <span class="fl">${EC}</span></h1><img class="face" src="${FACE}" alt="El Patron"><p class="tr">HAT TRICK <span>TRACKER</span></p><p>Today's best shots at three of a kind, for one man and his habit. ${EC}</p><p class="off">The one and only, official El Patron Hattie Tracker.</p></header>
-<nav><a href="#hockey"><span class="nf">${EC} </span>Hockey</a><a href="#soccer"><span class="nf">${EC} </span>Soccer</a><a href="#football"><span class="nf">${EC} </span>NFL</a><a href="#triple"><span class="nf">${EC} </span>NBA Triple-doubles</a></nav>
+<nav><a href="#soccer"><span class="nf">${EC} </span>Soccer</a><a href="#hockey"><span class="nf">${EC} </span>Hockey</a><a href="#football"><span class="nf">${EC} </span>NFL</a><a href="#triple"><span class="nf">${EC} </span>NBA Triple-doubles</a></nav>
 <div class="grid">
-${section("hockey", "Hockey hat tricks", "Three goals tonight. Our chance, then the best price we found.", hockey(nhl))}
 ${section("soccer", "Soccer hat tricks", "Three goals from a starter in today's matches.", soccer(soc), "No book price here yet, so we show the fair odds for our chance.")}
+${section("hockey", "Hockey hat tricks", "Three goals tonight. Our chance, then the best price we found.", hockey(nhl))}
 ${section("football", "Touchdown hat tricks", "Three touchdowns this week.", football(nfl), "Fair odds for our chance.")}
 ${section("triple", "NBA triple-doubles", "10+ points, rebounds and assists tonight.", triple(nba), "Fair odds for our chance. Top three only: triple-doubles are rare.", 3)}
 </div>
