@@ -2491,14 +2491,14 @@ const HQA_FINE = HQA_FINE_TEXT.replace("</a>.</p>", () => "</a>. " + HQA_PICK + 
 let HQA_APPLE = false;
 
 // signed out on the home page: a look at today's biggest edges beside the sign-in, side by side on wide screens
-async function hqaLanding(url, error, email, form) {
+async function hqaLanding(url, error, email, form, next) {
   let pf = null;
   try { const r = await fetch(RAW + "proof/yesterday.json?v=" + Math.floor(Date.now() / 60000)); if (r.ok) pf = await r.json(); } catch (e) {}
   const pct = v => Math.round(100 * v) + "%", px = p => (p > 0 ? "+" : "") + p;
   const yday = new Date(Date.now() - 864e5).toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
   const day = pf ? new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "UTC" }).format(new Date(pf.day + "T12:00:00Z")) : "";
   const rows = (pf ? pf.hits.slice(0, 5) : []).map(l => `<div class="tz"><div><b>${hqaEsc(l.l)}</b><span>${hqaEsc(l.s)} · ${hqaEsc(l.g || "")}${l.o != null ? ` · HQ ${pct(l.o)} vs book ${pct(l.k)}` : ""}</span></div><div class="tz-p">${px(l.p)}<em>${hqaEsc(l.b)}</em><i>Hit</i></div></div>`).join("");
-  const page = hqaLogin(url, "/", error, email);
+  const page = hqaLogin(url, next || "/", error, email);
   const html = await page.text();
   const tiles = `<div class="tz-b">${[["Slapshot HQ","NHL"],["Slam HQ","NBA"],["Futbol HQ","Soccer"],["Touchdown HQ","NFL"],["Moonshot HQ","MLB"]].map(([n]) => `<span>${n}</span>`).join("")}</div>`;
   const taste = `<section class="taste" aria-label="A look at today's board">
@@ -3601,7 +3601,8 @@ async function hqaAuth(request, env, ctx, url) {
     if (me) return hqaContinue(env, url, me.id, next);
     // the home page, even with a link's tracking tags on it (Facebook's fbclid, utm_…), gets the landing, not the bare sign-in
     const home = /^\/(\?|$)/.test(next) && !/[?&](?!fbclid|utm_|gclid|ttclid|igshid|mc_)[^=&]+=/.test(next.slice(1));
-    return home ? hqaLanding(url, null, null, url.searchParams.has("e")) : hqaLogin(url, next);
+    // any shared link gets the full landing on every device, and signing in still lands them where the link pointed
+    return hqaLanding(url, null, null, url.searchParams.has("e"), home ? "/" : next);
   }
   if (path === "/privacy") return hqaHtml(HQA_PRIVACY);
   if (path === "/setup") return hqpSetup(request, env, url);
