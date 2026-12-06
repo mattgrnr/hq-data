@@ -318,7 +318,9 @@ ${rows.map((r, i) => `<tr class="${r.uid === me.id ? "me" : ""}"><td class="rk"$
     body = posts.length ? posts.slice(0, HQG_FEED).map(p => hqgCard(g, p, me)).join("")
       : `<div class="empty">No slips yet. Build a parlay on any board, open your betslip and tap <b>Post to group</b>.${g.owner ? ` Invite friends from <a href="/groups/${g.id}?tab=manage">Manage</a>.` : ""}</div>`;
   }
-  const admin = g.owner ? (tab !== "manage" ? "" : `<h2 style="margin-top:6px">Invite friends</h2>
+  const admin = g.owner ? (tab !== "manage" ? "" : `<h2 style="margin-top:6px">Group name</h2>
+<form method="post" action="/groups/${g.id}/rename" class="link"><input type="text" name="name" maxlength="30" required value="${hqaEsc(g.name)}" aria-label="Group name"><button type="submit">Save</button></form>
+<h2>Invite friends</h2>
 <p class="lede" style="margin:0">Anyone with this link can join after signing in. Reset it to stop an old link working.</p>
 <div class="link"><input type="text" id="inv" value="${hqaEsc("https://" + "__HOST__" + "/join/" + g.invite)}" readonly aria-label="Invite link"><button type="button" id="copy">Copy</button></div>
 <form method="post" action="/groups/${g.id}/reset"><button class="btn quiet" type="submit">Reset invite link</button></form>
@@ -590,6 +592,13 @@ async function hqgRoute(request, env, url) {
   }
   if (!g.owner) return back(home, "Only the group’s owner can do that.", true);
   const manage = home + "?tab=manage";
+  if (act === "rename") {
+    const name = hqgName((await hqgForm(request)).get("name"), 30);
+    if (!name) return back(manage, "Give the group a name.", true);
+    if (hqpBad(name)) return back(manage, "That name isn't allowed. Pick another.", true);
+    await DB.prepare("UPDATE groups SET name = ? WHERE id = ?").bind(name, g.id).run();
+    return back(manage, "Group renamed to " + name + ".");
+  }
   if (act === "reset") {
     await DB.prepare("UPDATE groups SET invite = ? WHERE id = ?").bind(hqgId(10), g.id).run();
     return back(manage, "New invite link made. The old one no longer works.");

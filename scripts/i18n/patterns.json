@@ -2812,5 +2812,19 @@
 "{1} tahminden {0} tuttu",
 "{0} z {1} trafionych",
 "{1}个中命中{0}个"
+],
+"Group renamed to {0}.": [
+"Grupo renombrado a {0}.",
+"Grupo renomeado para {0}.",
+"Groupe renommé en {0}.",
+"Gruppe umbenannt in {0}.",
+"Gruppo rinominato in {0}.",
+"Groep hernoemd naar {0}.",
+"グループ名を{0}に変更しました。",
+"تمت إعادة تسمية المجموعة إلى {0}.",
+"그룹 이름을 {0}(으)로 바꿨습니다.",
+"Grubun adı {0} olarak değiştirildi.",
+"Zmieniono nazwę grupy na {0}.",
+"群组已改名为 {0}。"
 ]
 }
