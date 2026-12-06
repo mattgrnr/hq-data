@@ -1073,13 +1073,27 @@ function hqaAddr(s) {
   const m = /^\s*(.*?)\s*<([^>]+)>\s*$/.exec(s || ""), cf = e => e.replace(/@total-hq\.com$/i, "@mail.total-hq.com");
   return m ? { name: m[1], email: cf(m[2]) } : cf(s);
 }
+// Workers Paid includes 3,000 Cloudflare emails a month; past a safe margin under that, the rest of the month goes through Resend
+const HQA_CF_MONTH = 2900;
+async function hqaCfRoom(env) {
+  if (!env.ACCOUNTS) return true;
+  const db = env.ACCOUNTS, k = "cf_mail_" + new Date().toISOString().slice(0, 7);
+  if (!hqaCfRoom.ready) { await db.prepare("CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT)").run(); hqaCfRoom.ready = true; }
+  const row = await db.prepare("SELECT v FROM settings WHERE k = ?").bind(k).first();
+  return !row || +row.v < HQA_CF_MONTH;
+}
+async function hqaCfCount(env) {
+  if (!env.ACCOUNTS) return;
+  const k = "cf_mail_" + new Date().toISOString().slice(0, 7);
+  await env.ACCOUNTS.prepare("INSERT INTO settings (k, v) VALUES (?, '1') ON CONFLICT(k) DO UPDATE SET v = CAST(v AS INTEGER) + 1").bind(k).run();
+}
 async function hqaSend(env, m) {
-  if (env.EMAIL) {
+  if (env.EMAIL && await hqaCfRoom(env).catch(() => true)) {
     const msg = { from: hqaAddr(m.from), to: m.to, subject: m.subject, ...(m.text ? { text: m.text } : {}), ...(m.html ? { html: m.html } : {}),
       ...(m.reply_to ? { replyTo: m.reply_to } : {}) };
-    try { await env.EMAIL.send(m.headers ? { ...msg, headers: m.headers } : msg); return true; }
+    try { await env.EMAIL.send(m.headers ? { ...msg, headers: m.headers } : msg); await hqaCfCount(env).catch(() => {}); return true; }
     catch (e) {
-      if (m.headers && (!e.code || e.code === "E_VALIDATION_ERROR")) { try { await env.EMAIL.send(msg); return true; } catch (e2) {} }
+      if (m.headers && (!e.code || e.code === "E_VALIDATION_ERROR")) { try { await env.EMAIL.send(msg); await hqaCfCount(env).catch(() => {}); return true; } catch (e2) {} }
     }
   }
   if (!env.RESEND_API_KEY) return false;
@@ -1101,7 +1115,7 @@ async function hqaMailTest(env) {
     try {
       const r = await env.EMAIL.send({ from: hqaAddr("Total HQ <noreply@total-hq.com>"), to: me.email, replyTo: "support@total-hq.com",
         subject: "Total HQ email test", text: "This came through Cloudflare's own sending, from mail.total-hq.com. No Resend involved.\n\nIf it's in your inbox (not junk), every Total HQ email is on Cloudflare now." });
-      out = "sent " + (r && r.messageId || "");
+      out = "sent " + (r && r.messageId || ""); await hqaCfCount(env).catch(() => {});
     } catch (e) { out = "failed " + (e.code || "") + " " + (e.message || e); }
   }
   await db.prepare("INSERT OR REPLACE INTO settings (k, v) VALUES ('mail_test_result', ?)").bind(new Date().toISOString() + " " + out).run();
