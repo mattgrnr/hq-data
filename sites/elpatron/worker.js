@@ -71,7 +71,7 @@ function section(id, name, what, rows, note, top) {
   rows = rows.filter(r => r.p > 0).sort((a, b) => b.p - a.p).slice(0, top || 10);
   const body = rows.length ? rows.map((r, i) => {
     const e = r.price != null ? r.p - imp(r.price) : null;
-    return `<li><i>${i + 1}</i><div class="nm"><b>${esc(r.n)}</b><span>${esc(r.t)}</span></div><div class="pr"><b>${pct(r.p)}</b><span>${r.price != null ? `${am(r.price)} ${esc(BK[r.bk] || r.bk)}${e >= 0.0005 ? ` <em>+${(e * 100).toFixed(1)}%</em>` : ""}` : `fair ${odds(r.p)}`}</span></div></li>`;
+    return `<li><i>${i + 1}</i><div class="nm"><b>${esc(r.n)}</b><span>${esc(r.t)}</span></div><div class="pr"><b>${pct(r.p)}</b><span>${r.price != null ? `${am(r.price)} ${esc(BK[r.bk] || r.bk)}${e >= 0.0005 ? ` <em>beats market</em>` : ""}` : `fair ${odds(r.p)}`}</span></div></li>`;
   }).join("") : `<li class="none">Nobody on the slate right now. Check back when the next games are posted.</li>`;
   return `<section id="${id}"><h2>${name} ${EC}</h2><p class="what">${what}</p><ol>${body}</ol>${note ? `<p class="fine">${note}</p>` : ""}</section>`;
 }
@@ -106,12 +106,12 @@ async function page() {
 <div class="ecu"></div><header><h1 class="el"><span class="fl">${EC}</span> EL PATRON <span class="fl">${EC}</span></h1><img class="face" src="${FACE}" alt="El Patron"><p class="tr">HAT TRICK <span>TRACKER</span></p><p>Today's best shots at three of a kind, for one man and his habit. ${EC}</p><p class="off">The one and only, official El Patron Hattie Tracker.</p></header>
 <nav><a href="#soccer"><span class="nf">${EC} </span>Soccer</a><a href="#hockey"><span class="nf">${EC} </span>Hockey</a><a href="#football"><span class="nf">${EC} </span>NFL</a><a href="#triple"><span class="nf">${EC} </span>NBA Triple-doubles</a></nav>
 <div class="grid">
-${section("soccer", "Soccer hat tricks", "Three goals from a starter in today's matches.", soccer(soc), "No book price here yet, so we show the fair odds for our chance.")}
-${section("hockey", "Hockey hat tricks", "Three goals tonight. Our chance, then the best price we found.", hockey(nhl))}
-${section("football", "Touchdown hat tricks", "Three touchdowns this week.", football(nfl), "Fair odds for our chance.")}
-${section("triple", "NBA triple-doubles", "10+ points, rebounds and assists tonight.", triple(nba), "Fair odds for our chance. Top three only: triple-doubles are rare.", 3)}
+${section("soccer", "Soccer hat tricks", "Three goals from a starter in today's matches.", soccer(soc), "Built from the books' anytime-scorer prices. No 3-goal price yet, so we show fair odds.")}
+${section("hockey", "Hockey hat tricks", "Three goals tonight. The books' fair chance, then the best price out there.", hockey(nhl))}
+${section("football", "Touchdown hat tricks", "Three touchdowns this week.", football(nfl), "Built from the books' anytime-touchdown prices. Fair odds shown.")}
+${section("triple", "NBA triple-doubles", "10+ points, rebounds and assists tonight.", triple(nba), "Built from the books' 10+ points, rebounds and assists prices. Top three only: triple-doubles are rare.", 3)}
 </div>
-<footer>${EC} ${EC} ${EC}<br>Our numbers come from the Total HQ boards. For fun, not betting advice.<br>21+ only. Bet with what you can afford to lose. Gambling problem? Call 1-800-GAMBLER.</footer>
+<footer>${EC} ${EC} ${EC}<br>Chances come from the books\' prices on the Total HQ boards. For fun, not betting advice.<br>21+ only. Bet with what you can afford to lose. Gambling problem? Call 1-800-GAMBLER.</footer>
 </main></body></html>`;
 }
 

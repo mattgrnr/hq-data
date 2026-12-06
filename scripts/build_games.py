@@ -707,7 +707,10 @@ def attach_props(sport, bd):
         best = best_of(ln["yes"]) if ln["yes"] else None
         if not best:
             continue
-        both = set(ln["yes"]) & set(ln["no"])
+        # a book's two sides only count when they look like a real market: together they carry a normal margin.
+        # A yes and a no that add up to far under 100% (bet365 once posted +500 / +600 on Corey Perry) are stale or
+        # placeholder prices and would turn a long shot into a 54% "book chance".
+        both = {b for b in set(ln["yes"]) & set(ln["no"]) if 1.0 <= implied(ln["yes"][b]) + implied(ln["no"][b]) <= 1.35}
         if both:       # the book's margin netted out where a book posts both sides
             fair = statistics.median(implied(ln["yes"][b]) / (implied(ln["yes"][b]) + implied(ln["no"][b])) for b in both)
         else:
