@@ -3377,7 +3377,11 @@ async function hqaMail(env, to, subject, o, from, replyTo) {
 }
 // every email goes out through Cloudflare's own sending (the EMAIL binding); Resend only catches one Cloudflare refuses
 function hqaMailOn(env) { return !!(env.EMAIL || env.RESEND_API_KEY); }
-function hqaAddr(s) { const m = /^\s*(.*?)\s*<([^>]+)>\s*$/.exec(s || ""); return m ? { name: m[1], email: m[2] } : s; }
+// Cloudflare sends from mail.total-hq.com, so iCloud keeps total-hq.com itself; replies still go to the plain addresses
+function hqaAddr(s) {
+  const m = /^\s*(.*?)\s*<([^>]+)>\s*$/.exec(s || ""), cf = e => e.replace(/@total-hq\.com$/i, "@mail.total-hq.com");
+  return m ? { name: m[1], email: cf(m[2]) } : cf(s);
+}
 async function hqaSend(env, m) {
   if (env.EMAIL) {
     const msg = { from: hqaAddr(m.from), to: m.to, subject: m.subject, ...(m.text ? { text: m.text } : {}), ...(m.html ? { html: m.html } : {}),
@@ -3392,6 +3396,24 @@ async function hqaSend(env, m) {
     method: "POST", headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" }, body: JSON.stringify(m),
   }).catch(() => null);
   return !!(r && r.ok);
+}
+// a one-off check of Cloudflare sending, asked for by setting mail_test in settings; goes to the admin only, never through Resend
+async function hqaMailTest(env) {
+  if (!env.ACCOUNTS || !env.EMAIL) return;
+  const db = env.ACCOUNTS;
+  await db.prepare("CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT)").run();
+  const del = await db.prepare("DELETE FROM settings WHERE k = 'mail_test'").run();
+  if (!del.meta || !del.meta.changes) return;
+  const me = await db.prepare("SELECT email FROM users WHERE admin = 1 ORDER BY created_at LIMIT 1").first();
+  let out = "no admin";
+  if (me) {
+    try {
+      const r = await env.EMAIL.send({ from: hqaAddr("Total HQ <noreply@total-hq.com>"), to: me.email, replyTo: "support@total-hq.com",
+        subject: "Total HQ email test", text: "This came through Cloudflare's own sending, from mail.total-hq.com. No Resend involved.\n\nIf it's in your inbox (not junk), every Total HQ email is on Cloudflare now." });
+      out = "sent " + (r && r.messageId || "");
+    } catch (e) { out = "failed " + (e.code || "") + " " + (e.message || e); }
+  }
+  await db.prepare("INSERT OR REPLACE INTO settings (k, v) VALUES ('mail_test_result', ?)").bind(new Date().toISOString() + " " + out).run();
 }
 // confirming an email: until then, whoever later proves that inbox (Google, Apple, an email code) wins the account
 async function hqaConfirmReady(db) {
@@ -4856,7 +4878,7 @@ async function hqgGradeOpen(env) {
 }
 function hqgCron(app) {
   const run = app.scheduled;
-  return { ...app, async scheduled(ev, env, ctx) { if (run) await run.call(app, ev, env, ctx); ctx.waitUntil(hqgGradeOpen(env).catch(() => {})); ctx.waitUntil(hqpSetupCron(env).catch(() => {})); ctx.waitUntil(hqnQueued(env).catch(() => {})); ctx.waitUntil(hqaWelcomeCron(env).catch(() => {})); ctx.waitUntil(hqdCron(env).catch(() => {})); ctx.waitUntil(hqsCron(env).catch(() => {})); ctx.waitUntil(hqaIpCron(env).catch(() => {})); ctx.waitUntil(hqaConfirmCron(env).catch(() => {})); } };
+  return { ...app, async scheduled(ev, env, ctx) { if (run) await run.call(app, ev, env, ctx); ctx.waitUntil(hqgGradeOpen(env).catch(() => {})); ctx.waitUntil(hqpSetupCron(env).catch(() => {})); ctx.waitUntil(hqnQueued(env).catch(() => {})); ctx.waitUntil(hqaWelcomeCron(env).catch(() => {})); ctx.waitUntil(hqdCron(env).catch(() => {})); ctx.waitUntil(hqsCron(env).catch(() => {})); ctx.waitUntil(hqaIpCron(env).catch(() => {})); ctx.waitUntil(hqaConfirmCron(env).catch(() => {})); ctx.waitUntil(hqaMailTest(env).catch(() => {})); } };
 }
 
 // an account being deleted: out of every group, and the groups it owns go with it
