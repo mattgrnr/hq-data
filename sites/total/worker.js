@@ -887,6 +887,7 @@ h1 .badge{background:none;color:var(--hq);font-size:1em;font-weight:800;
 #parlay > .pl{pointer-events:auto;max-width:640px;margin:0 auto;max-height:78vh;overflow-y:auto;overscroll-behavior:contain;background:#0f1a14;border:1px solid rgba(74,222,128,.5);box-shadow:0 10px 30px rgba(0,0,0,.55)}
 #parlay > .pl.lost{background:#1a0f0f;border-color:rgba(248,113,113,.5)}
 #parlay:not(.open) > .pl{padding:11px 14px}
+body:has(#parlay:not(:empty)){padding-bottom:calc(96px + env(safe-area-inset-bottom))}   /* room under the last row so the slip never covers it */
 #parlay:not(.open) > .pl > :not(.pl-top){display:none}
 #parlay:not(.open) .pl-top .t{font-size:19px}
 #parlay:not(.open) .pl-top .px{font-size:24px}
