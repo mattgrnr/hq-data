@@ -86,6 +86,12 @@ const HQ_APP = {
     if (path === "/best") return best();
     if (path === "/guide") return new Response(GUIDE.replace("<meta charset=\"utf-8\">", () => "<meta charset=\"utf-8\">" + HQA_THEME_JS(null)).replace("</body>", () => HQA_I18N() + "</body>"), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300" } });
     if (path === "/track") return track(request);
+    if (path === "/results") return new Response(RESULTS.replace("<meta charset=\"utf-8\">", () => "<meta charset=\"utf-8\">" + HQA_THEME_JS(null)).replace("</body>", () => HQA_I18N() + "</body>"), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300" } });
+    if (path === "/results/data") {
+      const res = await fetch(RESULTS_URL + "?v=" + Math.floor(Date.now() / 300000), { cf: { cacheTtl: 300, cacheEverything: true } });
+      if (!res.ok) return new Response(JSON.stringify({ error: "results upstream " + res.status }), { status: 502, headers: { "Content-Type": "application/json" } });
+      return new Response(res.body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=300" } });
+    }
     const sm = /^\/p\/([A-Za-z0-9]{7})$/.exec(path);
     if (sm) return showSlip(sm[1], env, url);
 
@@ -108,6 +114,212 @@ const HQ_APP = {
 const RAW = "https://raw.githubusercontent.com/mattgrnr/hq-data/main/";
 
 // /guide: everything a visitor can do across the HQ sites, on one page
+// the results dashboard: every best bet graded after the game (results/summary.json)
+const RESULTS_URL = "https://raw.githubusercontent.com/mattgrnr/hq-data/refs/heads/preview/results/results/summary.json";
+const RESULTS = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How we did · Total HQ</title>
+<meta name="description" content="Every HQ best bet, graded after the game: hits and misses, sport by sport and night by night.">
+<meta name="theme-color" content="#08090C">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=hq2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--void:#08090C;--hq:#FF4D3D;--paper:#EDEAE3;--mute:#8A909A;--dim:#454B55;--rule:rgba(255,255,255,.075);--lift:rgba(255,255,255,.035);--open:#4ADE80;--gold:#F5C451;--miss:rgba(138,144,154,.35);--info:rgba(107,168,255,.09);--infoline:rgba(107,168,255,.35);--warn:rgba(245,196,81,.08);--warnline:rgba(245,196,81,.3)}
+html[data-hqt=light]{--gold:#B7791F;--miss:rgba(78,89,104,.28);--info:rgba(30,90,200,.07);--infoline:rgba(30,90,200,.3);--warn:rgba(183,121,31,.08);--warnline:rgba(183,121,31,.35)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--void)}
+body{background:radial-gradient(1300px 680px at 50% -18%,rgba(237,234,227,.075),transparent 64%),var(--void);background-attachment:fixed;color:var(--paper);font-family:'Space Grotesk',system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px 44px}
+a{color:inherit}
+button{font:inherit;color:inherit}
+header{padding:28px 0 0}
+.back{display:inline-flex;align-items:center;min-height:32px;font-size:13px;color:var(--mute);text-decoration:none}
+.back:hover{color:var(--paper)}
+.rule{height:1px;background:var(--rule);margin:10px 0 18px}
+h1{font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:clamp(46px,13vw,68px);line-height:.9}
+h1 span{color:var(--hq)}
+.lede{margin-top:10px;color:var(--mute);font-size:15px;line-height:1.55;max-width:48ch}
+h2{font-size:17px;font-weight:700;margin-bottom:10px}
+.sec{margin-top:26px}
+.sub{color:var(--mute);font-size:13px;line-height:1.5;margin:-4px 0 10px}
+.note{font-size:13px;line-height:1.5;padding:10px 12px;border-radius:12px;margin-top:14px}
+.note.info{background:var(--info);border:1px solid var(--infoline)}
+.note.warn{background:var(--warn);border:1px solid var(--warnline);margin-top:12px}
+.card{background:var(--lift);border:1px solid var(--rule);border-radius:16px;padding:14px}
+.pills{display:flex;gap:6px;margin:12px 0}
+.pill{flex:1;min-height:40px;border-radius:11px;border:1px solid var(--rule);background:var(--lift);color:var(--mute);font-size:13px;font-weight:600;cursor:pointer}
+.pill.on{color:var(--paper);border-color:var(--hq);background:rgba(255,77,61,.12)}
+.pill:focus-visible,.row:focus-visible,.seg button:focus-visible{outline:2px solid var(--hq);outline-offset:2px}
+.big{font-size:20px;font-weight:700;line-height:1.25}
+.cal svg{display:block;width:100%;height:auto;margin-top:4px}
+.cal .ax{fill:var(--mute);font-size:10px;font-family:inherit}
+.cal .grid{stroke:var(--rule)}
+.cal .diag{stroke:var(--mute);stroke-dasharray:4 4}
+.cal circle{fill:var(--gold);stroke:var(--void);stroke-width:2}
+.small{color:var(--mute);font-size:12px;line-height:1.5;margin-top:8px}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{display:grid;grid-template-columns:1fr auto 16px;gap:14px;align-items:center;min-height:62px;padding:10px 14px;border-radius:14px;background:var(--lift);border:1px solid var(--rule);text-decoration:none}
+.row:hover{border-color:rgba(255,255,255,.2)}
+.sp{font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:20px;letter-spacing:.04em}
+.meta{color:var(--mute);font-size:12.5px}
+.rate{font-size:22px;font-weight:700}
+.num{font-variant-numeric:tabular-nums}
+.up{color:var(--open)}.down{color:var(--hq)}
+.chev{color:var(--mute)}
+.toggle{display:flex;align-items:center;gap:10px;min-height:44px;font-size:13.5px;color:var(--mute);cursor:pointer;margin-top:4px}
+.toggle input{width:18px;height:18px;accent-color:var(--hq)}
+.calls .it,.legs .it{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;min-height:54px;padding:7px 0;border-bottom:1px solid var(--rule)}
+.calls .it:last-child,.legs .it:last-child{border-bottom:0}
+.who{font-size:14.5px;font-weight:600}
+.r{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.px{font-weight:700;font-size:15px}
+.chg .it{display:grid;grid-template-columns:54px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.chg .it:last-child{border-bottom:0}
+.chg b{display:block;font-size:14.5px;margin-bottom:2px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.kpi .k{font-size:12px;color:var(--mute)}.kpi .v{font-size:24px;font-weight:700;margin-top:2px}
+.seg{display:flex;gap:2px;padding:3px;border-radius:11px;background:var(--lift);border:1px solid var(--rule);margin-top:16px}
+.seg button{flex:1;min-height:38px;border:0;border-radius:8px;background:none;color:var(--mute);font-size:13px;font-weight:600;cursor:pointer}
+.seg button.on{background:rgba(255,255,255,.1);color:var(--paper)}
+html[data-hqt=light] .seg button.on{background:#fff}
+.night{display:grid;grid-template-columns:62px 1fr 64px 16px;gap:10px;align-items:center;min-height:46px;border-bottom:1px solid var(--rule);text-decoration:none}
+.night:last-child{border-bottom:0}
+.bar{display:flex;gap:2px;height:12px}
+.bar i{display:block;height:100%;border-radius:3px}
+.bar .h{background:var(--open)}.bar .m{background:var(--miss)}
+.key{display:flex;gap:14px;font-size:12px;color:var(--mute);margin-top:10px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:500;font-size:12px;color:var(--mute);text-align:left;padding:0 0 6px}
+td{padding:9px 0;border-top:1px solid var(--rule)}
+th.n,td.n{text-align:right}
+.tag{display:inline-block;font-size:11px;color:var(--mute);border:1px solid var(--rule);border-radius:5px;padding:0 5px;margin-left:6px;vertical-align:1px}
+.res{display:inline-block;width:44px;text-align:center;font-size:12px;font-weight:700;padding:3px 0;border-radius:6px}
+.res.hit{background:var(--open);color:#06240f}
+.res.miss{color:var(--mute);border:1px solid var(--miss)}
+.empty{color:var(--mute);font-size:14px;line-height:1.5;padding:6px 0}
+footer{color:var(--dim);font-size:12px;line-height:1.6;margin-top:30px;padding-top:16px;border-top:1px solid var(--rule)}
+footer p{margin:0 0 8px}
+footer a{color:var(--mute)}
+#v{min-height:60vh}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div id="v"><p class="empty" style="padding-top:40px">Loading results…</p></div>
+<footer>
+<p>We don't tell you what to bet. Results are a record of past picks, not a promise about future ones.</p>
+<p>21+ only. Bet with what you can afford to lose. Gambling problem? Call <a href="tel:18004264537">1-800-GAMBLER</a>.</p>
+</footer>
+</div>
+<script>
+(function(){
+var D=null, V=document.getElementById("v"), ST={cal:"nhl",tab:"best",f:"all"};
+var ORDER=["nhl","nba","nfl","soccer"];
+var BOOKS={NOV:"Novig",HR:"Hard Rock",BR:"BetRivers",FD:"FanDuel",POLY:"Polymarket",B365:"bet365",MGM:"BetMGM",KAL:"Kalshi",FAN:"Fanatics",DK:"DraftKings",PX:"ProphetX",CZR:"Caesars",ESPN:"theScore Bet"};
+function units(){try{return localStorage.getItem("hq_res_u")==="1";}catch(e){return false;}}
+function setUnits(on){try{localStorage.setItem("hq_res_u",on?"1":"0");}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;","'":"&#39;"}[c];});}
+function won(p){return p>0?p/100:100/Math.abs(p);}
+function pr(p){return (p>0?"+":"−")+Math.abs(p);}
+function fu(u){return (u>0?"+":u<0?"−":"")+Math.abs(u).toFixed(1)+"u";}
+function pct(h,n){return n?Math.round(100*h/n)+"%":"–";}
+function day(d,long){var t=new Date(d+"T12:00:00");return long?t.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"}):t.toLocaleDateString("en-US",{weekday:"short"})+" "+t.getDate();}
+function legs(sp){var o=[],d=D.sports[sp].days;Object.keys(d).sort().forEach(function(k){d[k].forEach(function(l){o.push(l);});});return o;}
+function tally(ls){var t={n:0,h:0,u:0};ls.forEach(function(l){t.n++;if(l.hit){t.h++;t.u+=won(l.price);}else t.u-=1;});return t;}
+function paused(sp,m){return (D.paused[sp]||[]).indexOf(m)>=0;}
+function head(title,lede,back){return '<header>'+(back?'<a class="back" href="'+back[0]+'">‹ '+esc(back[1])+'</a>':'<a class="back" href="/">‹ Total HQ</a>')+'<div class="rule"></div>'+title+(lede?'<p class="lede">'+lede+'</p>':'')+'</header>'+(D.preview?'<div class="note info">Preview: '+esc(D.period)+' best bets stand in until the new record (from '+esc(day(D.since,true))+') builds up.</div>':'');}
+
+function calHTML(sp){
+  var c=D.calib[sp]; if(!c) return '<p class="empty">NBA lines are over/unders on a number, so they aren’t shown on this chart.</p>';
+  var rows=c.rows, top=rows[0], tot=0;
+  rows.forEach(function(r){tot+=r[0];if(r[0]>top[0])top=r;});
+  var dots=rows.map(function(r){var x=34+r[1]*2.86,y=210-r[2]*2,rad=Math.max(4,Math.min(13,Math.sqrt(r[0])/5));
+    return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+rad.toFixed(1)+'"><title>We said '+r[1].toFixed(0)+'%, it happened '+r[2].toFixed(0)+'% ('+r[0].toLocaleString()+' lines)</title></circle>';}).join("");
+  return '<p class="big">When we say '+Math.round(top[1])+'%, it happens '+Math.round(top[2])+'% of the time</p>'+
+   '<p class="small">'+esc(D.sports[sp].name)+' '+esc(c.market)+', '+tot.toLocaleString()+' player lines this season. That’s the range we give most often.</p>'+
+   '<svg viewBox="0 0 330 240" role="img" aria-label="Chance we gave against how often it happened"><line class="grid" x1="34" y1="210" x2="320" y2="210"/><line class="grid" x1="34" y1="10" x2="34" y2="210"/><line class="diag" x1="34" y1="210" x2="320" y2="10"/>'+
+   '<text class="ax" x="28" y="214" text-anchor="end">0%</text><text class="ax" x="28" y="114" text-anchor="end">50%</text><text class="ax" x="28" y="16" text-anchor="end">100%</text><text class="ax" x="177" y="234" text-anchor="middle">Chance we gave</text>'+dots+'</svg>'+
+   '<p class="small">Each dot is a group of picks. On the dashed line means it happened exactly as often as we said. Bigger dot, more picks.</p>';
+}
+
+function home(){
+  var u=units(), calSp=["nhl","nfl","soccer"];
+  var h=head('<h1>How we <span>did</span></h1>','Every best bet is graded after the game, hits and misses alike.');
+  h+='<div class="sec card cal"><div id="cal">'+calHTML(ST.cal)+'</div><div class="pills" role="group" aria-label="Sport">'+calSp.map(function(s){return '<button class="pill'+(s===ST.cal?' on':'')+'" data-cal="'+s+'" aria-pressed="'+(s===ST.cal)+'">'+esc(D.sports[s].name)+'</button>';}).join("")+'</div></div>';
+  h+='<div class="sec"><h2>Best bets</h2><div class="list">'+ORDER.map(function(sp){var t=tally(legs(sp));
+    return '<a class="row" href="#/'+sp+'"><div><div class="sp">'+esc(D.sports[sp].name)+'</div><div class="meta num">'+t.h+' of '+t.n+' hit'+(u?' · <span class="'+(t.u>=0?'up':'down')+'">'+fu(t.u)+'</span>':'')+'</div></div><div class="rate num">'+pct(t.h,t.n)+'</div><span class="chev" aria-hidden="true">›</span></a>';}).join("")+'</div>';
+  h+='<label class="toggle"><input type="checkbox" id="ut"'+(u?' checked':'')+'> Show 1-unit results</label>';
+  if(u) h+='<p class="small" style="margin-top:0">1-unit result: up or down if every best bet were one unit at the price we listed. A record, not a recommendation.</p>';
+  h+='</div>';
+  var big=[]; ORDER.forEach(function(sp){var d=D.sports[sp].days;Object.keys(d).forEach(function(k){d[k].forEach(function(l){if(l.hit&&l.price>=300)big.push({sp:sp,d:k,l:l});});});});
+  big.sort(function(a,b){return b.l.price-a.l.price;});
+  if(big.length){h+='<div class="sec"><h2>Biggest calls</h2><p class="sub">Our longest-priced best bets that hit.</p><div class="card calls" style="padding:4px 14px">'+big.slice(0,5).map(function(x){
+    return '<div class="it"><div><div class="who">'+esc(x.l.who)+'</div><div class="meta">'+esc(D.sports[x.sp].name)+' · '+esc(x.l.mk)+' · '+esc(day(x.d,true))+'</div></div><div class="r"><span class="px num up">'+pr(x.l.price)+'</span><span class="meta">'+esc(BOOKS[x.l.book]||x.l.book)+'</span></div></div>';}).join("")+'</div>'+
+    '<p class="small">Prediction-market prices this long often have little money behind them, so we count them as hits, not as what you could have won.</p></div>';}
+  if(D.changes&&D.changes.length){h+='<div class="sec"><h2>What we changed</h2><div class="card chg" style="padding:4px 14px">'+D.changes.map(function(c){return '<div class="it"><span class="meta">'+esc(day(c.date,true).replace(/^\\w+, /,""))+'</span><div><b>'+esc(c.title)+'</b><span class="meta">'+esc(c.why)+'</span></div></div>';}).join("")+'</div></div>';}
+  V.innerHTML=h;
+  V.querySelectorAll("[data-cal]").forEach(function(b){b.onclick=function(){ST.cal=b.dataset.cal;home();};});
+  document.getElementById("ut").onchange=function(e){setUnits(e.target.checked);home();};
+}
+
+function sport(sp){
+  var S=D.sports[sp], ls=legs(sp), t=tally(ls), u=units();
+  var h=head('<h1>'+esc(S.name)+'</h1>','Best bets from '+esc(S.site)+', graded after every game.',["#/","All sports"]);
+  h+='<div class="pills" role="group" aria-label="Sport">'+ORDER.map(function(s){return '<a class="pill'+(s===sp?' on':'')+'" style="display:grid;place-items:center;text-decoration:none" href="#/'+s+'">'+esc(D.sports[s].name)+'</a>';}).join("")+'</div>';
+  h+='<div class="kpis"><div class="card kpi"><div class="k">Best bets hit</div><div class="v num">'+t.h+' of '+t.n+'</div></div><div class="card kpi"><div class="k">'+(u?'1-unit result':'Hit rate')+'</div><div class="v num'+(u?(t.u>=0?' up':' down'):'')+'">'+(u?fu(t.u):pct(t.h,t.n))+'</div></div></div>';
+  h+='<div class="seg" role="tablist"><button role="tab" data-tab="best" aria-selected="'+(ST.tab==="best")+'" class="'+(ST.tab==="best"?"on":"")+'">Best bets</button><button role="tab" data-tab="cal" aria-selected="'+(ST.tab==="cal")+'" class="'+(ST.tab==="cal"?"on":"")+'">Our chances</button></div>';
+  if(ST.tab==="cal"){ h+='<div class="sec card cal">'+calHTML(sp)+'</div>'; }
+  else{
+    var days=Object.keys(S.days).sort().reverse(), mx=1;
+    days.forEach(function(d){mx=Math.max(mx,S.days[d].length);});
+    h+='<div class="sec card"><h2>Night by night</h2>'+days.map(function(d){var x=tally(S.days[d]);
+      return '<a class="night" href="#/'+sp+'/'+d+'"><span class="meta" style="color:var(--paper)">'+esc(day(d))+'</span><span class="bar" aria-hidden="true"><i class="h" style="width:'+(100*x.h/mx)+'%"></i><i class="m" style="width:'+(100*(x.n-x.h)/mx)+'%"></i></span><span class="meta num" style="text-align:right">'+(u?'<span class="'+(x.u>=0?'up':'down')+'">'+fu(x.u)+'</span>':x.h+' of '+x.n)+'</span><span class="chev" aria-hidden="true">›</span></a>';}).join("")+
+      '<div class="key"><span><i style="background:var(--open)"></i>Hit</span><span><i style="background:var(--miss)"></i>Missed</span><span style="margin-left:auto">Tap a night for every pick</span></div></div>';
+    var M={}; ls.forEach(function(l){var m=M[l.m]=M[l.m]||[];m.push(l);});
+    var ms=Object.keys(M).map(function(k){return [k,tally(M[k])];}).sort(function(a,b){var pa=paused(sp,a[0]),pb=paused(sp,b[0]);return pa!==pb?(pa?1:-1):b[1].n-a[1].n;});
+    h+='<div class="sec card"><h2>By market</h2><table><thead><tr><th>Market</th><th class="n">Hit</th><th class="n">'+(u?'Result':'Rate')+'</th></tr></thead><tbody>'+ms.map(function(m){
+      return '<tr><td>'+esc(m[0])+(paused(sp,m[0])?'<span class="tag">paused</span>':'')+'</td><td class="n num">'+m[1].h+' of '+m[1].n+'</td><td class="n num'+(u?(m[1].u>=0?' up':' down'):'')+'">'+(u?fu(m[1].u):pct(m[1].h,m[1].n))+'</td></tr>';}).join("")+'</tbody></table></div>';
+    if(S.note) h+='<div class="note warn">'+esc(S.note)+'</div>';
+  }
+  h+='<p class="small" style="margin-top:16px"><a href="'+esc(S.board)+'">Open today’s '+esc(S.site)+' board ›</a></p>';
+  V.innerHTML=h;
+  V.querySelectorAll("[data-tab]").forEach(function(b){b.onclick=function(){ST.tab=b.dataset.tab;sport(sp);};});
+}
+
+function night(sp,d){
+  var S=D.sports[sp], all=S.days[d]||[], t=tally(all), u=units();
+  var ls=all.filter(function(l){return ST.f==="all"||(ST.f==="hit"?l.hit:!l.hit);});
+  var h=head('<h1>'+esc(day(d,true))+'</h1>',esc(S.name)+' best bets: '+t.h+' of '+t.n+' hit'+(u?' · <span class="'+(t.u>=0?'up':'down')+'">'+fu(t.u)+'</span>':'')+'.',["#/"+sp,S.name+" results"]);
+  h+='<div class="pills" role="group" aria-label="Show">'+[["all","All "+t.n],["hit","Hits "+t.h],["miss","Misses "+(t.n-t.h)]].map(function(f){return '<button class="pill'+(ST.f===f[0]?' on':'')+'" data-f="'+f[0]+'" aria-pressed="'+(ST.f===f[0])+'">'+f[1]+'</button>';}).join("")+'</div>';
+  h+='<div class="card legs" style="padding:4px 14px">'+(ls.length?ls.map(function(l){
+    return '<div class="it"><div><div class="who">'+esc(l.who)+'</div><div class="meta num">'+esc(l.mk)+' · '+pr(l.price)+' '+esc(BOOKS[l.book]||l.book)+(paused(sp,l.m)?' <span class="tag">paused</span>':'')+'</div></div><span class="res '+(l.hit?'hit':'miss')+'">'+(l.hit?'Hit':'Miss')+'</span></div>';}).join(""):'<p class="empty">Nothing here.</p>')+'</div>';
+  h+='<p class="small">Price and book are what the board showed when the pick was listed.</p>';
+  V.innerHTML=h;
+  V.querySelectorAll("[data-f]").forEach(function(b){b.onclick=function(){ST.f=b.dataset.f;night(sp,d);};});
+}
+
+function route(){
+  if(!D) return;
+  var p=location.hash.replace(/^#\\/?/,"").split("/");
+  if(p[0]&&D.sports[p[0]]){ if(p[1]&&/^\\d{4}-\\d{2}-\\d{2}$/.test(p[1])) night(p[0],p[1]); else { ST.f="all"; sport(p[0]); } }
+  else { ST.tab="best"; home(); }
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+fetch("/results/data").then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){D=j;route();})
+  .catch(function(){V.innerHTML='<header><a class="back" href="/">‹ Total HQ</a><div class="rule"></div><h1>How we <span>did</span></h1></header><p class="empty" style="margin-top:20px">Results didn’t load. Pull down to try again.</p>';});
+})();
+</script>
+</body>
+</html>
+`;
+
 const GUIDE = `<!doctype html>
 <html lang="en">
 <head>
