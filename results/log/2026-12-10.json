@@ -1,0 +1,1430 @@
+{
+ "date": "2026-12-10",
+ "note": "Picks for this slate were set before the Dec 10 rule changes went in (9:22-9:37 PM CT).",
+ "sports": {
+  "nba": {
+   "bets": [
+    {
+     "who": "K. George",
+     "mk": "Over 19.5 points",
+     "m": "Points",
+     "price": 111,
+     "book": "PX",
+     "hit": false
+    },
+    {
+     "who": "A. Nembhard",
+     "mk": "Over 5.5 assists",
+     "m": "Assists",
+     "price": -130,
+     "book": "NOV",
+     "hit": false
+    },
+    {
+     "who": "M. Thybulle",
+     "mk": "Over 1.5 threes",
+     "m": "Threes",
+     "price": 150,
+     "book": "B365",
+     "hit": false
+    },
+    {
+     "who": "B. Burries",
+     "mk": "Over 9.5 points",
+     "m": "Points",
+     "price": -104,
+     "book": "KAL",
+     "hit": true
+    },
+    {
+     "who": "T. da Silva",
+     "mk": "Over 11.5 points",
+     "m": "Points",
+     "price": -105,
+     "book": "MGM",
+     "hit": false
+    },
+    {
+     "who": "M. Smart",
+     "mk": "Over 0.5 threes",
+     "m": "Threes",
+     "price": -133,
+     "book": "POLY",
+     "hit": false
+    },
+    {
+     "who": "D. Mitchell",
+     "mk": "Over 14.5 points",
+     "m": "Points",
+     "price": 113,
+     "book": "KAL",
+     "hit": true
+    },
+    {
+     "who": "D. Robinson",
+     "mk": "Over 17.5 pts+reb+ast",
+     "m": "Pts+Reb+Ast",
+     "price": -108,
+     "book": "BR",
+     "hit": true
+    },
+    {
+     "who": "D. Queen",
+     "mk": "Over 17.5 pts+reb+ast",
+     "m": "Pts+Reb+Ast",
+     "price": -102,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "A. Black",
+     "mk": "Over 4.5 rebounds",
+     "m": "Rebounds",
+     "price": 145,
+     "book": "B365",
+     "hit": false
+    },
+    {
+     "who": "Alex Sarr",
+     "mk": "Over 7.5 points",
+     "m": "Points",
+     "price": -130,
+     "book": "HR",
+     "hit": false
+    },
+    {
+     "who": "O. Ighodaro",
+     "mk": "Over 7.5 pts+ast",
+     "m": "Pts+Ast",
+     "price": -110,
+     "book": "DK",
+     "hit": false
+    },
+    {
+     "who": "Saddiq Bey",
+     "mk": "Over 14.5 pts+ast",
+     "m": "Pts+Ast",
+     "price": -110,
+     "book": "B365",
+     "hit": false
+    },
+    {
+     "who": "Z. Williams",
+     "mk": "Over 9.5 points",
+     "m": "Points",
+     "price": 108,
+     "book": "KAL",
+     "hit": false
+    },
+    {
+     "who": "N. Powell",
+     "mk": "Over 18.5 pts+ast",
+     "m": "Pts+Ast",
+     "price": 105,
+     "book": "FAN",
+     "hit": false
+    },
+    {
+     "who": "A. Thompson",
+     "mk": "Over 7.5 rebounds",
+     "m": "Rebounds",
+     "price": -127,
+     "book": "KAL",
+     "hit": true
+    },
+    {
+     "who": "D. Jones Jr.",
+     "mk": "Over 8.5 points",
+     "m": "Points",
+     "price": -110,
+     "book": "FAN",
+     "hit": true
+    },
+    {
+     "who": "P. Watson",
+     "mk": "Over 1.5 blocks",
+     "m": "Blocks",
+     "price": 255,
+     "book": "B365",
+     "hit": false
+    },
+    {
+     "who": "Obi Toppin",
+     "mk": "Over 9.5 points",
+     "m": "Points",
+     "price": -104,
+     "book": "KAL",
+     "hit": false
+    },
+    {
+     "who": "Egor Demin",
+     "mk": "Over 8.5 points",
+     "m": "Points",
+     "price": -111,
+     "book": "NOV",
+     "hit": false
+    },
+    {
+     "who": "M. Diabate",
+     "mk": "Over 7.5 points",
+     "m": "Points",
+     "price": -122,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "K. Williams",
+     "mk": "Over 1.5 threes",
+     "m": "Threes",
+     "price": 178,
+     "book": "POLY",
+     "hit": true
+    },
+    {
+     "who": "C. Johnson",
+     "mk": "Over 2.5 assists",
+     "m": "Assists",
+     "price": 175,
+     "book": "B365",
+     "hit": false
+    },
+    {
+     "who": "D. Murray",
+     "mk": "Over 10.5 points",
+     "m": "Points",
+     "price": -106,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "C. Flagg",
+     "mk": "Over 1.5 steals",
+     "m": "Steals",
+     "price": 115,
+     "book": "FAN",
+     "hit": true
+    },
+    {
+     "who": "J. LaRavia",
+     "mk": "Over 0.5 threes",
+     "m": "Threes",
+     "price": -144,
+     "book": "POLY",
+     "hit": false
+    },
+    {
+     "who": "J. Tyson",
+     "mk": "Over 9.5 pts+ast",
+     "m": "Pts+Ast",
+     "price": 110,
+     "book": "B365",
+     "hit": true
+    },
+    {
+     "who": "T. Haliburton",
+     "mk": "Over 15.5 points",
+     "m": "Points",
+     "price": -113,
+     "book": "NOV",
+     "hit": false
+    },
+    {
+     "who": "M. Thybulle",
+     "mk": "Over 2.5 steals",
+     "m": "Steals",
+     "price": 250,
+     "book": "CZR",
+     "hit": true
+    },
+    {
+     "who": "Alex Sarr",
+     "mk": "Over 8.5 points",
+     "m": "Points",
+     "price": 110,
+     "book": "FAN",
+     "hit": false
+    },
+    {
+     "who": "D. Queen",
+     "mk": "Over 11.5 pts+ast",
+     "m": "Pts+Ast",
+     "price": 100,
+     "book": "FD",
+     "hit": true
+    },
+    {
+     "who": "D. Jones Jr.",
+     "mk": "Over 12.5 pts+reb",
+     "m": "Pts+Reb",
+     "price": -105,
+     "book": "MGM",
+     "hit": true
+    },
+    {
+     "who": "Y. Lendeborg",
+     "mk": "Over 18.5 points",
+     "m": "Points",
+     "price": 108,
+     "book": "PX",
+     "hit": true
+    },
+    {
+     "who": "J. Green",
+     "mk": "Over 2.5 assists",
+     "m": "Assists",
+     "price": 133,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "J. Suggs",
+     "mk": "Over 4.5 rebounds",
+     "m": "Rebounds",
+     "price": 140,
+     "book": "B365",
+     "hit": true
+    },
+    {
+     "who": "C. Johnson",
+     "mk": "Over 5.5 reb+ast",
+     "m": "Reb+Ast",
+     "price": 115,
+     "book": "B365",
+     "hit": false
+    },
+    {
+     "who": "A. Black",
+     "mk": "Over 21.5 pts+reb+ast",
+     "m": "Pts+Reb+Ast",
+     "price": 105,
+     "book": "FAN",
+     "hit": false
+    },
+    {
+     "who": "P. Watson",
+     "mk": "Over 0.5 blocks",
+     "m": "Blocks",
+     "price": -170,
+     "book": "B365",
+     "hit": false
+    },
+    {
+     "who": "A. Nembhard",
+     "mk": "Over 8.5 reb+ast",
+     "m": "Reb+Ast",
+     "price": 110,
+     "book": "MGM",
+     "hit": false
+    },
+    {
+     "who": "C. Braun",
+     "mk": "Over 1.5 steals",
+     "m": "Steals",
+     "price": 194,
+     "book": "KAL",
+     "hit": false
+    },
+    {
+     "who": "W. Carter Jr.",
+     "mk": "Over 19.5 pts+reb",
+     "m": "Pts+Reb",
+     "price": -111,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "K. George",
+     "mk": "Over 29.5 pts+reb+ast",
+     "m": "Pts+Reb+Ast",
+     "price": -108,
+     "book": "KAL",
+     "hit": false
+    },
+    {
+     "who": "Z. Williams",
+     "mk": "Over 1.5 threes",
+     "m": "Threes",
+     "price": 117,
+     "book": "POLY",
+     "hit": false
+    },
+    {
+     "who": "Obi Toppin",
+     "mk": "Over 13.5 pts+reb",
+     "m": "Pts+Reb",
+     "price": 100,
+     "book": "FAN",
+     "hit": true
+    },
+    {
+     "who": "M. Diabate",
+     "mk": "Over 10.5 pts+ast",
+     "m": "Pts+Ast",
+     "price": 105,
+     "book": "BR",
+     "hit": true
+    },
+    {
+     "who": "Max Strus",
+     "mk": "Over 2.5 assists",
+     "m": "Assists",
+     "price": 105,
+     "book": "B365",
+     "hit": false
+    },
+    {
+     "who": "N. Powell",
+     "mk": "Over 16.5 points",
+     "m": "Points",
+     "price": 100,
+     "book": "PX",
+     "hit": false
+    },
+    {
+     "who": "O. Ighodaro",
+     "mk": "Over 6.5 reb+ast",
+     "m": "Reb+Ast",
+     "price": -102,
+     "book": "NOV",
+     "hit": false
+    },
+    {
+     "who": "H. Jones",
+     "mk": "Over 2.5 rebounds",
+     "m": "Rebounds",
+     "price": 122,
+     "book": "B365",
+     "hit": true
+    },
+    {
+     "who": "K. George",
+     "mk": "Over 9.5 reb+ast",
+     "m": "Reb+Ast",
+     "price": 120,
+     "book": "B365",
+     "hit": true
+    },
+    {
+     "who": "M. Thybulle",
+     "mk": "Over 1.5 steals",
+     "m": "Steals",
+     "price": -120,
+     "book": "HR",
+     "hit": true
+    },
+    {
+     "who": "D. Barlow",
+     "mk": "Over 8.5 points",
+     "m": "Points",
+     "price": 115,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "D. Robinson",
+     "mk": "Over 0.5 steals",
+     "m": "Steals",
+     "price": -133,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "W. Kessler",
+     "mk": "Over 13.5 points",
+     "m": "Points",
+     "price": 127,
+     "book": "PX",
+     "hit": false
+    },
+    {
+     "who": "M. Thybulle",
+     "mk": "Over 7.5 points",
+     "m": "Points",
+     "price": 114,
+     "book": "PX",
+     "hit": true
+    },
+    {
+     "who": "Alex Sarr",
+     "mk": "Over 13.5 pts+reb",
+     "m": "Pts+Reb",
+     "price": -125,
+     "book": "FAN",
+     "hit": false
+    },
+    {
+     "who": "Tari Eason",
+     "mk": "Over 5.5 rebounds",
+     "m": "Rebounds",
+     "price": 147,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "O. Ighodaro",
+     "mk": "Over 12.5 pts+reb+ast",
+     "m": "Pts+Reb+Ast",
+     "price": 100,
+     "book": "DK",
+     "hit": false
+    },
+    {
+     "who": "M. Bridges",
+     "mk": "Over 6.5 rebounds",
+     "m": "Rebounds",
+     "price": 125,
+     "book": "NOV",
+     "hit": false
+    },
+    {
+     "who": "Alex Sarr",
+     "mk": "Over 14.5 pts+reb",
+     "m": "Pts+Reb",
+     "price": -105,
+     "book": "B365",
+     "hit": false
+    },
+    {
+     "who": "M. Thybulle",
+     "mk": "Over 9.5 pts+reb",
+     "m": "Pts+Reb",
+     "price": 100,
+     "book": "B365",
+     "hit": true
+    },
+    {
+     "who": "T. da Silva",
+     "mk": "Over 15.5 pts+reb",
+     "m": "Pts+Reb",
+     "price": -105,
+     "book": "BR",
+     "hit": false
+    },
+    {
+     "who": "A. Black",
+     "mk": "Over 20.5 pts+reb+ast",
+     "m": "Pts+Reb+Ast",
+     "price": -110,
+     "book": "FAN",
+     "hit": false
+    },
+    {
+     "who": "W. Carter Jr.",
+     "mk": "Over 7.5 rebounds",
+     "m": "Rebounds",
+     "price": -120,
+     "book": "PX",
+     "hit": true
+    },
+    {
+     "who": "Tari Eason",
+     "mk": "Over 4.5 rebounds",
+     "m": "Rebounds",
+     "price": -120,
+     "book": "B365",
+     "hit": true
+    },
+    {
+     "who": "A. Thompson",
+     "mk": "Over 8.5 rebounds",
+     "m": "Rebounds",
+     "price": 120,
+     "book": "FAN",
+     "hit": false
+    },
+    {
+     "who": "J. Strawther",
+     "mk": "10+ pts+reb",
+     "m": "Pts+Reb",
+     "price": 122,
+     "book": "B365",
+     "hit": true
+    },
+    {
+     "who": "A. Black",
+     "mk": "Over 4.5 assists",
+     "m": "Assists",
+     "price": 150,
+     "book": "B365",
+     "hit": true
+    },
+    {
+     "who": "Tari Eason",
+     "mk": "Over 12.5 pts+reb",
+     "m": "Pts+Reb",
+     "price": -115,
+     "book": "TSB",
+     "hit": true
+    },
+    {
+     "who": "J. Green",
+     "mk": "Over 5.5 reb+ast",
+     "m": "Reb+Ast",
+     "price": 122,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "R. Hachimura",
+     "mk": "Over 4.5 rebounds",
+     "m": "Rebounds",
+     "price": -117,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "T. Haliburton",
+     "mk": "Over 19.5 pts+reb",
+     "m": "Pts+Reb",
+     "price": 100,
+     "book": "FAN",
+     "hit": false
+    },
+    {
+     "who": "J. Harden",
+     "mk": "Over 18.5 points",
+     "m": "Points",
+     "price": 115,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "D. Schroder",
+     "mk": "Over 1.5 rebounds",
+     "m": "Rebounds",
+     "price": -110,
+     "book": "FAN",
+     "hit": false
+    },
+    {
+     "who": "Kris Dunn",
+     "mk": "Over 2.5 rebounds",
+     "m": "Rebounds",
+     "price": -110,
+     "book": "B365",
+     "hit": true
+    },
+    {
+     "who": "Yves Missi",
+     "mk": "Over 10.5 pts+reb",
+     "m": "Pts+Reb",
+     "price": 106,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "Tari Eason",
+     "mk": "Over 7.5 points",
+     "m": "Points",
+     "price": -106,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "Isaiah Joe",
+     "mk": "Over 0.5 steals",
+     "m": "Steals",
+     "price": -194,
+     "book": "POLY",
+     "hit": true
+    },
+    {
+     "who": "A. Black",
+     "mk": "Over 3.5 rebounds",
+     "m": "Rebounds",
+     "price": -133,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "Egor Demin",
+     "mk": "Over 10.5 pts+reb",
+     "m": "Pts+Reb",
+     "price": -111,
+     "book": "NOV",
+     "hit": false
+    },
+    {
+     "who": "F. Wagner",
+     "mk": "Over 6.5 assists",
+     "m": "Assists",
+     "price": -108,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "Kyle Kuzma",
+     "mk": "Over 4.5 rebounds",
+     "m": "Rebounds",
+     "price": 127,
+     "book": "NOV",
+     "hit": false
+    },
+    {
+     "who": "Kris Dunn",
+     "mk": "Over 0.5 steals",
+     "m": "Steals",
+     "price": -185,
+     "book": "FAN",
+     "hit": true
+    },
+    {
+     "who": "Alex Sarr",
+     "mk": "Over 9.5 pts+ast",
+     "m": "Pts+Ast",
+     "price": -105,
+     "book": "MGM",
+     "hit": false
+    },
+    {
+     "who": "J. Jaquez Jr.",
+     "mk": "Over 12.5 points",
+     "m": "Points",
+     "price": 106,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "Ace Bailey",
+     "mk": "Over 18.5 pts+reb",
+     "m": "Pts+Reb",
+     "price": 102,
+     "book": "BR",
+     "hit": false
+    },
+    {
+     "who": "J. McDaniels",
+     "mk": "Over 5.5 rebounds",
+     "m": "Rebounds",
+     "price": -117,
+     "book": "NOV",
+     "hit": false
+    }
+   ],
+   "n": 87,
+   "hit": 44,
+   "units": 3.65,
+   "voids": 0,
+   "unmatched": [
+    "D. Melton Over 5.5 reb+ast",
+    "D. Melton Over 2.5 ast"
+   ]
+  },
+  "nhl": {
+   "bets": [
+    {
+     "who": "C. McDavid",
+     "mk": "2+ points",
+     "m": "2+ points",
+     "price": -110,
+     "book": "HR",
+     "hit": true
+    },
+    {
+     "who": "D. Samberg",
+     "mk": "1+ point",
+     "m": "1+ point",
+     "price": 245,
+     "book": "POLY",
+     "hit": false
+    },
+    {
+     "who": "L. Mailloux",
+     "mk": "To assist",
+     "m": "To assist",
+     "price": 270,
+     "book": "KAL",
+     "hit": false
+    },
+    {
+     "who": "V. Olofsson",
+     "mk": "1+ point",
+     "m": "1+ point",
+     "price": 133,
+     "book": "POLY",
+     "hit": false
+    },
+    {
+     "who": "E. Bouchard",
+     "mk": "1+ point",
+     "m": "1+ point",
+     "price": -195,
+     "book": "HR",
+     "hit": true
+    },
+    {
+     "who": "M. Granlund",
+     "mk": "1+ point",
+     "m": "1+ point",
+     "price": -122,
+     "book": "KAL",
+     "hit": true
+    },
+    {
+     "who": "M. McTavish",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": -133,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "J. Carlson",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": -147,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "J. Farabee",
+     "mk": "Over 2.5 shots on goal",
+     "m": "Shots on goal",
+     "price": 147,
+     "book": "NOV",
+     "hit": false
+    },
+    {
+     "who": "M. Tkachuk",
+     "mk": "To assist",
+     "m": "To assist",
+     "price": -120,
+     "book": "HR",
+     "hit": false
+    },
+    {
+     "who": "J. Marchessault",
+     "mk": "Over 2.5 shots on goal",
+     "m": "Shots on goal",
+     "price": 140,
+     "book": "TSB",
+     "hit": true
+    },
+    {
+     "who": "R. Leonard",
+     "mk": "Over 2.5 shots on goal",
+     "m": "Shots on goal",
+     "price": 113,
+     "book": "NOV",
+     "hit": false
+    },
+    {
+     "who": "B. Sennecke",
+     "mk": "1+ point",
+     "m": "1+ point",
+     "price": -127,
+     "book": "POLY",
+     "hit": true
+    },
+    {
+     "who": "S. Solberg",
+     "mk": "To assist",
+     "m": "To assist",
+     "price": 300,
+     "book": "MGM",
+     "hit": true
+    },
+    {
+     "who": "M. Backlund",
+     "mk": "Over 2.5 shots on goal",
+     "m": "Shots on goal",
+     "price": 160,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "B. Jenner",
+     "mk": "To score",
+     "m": "To score",
+     "price": 375,
+     "book": "B365",
+     "hit": true
+    },
+    {
+     "who": "M. Marner",
+     "mk": "To assist",
+     "m": "To assist",
+     "price": 105,
+     "book": "B365",
+     "hit": false
+    },
+    {
+     "who": "B. Montour",
+     "mk": "1+ point",
+     "m": "1+ point",
+     "price": 108,
+     "book": "KAL",
+     "hit": false
+    },
+    {
+     "who": "J. Morrissey",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": -135,
+     "book": "NOV",
+     "hit": false
+    },
+    {
+     "who": "Q. Hughes",
+     "mk": "Over 2.5 shots on goal",
+     "m": "Shots on goal",
+     "price": 141,
+     "book": "NOV",
+     "hit": false
+    },
+    {
+     "who": "B. Marchand",
+     "mk": "To assist",
+     "m": "To assist",
+     "price": 220,
+     "book": "HR",
+     "hit": false
+    },
+    {
+     "who": "J. Eichel",
+     "mk": "Over 2.5 shots on goal",
+     "m": "Shots on goal",
+     "price": 100,
+     "book": "NOV",
+     "hit": false
+    },
+    {
+     "who": "Seth Jones",
+     "mk": "1+ point",
+     "m": "1+ point",
+     "price": -129,
+     "book": "BR",
+     "hit": true
+    },
+    {
+     "who": "G. Vilardi",
+     "mk": "To assist",
+     "m": "To assist",
+     "price": 165,
+     "book": "HR",
+     "hit": false
+    },
+    {
+     "who": "L. Draisaitl",
+     "mk": "To score",
+     "m": "To score",
+     "price": 113,
+     "book": "POLY",
+     "hit": true
+    },
+    {
+     "who": "A. Fantilli",
+     "mk": "Over 2.5 shots on goal",
+     "m": "Shots on goal",
+     "price": 170,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "C. McDavid",
+     "mk": "To assist",
+     "m": "To assist",
+     "price": -200,
+     "book": "B365",
+     "hit": true
+    },
+    {
+     "who": "E. Bouchard",
+     "mk": "2+ points",
+     "m": "2+ points",
+     "price": 250,
+     "book": "B365",
+     "hit": false
+    },
+    {
+     "who": "M. Granlund",
+     "mk": "To assist",
+     "m": "To assist",
+     "price": 144,
+     "book": "POLY",
+     "hit": true
+    },
+    {
+     "who": "Z. Benson",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": -165,
+     "book": "FAN",
+     "hit": true
+    },
+    {
+     "who": "D. Larkin",
+     "mk": "Over 2.5 shots on goal",
+     "m": "Shots on goal",
+     "price": 104,
+     "book": "NOV",
+     "hit": false
+    },
+    {
+     "who": "R. Leonard",
+     "mk": "1+ point",
+     "m": "1+ point",
+     "price": -125,
+     "book": "HR",
+     "hit": true
+    },
+    {
+     "who": "B. Marchand",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": -150,
+     "book": "TSB",
+     "hit": false
+    },
+    {
+     "who": "B. Brink",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": 150,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "P. Broberg",
+     "mk": "1+ point",
+     "m": "1+ point",
+     "price": 117,
+     "book": "POLY",
+     "hit": false
+    },
+    {
+     "who": "B. Marchand",
+     "mk": "Over 2.5 shots on goal",
+     "m": "Shots on goal",
+     "price": 170,
+     "book": "B365",
+     "hit": false
+    },
+    {
+     "who": "R. Greig",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": 120,
+     "book": "NOV",
+     "hit": false
+    },
+    {
+     "who": "A. Lundell",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": -120,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "B. Jenner",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": -125,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "F. Minten",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": 108,
+     "book": "NOV",
+     "hit": false
+    },
+    {
+     "who": "T. Connelly",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": -138,
+     "book": "NOV",
+     "hit": false
+    },
+    {
+     "who": "R. Leonard",
+     "mk": "To assist",
+     "m": "To assist",
+     "price": 185,
+     "book": "HR",
+     "hit": true
+    },
+    {
+     "who": "D. Strome",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": 100,
+     "book": "NOV",
+     "hit": false
+    },
+    {
+     "who": "M. Geekie",
+     "mk": "To assist",
+     "m": "To assist",
+     "price": 180,
+     "book": "MGM",
+     "hit": true
+    },
+    {
+     "who": "Vince Dunn",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": 110,
+     "book": "HR",
+     "hit": true
+    },
+    {
+     "who": "P. Broberg",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": 104,
+     "book": "NOV",
+     "hit": false
+    },
+    {
+     "who": "J. Hagens",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": 100,
+     "book": "TSB",
+     "hit": false
+    },
+    {
+     "who": "Jack Quinn",
+     "mk": "Over 2.5 shots on goal",
+     "m": "Shots on goal",
+     "price": 102,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "S. Solberg",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": 115,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "Seth Jones",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": -117,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "Roman Josi",
+     "mk": "Over 2.5 shots on goal",
+     "m": "Shots on goal",
+     "price": 104,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "K. Letang",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": 122,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "M. Marner",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": -147,
+     "book": "NOV",
+     "hit": false
+    },
+    {
+     "who": "L. Hutson",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": -111,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "J. Hagens",
+     "mk": "1+ point",
+     "m": "1+ point",
+     "price": 178,
+     "book": "KAL",
+     "hit": false
+    },
+    {
+     "who": "C. Coyle",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": -127,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "J. Barron",
+     "mk": "To assist",
+     "m": "To assist",
+     "price": 426,
+     "book": "KAL",
+     "hit": false
+    },
+    {
+     "who": "J. Barron",
+     "mk": "1+ point",
+     "m": "1+ point",
+     "price": 285,
+     "book": "DK",
+     "hit": true
+    },
+    {
+     "who": "J. Anderson",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": 125,
+     "book": "FAN",
+     "hit": false
+    },
+    {
+     "who": "T. Luneau",
+     "mk": "1+ point",
+     "m": "1+ point",
+     "price": 200,
+     "book": "B365",
+     "hit": false
+    },
+    {
+     "who": "C. Dach",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": 126,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "F. Zetterlund",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": 117,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "B. Montour",
+     "mk": "To assist",
+     "m": "To assist",
+     "price": 186,
+     "book": "POLY",
+     "hit": false
+    }
+   ],
+   "n": 63,
+   "hit": 33,
+   "units": 11.3,
+   "voids": 0,
+   "unmatched": []
+  },
+  "soccer": {
+   "bets": [
+    {
+     "who": "T. Lehne Olsen",
+     "mk": "To score",
+     "m": "To score",
+     "price": 400,
+     "book": "FD",
+     "hit": true
+    },
+    {
+     "who": "S. Sešlar",
+     "mk": "To score",
+     "m": "To score",
+     "price": 567,
+     "book": "NOV",
+     "hit": false
+    },
+    {
+     "who": "L. Patris",
+     "mk": "Goal or assist",
+     "m": "Goal or assist",
+     "price": 450,
+     "book": "DK",
+     "hit": false
+    },
+    {
+     "who": "S. Sešlar",
+     "mk": "Goal or assist",
+     "m": "Goal or assist",
+     "price": 290,
+     "book": "BR",
+     "hit": true
+    },
+    {
+     "who": "P. Landry Kaboré",
+     "mk": "To score",
+     "m": "To score",
+     "price": 185,
+     "book": "BR",
+     "hit": false
+    },
+    {
+     "who": "K. Józwiak",
+     "mk": "Goal or assist",
+     "m": "Goal or assist",
+     "price": 340,
+     "book": "DK",
+     "hit": true
+    },
+    {
+     "who": "Lamin Jawo",
+     "mk": "To score",
+     "m": "To score",
+     "price": 380,
+     "book": "FD",
+     "hit": false
+    },
+    {
+     "who": "K. Abdallah",
+     "mk": "To score",
+     "m": "To score",
+     "price": 441,
+     "book": "NOV",
+     "hit": false
+    },
+    {
+     "who": "O. Sow",
+     "mk": "To score",
+     "m": "To score",
+     "price": 450,
+     "book": "B365",
+     "hit": true
+    },
+    {
+     "who": "R. Freuler",
+     "mk": "Goal or assist",
+     "m": "Goal or assist",
+     "price": 275,
+     "book": "B365",
+     "hit": false
+    },
+    {
+     "who": "C. Durán",
+     "mk": "To score",
+     "m": "To score",
+     "price": 156,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "M. Ivanšek",
+     "mk": "Goal or assist",
+     "m": "Goal or assist",
+     "price": 333,
+     "book": "B365",
+     "hit": false
+    },
+    {
+     "who": "Noah Holm",
+     "mk": "To score",
+     "m": "To score",
+     "price": 285,
+     "book": "BR",
+     "hit": false
+    },
+    {
+     "who": "L. Joseph",
+     "mk": "To score",
+     "m": "To score",
+     "price": 235,
+     "book": "DK",
+     "hit": true
+    },
+    {
+     "who": "T. Bech",
+     "mk": "To score",
+     "m": "To score",
+     "price": 440,
+     "book": "FD",
+     "hit": false
+    },
+    {
+     "who": "K. Zachariassen",
+     "mk": "Goal or assist",
+     "m": "Goal or assist",
+     "price": 175,
+     "book": "B365",
+     "hit": false
+    },
+    {
+     "who": "D. Weidmann",
+     "mk": "To score",
+     "m": "To score",
+     "price": 500,
+     "book": "FD",
+     "hit": false
+    },
+    {
+     "who": "L. Trossard",
+     "mk": "Goal or assist",
+     "m": "Goal or assist",
+     "price": 255,
+     "book": "DK",
+     "hit": false
+    },
+    {
+     "who": "E. Poku",
+     "mk": "Goal or assist",
+     "m": "Goal or assist",
+     "price": 280,
+     "book": "DK",
+     "hit": false
+    },
+    {
+     "who": "P. Vydra",
+     "mk": "To score",
+     "m": "To score",
+     "price": 550,
+     "book": "B365",
+     "hit": false
+    },
+    {
+     "who": "Jeppe Kjær",
+     "mk": "To score",
+     "m": "To score",
+     "price": 380,
+     "book": "DK",
+     "hit": false
+    },
+    {
+     "who": "R. Mofokeng",
+     "mk": "Goal or assist",
+     "m": "Goal or assist",
+     "price": 190,
+     "book": "BR",
+     "hit": true
+    },
+    {
+     "who": "A. Cissè",
+     "mk": "To score",
+     "m": "To score",
+     "price": 255,
+     "book": "DK",
+     "hit": false
+    },
+    {
+     "who": "B. Zeneli",
+     "mk": "Goal or assist",
+     "m": "Goal or assist",
+     "price": 215,
+     "book": "BR",
+     "hit": false
+    }
+   ],
+   "n": 24,
+   "hit": 7,
+   "units": 3.61,
+   "voids": 2,
+   "unmatched": [
+    "Franculino to score"
+   ]
+  }
+ }
+}
