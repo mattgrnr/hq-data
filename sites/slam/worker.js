@@ -1427,6 +1427,15 @@ function betOf(name, label, ours, book, price, bk, kind, game, all, links, ids){
   return { name, label, ours, book, adj, price, bk, kind, game, all, links, ids, ev, score: ev/(dec(price) - 1) };
 }
 const GAMEBEST = false;
+// a long price that only a prediction market shows is usually a near-empty order book, not a real offer:
+// above +1000 it needs a sportsbook within 25% of it to count
+const THINBK = { POLY:1, KAL:1, NOV:1 };
+function thinLong(b){
+  if(!(b.price > 1000)) return false;
+  let reg = null;
+  for(const k in (b.all || {})) if(!THINBK[k] && b.all[k] != null && (reg == null || b.all[k] > reg)) reg = b.all[k];
+  return reg == null || dec(b.price) > 1.25*dec(reg);
+}
 function bestBets(g){
   const out = [], seen = {};
   if(gState(g.t, g.fin) !== "pre") return out;
@@ -1451,7 +1460,7 @@ function bestBets(g){
       { n: GKIND === "soccer" ? g.home+" v "+g.away : g.away+" @ "+g.home, t: g.t }, v.all, g.proj.links, v.ids);
     b.q = gameQ(g, (what[0]+" "+what[1]).trim()); out.push(b);
   }
-  return out.filter(b=>b.adj >= 0.2 && b.price >= -200 && b.adj - b.book >= 0.02 && b.ours - b.book <= BMAXGAP[b.kind] && b.ev > 0)
+  return out.filter(b=>b.adj >= 0.2 && b.price >= -200 && b.adj - b.book >= 0.02 && b.ours - b.book <= BMAXGAP[b.kind] && b.ev > 0 && !thinLong(b))
     .sort((a,c)=>c.score - a.score)
     .filter(b=>{ if(b.kind==="prop"){ if(seen[b.name]) return false; seen[b.name] = 1; } return true; })
     .slice(0, 3);
