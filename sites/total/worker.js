@@ -5084,7 +5084,7 @@ function hqgCard(g, p, me) {
   const result = p.status === "won" ? `<span class="res won">HIT · +${hqgPts(p)} PTS</span>` : p.status === "lost" ? `<span class="res void">MISSED</span>`
     : p.status === "void" ? `<span class="res void">NO RESULT</span>` : "";
   const ft = (n ? n + " tailed" : own ? "Your slip" : "Be the first to tail") + (mine ? " · you’re in" : "");
-  const act = result || (canTail ? `<form method="post" action="/groups/${g.id}/tail/${p.id}"><button class="tail${mine ? " done" : ""}" type="submit">${mine ? "Tail again" : "Tail"}</button></form>` : `<span class="res void">STARTED</span>`);
+  const act = result || (canTail && !own ? `<form method="post" action="/groups/${g.id}/tail/${p.id}"><button class="tail${mine ? " done" : ""}" type="submit">${mine ? "Tail again" : "Tail"}</button></form>` : canTail ? "" : `<span class="res void">STARTED</span>`);
   return `<div class="card ${p.status}"><div class="who"><div class="av">${hqgAv(wm, who)}</div><div class="nm">${hqaEsc(who)} <span>· ${hqgAgo(p.created_at)}</span><div class="gsub" style="margin:0;font-size:12.5px">${legs.length}-leg parlay${p.bk ? " · " + hqaEsc(HQG_BOOK[p.bk] || p.bk) : ""}</div></div>
 <div class="px"><b>${p.odds != null ? hqgPrice(p.odds) : "—"}</b></div></div>
 ${p.note ? `<div class="say">“${hqaEsc(p.note)}”</div>` : ""}${hqgLegs(legs, res)}
@@ -5357,6 +5357,7 @@ async function hqgRoute(request, env, url) {
   if (act === "tail" && pid) {
     const p = await DB.prepare("SELECT * FROM posts WHERE id = ? AND group_id = ?").bind(pid, g.id).first();
     if (!p) return back(home, "That slip is gone.", true);
+    if (p.user_id === me.id) return back(home, "That’s your own slip.", true);
     const legs = JSON.parse(p.legs).filter(l => !l.t || l.t > now);
     if (!legs.length) return back(home, "Every leg in that slip has started, so it can’t be tailed now.", true);
     await DB.prepare("INSERT OR IGNORE INTO tails (post_id, user_id, at) VALUES (?, ?, ?)").bind(p.id, me.id, now).run();
