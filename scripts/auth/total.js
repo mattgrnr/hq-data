@@ -721,11 +721,11 @@ async function hqaAccount(request, env, url, path) {
 // ---------- privacy ----------
 // the full Terms of Use; sign-up shows the short version (HQA_TERMS_SHORT) in a scroll box
 const HQA_TERMS = hqaPage("Terms of Use · Total HQ", `
-<div class="top"><a href="/">← Total HQ</a><span>Updated December 6, 2026</span></div>
+<div class="top"><a href="/">← Total HQ</a><span>Updated December 11, 2026</span></div>
 <h1>TERMS OF <span>USE</span></h1>
 <p class="lede">The Terms of Use are in English, the version that counts. Sign-up shows a short summary in your language.</p>
 <div class="prose" translate="no">
-<p>These terms are an agreement between you and the owner of Total HQ ("we" or "us"). They cover Total HQ and every HQ board (Touchdown, Slapshot, Slam, Futbol and Moonshot), together "HQ". By creating an account or using HQ, you agree to them.</p>
+<p>These terms are an agreement between you and TOTAL HQ LLC, an Illinois limited liability company ("we" or "us"), which operates total-hq.com. They cover Total HQ and every HQ board (Touchdown, Slapshot, Slam, Futbol and Moonshot), together "HQ". By creating an account or using HQ, you agree to them.</p>
 <h2>What HQ is</h2>
 <p>HQ is a sports information tool. Our models score players and games and estimate how likely things are to happen, and we show prices from sportsbooks and prediction markets side by side so you can make more informed picks.</p>
 <p>HQ is <b>not a sportsbook</b>. We don't take bets, hold money, set odds or pay out winnings. Any bet you place is between you and the book or market you choose, under their rules.</p>
@@ -741,11 +741,11 @@ const HQA_TERMS = hqaPage("Terms of Use · Total HQ", `
 <h2>Your account</h2>
 <p>Keep your sign-in to yourself; you are responsible for what happens on your account. One person per account.</p>
 <h2>Groups and what you post</h2>
-<p>What you post in a group (slips, notes, your username and photo) is seen by that group's members. Keep it legal and decent: no harassment, hate, spam or other people's private information. You own what you post, and you let HQ show it to the group. We can remove posts, and group owners can remove members.</p>
+<p>What you post in a group (slips, notes, your username and photo) is seen by that group's members. Keep it legal and decent: no harassment, hate, spam or other people's private information. You own what you post, and you let HQ show it to the group. We can remove posts. A group's owner can remove posts in their group and remove members.</p>
 <h2>Fair use</h2>
 <p>Don't copy, scrape or resell HQ's data or pages, try to break into accounts or systems, or overload the sites. We can suspend or close accounts that break these terms.</p>
 <h2>What's ours, and what isn't</h2>
-<p>HQ's scores, models, data, pages and design, and the Total HQ name and logos, belong to us. Using HQ doesn't give you any rights to them beyond using the sites yourself.</p>
+<p>HQ's scores, models, data, pages and design, and the TOTAL HQ name and logos (a U.S. trademark application for TOTAL HQ is pending), belong to TOTAL HQ LLC. Using HQ doesn't give you any rights to them beyond using the sites yourself.</p>
 <p>Team, league, player, sportsbook and prediction market names and marks belong to their owners and appear only to identify them. HQ is not affiliated with, endorsed by or sponsored by any league, team, player, sportsbook or prediction market.</p>
 <p>Links to books and markets take you to sites we don't run. Their own terms and privacy rules apply there, and we aren't responsible for them.</p>
 <h2>Plans and payments</h2>
