@@ -317,6 +317,7 @@ def calibration(sport, days):
     return out
 
 
+CAL_DAYS = {"soccer": 42}   # sports whose correction uses only this many recent days
 CAL_K = 150   # a range's record counts in full only once it has well over this many players; until then it leans on our own number
 
 
@@ -440,7 +441,12 @@ def summarize(sport):
     cal = calibration(sport, days)
     if cal:
         out["calib"] = cal
-        out["calmap"] = calmap(sport, cal)
+        # soccer's projections changed in early November, so October's record (when they ran low) would keep pushing
+        # today's chances up; the correction learns from recent matches only
+        recent = days
+        if sport in CAL_DAYS and not weekly:
+            recent = [d for d in days if date.fromisoformat(d["key"]) > last - timedelta(days=CAL_DAYS[sport])]
+        out["calmap"] = calmap(sport, calibration(sport, recent))
     if sport == "soccer":
         ln = soccer_lines()
         if ln:
