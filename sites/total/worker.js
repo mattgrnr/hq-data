@@ -1907,12 +1907,13 @@ var op=window.open;window.open=function(h){var a=[].slice.call(arguments);if(typ
 }
 async function hqaDecorate(res, me, url, site, request) {
   const p = hqaPrefs(me), acct = hqaTotal(url, site) + "/account";
-  const who = JSON.stringify({ n: (me.username || me.email || "?").trim().charAt(0).toUpperCase(), p, a: acct,
+  const who = JSON.stringify({ id: me.id, n: (me.username || me.email || "?").trim().charAt(0).toUpperCase(), p, a: acct,
     ph: me.photo_v ? hqaTotal(url, site) + "/u/" + me.id + ".jpg?v=" + me.photo_v : "",
     live: HQA_LIVE_SPORT[site] || "",
     lf: (HQA_LIVE_SPORT[site] === "all" ? ["nba", "nhl", "nfl", "soccer"] : HQA_LIVE_SPORT[site] ? [HQA_LIVE_SPORT[site]] : []).map(s => hqaTotal(url, site) + "/live/" + s) }).replace(/</g, "\\u003c");
-  // before the page's own scripts: the account's My books go where the boards read them, and changes there flow back
+  // before the page's own scripts: each account keeps its own betslip on a shared device (another account's is set aside, not shown), and the account's My books go where the boards read them, changes there flowing back
   const head = HQA_THEME_JS(p.theme) + HQA_TZ_JS(p.tz) + hqaStateJs(request) + `<script>window.HQ_ME=${who};(function(){try{var k="hq.parlay",b=HQ_ME.p.books,ls=window.localStorage,set=Storage.prototype.setItem;
+var w=ls.getItem(k+".who"),id=HQ_ME.id;if(w&&w!==id){var cur=ls.getItem(k);if(cur!==null)set.call(ls,k+"@"+w,cur);var mine=ls.getItem(k+"@"+id);if(mine!==null){set.call(ls,k,mine);ls.removeItem(k+"@"+id);}else ls.removeItem(k);}if(w!==id)set.call(ls,k+".who",id);
 if(b){var s=JSON.parse(ls.getItem(k)||"{}");if(Array.isArray(s))s={u:0,legs:s};if(JSON.stringify(s.my||[])!==JSON.stringify(b)){s.my=b;set.call(ls,k,JSON.stringify(s));}}
 var last=JSON.stringify(b||[]);Storage.prototype.setItem=function(key,v){set.apply(this,arguments);if(key!==k)return;try{var m=JSON.stringify(JSON.parse(v).my||[]);
 if(m!==last){last=m;fetch("/auth/prefs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({books:JSON.parse(m)})});}}catch(e){}};}catch(e){}})();</script>`;
