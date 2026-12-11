@@ -1838,7 +1838,9 @@ function gDay(){ return DAYSEL; } function gSetDay(d){ DAYSEL = d; F.game = "all
 function gList(){ return GAMES.map(g=>({ id:g.id, gid:g.gid, home:g.home, away:g.away, when:g.detail, t:g.start, fin:g.final, proj:g.proj })); }
 function gInfo(r){ return { n:r.gm.short, t:r.gm.start, f:r.gm.final, k:r.gm.home }; }
 function bookOf(r, st){ st = st || F.stat; return { name:r.p.name, ev:r.gm && r.gm.ev, stat:st, lam:r.proj[KEY[st]] }; }
-const BSTATS = STATS; function hurt(r){ return !!injOf(r.p); }
+// points markets stay out of best bets for now: our edges there have run opposite to results (Dec 3-9),
+// most likely because projections follow season-long minutes while the books follow recent roles
+const BSTATS = STATS.filter(k=>!["PTS","PRA","PR","PA"].includes(k)); function hurt(r){ return !!injOf(r.p); }
 function gRows(id){ return sorted().filter(r=>String(r.gm.id)===String(id)); }
 /* ===== end games view ===== */
 /* ===== results dashboard: shared by every HQ site; RSTATS and FAVKEY are set per site ===== */
