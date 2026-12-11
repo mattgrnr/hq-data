@@ -725,7 +725,7 @@ const HQA_TERMS = hqaPage("Terms of Use · Total HQ", `
 <h1>TERMS OF <span>USE</span></h1>
 <p class="lede">The Terms of Use are in English, the version that counts. Sign-up shows a short summary in your language.</p>
 <div class="prose" translate="no">
-<p>These terms are an agreement between you and TOTAL HQ LLC, an Illinois limited liability company ("we" or "us"), which operates total-hq.com. They cover Total HQ and every HQ board (Touchdown, Slapshot, Slam, Futbol and Moonshot), together "HQ". By creating an account or using HQ, you agree to them.</p>
+<p>These terms are an agreement between you and TOTAL HQ LLC ("we" or "us"), which operates total-hq.com. They cover Total HQ and every HQ board (Touchdown, Slapshot, Slam, Futbol and Moonshot), together "HQ". By creating an account or using HQ, you agree to them.</p>
 <h2>What HQ is</h2>
 <p>HQ is a sports information tool. Our models score players and games and estimate how likely things are to happen, and we show prices from sportsbooks and prediction markets side by side so you can make more informed picks.</p>
 <p>HQ is <b>not a sportsbook</b>. We don't take bets, hold money, set odds or pay out winnings. Any bet you place is between you and the book or market you choose, under their rules.</p>
