@@ -20,6 +20,8 @@ async function hqgSchema(env) {
     env.ACCOUNTS.prepare("CREATE INDEX IF NOT EXISTS posts_open ON posts(status, first_at)"),
     env.ACCOUNTS.prepare("CREATE TABLE IF NOT EXISTS tails (post_id TEXT NOT NULL, user_id TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (post_id, user_id))"),
   ]);
+  // a post the group's owner removed stays on the leaderboard; the feed shows a note in its place
+  try { await env.ACCOUNTS.prepare("ALTER TABLE posts ADD COLUMN removed INTEGER").run(); } catch (e) {}
   HQG_READY = true;
 }
 
@@ -287,6 +289,8 @@ function hqgCard(g, p, me) {
   const legs = JSON.parse(p.legs), res = p.res ? JSON.parse(p.res) : null, wm = g.members.find(m => m.user_id === p.user_id), who = (wm || {}).name || "Former member";
   const canTail = p.status === "open" && legs.some(l => !l.t || l.t > Date.now());
   const n = p.tails || 0, mine = !!p.tailed, own = p.user_id === me.id;
+  if (p.removed) return `<div class="card void"><div class="who"><div class="av">${hqgAv(wm, who)}</div><div class="nm">${hqaEsc(who)} <span>· ${hqgAgo(p.created_at)}</span><div class="gsub" style="margin:0;font-size:12.5px">Removed by the group’s owner</div></div></div></div>`;
+  const down = own && p.status === "open" && !legs.some(l => l.t && l.t <= Date.now());
   const result = p.status === "won" ? `<span class="res won">HIT · +${hqgPts(p)} PTS</span>` : p.status === "lost" ? `<span class="res void">MISSED</span>`
     : p.status === "void" ? `<span class="res void">NO RESULT</span>` : "";
   const ft = (n ? n + " tailed" : own ? "Your slip" : "Be the first to tail") + (mine ? " · you’re in" : "");
@@ -295,7 +299,8 @@ function hqgCard(g, p, me) {
 <div class="px"><b>${p.odds != null ? hqgPrice(p.odds) : "—"}</b></div></div>
 ${p.note ? `<div class="say">“${hqaEsc(p.note)}”</div>` : ""}${hqgLegs(legs, res)}
 <div class="foot"><div class="ft">${ft}</div>${act}</div>
-${own && p.status === "open" && !legs.some(l => l.t && l.t <= Date.now()) ? `<form method="post" action="/groups/${g.id}/unpost/${p.id}" style="margin-top:6px"><button class="btn quiet" type="submit" style="margin:0;min-height:34px">Take it down</button></form>` : ""}</div>`;
+${down ? `<form method="post" action="/groups/${g.id}/unpost/${p.id}" style="margin-top:6px"><button class="btn quiet" type="submit" style="margin:0;min-height:34px">Take it down</button></form>`
+  : g.owner ? `<form method="post" action="/groups/${g.id}/remove/${p.id}" style="margin-top:6px" onsubmit="return confirm('Remove this post from the feed? It stays on the leaderboard.')"><button class="btn quiet" type="submit" style="margin:0;min-height:34px">Remove post</button></form>` : ""}</div>`;
 }
 function hqgGroupPage(g, posts, me, tab, span, note, error) {
   const week = hqgWeek(Date.now());
@@ -491,7 +496,7 @@ async function hqgRoute(request, env, url) {
     const mine = await hqgMine(env, me.id), wk = hqgWeek(now);
     const more = await Promise.all(mine.slice(0, 12).map(async x => {
       const g = await hqgGroup(env, x.id, me.id), posts = g ? await hqgPosts(env, x.id, me.id) : [];
-      return g ? { g, top: hqgBoard(g, posts, wk).slice(0, 3), last: posts[0] || null, open: posts.filter(p => p.status === "open").length } : null;
+      return g ? { g, top: hqgBoard(g, posts, wk).slice(0, 3), last: posts.find(p => !p.removed) || null, open: posts.filter(p => p.status === "open").length } : null;
     }));
     return hqgListPage(me, mine, note, error, more);
   }
@@ -564,6 +569,7 @@ async function hqgRoute(request, env, url) {
     const p = await DB.prepare("SELECT * FROM posts WHERE id = ? AND group_id = ?").bind(pid, g.id).first();
     if (!p) return back(home, "That slip is gone.", true);
     if (p.user_id === me.id) return back(home, "That’s your own slip.", true);
+    if (p.removed) return back(home, "That slip was removed by the group’s owner.", true);
     const legs = JSON.parse(p.legs).filter(l => !l.t || l.t > now);
     if (!legs.length) return back(home, "Every leg in that slip has started, so it can’t be tailed now.", true);
     await DB.prepare("INSERT OR IGNORE INTO tails (post_id, user_id, at) VALUES (?, ?, ?)").bind(p.id, me.id, now).run();
@@ -572,6 +578,12 @@ async function hqgRoute(request, env, url) {
     const sports = [...new Set(legs.map(l => l.q && l.q.sp).filter(Boolean))];
     const host = sports.length === 1 && site[sports[0]] && legs.every(l => l.q && l.q.sp === sports[0]) ? url.host.replace("total-hq", site[sports[0]]) : url.host;
     return hqaRedirect("https://" + host + "/?tail=" + hqgEnc({ u: now, legs, bk: p.bk || null }));
+  }
+  if (act === "remove" && pid) {
+    // the group's owner only; the post keeps its result and points, so the leaderboard doesn't change
+    if (!g.owner) return back(home, "Only the group’s owner can remove posts.", true);
+    await DB.prepare("UPDATE posts SET removed = ? WHERE id = ? AND group_id = ?").bind(now, pid, g.id).run();
+    return back(home, "Post removed.");
   }
   if (act === "unpost" && pid) {
     await DB.batch([
