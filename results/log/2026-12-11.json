@@ -1,0 +1,355 @@
+{
+ "date": "2026-12-11",
+ "note": "Picks for this slate were set before the Dec 10 rule changes went in (9:22-9:37 PM CT).",
+ "sports": {
+  "nba": {
+   "bets": [
+    {
+     "who": "D. Vassell",
+     "mk": "Over 2.5 assists",
+     "m": "Assists",
+     "price": 124,
+     "book": "FD",
+     "hit": true
+    },
+    {
+     "who": "D. Fox",
+     "mk": "Over 3.5 rebounds",
+     "m": "Rebounds",
+     "price": -102,
+     "book": "FD",
+     "hit": true
+    },
+    {
+     "who": "B. Scheierman",
+     "mk": "Over 2.5 rebounds",
+     "m": "Rebounds",
+     "price": -118,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "P. George",
+     "mk": "Over 3.5 assists",
+     "m": "Assists",
+     "price": 125,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "D. Vassell",
+     "mk": "Over 1.5 steals",
+     "m": "Steals",
+     "price": 186,
+     "book": "KAL",
+     "hit": false
+    },
+    {
+     "who": "J. Champagnie",
+     "mk": "Over 4.5 rebounds",
+     "m": "Rebounds",
+     "price": 102,
+     "book": "FD",
+     "hit": true
+    }
+   ],
+   "n": 6,
+   "hit": 5,
+   "units": 4.34,
+   "voids": 0,
+   "unmatched": []
+  },
+  "nhl": {
+   "bets": [
+    {
+     "who": "M. Celebrini",
+     "mk": "Over 3.5 shots on goal",
+     "m": "Shots on goal",
+     "price": 125,
+     "book": "NOV",
+     "hit": false
+    },
+    {
+     "who": "L. Stankoven",
+     "mk": "Over 2.5 shots on goal",
+     "m": "Shots on goal",
+     "price": -104,
+     "book": "NOV",
+     "hit": false
+    },
+    {
+     "who": "A. Kempe",
+     "mk": "Over 2.5 shots on goal",
+     "m": "Shots on goal",
+     "price": -104,
+     "book": "NOV",
+     "hit": false
+    },
+    {
+     "who": "J. Farabee",
+     "mk": "Over 2.5 shots on goal",
+     "m": "Shots on goal",
+     "price": 167,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "A. Laferriere",
+     "mk": "Over 2.5 shots on goal",
+     "m": "Shots on goal",
+     "price": -130,
+     "book": "FAN",
+     "hit": true
+    },
+    {
+     "who": "M. Jankowski",
+     "mk": "To score",
+     "m": "To score",
+     "price": 426,
+     "book": "NOV",
+     "hit": false
+    },
+    {
+     "who": "M. Barzal",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": -120,
+     "book": "FAN",
+     "hit": true
+    },
+    {
+     "who": "M. Pospisil",
+     "mk": "1+ point",
+     "m": "1+ point",
+     "price": 250,
+     "book": "HR",
+     "hit": false
+    },
+    {
+     "who": "R. Kerins",
+     "mk": "1+ point",
+     "m": "1+ point",
+     "price": 190,
+     "book": "HR",
+     "hit": false
+    },
+    {
+     "who": "Adam Fox",
+     "mk": "To assist",
+     "m": "To assist",
+     "price": -104,
+     "book": "POLY",
+     "hit": true
+    },
+    {
+     "who": "S. Nemec",
+     "mk": "1+ point",
+     "m": "1+ point",
+     "price": 195,
+     "book": "HR",
+     "hit": false
+    },
+    {
+     "who": "M. Backlund",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": -166,
+     "book": "PX",
+     "hit": true
+    },
+    {
+     "who": "Joel Armia",
+     "mk": "1+ point",
+     "m": "1+ point",
+     "price": 250,
+     "book": "HR",
+     "hit": false
+    },
+    {
+     "who": "M. Schaefer",
+     "mk": "Over 2.5 shots on goal",
+     "m": "Shots on goal",
+     "price": 125,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "D. Orlov",
+     "mk": "1+ point",
+     "m": "1+ point",
+     "price": 199,
+     "book": "NOV",
+     "hit": false
+    },
+    {
+     "who": "R. Ristolainen",
+     "mk": "1+ point",
+     "m": "1+ point",
+     "price": 300,
+     "book": "HR",
+     "hit": false
+    },
+    {
+     "who": "Will Smith",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": -156,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "A. Klapka",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": 141,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "M. Kasper",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": -138,
+     "book": "NOV",
+     "hit": false
+    },
+    {
+     "who": "T. Moore",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": -135,
+     "book": "B365",
+     "hit": true
+    },
+    {
+     "who": "J. Farabee",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": -174,
+     "book": "NOV",
+     "hit": true
+    },
+    {
+     "who": "R. Strome",
+     "mk": "Over 1.5 shots on goal",
+     "m": "Shots on goal",
+     "price": 130,
+     "book": "PX",
+     "hit": true
+    }
+   ],
+   "n": 22,
+   "hit": 11,
+   "units": -0.25,
+   "voids": 0,
+   "unmatched": []
+  },
+  "soccer": {
+   "bets": [
+    {
+     "who": "G. Martinelli",
+     "mk": "To score",
+     "m": "To score",
+     "price": 125,
+     "book": "DK",
+     "hit": false
+    },
+    {
+     "who": "J. Domingues",
+     "mk": "To score",
+     "m": "To score",
+     "price": 260,
+     "book": "HR",
+     "hit": false
+    },
+    {
+     "who": "Gift Orban",
+     "mk": "To score",
+     "m": "To score",
+     "price": 160,
+     "book": "DK",
+     "hit": true
+    },
+    {
+     "who": "S. Ballet",
+     "mk": "To score",
+     "m": "To score",
+     "price": 300,
+     "book": "DK",
+     "hit": true
+    },
+    {
+     "who": "A. Zerbin",
+     "mk": "Goal or assist",
+     "m": "Goal or assist",
+     "price": 280,
+     "book": "BR",
+     "hit": true
+    },
+    {
+     "who": "T. Bobček",
+     "mk": "To score",
+     "m": "To score",
+     "price": 205,
+     "book": "DK",
+     "hit": false
+    },
+    {
+     "who": "C. Archer",
+     "mk": "To score",
+     "m": "To score",
+     "price": 270,
+     "book": "POLY",
+     "hit": false
+    },
+    {
+     "who": "V. Issouf Bayo",
+     "mk": "Goal or assist",
+     "m": "Goal or assist",
+     "price": 170,
+     "book": "DK",
+     "hit": false
+    },
+    {
+     "who": "R. Rodrigues",
+     "mk": "Goal or assist",
+     "m": "Goal or assist",
+     "price": 225,
+     "book": "DK",
+     "hit": false
+    },
+    {
+     "who": "T. Morente",
+     "mk": "Goal or assist",
+     "m": "Goal or assist",
+     "price": 425,
+     "book": "DK",
+     "hit": false
+    },
+    {
+     "who": "G. Larrazabal",
+     "mk": "Goal or assist",
+     "m": "Goal or assist",
+     "price": 325,
+     "book": "HR",
+     "hit": false
+    },
+    {
+     "who": "R. Vargas",
+     "mk": "To score",
+     "m": "To score",
+     "price": 355,
+     "book": "KAL",
+     "hit": false
+    }
+   ],
+   "n": 12,
+   "hit": 3,
+   "units": -1.6,
+   "voids": 2,
+   "unmatched": [
+    "Ivan Toney 2+ goals"
+   ]
+  }
+ }
+}
